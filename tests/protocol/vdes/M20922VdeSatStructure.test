@@ -1,0 +1,93 @@
+%description:
+M.2092-2 A5-3.3 and A5-3.4. Distinguish the fixed Type 13 feedback
+layout from messages with two-octet lengths. Keep the physical length
+and CRC correct while changing each declared length or Type 35 fill.
+
+%includes:
+#include "VdeSatTestBlock.h"
+#include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
+
+%activity:
+using namespace inet;
+using namespace inet::vdes::sat;
+using inet::vdes::test::paddedBlock;
+using Bytes = std::vector<uint8_t>;
+
+auto check = [](int link, size_t size, const Bytes& fields, bool valid) {
+    const auto wire = paddedBlock(fields, size);
+    auto decoded = decodeVdeSatFrame(link, Packet("Independent satellite structure", makeShared<BytesChunk>(wire)));
+    if (bool(decoded) != valid)
+        throw cRuntimeError("Unexpected acceptance of type %d on Link ID %d with bytes %d and %d",
+            int(fields[0]), link, int(fields[1]), int(fields[2]));
+    if (decoded && encodeVdeSatFrame(link, decoded)->getBytes() != wire)
+        throw cRuntimeError("Type %d changed on re-encoding", int(fields[0]));
+    return decoded;
+};
+
+// Table 82 places the satellite ID directly after the type and the
+// 25-octet loss history directly after the link-control octet.
+Bytes feedback{13, 0x17, 0x10, 0x20, 0x30, 0x40, 0x73, 2, 0x4a, 0x12};
+for (int i = 0; i < 25; ++i)
+    feedback.push_back(uint8_t(0x81 + 7 * i));
+const auto ack = dynamicPtrCast<const VdeSatUplinkAck>(check(32, 39, feedback, true));
+if (!ack || ack->getSatelliteId() != 0x17 || ack->getShipId() != 0x10203040 ||
+    ack->getSessionId() != 0x73 || ack->getRenewal() != 2 || ack->getUplinkCqi() != 0x4a ||
+    ack->getLinkControl() != 0x12 || ack->getLossArraySize() != 25)
+    throw cRuntimeError("Table 82 feedback fields changed");
+for (size_t i = 0; i < 25; ++i)
+    if (ack->getLoss(i) != feedback[10 + i])
+        throw cRuntimeError("Wrong Table 82 history byte %zu", i);
+check(32, 38, feedback, false);
+check(32, 40, feedback, false);
+
+// Tables 72, 73, 76 and 83 specify fixed payload lengths excluding
+// the three header octets. Unused station records contain zeros.
+for (Bytes fields : std::vector<Bytes>{
+        {10, 0, 11, 0x17, 2, 3, 1, 13, 4, 1, 0x50, 0x92, 0x46, 0},
+        {11, 0, 32, 0x10, 0x20, 0x30, 0x40},
+        {12, 0, 32, 0x10, 0x20, 0x30, 0x40, 7, 21, 0x73, 0x4a},
+        {34, 0, 31, 0x17, 0x10, 0x20, 0x30, 0x40, 1}}) {
+    fields.resize(fields[2] + 3, 0);
+    check(32, 39, fields, true);
+    for (int delta : {-1, 1}) {
+        auto wrong = fields;
+        wrong[2] += delta;
+        check(32, 39, wrong, false);
+    }
+    std::swap(fields[1], fields[2]);
+    check(32, 39, fields, false);
+}
+
+// Tables 84 and 85 have nine fixed payload octets before application
+// data. A real payload octet equal to 35 must survive next to the fill.
+for (uint8_t type : {14, 16}) {
+    Bytes fields{type, 0, 10, 0x17, 0x10, 0x20, 0x30, 0x40, 0x12, 0x34, 0x56, 0x78, 35};
+    const auto data = dynamicPtrCast<const VdeSatShortDownlink>(check(32, 39, fields, true));
+    if (!data || data->getPayloadArraySize() != 1 || data->getPayload(0) != 35)
+        throw cRuntimeError("Declared user byte was confused with Type 35 fill");
+    for (int invalid : {8, 33}) {
+        fields[2] = invalid;
+        check(32, 39, fields, false);
+    }
+    fields[2] = 10;
+    fields.push_back(0);
+    check(32, 39, fields, false);
+}
+
+// Tables 77–79 have 12 fixed payload octets and at least one data octet.
+// A smaller declaration would leave non-fill data after the message.
+for (auto [link, size] : std::array<std::pair<int, int>, 3>{{{21, 92}, {25, 597}, {28, 2640}}}) {
+    for (uint8_t type : {30, 31, 32}) {
+        Bytes fields{type, 0, 13, 0x10, 0x20, 0x30, 0x40, 0x17, 0x73, 0x12, 0x34, 0x56, 0x78, 1, 2, 0x51};
+        check(link, size, fields, true);
+        for (int length : {12, size - 6}) {
+            fields[1] = length >> 8;
+            fields[2] = length & 255;
+            check(link, size, fields, false);
+        }
+    }
+}
+EV << "Satellite structure checks passed\n";
+
+%contains: stdout
+Satellite structure checks passed

@@ -1,0 +1,383 @@
+%description:
+M.2092-2 A5-3.13 item 6. Two visible satellites advertise overlapping
+service periods. A ship sends one addressed segment using the newer
+bulletin. On-air challenges from the other satellite reuse the selected
+satellite's ship and session values. Run 0 tests rejection of a foreign
+Type 13 withdrawal and run 1 accepts the same withdrawal from the selected
+peer. Runs 2–6 compare a competing Type 12 with the correlator disabled,
+with distinct training codes in either order and with the same code.
+Run 7 checks a channel change from the selected satellite before feedback.
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class VdeSatPeerIsolationProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr uint32_t destination = 244000001;
+    static constexpr int payloadBytes = 3000;
+    static constexpr int selectedId = 2;
+    static constexpr int rivalId = 1;
+    static constexpr int grantSlot = 5310;
+    static constexpr int firstAckSlot = 6030;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    VdeSatSocketProbe *shipApp = nullptr;
+    VdeSatSocketProbe *selectedApp = nullptr;
+    VdeSatSocketProbe *rivalApp = nullptr;
+    IRadioMedium *medium = nullptr;
+    IRadio *shipReceiver = nullptr;
+    const IRadio *shipTx = nullptr;
+    const IRadio *selectedTx = nullptr;
+    const IRadio *rivalTx = nullptr;
+    cMessage *submit = nullptr;
+    cMessage *radioOff = nullptr;
+    cMessage *radioOn = nullptr;
+    std::vector<intval_t> associations;
+    std::vector<int64_t> fragmentSlots;
+    std::vector<int> fragmentIndices;
+    int requests = 0;
+    int session = 0;
+    int originalReplies = 0;
+    int replacements = 0;
+    int grantsReceived = 0;
+    int withdrawals = 0;
+    int replayedReplies = 0;
+    int lastFragment = 0;
+    int run = -1;
+    simtime_t withdrawalAt;
+    simtime_t finalReplyAt;
+
+    static simtime_t slotStart(int slot)
+    {
+        return VdesSlotClock().atSlot(slot);
+    }
+
+    static simtime_t controlStart(int slot)
+    {
+        return slotStart(slot) - SimTime(2, SIMTIME_MS);
+    }
+
+    void transmit(const char *gateName, const char *name, const Ptr<const VdeSatMessage>& message, simtime_t departure)
+    {
+        auto packet = new Packet(name, encodeVdeSatFrame(32, message));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&vdeSatProtocol);
+        packet->addTag<VdesModeReq>()->setLinkId(32);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(161912500));
+        band->setBandwidth(Hz(50000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDelayed(packet, departure - simTime(), gateName);
+    }
+
+    void initialize() override
+    {
+        run = par("variant");
+        auto network = getParentModule();
+        auto ship = network->getSubmodule("ship");
+        auto selected = network->getSubmodule("selected");
+        auto rival = network->getSubmodule("rival");
+        shipApp = check_and_cast<VdeSatSocketProbe *>(ship->getSubmodule("satApp"));
+        selectedApp = check_and_cast<VdeSatSocketProbe *>(selected->getSubmodule("satApp"));
+        rivalApp = check_and_cast<VdeSatSocketProbe *>(rival->getSubmodule("satApp"));
+        auto tx = [](cModule *node) {
+            return check_and_cast<IRadio *>(node->getSubmodule("satRadio")->getSubmodule("transmitter"));
+        };
+        shipTx = tx(ship);
+        selectedTx = tx(selected);
+        rivalTx = tx(rival);
+        ship->getSubmodule("satMac")->subscribe("satelliteHandover", this);
+        auto receiver = ship->getSubmodule("satRadio")->getSubmodule("receiver");
+        shipReceiver = check_and_cast<IRadio *>(receiver);
+        receiver->subscribe("packetSentToUpper", this);
+        auto mediumModule = network->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(mediumModule);
+        mediumModule->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        submit = new cMessage("Submit addressed segment");
+        radioOff = new cMessage("Suppress selected satellite's original first ACK");
+        radioOn = new cMessage("Restore ship reception for the two ACKs");
+        scheduleAt(SimTime(124), submit);
+        // Advertise the rival once so its repeated bulletin does not collide
+        // with the selected satellite's later announcement.
+        const auto rivalBoard = makeBulletin(1, 60, 2, rivalId).encode();
+        for (size_t i = 0; i < rivalBoard.size(); ++i)
+            transmit("rivalOut", "Rival bulletin", rivalBoard[i], controlStart(2250 + 15 * i));
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == submit) {
+            requireBulletin(associations == std::vector<intval_t>{rivalId, selectedId}, "Ship did not select the newer satellite bulletin");
+            shipApp->submitSegment(destination, payloadBytes);
+        }
+        else if (message == radioOff)
+            shipReceiver->setRadioMode(IRadio::RADIO_MODE_OFF);
+        else if (message == radioOn)
+            shipReceiver->setRadioMode(IRadio::RADIO_MODE_RECEIVER);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t satellite, cObject *) override
+    {
+        associations.push_back(satellite);
+    }
+
+    void checkReceived(const Packet& packet)
+    {
+        if (packet.hasBitError())
+            return;
+        const auto control = decodeVdeSatFrame(32, packet);
+        if (control && control->getMessageType() == 12) {
+            const bool replacement = packet.isName("Replacement allocation");
+            const auto code = packet.findTag<VdeSatTrainingInd>();
+            const bool enabled = run >= 3 && run != 6;
+            const int selectedCode = run == 4 ? 1 : 0;
+            const int expected = replacement && (run == 3 || run == 4) ? 1 - selectedCode : selectedCode;
+            requireBulletin(enabled ? (code && code->getCode() == expected) : !code,
+                "Unexpected allocation training observation");
+            ++grantsReceived;
+            if (!replacement)
+                return;
+            const auto grant = dynamicPtrCast<const VdeSatAllocation>(control);
+            requireBulletin(grant && grant->getShips(0) == shipId && grant->getSessions(0) == session &&
+                grant->getChannels(0) == 6 && grant->getLinkIds(0) == 21, "Wrong replacement allocation arrived at the ship");
+            ++replacements;
+        }
+        else if (const auto ack = dynamicPtrCast<const VdeSatUplinkAck>(control)) {
+            requireBulletin(ack->getShipId() == shipId && ack->getSessionId() == session,
+                "Feedback addresses a different ship or wire session");
+            if (packet.isName("Withdrawal")) {
+                requireBulletin(ack->getSatelliteId() == (run == 1 ? selectedId : rivalId) &&
+                    ack->getRenewal() == 0 && shipApp->results.empty(), "Wrong withdrawal or early completion");
+                withdrawalAt = simTime();
+                ++withdrawals;
+            }
+            else if (packet.isName("Selected ACK replay")) {
+                requireBulletin(withdrawals == 1 && shipApp->results.size() == (run == 1 ? 1 : 0) && ack->getRenewal() > 0,
+                    "Rival feedback changed the active selected session");
+                ++replayedReplies;
+            }
+            else {
+                requireBulletin(ack->getSatelliteId() == selectedId && replayedReplies == 1,
+                    "Original first ACK reached the ship or final ACK came from the wrong satellite");
+                if (ack->getRenewal() == 0)
+                    finalReplyAt = simTime();
+            }
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("packetSentToUpper")) {
+            checkReceived(*check_and_cast<const Packet *>(value));
+            return;
+        }
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto sender = medium->getRadio(tx->getTransmitterRadioId());
+        if (sender == shipTx) {
+            if (const auto request = dynamicPtrCast<const VdeSatResourceRequest>(decodeVdeSatFrame(20, *packet))) {
+                requireBulletin(request->getShipId() == shipId && request->getSatelliteId() == selectedId,
+                    "Ship sent a resource request to the wrong satellite");
+                ++requests;
+            }
+            if (const auto fragment = dynamicPtrCast<const VdeSatFragment>(decodeVdeSatFrame(21, *packet))) {
+                requireBulletin(fragment->getSourceId() == shipId && fragment->getDestinationId() == destination &&
+                    fragment->getSatelliteId() == selectedId && fragment->getSessionId() == session,
+                    "Ship transmitted a fragment under a different session");
+                if (fragmentSlots.empty())
+                    lastFragment = fragment->getIndex();
+                fragmentSlots.push_back(VdesSlotClock().slotAt(tx->getStartTime()));
+                fragmentIndices.push_back(fragment->getIndex());
+            }
+            return;
+        }
+
+        const auto control = decodeVdeSatFrame(32, *packet);
+        if (sender == rivalTx) {
+            if (control && (control->getMessageType() == 12 || control->getMessageType() == 13))
+                requireBulletin(packet->isName("Replacement allocation") || packet->isName("Withdrawal"),
+                    "Rival satellite independently created session state for the selected request");
+            return;
+        }
+        if (sender != selectedTx || packet->isName("Replacement allocation") || packet->isName("Selected ACK replay") || packet->isName("Withdrawal"))
+            return;
+        if (const auto grant = dynamicPtrCast<const VdeSatAllocation>(control)) {
+            requireBulletin(requests == 1 && session == 0 && grant->getShips(0) == shipId &&
+                grant->getSessions(0) > 0 && grant->getChannels(0) == 7 && grant->getLinkIds(0) == 21 &&
+                tx->getStartTime() == controlStart(grantSlot), "Wrong selected satellite's first allocation");
+            session = grant->getSessions(0);
+            if (run >= 2) {
+                auto challenge = makeShared<VdeSatAllocation>(*grant);
+                challenge->setChannels(0, 6);
+                transmit(run == 7 ? "selectedOut" : "rivalOut", "Replacement allocation", challenge, controlStart(grantSlot + 15));
+            }
+        }
+        else if (const auto ack = dynamicPtrCast<const VdeSatUplinkAck>(control)) {
+            if (++originalReplies != 1)
+                return;
+            requireBulletin(tx->getStartTime() == controlStart(firstAckSlot) && ack->getSatelliteId() == selectedId,
+                "Wrong first selected-satellite feedback");
+            const auto arrival = medium->getArrival(shipReceiver, tx);
+            scheduleAt(arrival->getStartTime() - SimTime::fromRaw(1), radioOff);
+            scheduleAt(arrival->getEndTime() + SimTime::fromRaw(1), radioOn);
+            auto withdrawal = makeShared<VdeSatUplinkAck>(*ack);
+            withdrawal->setSatelliteId(run == 1 ? selectedId : rivalId);
+            withdrawal->setRenewal(0);
+            transmit(run == 1 ? "selectedOut" : "rivalOut", "Withdrawal", withdrawal, controlStart(firstAckSlot + 15));
+            transmit("selectedOut", "Selected ACK replay", ack, controlStart(firstAckSlot + 30));
+        }
+    }
+
+    void finish() override
+    {
+        requireBulletin(requests == 1 && replacements == int(run >= 2) && grantsReceived == 1 + replacements,
+            "Missing resource request or allocation");
+        requireBulletin(lastFragment == 41 && rivalApp->segments.empty(), "Wrong fragment count or unexpected rival delivery");
+        if (run == 7) {
+            // The scripted replacement changes only the ship's assignment.
+            // Stop before feedback from the unmodified satellite scheduler.
+            requireBulletin(originalReplies == 0 && fragmentSlots.size() == 42, "Selected replacement was ignored");
+            for (int i = 0; i < 42; ++i)
+                requireBulletin(fragmentSlots[i] == 5700 + i && fragmentIndices[i] == (i == 0 ? 41 : i),
+                    "Selected replacement did not move the uplink to LC 6");
+            return;
+        }
+        requireBulletin(withdrawals == 1 && replayedReplies == 1 && originalReplies >= 1,
+            "Missing RF stimulus or completion feedback");
+        if (run == 2 || run == 5 || run == 6) {
+            // Table 76 has no satellite ID. The same code or no observation
+            // leaves both assignments indistinguishable to the ship.
+            requireBulletin(fragmentSlots.size() == 126 && selectedApp->segments.empty() && shipApp->results.empty(),
+                "Revisit the same-band allocation limitation and V5S-036 evidence");
+            for (size_t i = 0; i < fragmentSlots.size(); ++i) {
+                const auto ordinal = i % 42;
+                requireBulletin(fragmentSlots[i] == std::array<int, 3>{5700, 6420, 7230}.at(i / 42) + int(ordinal) &&
+                    fragmentIndices[i] == (ordinal == 0 ? lastFragment : int(ordinal)),
+                    "Unexpected transmission after the conflicting channel 6 allocation");
+            }
+            EV_INFO << "Observed unresolved same-band allocation conflict\n";
+            return;
+        }
+        if (run == 1) {
+            requireBulletin(fragmentSlots.size() == 30 && selectedApp->segments.empty() &&
+                shipApp->results.size() == 1 && std::get<1>(shipApp->results.front()) == VDE_NO_ACK &&
+                std::get<2>(shipApp->results.front()) == withdrawalAt, "Selected withdrawal did not stop the uplink");
+            for (int i = 0; i < 30; ++i)
+                requireBulletin(fragmentSlots[i] == grantSlot + 480 + i, "Wrong first uplink before withdrawal");
+            EV_INFO << "Selected withdrawal terminated the addressed uplink\n";
+            return;
+        }
+        requireBulletin(lastFragment > 30 && fragmentSlots.size() == size_t(lastFragment + 1),
+            "Wrong number of ship fragment departures");
+        for (size_t i = 0; i < fragmentSlots.size(); ++i) {
+            // Figure 52 pair A. LC 7 starts 480 slots after each ASC and holds 30 fragments.
+            const auto expected = i < 30 ? grantSlot + 480 + i : firstAckSlot + 480 + i - 30;
+            if (fragmentSlots[i] != int64_t(expected))
+                throw cRuntimeError("Fragment %zu departed in slot %lld, expected selected LC 7 slot %lld",
+                    i, (long long)fragmentSlots[i], (long long)expected);
+            requireBulletin(fragmentIndices[i] == (i == 0 ? lastFragment : int(i)), "Wrong fragment sequence");
+        }
+        std::vector<uint8_t> expected(payloadBytes);
+        for (size_t i = 0; i < expected.size(); ++i)
+            expected[i] = i % 251;
+        requireBulletin(shipApp->results.size() == 1 && std::get<1>(shipApp->results.front()) == VDE_SUCCESS &&
+            std::get<2>(shipApp->results.front()) == finalReplyAt &&
+            selectedApp->segments == std::vector{std::make_tuple(shipId, destination, expected)} &&
+            rivalApp->segments.empty(), "The addressed segment or completion escaped the selected satellite");
+        EV_INFO << "Selected satellite isolated through the addressed uplink\n";
+    }
+
+  public:
+    ~VdeSatPeerIsolationProbe() override
+    {
+        cancelAndDelete(submit);
+        cancelAndDelete(radioOff);
+        cancelAndDelete(radioOn);
+    }
+};
+
+Define_Module(VdeSatPeerIsolationProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple VdeSatPeerIsolationProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::VdeSatPeerIsolationProbe);
+    gates:
+        output selectedOut;
+        output rivalOut;
+}
+
+network VdeSatPeerIsolationFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        selected: VdesSatellite {
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        rival: VdesSatellite {
+            enableBulletin = false;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+            mobility.initialX = 6978137m;
+            mobility.initialY = 20000m;
+            mobility.initialZ = 0m;
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            enableSat = true;
+            hasSatApp = true;
+            satApp.typename = "VdeSatSocketProbe";
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        probe: VdeSatPeerIsolationProbe;
+    connections allowunconnected:
+        probe.selectedOut --> selected.satIn;
+        probe.rivalOut --> rival.satIn;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatPeerIsolationFixture
+ned-path = ../../fixture
+sim-time-limit = ${case} == 7 ? 155s : 198s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.variant = ${case=0..7}
+*.ship.satRadio.receiver.bulletinCorrelation = ${case} >= 3 && ${case} != 6 ? 0.9 : 0
+*.selected.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${case} == 4 ? 1 : 0
+*.rival.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${case} == 3 || ${case} >= 6 ? 1 : 0
+*.rival.satMac.satelliteId = 1
+*.selected.satMac.satelliteId = 2
+*.selected.satMac.bulletins = xml("<bulletins><board version='1' start='120' lifetime='2' advertiseAt='100'/></bulletins>")
+*.selected.satMac.accessControls = xml("<controls><control version='1' due='122' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%extraargs: -r 0..7
+%contains: stdout
+Selected satellite isolated through the addressed uplink
+%contains: stdout
+Run statistics: total 8, successful 8

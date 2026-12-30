@@ -3,6 +3,8 @@
 #ifndef __INET_VDESCOSITERADIO_H
 #define __INET_VDESCOSITERADIO_H
 
+#include <optional>
+
 #include "ardora/physicallayer/wireless/ais/AisTunableRadio.h"
 #include "ardora/physicallayer/wireless/vdes/IVdesOwnTransmissionState.h"
 
@@ -20,9 +22,11 @@ class INET_API VdesCoSiteRadio : public AisTunableRadio
     const IVdesOwnTransmissionState *coordinator = nullptr;
     IVdesOwnTransmissionState::Service service;
     simsignal_t coSiteDrop = SIMSIGNAL_NULL;
+    std::optional<uint8_t> receptionCode;
 
   protected:
-    void observeTraining(const ITransmission *transmission);
+    std::optional<uint8_t> observeTraining(const ITransmission *transmission);
+    virtual void sendUp(Packet *packet) override;
     virtual void initialize(int stage) override;
     virtual void endReception(cMessage *timer) override;
 };

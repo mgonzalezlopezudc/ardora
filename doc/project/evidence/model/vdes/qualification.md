@@ -53,6 +53,207 @@ oracle and retain the general statement as an edition discrepancy
 (V2E-040 and V2M-018). The mode lookup checks the format index, which is also
 needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#reading-a-link-id-in-the-packet-model)
 
+## ASM retries and satellite transfers
+
+The six fixtures in this section passed their 21 selected runs in both
+debug and release. Some runs deliberately reproduce a conflicting
+satellite allocation or check rejection of an unsupported radio mode.
+Those observations explain why the corresponding requirements remain open.
+
+### Can another satellite change an active transfer?
+
+In [PeerIsolation](../../../../../tests/protocol/vdes/M20922VdeSatPeerIsolation.test)
+the ship hears two bulletins on the same frequency, selects satellite 2
+and requests a 3,000-byte uplink on pair A. Satellite 2 grants logical
+channel 7. Both satellites can address the same ship and session, so
+the receiver needs a way to distinguish their control messages (V5S-036).
+
+A Type 13 withdrawal carries a satellite identifier (Table 82). A Type 12
+allocation omits it (Table 76), but the ship can sometimes rule out a
+different downlink. In the fixed-code profile each satellite uses the
+same training sequence, SS0 or SS1, for its bulletin and grants. With
+correlation enabled, the ship records a code only when all six selected
+bulletin fragments have the same unique detection at burst start. It
+ignores a Type 12 whose detected code differs from that record.
+
+| Run | Control received by the ship | Observed outcome |
+|---|---|---|
+| 0 | Satellite 1 sends a Type 13 withdrawal. | The ship ignores it and satellite 2 delivers the original bytes. |
+| 1 | Satellite 2 sends the withdrawal. | The ship stops after 30 fragments and reports failure at withdrawal reception. |
+| 3–4 | Satellite 1 grants channel 6. The ship detects distinct codes in either order. | The ship starts on channel 7 at slot 5790. Satellite 2 delivers all 3,000 bytes once. |
+| 2, 5–6 | Satellite 1 grants channel 6. Both satellites use SS0 (2, 5) or distinct codes with detection off (6). | The ship starts at slot 5700 and sends 42 fragments three times on channel 6. Neither satellite delivers by 198 s. |
+| 7 | Satellite 2 changes the allocation to channel 6. | All 42 fragments move to slots 5700–5741. The observation ends before feedback. |
+
+The fixture sets the normalized detection threshold to 0.9 in runs 3–5
+and 7. The default of zero disables detection. Table 62 describes two
+training codes for signal detection, so a matching code alone cannot
+identify a satellite. When either observation is missing or ambiguous,
+the [allocation handler](../../../../../src/ardora/linklayer/vdes/sat/VdeSatDataAccess.cc)
+still accepts a replacement for the same session and subframe. Always
+keeping the first grant would prevent the legitimate change in run 7
+allowed by §A5-3.2. The receiver never uses simulator transmitter identity
+to decide which grant to accept.
+
+A separate requirement, V5S-020, concerns delivery through the network.
+The [satellite data session](../../../../../src/ardora/linklayer/vdes/sat/VdeSatDataSession.cc)
+passes a reassembled segment to the local application. The exercised
+path ends there. Demonstrating two-hop delivery under §A5-3.13 requires
+a forwarding component that preserves the original source and destination
+while starting the second transfer.
+
+### How many guards separate the two directions?
+
+[MixedGuards](../../../../../tests/protocol/vdes/M20922VdeSatMixedGuards.test)
+offers the same 1,900-byte downlink and 170-byte uplink under two pair A
+plans (V5A-073). The assignments in the announcement interval starting
+at slot 3780 put downlink data on logical channel 3 and uplink data on
+channel 7 or 6. Both plans schedule downlink first, as required by
+§A5-3.8. Expanding each received bulletin gives guard positions 809,
+1529 and 2249 within the minute. The test independently checks that no
+nominal RF burst occupies these positions and verifies both deliveries.
+
+Moving the uplink down one channel leaves the direction order unchanged.
+Reversing the order would add a change from uplink to downlink under
+§A5-3.6. The allocator does not schedule that reversal, so its additional
+cost is a prediction from the rule.
+
+### Which packet boundaries can the model verify?
+
+[BoardVectors](../../../../../tests/protocol/vdes/M20922VdeSatBoardVectors.test)
+checks all six bulletin fragments, including twelve channel numbers,
+independently varied descriptors and the same two-byte version in the
+bulletin and MAC control. [Structure](../../../../../tests/protocol/vdes/M20922VdeSatStructure.test)
+checks the 25-byte Type 13 history, fixed control lengths and the payload
+boundaries of short messages and fragments. The invalid lengths have
+fresh checksums, so checksum rejection alone cannot satisfy the test.
+A declared payload ending in byte 35 also checks that the receiver
+preserves a user byte identical to the padding marker.
+
+Together with [Modes](../../../../../tests/protocol/vdes/M20922VdeSatModes.test),
+these vectors verify V5A-033 and V5A-034 for the supported packet formats.
+The profile uses a single message with any required fill and a final
+checksum per block. The comparison excludes unsupported Types 37 and 38,
+signature validation and the modulated waveform.
+
+### Which transmissions consume the extra 22 slots?
+
+[MixedRetries](../../../../../tests/protocol/vdes/M20922AsmMixedRetries.test)
+compares both ASM channels independently (V3T-020 and V3T-021). A scheduled
+broadcast sends two blocks twice. Both passes carry the repeat flag, the
+same session identifier and identical application bits. The receiver
+delivers one copy. For the addressed message that follows, the receiving
+MAC retains only block seven from the initial chain. Its negative
+acknowledgment identifies the remaining blocks.
+
+| Requested retry slots | Result on each channel |
+|---|---|
+| 21 | The sender transmits all requested blocks and the receiver delivers once. |
+| 22 | The complete retry still fits in the same rolling minute as both broadcast passes and the original addressed chain. |
+| 23 | No retry starts. The sender reports failure and the receiver delivers no incomplete data. |
+
+In the final pair, 47 single-slot broadcasts follow the four scheduled
+broadcast slots. The 51st ordinary slot waits until the oldest slot is
+exactly 2,250 slots old. This separates broadcast repetition from the
+extra allowance for addressed retransmissions in §A3-5.3. The profile
+sends one scheduled repeat. The individual and scheduled addressed loss
+controls exercise the three-retry ceiling.
+
+[MessageZeroMode](../../../../../tests/protocol/vdes/M20922AsmMessageZeroMode.test)
+changes only the leading Link ID of an encapsulated AIS Message 8.
+The terrestrial decoder accepts Link ID 1 before and after rejecting
+Link ID 4. The mode table also rejects Link ID 4 for every message.
+V3W-027 remains partial until a permitted satellite ASM transfer can
+serve as a positive control for a Message 0-specific refusal.
+
+The remaining physical-layer comparisons need observations beyond these
+packet interfaces. V2E-041, V2E-042, V2E-047, V2E-097 and V2E-105 require
+encoder inputs, protected blocks or bit ordering at the modulation
+boundary. V4W-059 requires a transmitted waveform bit count. V5R-026
+requires an independently specified antenna pattern and pointing trajectory
+for the footprint comparison. Replaying the same serialized bytes cannot
+supply those observations.
+
+## Terrestrial access and session checks
+
+The five fixtures below passed 75 runs in each of the debug and release
+builds. They test how a ship selects a slot, how an assigned exchange
+survives a rate change and when another transfer can use the same lane.
+
+### Which slots remain available?
+
+An unused data channel can supply extra random access channel (RAC) slots
+during the current frame. The transmitter still applies the selection
+rules in Annex 4 §§4.21.1 and 4.25. For example, the two groups of six slots
+advertised in [ReusePool](../../../../../tests/protocol/vdes/M20922VdeTerReusePool.test)
+span slots 383 through 394. Only 384 and 390 are ordinary RAC positions.
+The other ten belong to unassigned data channels. This short interval is
+a test configuration that makes every rank observable (V4A-133).
+
+| Runs | Nearby AIS reservation | ASM occupancy in 383 and 384 | Candidate order observed on air |
+|---|---|---|---|
+| 0–11 | None | Neither channel | 383–394 |
+| 12–20 | 387–389 | Neither channel | 383–386, 390–394 |
+| 21–29 | 387–389 | One channel | 385–386, 390–394, then 383–384 |
+| 30–38 | 387–389 | Both channels | 385–386, 390–394, then 383–384 |
+| 39–46 | 387–388 | One channel | 385–386, 389–394 |
+
+With seven free positions the ship adds both occupied positions from the
+next applicable tier. Shortening the AIS reservation by one slot restores
+eight free positions, so neither occupied slot enters the draw. Each run
+forces one rank and checks the transmission time and shore delivery. The
+ordering within a tier describes the model. The standard sets the order
+in which tiers are considered.
+
+[ReceiveWindows](../../../../../tests/protocol/vdes/M20922VdeTerReceiveWindows.test)
+compares four pairs of runs for V4A-106 under Annex 3 §4.3.6. Each pair
+holds the random rank fixed while changing a receive commitment.
+
+| Runs | Change at the ship | Measured effect on access |
+|---|---|---|
+| 0–1 | Protect the terrestrial bulletin and its arrival margin | The pool falls from 15 to 12. The first departure moves from 361 to 362. |
+| 2–3 | Enable reception of the default satellite bulletin | Searches starting at 2300 and 2324 yield no draw. The ship transmits at 2348 after the reserved interval ends. |
+| 4–5 | Request an acknowledgment from the other vessel | The pending reply prevents a draw at 385. The peer replies within its window and the queued shore message leaves at 397. |
+| 6–7 | Assign a shore transmission to the ship on logical channel 5 | Removing 380 and 386 from the 12 positions starting at 378 moves rank two from 380 to 381. The ship receives the 2,200-byte downlink and acknowledges it. |
+
+The bulletin comparisons test scheduled protection. They do not require a
+satellite transmitter or demonstrate successful satellite bulletin decoding.
+
+### Which response changes the session?
+
+For V4A-125, [DschReception](../../../../../tests/protocol/vdes/M20922VdeTerDschReception.test)
+suppresses the first shore response and transmits a replacement. The ship
+decodes each response, but only the assigned data signaling channel (DSCH)
+at frame offset 86 changes the session under §4.23. A final acknowledgment
+completes it, a renewal permits another fragment and termination code 3
+ends it immediately. Identical responses at offsets 83, 84 and 91 leave
+the sender waiting until the acknowledgment history expires. The last
+offset is in the next frame.
+
+A change in Link ID can increase the payload capacity without changing
+frequency (§4.7, V4W-066). [DuplexTransition](../../../../../tests/protocol/vdes/M20922VdeTerDuplexTransition.test)
+measures the 100 kHz bands on both sides of the transition from Link ID
+17 to 19. In duplex operation the ship sends data and downlink feedback
+at 157.2375 MHz, while the shore sends data and uplink feedback at
+161.8375 MHz. The simplex controls use 157.2375 MHz in both directions.
+The receiver checks every delivered byte. This comparison covers the
+upward transition on the configured bands.
+
+### When can a second transfer use the lane?
+
+[LaneLifetime](../../../../../tests/protocol/vdes/M20922VdeTerLaneLifetime.test)
+restricts the shore to one data and signaling pair, logical channels 5
+and 6 (V4A-149, §4.28.4). A second downlink queues before or after the
+incumbent completes. In the failure pair the receiver discards fragment
+one on its first transmission and all three retries. The incomplete
+segment never reaches the application.
+
+In both outcomes the second vessel receives the first grant that can
+activate after the model's three subsequent frames of acknowledgment
+history. The grant arrives at offset 54 of the frame preceding activation.
+This distinguishes retaining the lane through the original exchange from
+the additional hold used by this profile. The clause does not prescribe
+that extra delay.
+
 ## Terrestrial retry exhaustion
 
 Run 3 of [M20922VdeTerFragmentLoss](../../../../../tests/protocol/vdes/M20922VdeTerFragmentLoss.test)

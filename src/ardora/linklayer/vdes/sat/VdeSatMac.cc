@@ -520,9 +520,18 @@ void VdeSatMac::receivePacket(Packet *packet)
             processServiceMessage(message, opportunity);
         return;
     }
+    const auto training = packet->findTag<physicallayer::VdeSatTrainingInd>();
     if (opportunity.function == Function::BBSC)
-        processBulletin(message, opportunity, slot);
+        processBulletin(message, opportunity, slot, training ? std::optional<uint8_t>(training->getCode()) : std::nullopt);
     if (opportunity.function == Function::ASC) {
+        // Table 76 has no satellite ID. In the fixed-code profile a
+        // different training code rules out the selected downlink. A
+        // matching code alone cannot distinguish satellites sharing a code.
+        if (message->getMessageType() == 12 && training) {
+            const auto board = getActiveBoard();
+            if (board && board->trainingCode && *board->trainingCode != training->getCode())
+                return;
+        }
         // Tables 74 and 75 use the most recently received ASC subframe.
         if (ascQualitySubframe != opportunity.subframe) {
             ascQualitySubframe = opportunity.subframe;
@@ -542,15 +551,19 @@ void VdeSatMac::receivePacket(Packet *packet)
     }
 }
 
-void VdeSatMac::processBulletin(const Ptr<const VdeSatMessage>& message, const VdeSatOpportunity& opportunity, int64_t slot)
+void VdeSatMac::processBulletin(const Ptr<const VdeSatMessage>& message, const VdeSatOpportunity& opportunity, int64_t slot,
+        std::optional<uint8_t> trainingCode)
 {
     const auto index = (slot - opportunity.first) / slotsPerFragment;
     if (index >= VdeSatBulletin::FRAGMENTS || message->getMessageType() != index + 1)
         return;
     if (index == 0)
-        partial = PartialBoard{opportunity.first, 0, {}};
+        partial = PartialBoard{opportunity.first, 0, {}, trainingCode};
     if (!partial || partial->window != opportunity.first || partial->nextIndex != index)
         return;
+    // Use the code only if every fragment independently agrees.
+    if (partial->trainingCode != trainingCode)
+        partial->trainingCode.reset();
     partial->fragments[index] = message;
     partial->nextIndex++;
     if (partial->nextIndex == VdeSatBulletin::FRAGMENTS) {
@@ -563,7 +576,7 @@ void VdeSatMac::processBulletin(const Ptr<const VdeSatMessage>& message, const V
                     pair.downlinkBandwidth == 1 && pair.uplinkBandwidth == 1 &&
                     pair.functions.front() == Function::BBSC && pair.lengths.front() * slotsPerFragment == sbbSlots)
                     boards.insert_or_assign(boardKey(start), Board{*value, *VdeSatSlotMap::expand(pair), utcTime(start.getStartSeconds()), expiry,
-                        VdeSatSlotMap::expand(value->pairs[2])});
+                        VdeSatSlotMap::expand(value->pairs[2]), partial->trainingCode});
             }
         }
         partial.reset();

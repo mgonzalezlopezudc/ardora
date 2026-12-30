@@ -13,7 +13,10 @@ module VdesCoSiteRadio extends AisTunableRadio
     parameters:
         string transmissionCoordinatorModule; // Path to the station coordinator that arbitrates shared radio equipment.
         int vdesService; // Local service code. AIS uses 0, ASM 1, terrestrial VDE 2 and satellite VDE 3.
-        double bulletinCorrelation = default(0); // Zero disables training detection. Otherwise use a normalized threshold up to 1.
+        // A threshold in (0, 1] enables training detection and allows the satellite MAC
+        // to reject grants with a different code from the selected bulletin.
+        // This assumes a fixed code per satellite. Zero disables detection.
+        double bulletinCorrelation = default(0);
         @signal[bulletinSS0Offset](type=long); // SS0 peak in chips relative to the attempted reception start.
         @signal[bulletinSS1Offset](type=long); // SS1 peak in chips relative to the attempted reception start.
         @signal[bulletinCodes](type=long); // Bit 0 for SS0 and bit 1 for SS1, independent of payload decoding.

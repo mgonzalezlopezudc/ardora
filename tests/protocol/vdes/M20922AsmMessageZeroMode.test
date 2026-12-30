@@ -1,0 +1,65 @@
+%description:
+A3-7.3 restricts Message 0 to terrestrial ASM. Test the packet profile's
+Link ID 1 encoder, reject the same block labeled with satellite Link ID 4,
+and check the mode lookup used by the transmitter.
+
+%includes:
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
+
+%activity:
+using namespace inet;
+using namespace inet::vdes::asm_;
+using inet::physicallayer::getVdesPhyMode;
+
+// Encapsulate a 72-bit AIS Message 8 from a different source.
+auto message = makeShared<AsmBroadcastMessage>();
+message->setMessageId(0);
+message->setSourceId(244001003);
+message->setRepeatIndicator(1);
+message->setSessionId(7);
+message->setChunkLength(b(56 + 72));
+message->setPayloadBitsArraySize(72);
+size_t bit = 0;
+auto append = [&](uint32_t value, int width) {
+    for (int i = width - 1; i >= 0; --i)
+        message->setPayloadBits(bit++, (value >> i) & 1);
+};
+append(8, 6);
+append(0, 2);
+append(244001099, 30);
+append(0, 2);
+append(0x45abaa55, 32);
+auto bytes = encodeAsmFrame(message)->getBytes();
+if (bytes.size() != 49 || bytes.front() != 1 || getVdesPhyMode(1).informationBytes != 48)
+    throw cRuntimeError("Message 0 did not select terrestrial Link ID 1");
+
+// The model carries Link ID outside the CRC-protected information block.
+// Keep every protected byte, including the checksum, unchanged.
+for (int link : {1, 4, 1}) {
+    bytes.front() = link;
+    const auto decoded = decodeAsmFrame(Packet("ASM mode comparison", makeShared<BytesChunk>(bytes)));
+    if (link == 4) {
+        if (decoded)
+            throw cRuntimeError("Message 0 accepted with satellite Link ID 4");
+        try {
+            getVdesPhyMode(4);
+        }
+        catch (const cRuntimeError& error) {
+            if (std::string(error.what()).find("Unsupported VDES Link ID 4") == std::string::npos)
+                throw;
+            continue;
+        }
+        throw cRuntimeError("Review the Message 0 restriction with the new satellite ASM mode");
+    }
+    if (!decoded || decoded->getMessageId() != 0 || decoded->getSourceId() != 244001003 ||
+        decoded->getPayloadBitsArraySize() != 72)
+        throw cRuntimeError("Terrestrial Message 0 control failed");
+    for (size_t i = 0; i < 72; ++i)
+        if (decoded->getPayloadBits(i) != message->getPayloadBits(i))
+            throw cRuntimeError("Encapsulated AIS bit %zu changed", i);
+}
+EV << "ASM Message 0 packet profile checked\n";
+
+%contains: stdout
+ASM Message 0 packet profile checked

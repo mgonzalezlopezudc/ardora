@@ -1,0 +1,287 @@
+%description:
+M.2092-2 A4-4.7, A4-4.9.3 Table 38 and A4-4.17. Compare the RF band and assigned DC
+and DSCH legs before and after a Link ID 17 to 19 transition in each transfer
+direction. Repeat the two directions with a controlled simplex board.
+
+%extraargs: -r 0..3
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
+namespace inet::vdes::test {
+
+class DuplexTransitionProbe : public cSimpleModule, public cListener
+{
+  private:
+    static constexpr uint32_t shoreId = 244000001;
+    static constexpr uint32_t shipId = 244001001;
+
+    struct Assignment
+    {
+        int dataChannel;
+        int replyChannel;
+        int linkId;
+        int64_t sentFrame;
+    };
+
+    struct DataFrame
+    {
+        int fragments = 0;
+        size_t largestPayload = 0;
+        int linkId = 0;
+        int acknowledgments = 0;
+        int adaptation = -1;
+        int missingFragments = 0;
+    };
+
+    bool duplex = false;
+    bool downlink = false;
+    uint32_t sourceId = 0;
+    uint32_t destinationId = 0;
+    VdeTerSocketProbe *sender = nullptr;
+    VdeTerSocketProbe *receiver = nullptr;
+    cMessage *action = nullptr;
+    uint64_t requestId = 0;
+    VdesSlotClock clock;
+    std::map<int64_t, Assignment> assignments;
+    std::map<int64_t, DataFrame> dataFrames;
+    std::vector<uint8_t> payload = std::vector<uint8_t>(16000);
+
+    void checkBand(const ScalarTransmissionAnalogModel& analog, bool upper) const
+    {
+        // Centers of the 100 kHz lower and upper bands of this channel plan.
+        if (analog.getCenterFrequency() != Hz(upper ? 161837500 : 157237500) ||
+            analog.getBandwidth() != Hz(100000))
+            throw cRuntimeError("Unexpected VDE-TER band at %s: %.0f Hz center, %.0f Hz bandwidth",
+                simTime().str().c_str(), analog.getCenterFrequency().get(), analog.getBandwidth().get());
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        duplex = network->par("duplex").boolValue();
+        downlink = network->par("downlink").boolValue();
+        auto shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        auto ship = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship")->getSubmodule("terApp"));
+        sender = downlink ? shore : ship;
+        receiver = downlink ? ship : shore;
+        sourceId = downlink ? shoreId : shipId;
+        destinationId = downlink ? shipId : shoreId;
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        action = new cMessage("Send the segment after bulletin acquisition");
+        scheduleAt(SimTime(5), action);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        const auto shipMac = check_and_cast<const VdeTerMac *>(
+            getParentModule()->getSubmodule("ship")->getSubmodule("terMac"));
+        const auto board = shipMac->getActiveBoard();
+        require(board != nullptr && board->value.duplex == duplex, "Ship did not acquire the expected bulletin profile");
+        for (size_t i = 0; i < payload.size(); ++i)
+            payload[i] = (i * 197 + i / 251) % 256;
+        requestId = sender->submitSegment(destinationId, payload);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto messages = decodeVdeTerFrames(*packet);
+        if (messages.empty() || (messages.front()->getMessageType() >= 20 && messages.front()->getMessageType() <= 22))
+            return;
+
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        const auto linkId = packet->peekAtFront<BytesChunk>(B(1))->getByte(0);
+        // Figures 27 and 28 interleave six TDMA channels across 15 positions.
+        // Channel 0 carries access signaling and position 14 carries DSCH.
+        const auto slot = clock.slotAt(tx->getStartTime());
+        const auto frame = slot / 90;
+        const int lane = slot % 6;
+        const int position = slot % 90 / 6;
+        const int firstDataChannel = duplex ? (downlink ? 15 : 2) : 3;
+        const int firstReplyChannel = duplex ? (downlink ? 3 : 16) : 4;
+        const bool asc = lane == 0 && (duplex ? position >= 4 && position % 2 == 0 : position >= 9);
+
+        for (const auto& message : messages) {
+            if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message)) {
+                require(grant->getSourceId() == shoreId && grant->getDestinationId() == shipId,
+                    "Unexpected allocation endpoints");
+                checkBand(*band, duplex);
+                const auto dataChannel = grant->getTransmitChannel();
+                const auto replyChannel = grant->getReceiveChannel();
+                const int channelOffset = dataChannel - firstDataChannel;
+                require(channelOffset >= 0 && channelOffset <= 8 && channelOffset % 2 == 0 &&
+                    replyChannel == firstReplyChannel + channelOffset,
+                    "Allocation did not pair the expected DC and DSCH legs on one TDMA channel");
+                if (!asc)
+                    require(!downlink && position == 14 && lane == channelOffset / 2 + 1 &&
+                        messages.front()->getMessageType() == 13,
+                        "Uplink renewal did not accompany its DSCH acknowledgment");
+                require(grant->getFrameDelay() > 0, "Allocation is missing a future activation frame");
+                assignments[frame + grant->getFrameDelay()] = {dataChannel, replyChannel, grant->getLinkId(), frame};
+            }
+            if (const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(message)) {
+                require(fragment->getSourceId() == sourceId && fragment->getDestinationId() == destinationId,
+                    "Unexpected data endpoints");
+                checkBand(*band, duplex && downlink);
+                const auto assignment = assignments.find(frame);
+                require(assignment != assignments.end() && lane != 0 && position < 14 &&
+                    assignment->second.dataChannel == firstDataChannel + 2 * (lane - 1) &&
+                    assignment->second.linkId == linkId,
+                    "Data burst did not use the assigned DC slot and Link ID");
+                auto& observed = dataFrames[frame];
+                observed.linkId = linkId;
+                ++observed.fragments;
+                observed.largestPayload = std::max(observed.largestPayload, fragment->getPayloadArraySize());
+            }
+            if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(message)) {
+                require(ack->getSourceId() == destinationId && ack->getDestinationId() == sourceId,
+                    "Unexpected acknowledgment endpoints");
+                checkBand(*band, duplex && !downlink);
+                const auto assignment = assignments.find(frame);
+                const auto observed = dataFrames.find(frame);
+                require(assignment != assignments.end() && observed != dataFrames.end() &&
+                    lane != 0 && position == 14 &&
+                    assignment->second.replyChannel == firstReplyChannel + 2 * (lane - 1) &&
+                    observed->second.linkId == linkId,
+                    "Acknowledgment did not use the assigned DSCH slot and active Link ID");
+                auto& data = observed->second;
+                ++data.acknowledgments;
+                data.adaptation = ack->getAdaptation();
+                data.missingFragments = ack->getNackMask(0) | ack->getNackMask(1) | ack->getNackMask(2);
+            }
+        }
+    }
+
+    void finish() override
+    {
+        require(dataFrames.size() >= 2, "Both sides of the mode transition must carry data");
+        const auto& [firstFrame, initial] = *dataFrames.begin();
+        const auto& [adaptedFrame, adapted] = *std::next(dataFrames.begin());
+        if (initial.linkId != 17 || initial.largestPayload != 215 ||
+            initial.adaptation != 1 || initial.missingFragments != 0)
+            throw cRuntimeError("Expected a mode-17 frame requesting an upshift; observed Link ID %d, %d fragments, "
+                "%zu bytes maximum, ACM %d and combined NACK mask 0x%x", initial.linkId, initial.fragments,
+                initial.largestPayload, initial.adaptation, unsigned(initial.missingFragments));
+        require(adapted.linkId == 19 && adapted.largestPayload == 683 &&
+            adaptedFrame == firstFrame + (downlink ? 2 : 1),
+            "Mode-19 data did not begin at the expected activation frame");
+        require(assignments.at(adaptedFrame).sentFrame == adaptedFrame - 1,
+            "The switched data did not follow a fresh mode-19 allocation");
+        if (downlink) {
+            const auto advance = assignments.find(firstFrame + 1);
+            require(advance != assignments.end() && advance->second.linkId == 17,
+                "Downlink adaptation did not replace the advance mode-17 assignment");
+        }
+        for (const auto& [frame, data] : dataFrames)
+            require(data.acknowledgments == 1 && data.linkId == (frame == firstFrame ? 17 : 19),
+                "A data frame had no matching DSCH response or used an unexpected Link ID");
+
+        const auto outcome = sender->outcomes.find(requestId);
+        require(sender->outcomes.size() == 1 && outcome != sender->outcomes.end() && outcome->second.first == VDE_SUCCESS,
+            "The adaptive transfer did not complete successfully");
+        require(receiver->segments.size() == 1, "The adaptive segment was not delivered exactly once");
+        const auto& segment = receiver->segments.front();
+        require(segment->getSourceId() == sourceId && segment->getDestinationId() == destinationId &&
+            segment->getPayloadArraySize() == payload.size(), "Delivered segment endpoints or length changed");
+        for (size_t i = 0; i < payload.size(); ++i)
+            require(segment->getPayload(i) == payload[i], "Delivered segment bytes changed across adaptation");
+
+        EV << (duplex ? "Duplex" : "Simplex") << (downlink ? " downlink" : " uplink")
+           << " transition passed\n";
+    }
+
+  public:
+    ~DuplexTransitionProbe() { cancelAndDelete(action); }
+};
+
+Define_Module(DuplexTransitionProbe);
+
+} // namespace inet::vdes::test
+
+%file: DuplexTransitionFixture.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple DuplexTransitionProbe
+{
+    parameters:
+        @class(::inet::vdes::test::DuplexTransitionProbe);
+}
+
+network DuplexTransitionFixture
+{
+    parameters:
+        bool duplex;
+        bool downlink;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+            terMac.bulletinLifetimeMinutes = 5;
+            terMac.duplex = parent.duplex;
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: DuplexTransitionProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = DuplexTransitionFixture
+ned-path = .;../../fixture
+sim-time-limit = 140s
+cmdenv-event-banners = false
+seed-set = 0
+*.duplex = ${duplex=false,true}
+*.downlink = ${downlink=false,true}
+**.terMac.adaptiveMode = true
+# Use the simplex control's reference power for uplink DC and downlink ACK.
+*.ship.terMac.transmitPower = 1.388e-7W
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+
+%contains: stdout
+Simplex uplink transition passed
+
+%contains: stdout
+Simplex downlink transition passed
+
+%contains: stdout
+Duplex uplink transition passed
+
+%contains: stdout
+Duplex downlink transition passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

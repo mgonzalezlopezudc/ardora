@@ -1,0 +1,332 @@
+%description:
+Force every rank in a current-frame RAC interval with free data lanes.
+Compare a nearby base reservation and one or two active ASM frequencies
+against an idle control. Change the number of free slots at the rule 1 cutoff.
+
+%extraargs: -r 0..46
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include <omnetpp/cmersennetwister.h>
+
+namespace inet::vdes::test {
+
+namespace {
+constexpr uint32_t controller = 244000001;
+constexpr uint32_t sender = 244001001;
+constexpr uint32_t base = 2440001;
+constexpr int searchSlot = 383;
+constexpr int64_t epochSlots = 946684800LL / 60 * 2250;
+
+// The two advertised hexslots span [383,395). Only 384 and 390
+// are native RAC. All ten other positions are unassigned DC.
+struct Pool {
+    int firstRun;
+    int reserved;
+    int channels;
+    std::vector<int> slots;
+};
+const Pool& pool(int run)
+{
+    static const Pool pools[] = {
+        {0, 0, 0, {383,384,385,386,387,388,389,390,391,392,393,394}},
+        {12, 3, 0, {383,384,385,386,390,391,392,393,394}},
+        {21, 3, 1, {385,386,390,391,392,393,394,383,384}},
+        {30, 3, 2, {385,386,390,391,392,393,394,383,384}},
+        {39, 2, 1, {385,386,389,390,391,392,393,394}},
+    };
+    for (const auto& entry : pools)
+        if (run >= entry.firstRun && run - entry.firstRun < int(entry.slots.size()))
+            return entry;
+    throw cRuntimeError("Invalid reuse run %d", run);
+}
+}
+
+class ReusePoolDraw : public cMersenneTwister
+{
+    bool selected = false;
+
+  public:
+    int run = -1;
+    int draws = 0;
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        selected = id == 1;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (!selected)
+            return cMersenneTwister::intRand(n);
+        const auto& expected = pool(run);
+        if (n != expected.slots.size() || ++draws != 1)
+            throw cRuntimeError("Run %d drew from %u instead of %zu at %s", run, n, expected.slots.size(), simTime().str().c_str());
+        ++numDrawn;
+        return run - expected.firstRun;
+    }
+};
+Register_Class(ReusePoolDraw);
+
+class ReusePoolProbe : public cSimpleModule, public cListener
+{
+    enum Action { BASE_REPORT, FATDMA, ASM, SUBMIT };
+
+    VdesSlotClock clock;
+    VdeTerSocketProbe *ship = nullptr;
+    VdeTerSocketProbe *shore = nullptr;
+    ReusePoolDraw *draw = nullptr;
+    int run = -1;
+    int expectedSlot = -1;
+    uint64_t request = 0;
+    simtime_t departureEnd;
+    std::set<int64_t> decodedAis;
+    std::vector<int64_t> searches;
+    int asmBursts = 0;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void schedule(int kind, simtime_t when)
+    {
+        scheduleAt(when, new cMessage("RAC reuse stimulus", kind));
+    }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        run = par("variant");
+        expectedSlot = pool(run).slots.at(run - pool(run).firstRun);
+        auto network = getParentModule();
+        auto vessel = network->getSubmodule("ship");
+        ship = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        auto mac = vessel->getSubmodule("terMac");
+        draw = check_and_cast<ReusePoolDraw *>(mac->getRNG(0));
+        draw->run = run;
+        mac->subscribe("racCandidateSearchStarted", this);
+        vessel->getSubmodule("reporting")->subscribe("reportReceived", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        schedule(BASE_REPORT, clock.atSlot(320));
+        if (pool(run).reserved)
+            schedule(FATDMA, clock.atSlot(322));
+        if (pool(run).channels)
+            schedule(ASM, clock.atSlot(searchSlot) - SimTime(1, SIMTIME_MS));
+        schedule(SUBMIT, clock.atSlot(searchSlot));
+    }
+
+    void sendAis(cModule *node, const Ptr<const ais::AisMessage>& message, int channel)
+    {
+        auto packet = new Packet("RAC reuse AIS stimulus", message);
+        packet->setKind(channel);
+        sendDirect(packet, node->getSubmodule("aisMac")->gate("scriptedIn"));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        const auto kind = event->getKind();
+        delete event;
+        auto network = getParentModule();
+        const auto slot = clock.slotAt(simTime());
+        if (kind == BASE_REPORT) {
+            auto report = makeShared<ais::AisBaseStationReport>();
+            report->setMmsi(base);
+            report->setLatitude(31200000);
+            report->setLongitude(2700000);
+            sendAis(network->getSubmodule("scriptedAis", 0), report, 0);
+        }
+        else if (kind == FATDMA) {
+            auto report = makeShared<ais::AisDataLinkManagement>();
+            report->setMmsi(base);
+            report->setReservationsArraySize(1);
+            ais::AisReservation reservation;
+            reservation.offset = 387 - slot;
+            reservation.slotCount = pool(run).reserved;
+            reservation.timeoutMinutes = 1;
+            report->setReservations(0, reservation);
+            sendAis(network->getSubmodule("scriptedAis", 0), report, 0);
+        }
+        else if (kind == ASM) {
+            const int channels = pool(run).channels;
+            for (int channel = 0; channel < channels; ++channel) {
+                // Start Link ID 2 just before the search so both overlapping slots are known.
+                auto message = makeShared<asm_::AsmMitdmaMessage>();
+                message->setSourceId(sender + 200 + channel);
+                message->setBlockCounter(1);
+                message->setApplicationBitsArraySize(16);
+                auto packet = new Packet("RAC reuse ASM occupancy", asm_::encodeAsmMitdmaFrame(2, message));
+                packet->addTag<PacketProtocolTag>()->setProtocol(&asm_::asmProtocol);
+                auto band = packet->addTag<SignalBandReq>();
+                band->setCenterFrequency(Hz(161950000 + channel * 50000));
+                band->setBandwidth(Hz(16000));
+                packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+                send(packet, "asmOut", channel);
+            }
+        }
+        else {
+            std::set<int64_t> expectedAis{320};
+            if (pool(run).reserved)
+                expectedAis.insert(322);
+            require(decodedAis == expectedAis && asmBursts == pool(run).channels, "Missing AIS or ASM stimulus");
+            const auto mac = check_and_cast<asm_::AsmMac *>(network->getSubmodule("ship")->getSubmodule("asmMac"));
+            using State = asm_::AsmMac::EquipmentSlotState;
+            for (int channel = 0; channel < 2; ++channel)
+                for (int offset = 0; offset < 3; ++offset) {
+                    const auto state = mac->getEquipmentSlotState(channel, clock.atSlot(searchSlot + offset),
+                        clock.atSlot(searchSlot + offset + 1));
+                    const bool allocated = channel < pool(run).channels && offset < 2;
+                    require(state == (allocated ? State::AVAILABLE : State::FREE), "Wrong learned ASM occupancy");
+                }
+            request = ship->submit(controller, 6, false);
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t absolute, cObject *) override
+    {
+        const auto slot = absolute - epochSlots;
+        require(simTime() == clock.atSlot(slot), "RAC search started off its slot boundary");
+        searches.push_back(slot);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto report = packet->peekAtFront<ais::AisMessage>();
+            if (report->getMmsi() == base)
+                decodedAis.insert(clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime()));
+            return;
+        }
+
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto start = tx->getStartTime();
+        if (std::string(packet->getName()) == "RAC reuse ASM occupancy") {
+            require(start < clock.atSlot(searchSlot) && tx->getEndTime() > clock.atSlot(searchSlot + 1) &&
+                tx->getEndTime() < clock.atSlot(searchSlot + 2), "ASM burst did not overlap exactly the first two candidates");
+            ++asmBursts;
+        }
+        else if (const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*packet))) {
+            require(departureEnd == SIMTIME_ZERO && data->getMessageType() == 93 &&
+                data->getSourceId() == sender && data->getDestinationId() == controller,
+                "Unexpected or repeated short-data burst");
+            if (start != clock.atSlot(expectedSlot))
+                throw cRuntimeError("Short data used slot %lld, expected RAC slot %d",
+                    (long long)clock.slotAt(start), expectedSlot);
+            require(tx->getEndTime() <= clock.atSlot(expectedSlot + 1), "Short data overran its RAC slot");
+            departureEnd = tx->getEndTime();
+        }
+    }
+
+    void finish() override
+    {
+        require(searches == std::vector<int64_t>{searchSlot} && draw->draws == 1, "Unexpected reuse search");
+        require(departureEnd != SIMTIME_ZERO && ship->outcomes.size() == 1 &&
+            ship->outcomes.at(request) == std::make_pair(VDE_SUCCESS, departureEnd),
+            "Short data did not complete successfully once at RF end");
+        shore->verifyShortData({{sender, controller, 6}});
+        EV << "VDE-TER RAC reuse verified at slot " << expectedSlot << "\n";
+    }
+};
+
+Define_Module(ReusePoolProbe);
+
+} // namespace inet::vdes::test
+
+%file: ReusePool.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple ReusePoolProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::ReusePoolProbe);
+    gates:
+        output asmOut[2];
+}
+
+network ReusePoolFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        scriptedAis[1]: VdesVessel {
+            mmsi = 244001101 + index;
+            aisProfile = "scripted";
+            utcEpochSeconds = 946684800;
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        scriptedAsm[2]: VdesRadio {
+            initialRadioMode = "transmitter";
+            antenna.mobilityModule = "^.^.scriptedMobility";
+            receiver.analogModel.defaultCenterFrequency = 161.95MHz + 50kHz * index;
+            receiver.analogModel.defaultBandwidth = 16kHz;
+            receiver.energyDetection = -109dBm;
+            receiver.analogModel.defaultSensitivity = -109dBm;
+        }
+        probe: ReusePoolProbe;
+    connections allowunconnected:
+        for i=0..1 {
+            probe.asmOut[i] --> scriptedAsm[i].upperLayerIn;
+        }
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = ReusePoolFixture
+ned-path = .;../../fixture
+sim-time-limit = 11s
+cmdenv-event-banners = false
+seed-set = 0
+num-rngs = 2
+rng-class = "inet::vdes::test::ReusePoolDraw"
+*.ship.terMac.rng-0 = 1
+*.probe.variant = ${case=0..46}
+*.shore.terMac.bulletinRacInterval = 2
+**.terMac.reuseFreeDataForRac = true
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+*.scriptedAis[*].mobility.initialX = 100m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+VDE-TER RAC reuse verified at slot
+
+%contains: stdout
+Run statistics: total 47, successful 47

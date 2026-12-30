@@ -31,7 +31,7 @@ void VdesCoSiteRadio::initialize(int stage)
     }
 }
 
-void VdesCoSiteRadio::observeTraining(const ITransmission *transmission)
+std::optional<uint8_t> VdesCoSiteRadio::observeTraining(const ITransmission *transmission)
 {
     const auto wanted = medium->getReception(this, transmission);
     const auto band = check_and_cast<const ScalarReceptionAnalogModel *>(wanted->getAnalogModel());
@@ -60,7 +60,7 @@ void VdesCoSiteRadio::observeTraining(const ITransmission *transmission)
         return true;
     };
     if (!add(wanted))
-        return;
+        return std::nullopt;
     const auto interference = medium->getInterference(this, transmission);
     for (const auto arrival : *interference->getInterferingReceptions())
         add(arrival);
@@ -72,6 +72,21 @@ void VdesCoSiteRadio::observeTraining(const ITransmission *transmission)
         for (auto start : matches[code])
             emit(registerSignal(code ? "bulletinSS1Offset" : "bulletinSS0Offset"), intval_t(start) - chips);
     emit(registerSignal("bulletinCodes"), (peaks[0] ? 1L : 0L) | (peaks[1] ? 2L : 0L));
+
+    // The capture includes one training length before the attempted burst.
+    // Peaks at other delays belong to different arrivals.
+    const bool ss0 = std::find(matches[0].begin(), matches[0].end(), chips) != matches[0].end();
+    const bool ss1 = std::find(matches[1].begin(), matches[1].end(), chips) != matches[1].end();
+    if (ss0 == ss1)
+        return std::nullopt;
+    return ss1 ? 1 : 0;
+}
+
+void VdesCoSiteRadio::sendUp(Packet *packet)
+{
+    if (receptionCode)
+        packet->addTag<VdeSatTrainingInd>()->setCode(*receptionCode);
+    AisTunableRadio::sendUp(packet);
 }
 
 void VdesCoSiteRadio::endReception(cMessage *timer)
@@ -84,9 +99,11 @@ void VdesCoSiteRadio::endReception(cMessage *timer)
             emit(coSiteDrop, 1L);
         }
         else if (service == IVdesOwnTransmissionState::Service::SAT && par("bulletinCorrelation").doubleValue() > 0)
-            observeTraining(signal->getTransmission());
+            receptionCode = observeTraining(signal->getTransmission());
     }
+    // INET delivers the completed packet synchronously through sendUp().
     AisTunableRadio::endReception(timer);
+    receptionCode.reset();
 }
 
 } // namespace inet::physicallayer

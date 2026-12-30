@@ -1,0 +1,244 @@
+%description:
+M.2092-2 A3-5.3 and A3-6.5. Exercise 21, 22 and 23 requested retry slots
+after a repeat-enabled broadcast on each channel. In the last pair, fill
+the ordinary allowance and observe the first slot released a minute later.
+
+%extraargs: -r 0..7
+
+%file: test.cc
+#include "AsmDeliveryTestSupport.h"
+#include <omnetpp/cmersennetwister.h>
+
+namespace inet::vdes::test {
+
+class FirstReservation : public cMersenneTwister
+{
+  public:
+    uint32_t intRand(uint32_t n) override
+    {
+        ++numDrawn;
+        return 0;
+    }
+};
+Register_Class(FirstReservation);
+
+class MixedRetryProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t sender = 244001001;
+    static constexpr uint32_t receiver = 244001002;
+    AsmEndpoint endpoints[2];
+    VdesSlotClock clock;
+    int demand = 0;
+    int channel = 0;
+    std::vector<uint8_t> broadcast = std::vector<uint8_t>(60, 0x5b);
+    std::vector<uint8_t> addressed;
+    std::vector<int64_t> ordinary, retries;
+    std::vector<Ptr<const AsmMitdmaMessage>> copies, initial, repairs;
+    std::vector<Ptr<const AsmAcknowledgment>> replies;
+    int64_t firstRepeat = -1;
+    int singles = 0;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        const int run = par("variant");
+        channel = run % 2;
+        demand = run < 6 ? 21 + run / 2 : 0;
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        for (int i = 0; i < 2; ++i) {
+            endpoints[i].socket.setOutputGate(gate("appOut", i));
+            endpoints[i].socket.setCallback(&endpoints[i]);
+            endpoints[i].socket.bind();
+        }
+        scheduleAt(SimTime(60), new cMessage("Start mixed traffic"));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        if (!event->isSelfMessage()) {
+            endpoints[event->getArrivalGate()->getIndex()].socket.processMessage(event);
+            return;
+        }
+        delete event;
+        auto& socket = endpoints[0].socket;
+        socket.scheduledBroadcast(0x1082, broadcast, 0, SIMTIME_ZERO, false, false, true);
+        if (demand) {
+            // The first addressed block carries 28 bytes including the
+            // application ID. Full three-slot blocks carry 156 bytes.
+            // Retaining block seven removes three slots from each request.
+            addressed.resize(demand == 21 ? 1198 : demand == 22 ? 1260 : 1280);
+            for (size_t i = 0; i < addressed.size(); ++i)
+                addressed[i] = i % 251;
+            socket.sendAddressed(receiver, 0x31c8, addressed, true);
+        }
+        else
+            for (int i = 0; i < 47; ++i)
+                socket.broadcast(0x2718, {uint8_t(i)});
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        const auto slot = clock.slotAt(tx->getStartTime());
+        ASM_CHECK(tx->getStartTime() == clock.atSlot(slot));
+        ASM_CHECK(band->getCenterFrequency() == Hz(161950000 + 50000 * channel));
+        int span = 1;
+        while (span <= 3 && tx->getEndTime() - tx->getStartTime() != SimTime(256 * span - 8) / 9600)
+            ++span;
+        ASM_CHECK(span <= 3);
+        bool retry = false;
+        if (const auto block = decodeAsmMitdmaFrame(*packet)) {
+            ASM_CHECK(block->getSourceId() == sender);
+            if (block->getMessageId() == 1) {
+                ASM_CHECK(block->getRetransmit() && block->getBlockId() == copies.size() % 2 &&
+                    block->getBlockCounter() == 2 - copies.size() % 2 && span == 1);
+                if (copies.size() == 2)
+                    firstRepeat = slot;
+                copies.push_back(block);
+            }
+            else {
+                ASM_CHECK(block->getMessageId() == 3 && block->getDestinationId() == receiver);
+                retry = block->getRetransmit();
+                (retry ? repairs : initial).push_back(block);
+            }
+        }
+        else if (const auto ack = dynamicPtrCast<const AsmAcknowledgment>(decodeAsmDeliveryFrame(*packet))) {
+            ASM_CHECK(ack->getSourceId() == receiver && ack->getDestinationId() == sender && span == 1);
+            replies.push_back(ack);
+            return;
+        }
+        else {
+            const auto frame = decodeAsmFrame(*packet);
+            ASM_CHECK(frame && frame->getSourceId() == sender && span == 1);
+            verifyPayload(*frame, 0x2718, {uint8_t(singles)});
+            ++singles;
+        }
+        for (int i = 0; i < span; ++i)
+            (retry ? retries : ordinary).push_back(slot + i);
+    }
+
+    void finish() override
+    {
+        const auto& results = endpoints[0].outcomes;
+        const auto& received = endpoints[1].deliveries;
+        ASM_CHECK(endpoints[0].deliveries.empty() && endpoints[1].outcomes.empty());
+        ASM_CHECK(copies.size() == 4 && firstRepeat > ordinary.front() && firstRepeat - ordinary.front() <= 6750);
+        for (int i = 0; i < 4; ++i) {
+            const auto& original = copies[i % 2];
+            ASM_CHECK(copies[i]->getSessionId() == copies.front()->getSessionId());
+            ASM_CHECK(copies[i]->getApplicationBitsArraySize() == original->getApplicationBitsArraySize());
+            for (size_t j = 0; j < original->getApplicationBitsArraySize(); ++j)
+                ASM_CHECK(copies[i]->getApplicationBits(j) == original->getApplicationBits(j));
+        }
+        ASM_CHECK(results.size() == (demand ? 2 : 48) && results.front().first == 1 && results.front().second == ASM_SUCCESS);
+        const auto delivered = dynamicPtrCast<const AsmScheduledBroadcastData>(received.at(0));
+        ASM_CHECK(delivered);
+        verifyPayload(*delivered, 0x1082, broadcast);
+        if (!demand) {
+            ASM_CHECK(initial.empty() && repairs.empty() && replies.empty() && singles == 47 && received.size() == 48);
+            ASM_CHECK(ordinary.size() == 51 && ordinary[49] - ordinary.front() < 2250);
+            ASM_CHECK(ordinary.back() == ordinary.front() + 2250);
+            for (size_t i = 1; i < results.size(); ++i) {
+                ASM_CHECK(results[i].first == i + 1 && results[i].second == ASM_SUCCESS);
+                const auto data = dynamicPtrCast<const AsmBroadcastMessage>(received.at(i));
+                ASM_CHECK(data);
+                verifyPayload(*data, 0x2718, {uint8_t(i - 1)});
+            }
+        }
+        else {
+            const bool admitted = demand <= 22;
+            ASM_CHECK(singles == 0 && ordinary.size() == size_t(4 + demand + 3));
+            ASM_CHECK(initial.size() == (demand == 23 ? 10 : 9) && replies.size() == (admitted ? 2 : 1));
+            const auto session = initial.front()->getSessionId();
+            ASM_CHECK(replies.front()->getSessionId() == session &&
+                replies.front()->getNackMask() == (((1u << initial.size()) - 1) & ~(1u << 7)));
+            for (size_t i = 0; i < initial.size(); ++i)
+                ASM_CHECK(initial[i]->getBlockId() == i && initial[i]->getSessionId() == session);
+            ASM_CHECK(results.back().first == 2 && results.back().second == (admitted ? ASM_SUCCESS : ASM_NO_ACK));
+            ASM_CHECK(received.size() == (admitted ? 2 : 1));
+            if (admitted) {
+                ASM_CHECK(repairs.size() == initial.size() - 1 && retries.size() == size_t(demand));
+                ASM_CHECK(retries.front() > ordinary.back() && retries.back() - ordinary.front() < 2250);
+                for (size_t i = 0; i < repairs.size(); ++i)
+                    ASM_CHECK(repairs[i]->getSessionId() == session && repairs[i]->getBlockId() == (i < 7 ? i : i + 1));
+                ASM_CHECK(replies.back()->getSessionId() == session && replies.back()->getNackMask() == 0);
+                const auto data = dynamicPtrCast<const AsmScheduledAddressedData>(received.back());
+                ASM_CHECK(data);
+                verifyPayload(*data, 0x31c8, addressed);
+            }
+            else
+                ASM_CHECK(repairs.empty() && retries.empty());
+        }
+        EV << "Mixed ASM retry accounting passed\n";
+    }
+};
+Define_Module(MixedRetryProbe);
+
+} // namespace inet::vdes::test
+
+%file: MixedRetry.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple MixedRetryProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::MixedRetryProbe);
+    gates:
+        output appOut[2];
+        input appIn[2];
+}
+
+network MixedRetryFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        station[2]: AsmDeliveryStation {
+            sourceId = 244001001 + index;
+        }
+        probe: MixedRetryProbe;
+    connections:
+        for i=0..1 {
+            probe.appOut[i] --> station[i].appIn;
+            station[i].appOut --> probe.appIn[i];
+        }
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = MixedRetryFixture
+ned-path = .;../../fixture
+sim-time-limit = 305s
+cmdenv-event-banners = false
+seed-set = 0
+rng-class = "inet::vdes::test::FirstReservation"
+*.probe.variant = ${case=0..7}
+*.station[1].mac.drop = "allowance"
+**.mac.drop = ""
+**.mac.variant = 1
+**.mac.asm1Enabled = ${case} % 2 == 0
+**.mac.asm2Enabled = ${case} % 2 == 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.station[0].mobility.initialX = -100m
+*.station[1].mobility.initialX = 0m
+
+%contains: stdout
+Mixed ASM retry accounting passed
+
+%contains: stdout
+Run statistics: total 8, successful 8

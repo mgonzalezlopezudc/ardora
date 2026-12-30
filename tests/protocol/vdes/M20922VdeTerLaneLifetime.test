@@ -1,0 +1,329 @@
+%description:
+M.2092-2 A4-4.28.4, Figure 35. Queue a second addressed downlink on the sole
+simplex lane, before the incumbent's final ACK or just after it, and before
+or just after selective retry exhaustion. Check that the contender gets the
+first eligible next-frame grant after the profile's receive-history hold.
+
+%extraargs: -r 0..3
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+
+namespace inet::vdes::test {
+
+class VdeTerLaneLifetimeLoss : public cIdealChannel
+{
+  public:
+    int discarded = 0;
+
+    virtual Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
+    {
+        Result result;
+        for (const auto& frame : decodeVdeTerFrames(*check_and_cast<Packet *>(message))) {
+            const auto part = dynamicPtrCast<const VdeTerDataFragment>(frame);
+            if (part && part->getSourceId() == 244000001 && part->getDestinationId() == 244001001 && part->getFragmentNumber() == 1) {
+                ++discarded;
+                result.discard = true;
+            }
+        }
+        return result;
+    }
+};
+
+Define_Channel(VdeTerLaneLifetimeLoss);
+
+class VdeTerLaneLifetimeProbe : public cSimpleModule, public cListener
+{
+  private:
+    static constexpr uint32_t controller = 244000001;
+    static constexpr uint32_t firstVessel = 244001001;
+    static constexpr int frameSlots = 90;
+    static constexpr int lane = 2;
+    static constexpr int slotStride = 6;
+    static constexpr int firstAsc = 54;
+    static constexpr int lastAsc = 84;
+    static constexpr int dataSlots = 14;
+    static constexpr int dsch = 86;
+    static constexpr int fragmentCapacity = 215;
+    static constexpr int segmentHeader = 4;
+    static constexpr int receiveHistoryHold = 4;
+    static constexpr int retryLimit = 3;
+    static constexpr int firstPayloadLength = dataSlots * fragmentCapacity + 1 - segmentHeader;
+    static constexpr int retryPayloadLength = 12000;
+    static constexpr int contenderPayloadLength = 100;
+
+    VdesSlotClock clock;
+    cMessage *action = nullptr;
+    const cModule *shoreNode = nullptr;
+    std::array<const cModule *, 2> shipNodes{};
+    VdeTerSocketProbe *shore = nullptr;
+    std::array<VdeTerSocketProbe *, 2> ships{};
+    VdeTerLaneLifetimeLoss *loss = nullptr;
+    bool early = false;
+    bool exhaust = false;
+    std::array<uint64_t, 2> requests{};
+    std::array<int, 2> announcements{};
+    std::array<int64_t, 2> activation{-1, -1};
+    std::array<std::set<int64_t>, 2> grantedFrames;
+    std::array<int, 2> fragments{};
+    std::array<int, 2> acknowledgments{};
+    int64_t firstFrame = -1;
+    int64_t lastIncumbentData = -1;
+    int64_t contenderGrantSlot = -1;
+    int renewals = 0;
+    int attempts = 0;
+    simtime_t contenderSubmitted;
+    std::array<simtime_t, 2> lastAckEnd{};
+
+    simtime_t retryExhaustedAt() const
+    {
+        return clock.atSlot((firstFrame + retryLimit + 1) * frameSlots + lane);
+    }
+
+    int incumbentLength() const { return exhaust ? retryPayloadLength : firstPayloadLength; }
+    static uint8_t payloadByte(int vessel) { return vessel == 0 ? 0x5a : 0xa5; }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+    virtual void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        early = par("early");
+        exhaust = par("exhaust");
+        auto network = getParentModule();
+        shoreNode = network->getSubmodule("shore");
+        shore = check_and_cast<VdeTerSocketProbe *>(shoreNode->getSubmodule("terApp"));
+        for (int i = 0; i < 2; ++i) {
+            shipNodes[i] = network->getSubmodule("ship", i);
+            ships[i] = check_and_cast<VdeTerSocketProbe *>(shipNodes[i]->getSubmodule("terApp"));
+        }
+        if (exhaust) {
+            // Drop every decoded copy of one ordinal at the intended receiver.
+            // Its other fragments and the actual reverse-path NACKs are preserved.
+            auto gate = shipNodes[0]->getSubmodule("terRadio")->gate("receiveOut", 2);
+            auto nextGate = gate->getNextGate();
+            gate->disconnect();
+            loss = check_and_cast<VdeTerLaneLifetimeLoss *>(cChannelType::get("VdeTerLaneLifetimeDrop")->create("selectiveLoss"));
+            gate->connectTo(nextGate, loss);
+        }
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        action = new cMessage("Queue addressed downlink");
+        scheduleAt(SimTime(5), action);
+    }
+
+    virtual void handleMessage(cMessage *) override
+    {
+        if (requests[0] == 0) {
+            requests[0] = shore->submitSegment(firstVessel, std::vector<uint8_t>(incumbentLength(), payloadByte(0)));
+            return;
+        }
+        require(requests[1] == 0 && (shore->outcomes.count(requests[0]) == 0) == early,
+            "Competing request was not submitted on the intended side of incumbent termination");
+        contenderSubmitted = simTime();
+        requests[1] = shore->submitSegment(firstVessel + 1, std::vector<uint8_t>(contenderPayloadLength, payloadByte(1)));
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto node = findContainingNode(dynamic_cast<const cModule *>(tx->getTransmitterRadio()));
+        const auto slot = clock.slotAt(tx->getStartTime());
+        const auto frame = slot / frameSlots;
+        const auto offset = slot % frameSlots;
+        const auto messages = decodeVdeTerFrames(*tx->getPacket());
+        for (const auto& message : messages) {
+            if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message)) {
+                const auto vessel = grant->getDestinationId() - firstVessel;
+                require(vessel < ships.size() && node == shoreNode && grant->getSourceId() == controller &&
+                    grant->getTransmitChannel() == 5 && grant->getReceiveChannel() == 6 && grant->getLinkId() == 17 &&
+                    grant->getFrameDelay() == 1 && clock.atSlot(slot) == tx->getStartTime() &&
+                    offset >= firstAsc && offset <= lastAsc && offset % slotStride == 0,
+                    "Downlink allocation did not use the sole simplex lane and the next frame");
+                if (messages.size() == 2) {
+                    const auto announcement = dynamicPtrCast<const VdeTerResourceRequest>(messages.front());
+                    require(announcement && announcement->getSourceId() == controller &&
+                        announcement->getDestinationId() == grant->getDestinationId() &&
+                        requests[vessel] != 0 && ++announcements[vessel] == 1, "Unexpected addressed announcement");
+                    if (vessel == 0) {
+                        firstFrame = frame + 1;
+                        if (early)
+                            scheduleAt(clock.atSlot(firstFrame * frameSlots + firstAsc - 1), action);
+                    }
+                    else {
+                        require(shore->outcomes.count(requests[0]) == 1 && firstFrame >= 0,
+                            "The contender received an allocation while the incumbent still owned the lane");
+                        contenderGrantSlot = slot;
+                    }
+                }
+                else {
+                    require(messages.size() == 1 && vessel == 0 && announcements[0] == 1 &&
+                        frame == activation[0], "Renewal did not preserve the incumbent's next data frame");
+                    ++renewals;
+                }
+                activation[vessel] = frame + 1;
+                require(grantedFrames[vessel].insert(frame + 1).second, "Duplicate allocation for one frame");
+            }
+            else if (const auto part = dynamicPtrCast<const VdeTerDataFragment>(message)) {
+                const auto vessel = part->getDestinationId() - firstVessel;
+                require(vessel < ships.size() && node == shoreNode && part->getSourceId() == controller &&
+                    offset == lane + slotStride * (part->getFramePosition() - 1) && offset < lastAsc &&
+                    clock.atSlot(slot) == tx->getStartTime() && grantedFrames[vessel].count(frame) == 1,
+                    "Observed data outside its assigned downlink lane or frame");
+                if (vessel == 0) {
+                    lastIncumbentData = frame;
+                    if (part->getFragmentNumber() == 1) {
+                        require(!exhaust || frame == firstFrame + attempts, "Selective retries skipped or reused a row");
+                        ++attempts;
+                    }
+                }
+                ++fragments[vessel];
+            }
+            else if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(message)) {
+                const auto vessel = ack->getSourceId() - firstVessel;
+                require(vessel < ships.size() && node == shipNodes[vessel] && ack->getDestinationId() == controller &&
+                    offset == dsch && clock.atSlot(slot) == tx->getStartTime() && messages.size() == 1 &&
+                    frame == (vessel == 0 ? firstFrame : activation[1]) + acknowledgments[vessel],
+                    "Feedback did not use the assigned downlink DSCH");
+                const auto expectedMask = exhaust && vessel == 0 ? frame == firstFrame ? 2 : 1 : 0;
+                require(ack->getNackMask(2) == expectedMask, "Feedback did not identify precisely the discarded fragment");
+                lastAckEnd[vessel] = tx->getEndTime();
+                ++acknowledgments[vessel];
+                if (!early && vessel == 0) {
+                    if (!exhaust && acknowledgments[0] == 2)
+                        scheduleAt(tx->getEndTime() + SimTime(1, SIMTIME_MS), action);
+                    else if (exhaust && acknowledgments[0] == retryLimit + 1)
+                        scheduleAt(retryExhaustedAt() + SimTime::fromRaw(1), action);
+                }
+            }
+        }
+    }
+
+    void verifyDelivery(int vessel, int length) const
+    {
+        const auto& segments = ships[vessel]->segments;
+        require(segments.size() == 1, "Expected one complete reassembled segment at this vessel");
+        const auto& segment = segments.front();
+        require(segment->getSourceId() == controller && segment->getDestinationId() == firstVessel + vessel &&
+            segment->getPayloadArraySize() == static_cast<size_t>(length), "Wrong reassembled segment identity or size");
+        for (int i = 0; i < length; ++i)
+            require(segment->getPayload(i) == payloadByte(vessel), "Downlink payload changed");
+    }
+
+    virtual void finish() override
+    {
+        require(announcements == std::array<int, 2>{1, 1} && shore->outcomes.size() == 2 &&
+            fragments[1] == 1 && acknowledgments[1] == 1, "Missing or duplicate contender or incumbent traffic");
+        const auto& [result, completion] = shore->outcomes.at(requests[0]);
+        const auto& [contenderResult, contenderCompletion] = shore->outcomes.at(requests[1]);
+        require((early ? contenderSubmitted < lastAckEnd[0] : contenderSubmitted > completion) &&
+            completion < clock.atSlot(contenderGrantSlot) && contenderResult == VDE_SUCCESS &&
+            contenderCompletion >= lastAckEnd[1], "Unexpected order of the contender and incumbent outcomes");
+        // A used lane remains unavailable through the three subsequent frames
+        // for ACK history. Issue the next-frame grant at the first ASC that
+        // reaches beyond this hold, even when the contender arrived earlier.
+        const auto freeFrame = lastIncumbentData + receiveHistoryHold;
+        require(activation[1] == freeFrame && contenderGrantSlot == (freeFrame - 1) * frameSlots + firstAsc,
+            "Contender did not get the first next-frame grant after the incumbent's history hold");
+        require(shore->segments.empty() && ships[0]->outcomes.empty() && ships[1]->outcomes.empty(),
+            "An unintended station delivered a segment or completed a send");
+        verifyDelivery(1, contenderPayloadLength);
+        if (exhaust) {
+            require(result == VDE_NO_ACK && completion == retryExhaustedAt() && renewals == retryLimit + 1 &&
+                attempts == retryLimit + 1 && loss->discarded == attempts && acknowledgments[0] == attempts &&
+                lastIncumbentData == firstFrame + retryLimit && ships[0]->segments.empty(),
+                "Incumbent did not exhaust the selective retries on the sole lane");
+        }
+        else {
+            require(result == VDE_SUCCESS && completion >= lastAckEnd[0] &&
+                completion < clock.atSlot(clock.slotAt(lastAckEnd[0]) + 1) && renewals == 1 &&
+                attempts == 1 && fragments[0] == dataSlots + 1 && acknowledgments[0] == 2 &&
+                lastIncumbentData == firstFrame + 1, "Incumbent did not complete on the final ACK");
+            verifyDelivery(0, firstPayloadLength);
+        }
+        EV << "VDE-TER addressed lane lifetime passed. Contender queued at " << contenderSubmitted
+           << " s, incumbent ended at " << completion << " s, contender granted at "
+           << clock.atSlot(contenderGrantSlot) << " s for frame " << freeFrame << "\n";
+    }
+
+  public:
+    virtual ~VdeTerLaneLifetimeProbe() { cancelAndDelete(action); }
+};
+
+Define_Module(VdeTerLaneLifetimeProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+channel VdeTerLaneLifetimeDrop extends ned.IdealChannel
+{
+    @class(::inet::vdes::test::VdeTerLaneLifetimeLoss);
+}
+
+simple VdeTerLaneLifetimeProbe
+{
+    bool early;
+    bool exhaust;
+    @class(::inet::vdes::test::VdeTerLaneLifetimeProbe);
+}
+
+network VdeTerLaneLifetimeFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship[2]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: VdeTerLaneLifetimeProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerLaneLifetimeFixture
+ned-path = ../../fixture
+sim-time-limit = 45s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.early = ${early=true,false}
+*.probe.exhaust = ${exhaust=false,true}
+*.shore.terMac.firstAllocationLane = 2
+*.shore.terMac.uplinkLanes = 2
+*.shore.terMac.allocationDelay = 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship[0].mobility.initialX = 200m
+*.ship[1].mobility.initialX = -200m
+
+%contains: stdout
+VDE-TER addressed lane lifetime passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

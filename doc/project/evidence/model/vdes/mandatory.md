@@ -138,8 +138,10 @@ Of 132 mandatory decisions, 33 have verified observations and 29 have
 partial evidence. The other 70 remain conditional. In particular,
 V5S-031 requires acknowledgments, which the uplink and downlink both
 demonstrate. V5S-036 also requires a single ship and satellite per
-session. Distinguishing two ships under one satellite leaves the
-competing-satellite case open.
+session. The [two-satellite comparison](qualification.md#can-another-satellite-change-an-active-transfer)
+distinguishes withdrawals by satellite ID. On a shared frequency the ship
+rejects a conflicting allocation when it detects distinct training codes,
+but accepts it when both satellites use the same code or detection is off.
 
 The satellite checks cover the access-class distinction and the rolling
 15-minute quota with actual RF, all six default channel plans, independent

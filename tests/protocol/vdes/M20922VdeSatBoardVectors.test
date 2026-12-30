@@ -1,0 +1,125 @@
+%description:
+Check network byte order of the field values in a non-default satellite bulletin and its associated MAC control message.
+
+%includes:
+#include "VdeSatTestBlock.h"
+#include "ardora/linklayer/vdes/sat/VdeSatBulletin.h"
+#include "ardora/linklayer/vdes/sat/VdeSatFrameCodec.h"
+
+%activity:
+using namespace inet;
+using namespace inet::vdes::sat;
+using inet::vdes::test::paddedBlock;
+using Function = VdeSatSlotFunction;
+
+// M.2092-2 A5-3.3 and A4-4.5 require the high octet first. Table 66
+// gives the widths. The represented six-fragment board has 197 octets.
+const std::array<uint8_t, 6> certificate{0x82, 0x10, 0x23, 0x56, 0x01, 0xff};
+auto start = makeShared<VdeSatSbbStart>();
+start->setSatelliteId(0x17);
+start->setPrimaryNetworkId(0x29);
+start->setRoamingNetworkId(0x38);
+start->setVersion(0x9246);
+start->setStartSeconds(0x613782a9);
+start->setLifetimeMinutes(0x5612);
+start->setBackupFrequency(2284);
+start->setMaximumUplinkKilobytes(0x0123);
+start->setTotalBytes(197);
+for (size_t byte = 0; byte < certificate.size(); ++byte)
+    start->setCertificate(byte, certificate[byte]);
+
+// Tables 67–69 give the sequence of channel numbers, bandwidths,
+// slot lengths and functions. Move capacity between LC 2 and LC 3
+// without changing the subframe duration. Each pair gets different
+// opposing bandwidth codes and a distinct slot length combination.
+VdeSatBulletin board;
+board.start = start;
+const std::array<uint16_t, 6> down{2226, 1226, 2284, 1284, 2225, 1225};
+const std::array<uint16_t, 6> up{1226, 2226, 1225, 2225, 1224, 2224};
+const std::array<uint8_t, 6> downWidth{1, 2, 2, 1, 3, 3};
+const std::array<uint8_t, 6> upWidth{2, 3, 1, 3, 1, 2};
+for (size_t pair = 0; pair < board.pairs.size(); ++pair) {
+    board.pairs[pair] = {
+        down[pair], up[pair], downWidth[pair], upWidth[pair],
+        {6, 6, uint8_t(2 + pair), uint8_t(6 - pair), 6, 6, 6, 2, 2, 12, 0, 0},
+        {pair < 2 ? Function::BBSC : Function::EMPTY, pair < 2 ? Function::ASC : Function::EMPTY,
+         Function::DC, Function::DC, Function::DC, Function::DC, Function::DC, Function::DC,
+         Function::DSCH, Function::RAC, Function::EMPTY, Function::EMPTY},
+    };
+}
+for (size_t byte = 0; byte < board.signature.size(); ++byte)
+    board.signature[byte] = 0x80 + byte;
+
+// The literals are the field octets in Tables 66–69 order, before
+// Type 35 block fill and CRC. Tables 70–71 carry opaque signature bytes.
+std::array<std::vector<uint8_t>, 6> vectors{{
+    {1, 0x17, 0x29, 0x38, 0x92, 0x46, 0x61, 0x37, 0x82, 0xa9, 0x56, 0x12, 0x20, 0x08, 0xec, 0x01, 0x23, 0, 0, 0xc5,
+     0x82, 0x10, 0x23, 0x56, 0x01, 0xff},
+    {2, 0x08, 0xb2, 0x04, 0xca, 0x12, 0x66, 0x26, 0x66, 0x62, 0x2c, 0x00, 0x01, 0x44, 0x44, 0x44, 0x23, 0x55,
+        0x04, 0xca, 0x08, 0xb2, 0x23, 0x66, 0x35, 0x66, 0x62, 0x2c, 0x00, 0x01, 0x44, 0x44, 0x44, 0x23, 0x55},
+    {3, 0x08, 0xec, 0x04, 0xc9, 0x21, 0x66, 0x44, 0x66, 0x62, 0x2c, 0x00, 0x55, 0x44, 0x44, 0x44, 0x23, 0x55,
+        0x05, 0x04, 0x08, 0xb1, 0x13, 0x66, 0x53, 0x66, 0x62, 0x2c, 0x00, 0x55, 0x44, 0x44, 0x44, 0x23, 0x55},
+    {4, 0x08, 0xb1, 0x04, 0xc8, 0x31, 0x66, 0x62, 0x66, 0x62, 0x2c, 0x00, 0x55, 0x44, 0x44, 0x44, 0x23, 0x55,
+        0x04, 0xc9, 0x08, 0xb0, 0x32, 0x66, 0x71, 0x66, 0x62, 0x2c, 0x00, 0x55, 0x44, 0x44, 0x44, 0x23, 0x55},
+    {5},
+    {6},
+}};
+for (int byte = 0; byte < 32; ++byte) {
+    vectors[4].push_back(0x80 + byte);
+    vectors[5].push_back(0xa0 + byte);
+}
+const auto outbound = board.encode();
+VdeSatBulletin::Fragments inbound;
+for (size_t fragment = 0; fragment < vectors.size(); ++fragment) {
+    const auto wire = paddedBlock(vectors[fragment], 39);
+    if (encodeVdeSatFrame(32, outbound[fragment])->getBytes() != wire)
+        throw cRuntimeError("Satellite bulletin fragment %zu differs from its independent wire vector", fragment + 1);
+    inbound[fragment] = decodeVdeSatFrame(32, Packet("Independent satellite bulletin fragment", makeShared<BytesChunk>(wire)));
+    if (!inbound[fragment])
+        throw cRuntimeError("Independent satellite bulletin fragment %zu failed decode", fragment + 1);
+}
+const auto decoded = VdeSatBulletin::decode(inbound);
+if (!decoded || decoded->start->getSatelliteId() != 0x17 || decoded->start->getPrimaryNetworkId() != 0x29 ||
+    decoded->start->getRoamingNetworkId() != 0x38 || decoded->start->getVersion() != 0x9246 ||
+    decoded->start->getStartSeconds() != 0x613782a9 || decoded->start->getLifetimeMinutes() != 0x5612 ||
+    decoded->start->getBackupFrequency() != 2284 || decoded->start->getMaximumUplinkKilobytes() != 0x0123 ||
+    decoded->start->getTotalBytes() != 197)
+    throw cRuntimeError("Decoded satellite bulletin start fields differ");
+for (size_t byte = 0; byte < certificate.size(); ++byte)
+    if (decoded->start->getCertificate(byte) != certificate[byte])
+        throw cRuntimeError("Decoded satellite bulletin certificate fingerprint differs at byte %zu", byte);
+if (decoded->signature != board.signature)
+    throw cRuntimeError("Decoded satellite bulletin signature fragments differ");
+for (size_t pair = 0; pair < board.pairs.size(); ++pair) {
+    const auto& expected = board.pairs[pair];
+    const auto& actual = decoded->pairs[pair];
+    if (actual.downlinkChannel != expected.downlinkChannel || actual.uplinkChannel != expected.uplinkChannel ||
+        actual.downlinkBandwidth != expected.downlinkBandwidth || actual.uplinkBandwidth != expected.uplinkBandwidth ||
+        actual.lengths != expected.lengths || actual.functions != expected.functions)
+        throw cRuntimeError("Decoded satellite bulletin differs at channel pair %c", int('A' + pair));
+}
+
+// Table 72 announces the same two-octet version on the ASC.
+auto control = makeShared<VdeSatMacControl>();
+control->setSatelliteId(0x17);
+control->setPrimaryNetworkId(0x29);
+control->setRoamingNetworkId(0x38);
+control->setAccessClass(1);
+control->setSelectionInterval(13);
+control->setRacLimit(4);
+control->setNetworkStatus(1);
+control->setFragmentRetries(5);
+control->setVersion(0x9246);
+const auto controlWire = paddedBlock({10, 0, 11, 0x17, 0x29, 0x38, 1, 13, 4, 1, 0x50, 0x92, 0x46, 0}, 39);
+if (encodeVdeSatFrame(32, control)->getBytes() != controlWire)
+    throw cRuntimeError("Satellite MAC control differs from its independent wire vector");
+const auto receivedControl = dynamicPtrCast<const VdeSatMacControl>(
+    decodeVdeSatFrame(32, Packet("Independent satellite MAC control", makeShared<BytesChunk>(controlWire))));
+if (!receivedControl || receivedControl->getVersion() != 0x9246 ||
+    receivedControl->getVersion() != decoded->start->getVersion())
+    throw cRuntimeError("Decoded MAC control version differs from the satellite bulletin version");
+
+EV << "Satellite bulletin board wire vectors passed\n";
+
+%contains: stdout
+Satellite bulletin board wire vectors passed

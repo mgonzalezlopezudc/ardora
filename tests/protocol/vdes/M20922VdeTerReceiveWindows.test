@@ -1,0 +1,273 @@
+%description:
+Compare RAC draws with and without terrestrial and satellite bulletin protection
+and a pending peer reply or assigned downlink. Check the selected RF slot and delivery.
+
+%extraargs: -r 0..7
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include <omnetpp/cmersennetwister.h>
+
+namespace inet::vdes::test {
+
+class WindowDraw : public cMersenneTwister
+{
+    bool selected = false;
+    bool peerStream = false;
+
+  public:
+    unsigned rank = 0;
+    std::vector<unsigned> sizes;
+
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        selected = id == 1;
+        peerStream = id == 2;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (peerStream) {
+            ++numDrawn;
+            return n - 1;
+        }
+        if (!selected)
+            return cMersenneTwister::intRand(n);
+        sizes.push_back(n);
+        ++numDrawn;
+        require(rank < n, "Invalid RAC rank");
+        return rank;
+    }
+};
+Register_Class(WindowDraw);
+
+class ReceiveWindowProbe : public cSimpleModule, public cListener
+{
+    static constexpr int64_t epochSlots = 946684800LL / 60 * 2250;
+    static constexpr uint32_t sender = 244001001;
+    static constexpr uint32_t peer = sender + 1;
+    static constexpr uint32_t controller = 244000001;
+    VdesSlotClock clock;
+    VdeTerSocketProbe *ship = nullptr;
+    WindowDraw *draw = nullptr;
+    int run = -1;
+    std::vector<int64_t> searches;
+    std::vector<int64_t> bursts;
+    std::vector<int64_t> replies;
+    uint64_t request = 0;
+    simtime_t end;
+    uint64_t first = 0;
+    int grants = 0;
+    std::vector<int64_t> downlink;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    VdeTerSocketProbe *app(const char *node) const
+    {
+        return check_and_cast<VdeTerSocketProbe *>(getParentModule()->getSubmodule(node)->getSubmodule("terApp"));
+    }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        ship = app("ship");
+        run = par("variant");
+        auto mac = getParentModule()->getSubmodule("ship")->getSubmodule("terMac");
+        draw = check_and_cast<WindowDraw *>(mac->getRNG(0));
+        draw->rank = run >= 6 ? 2 : 0;
+        mac->subscribe("racCandidateSearchStarted", this);
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        if (run == 7)
+            scheduleAt(clock.atSlot(300), new cMessage("Downlink", 3));
+        if (run == 4 || run == 5)
+            scheduleAt(clock.atSlot(383), new cMessage("Peer request", 1));
+        scheduleAt(clock.atSlot(run < 2 ? 360 : run < 4 ? 2300 : run < 6 ? 385 : 378), new cMessage("Shore request", 2));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        if (event->getKind() == 1)
+            first = ship->submit(peer, 9, run == 5);
+        else if (event->getKind() == 3)
+            first = app("shore")->submitSegment(sender, std::vector<uint8_t>(2200, 0x5a));
+        else
+            request = ship->submit(controller, 6, false);
+        delete event;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t absolute, cObject *) override
+    {
+        require(clock.atSlot(absolute - epochSlots) == simTime(), "Search off slot boundary");
+        searches.push_back(absolute - epochSlots);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto messages = decodeVdeTerFrames(*tx->getPacket());
+        if (messages.empty())
+            return;
+        const auto message = messages.front();
+        const auto slot = clock.slotAt(tx->getStartTime());
+        if (messages.size() == 2) {
+            const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(messages.back());
+            require(run == 7 && grant && grant->getSourceId() == controller && grant->getDestinationId() == sender &&
+                grant->getTransmitChannel() == 5 && grant->getFrameDelay() == 1 && slot >= 324 && slot <= 354,
+                "Expected a next-frame grant on lane two");
+            ++grants;
+        }
+        if (const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(message)) {
+            require(run == 7 && fragment->getSourceId() == controller && fragment->getDestinationId() == sender,
+                "Wrong downlink identity");
+            downlink.push_back(slot);
+        }
+        if (const auto data = dynamicPtrCast<const VdeTerShortData>(message)) {
+            require(data->getSourceId() == sender && tx->getStartTime() == clock.atSlot(slot) &&
+                tx->getEndTime() <= clock.atSlot(slot + 1), "Unexpected short-data source or duration");
+            bursts.push_back(slot);
+            end = tx->getEndTime();
+        }
+        if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(message)) {
+            if (run == 7) {
+                require(ack->getSourceId() == sender && ack->getDestinationId() == controller && slot == 446,
+                    "Unexpected downlink feedback");
+                return;
+            }
+            require(ack->getSourceId() == peer && ack->getDestinationId() == sender, "Unexpected acknowledgment");
+            replies.push_back(slot);
+        }
+    }
+
+    void finish() override
+    {
+        // At frame start, three bulletin positions each protect the following
+        // slot as well. The satellite board occupies the first 90 slots of
+        // the minute. The third pair varies only the request for a peer ACK.
+        // In the final pair, grant 5 removes slots 380 and 386 from [378,390).
+        struct Expected {
+            std::vector<int64_t> searches;
+            std::vector<unsigned> sizes;
+            std::vector<int64_t> bursts;
+        };
+        const std::array<Expected, 8> cases{{
+            {{360}, {15}, {361}},
+            {{360}, {12}, {362}},
+            {{2300}, {20}, {2300}},
+            {{2300, 2324, 2348}, {22}, {2348}},
+            {{383, 385}, {12, 12}, {383, 385}},
+            {{383, 385, 397}, {12, 12}, {383, 397}},
+            {{378}, {12}, {380}},
+            {{378}, {10}, {381}},
+        }};
+        const auto& expected = cases.at(run);
+        require(searches == expected.searches, "Wrong RAC search boundaries");
+        require(draw->sizes == expected.sizes, "Wrong number of eligible RAC slots");
+        require(bursts == expected.bursts, "Wrong actual short-data departure");
+        require(replies.size() == (run == 5 ? 1 : 0), "Wrong peer reply count");
+        if (run == 5)
+            require(replies.front() > 385 && replies.front() < 396, "Reply did not arrive inside the protected window");
+        if (run == 7) {
+            require(grants == 1 && downlink == std::vector<int64_t>{362,368,374,380,386,392,398,404,410,416,422} &&
+                ship->segments.size() == 1 && ship->segments.front()->getPayloadArraySize() == 2200 &&
+                app("shore")->outcomes.at(first).first == VDE_SUCCESS, "Downlink reception was not preserved");
+        }
+        app("shore")->verifyShortData({{sender, controller, 6}});
+        const bool sentToPeer = run == 4 || run == 5;
+        if (sentToPeer) {
+            app("peer")->verifyShortData({{sender, peer, 9}});
+            require(ship->outcomes.at(first).first == VDE_SUCCESS, "Peer exchange did not complete");
+        }
+        require(ship->outcomes.size() == (sentToPeer ? 2 : 1) &&
+            ship->outcomes.at(request) == std::make_pair(VDE_SUCCESS, end), "Missing terminal success");
+        EV << "Receive windows verified\n";
+    }
+};
+Define_Module(ReceiveWindowProbe);
+
+} // namespace inet::vdes::test
+
+%file: ReceiveWindow.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple ReceiveWindowProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::ReceiveWindowProbe);
+}
+
+network ReceiveWindowFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        peer: VdesVessel {
+            mmsi = 244001002;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: ReceiveWindowProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = ReceiveWindowFixture
+ned-path = .;../../fixture
+sim-time-limit = 65s
+cmdenv-event-banners = false
+seed-set = 0
+num-rngs = 3
+*.peer.terMac.rng-0 = 2
+rng-class = "inet::vdes::test::WindowDraw"
+*.ship.terMac.rng-0 = 1
+*.probe.variant = ${case=0..7}
+*.shore.terMac.bulletinRacInterval = ${case} < 2 ? 3 : ${case} < 4 ? 4 : 2
+*.shore.terMac.firstAllocationLane = 2
+*.shore.terMac.uplinkLanes = 2
+*.shore.terMac.allocationDelay = 1
+*.shore.terMac.bulletinLifetimeMinutes = 5
+*.ship.terMac.protectBbsc = ${case} != 0
+*.ship.enableSat = ${case} == 3
+**.terMac.reuseFreeDataForRac = true
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+*.peer.mobility.initialX = 100m
+
+%contains: stdout
+Receive windows verified
+
+%contains: stdout
+Run statistics: total 8, successful 8

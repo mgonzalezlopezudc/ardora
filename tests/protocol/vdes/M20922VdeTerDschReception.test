@@ -1,0 +1,346 @@
+%description:
+M.2092-2 A4-4.23, second paragraph. Replace the first shore data-session
+response with a scripted RF burst carrying ACK, ACK with reassignment, or
+EDN 3. Compare reception on the assigned DSCH with nearby DC and ASC slots
+in the same frame and a DC slot just after it. Observe delivery through
+the vessel decoder, then check session completion or continued transmission.
+
+%extraargs: -r 0..11
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+
+namespace inet::vdes::test {
+
+namespace {
+
+constexpr uint32_t controller = 244000001;
+constexpr uint32_t vessel = 244001001;
+constexpr int frameSlots = 90;
+// Controlled simplex TDMA channel 2 in the zero-based slot grid has DC
+// offsets 2, 8, ..., 80 and DSCH offset 86 (A4-4.8 and A4-4.17).
+constexpr int lane = 2;
+constexpr int stride = 6;
+constexpr int dschOffset = 86;
+constexpr int transmitChannel = 5;
+constexpr int receiveChannel = 6;
+constexpr int frameFragments = 14;
+constexpr int continuingPayload = frameFragments * 215 - 4 + 1;
+constexpr char scriptedName[] = "Scripted data-session response";
+
+} // namespace
+
+class DschFirstResponseLoss : public cIdealChannel
+{
+  public:
+    int suppressed = 0;
+
+    virtual Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
+    {
+        Result result;
+        const auto frames = decodeVdeTerFrames(*check_and_cast<Packet *>(message));
+        if (suppressed == 0 && !frames.empty()) {
+            const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(frames.front());
+            if (ack && ack->getSourceId() == controller && ack->getDestinationId() == vessel) {
+                ++suppressed;
+                result.discard = true;
+            }
+        }
+        return result;
+    }
+};
+
+Define_Channel(DschFirstResponseLoss);
+
+class VdeTerDschReceptionProbe : public cSimpleModule, public cListener
+{
+  private:
+    enum Response { FINAL_ACK, REASSIGNMENT, TERMINATION };
+
+    VdesSlotClock clock{VdeTerBulletin::EPOCH};
+    cMessage *submit = nullptr;
+    cMessage *inject = nullptr;
+    VdeTerSocketProbe *ship = nullptr;
+    DschFirstResponseLoss *loss = nullptr;
+    int response = -1;
+    int offset = -1;
+    int64_t firstFrame = -1;
+    uint64_t requestId = 0;
+    int sent = 0;
+    int decoded = 0;
+    int fragments = 0;
+    int finalAcks = 0;
+    simtime_t injectedEnd;
+    simtime_t finalAckEnd;
+
+    bool assignedSlot() const { return offset == dschOffset; }
+    int64_t injectionSlot() const { return firstFrame * frameSlots + offset; }
+    int initialFragments() const { return response == FINAL_ACK ? 1 : frameFragments; }
+
+    void injectResponse()
+    {
+        require(fragments == initialFragments() && ship->outcomes.empty(),
+            "Scripted response must follow the first data row while the request is active");
+        auto ack = makeShared<VdeTerAcknowledgment>();
+        ack->setSourceId(controller);
+        ack->setDestinationId(vessel);
+        ack->setAdaptation(response == TERMINATION ? 3 : 0);
+        std::vector<Ptr<const VdeTerMessage>> messages{ack};
+        if (response == REASSIGNMENT) {
+            auto grant = makeShared<VdeTerResourceAllocation>();
+            grant->setSourceId(controller);
+            grant->setDestinationId(vessel);
+            grant->setTransmitChannel(transmitChannel);
+            grant->setReceiveChannel(receiveChannel);
+            grant->setLinkId(17);
+            grant->setFrameDelay(1);
+            messages.push_back(grant);
+        }
+        auto packet = new Packet(scriptedName, encodeVdeTerFrames(17, messages));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
+        const auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(157237500));
+        band->setBandwidth(Hz(100000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        send(packet, "scriptedOut");
+    }
+
+    void observeDecoded(Packet *packet)
+    {
+        if (std::string(packet->getName()) != scriptedName)
+            return;
+        const auto frame = packet->peekAtFront<VdeTerMessage>();
+        const auto timing = packet->getTag<SignalTimeInd>();
+        require(frame->getSourceId() == controller && clock.slotAt(timing->getStartTime()) == injectionSlot(),
+            "The vessel must decode the scripted controller frame in the intended slot");
+        if (decoded == 0) {
+            const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(frame);
+            require(ack && ack->getDestinationId() == vessel &&
+                ack->getAdaptation() == (response == TERMINATION ? 3 : 0) &&
+                ack->getNackMask(0) == 0 && ack->getNackMask(1) == 0 && ack->getNackMask(2) == 0,
+                "The decoded ACK/NACK has unexpected content");
+        }
+        else {
+            const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(frame);
+            require(decoded == 1 && response == REASSIGNMENT && grant &&
+                grant->getDestinationId() == vessel && grant->getTransmitChannel() == transmitChannel &&
+                grant->getReceiveChannel() == receiveChannel && grant->getFrameDelay() == 1 && grant->getLinkId() == 17,
+                "The decoded reassignment has unexpected content");
+        }
+        ++decoded;
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    virtual void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+
+        response = par("response");
+        offset = par("offset");
+        auto network = getParentModule();
+        auto shipNode = network->getSubmodule("ship");
+        ship = check_and_cast<VdeTerSocketProbe *>(shipNode->getSubmodule("terApp"));
+        shipNode->getSubmodule("terMac")->gate("decodedOut")->connectTo(gate("decodedIn"));
+
+        auto shoreOut = network->getSubmodule("shore")->getSubmodule("terMac")->gate("radioOut");
+        auto shoreRadioIn = shoreOut->getNextGate();
+        shoreOut->disconnect();
+        loss = check_and_cast<DschFirstResponseLoss *>(cChannelType::get("DschResponseLoss")->create("responseLoss"));
+        shoreOut->connectTo(shoreRadioIn, loss);
+
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        submit = new cMessage("Submit data session");
+        inject = new cMessage("Inject data-session response");
+        scheduleAt(SimTime(7), submit);
+    }
+
+    virtual void handleMessage(cMessage *message) override
+    {
+        if (message == submit)
+            requestId = ship->submitSegment(controller, std::vector<uint8_t>(response == FINAL_ACK ? 100 : continuingPayload, 0x7d));
+        else if (message == inject)
+            injectResponse();
+        else {
+            const std::unique_ptr<Packet> packet(check_and_cast<Packet *>(message));
+            observeDecoded(packet.get());
+        }
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto slot = clock.slotAt(tx->getStartTime());
+        if (std::string(packet->getName()) == scriptedName) {
+            require(++sent == 1 && tx->getStartTime() == clock.atSlot(injectionSlot()),
+                "Expected one scripted transmission at the selected slot boundary");
+            injectedEnd = tx->getEndTime();
+            return;
+        }
+
+        for (const auto& frame : decodeVdeTerFrames(*packet)) {
+            if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(frame)) {
+                if (grant->getSourceId() != controller || grant->getDestinationId() != vessel)
+                    continue;
+                require(firstFrame < 0 && slot % frameSlots >= 54 && slot % stride == 0 &&
+                    grant->getTransmitChannel() == transmitChannel && grant->getReceiveChannel() == receiveChannel &&
+                    grant->getFrameDelay() == 1 && grant->getLinkId() == 17,
+                    "Expected one genuine initial ASC allocation on the fixture lane");
+                firstFrame = slot / frameSlots + 1;
+                scheduleAt(clock.atSlot(injectionSlot()), inject);
+            }
+            if (const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(frame)) {
+                require(firstFrame >= 0 && fragment->getSourceId() == vessel && fragment->getDestinationId() == controller &&
+                    fragment->getFragmentNumber() == fragments,
+                    "Unexpected data-session fragment");
+                if (fragments < initialFragments())
+                    require(slot == firstFrame * frameSlots + lane + stride * fragments,
+                        "First data row must occupy the assigned DC slots");
+                else
+                    require(response == REASSIGNMENT && assignedSlot() && fragments == initialFragments() &&
+                        slot == (firstFrame + 1) * frameSlots + lane,
+                        "Only reassignment on the assigned DSCH may produce the next data row");
+                ++fragments;
+            }
+            if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(frame)) {
+                if (ack->getSourceId() != controller || ack->getDestinationId() != vessel)
+                    continue;
+                require(response == REASSIGNMENT && assignedSlot() && loss->suppressed == 1 &&
+                    fragments == initialFragments() + 1 && slot == (firstFrame + 1) * frameSlots + dschOffset,
+                    "Unexpected genuine shore ACK after replacement of the first data response");
+                finalAckEnd = tx->getEndTime();
+                ++finalAcks;
+            }
+        }
+    }
+
+    virtual void finish() override
+    {
+        require(requestId != 0 && firstFrame >= 0 && loss->suppressed == 1 && sent == 1 &&
+            decoded == (response == REASSIGNMENT ? 2 : 1),
+            "Expected one replaced response and all its messages decoded by the vessel");
+        const auto renewed = assignedSlot() && response == REASSIGNMENT;
+        require(fragments == initialFragments() + renewed && finalAcks == renewed,
+            "Expected an additional fragment and final shore ACK only after valid reassignment");
+        require(ship->outcomes.size() == 1 && ship->outcomes.count(requestId) == 1,
+            "Expected one terminal outcome for the submitted request");
+        const auto& [result, completed] = ship->outcomes.at(requestId);
+        if (assignedSlot()) {
+            const auto end = renewed ? finalAckEnd : injectedEnd;
+            require(result == (response == TERMINATION ? VDE_NO_ACK : VDE_SUCCESS) &&
+                completed >= end && completed < clock.atSlot(clock.slotAt(end) + 1),
+                "The assigned DSCH response must produce the expected outcome on reception");
+        }
+        else {
+            const auto timeoutFrame = (firstFrame + 3) * frameSlots;
+            require(result == VDE_NO_ACK && completed >= clock.atSlot(timeoutFrame) &&
+                completed < clock.atSlot(timeoutFrame + 1),
+                "An out-of-slot response must leave the session waiting until ACK history times out");
+        }
+        EV << "VDE-TER DSCH reception observations passed\n";
+    }
+
+  public:
+    virtual ~VdeTerDschReceptionProbe()
+    {
+        cancelAndDelete(inject);
+        cancelAndDelete(submit);
+    }
+};
+
+Define_Module(VdeTerDschReceptionProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+channel DschResponseLoss extends ned.IdealChannel
+{
+    @class(::inet::vdes::test::DschFirstResponseLoss);
+}
+
+simple VdeTerDschReceptionProbe
+{
+    parameters:
+        int response;
+        int offset;
+        @class(::inet::vdes::test::VdeTerDschReceptionProbe);
+    gates:
+        input decodedIn;
+        output scriptedOut;
+}
+
+network VdeTerDschReceptionFixture
+{
+    parameters:
+        **.terMac.reuseFreeDataForRac = false;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        scriptedRadio: ScriptedVdeTerRadio;
+        probe: VdeTerDschReceptionProbe;
+    connections allowunconnected:
+        probe.scriptedOut --> scriptedRadio.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerDschReceptionFixture
+ned-path = ../../fixture
+sim-time-limit = 45s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.response = ${response=0,1,2}
+*.probe.offset = ${slot=83,84,86,91}
+*.shore.terMac.firstAllocationLane = 2
+*.shore.terMac.uplinkLanes = 2
+*.shore.terMac.allocationDelay = 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+VDE-TER DSCH reception observations passed
+
+%contains: stdout
+Run statistics: total 12, successful 12

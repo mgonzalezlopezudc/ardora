@@ -388,6 +388,7 @@ tests/protocol/vdes/M20922AsmRetransmission.test,0,0,stdout
 tests/protocol/vdes/M20922AsmRetryAllowance.test,0,0,stdout
 tests/protocol/vdes/M20922AsmScheduledMessages.test,0,0,stdout
 tests/protocol/vdes/M20922AsmShoreRandomAccess.test,0,0,stdout
+tests/protocol/vdes/M20922AsmSpanConflict.test,0,11,exception+stdout
 tests/protocol/vdes/M20922AsmStandaloneLimits.test,0,0,stdout
 tests/protocol/vdes/M20922MandatorySatAccess.test,0,0,stdout
 tests/protocol/vdes/M20922MandatorySatPairMap.test,0,4,exception+stdout
@@ -420,6 +421,7 @@ tests/protocol/vdes/M20922VdeSatRacLimit.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatRacRetries.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatReallocation.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatRetry.test,0,0,stdout
+tests/protocol/vdes/M20922VdeSatRetryLimit.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatSbbBroadcast.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatSbbEncoding.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatSbbReception.test,0,0,stdout
@@ -443,6 +445,7 @@ tests/protocol/vdes/M20922VdeTerAutonomousShortData.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerContinuation.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerControlledShipToShip.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerControlledShortDirections.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerCoveragePaths.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerCoverageTransition.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerCqi.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerDuplexCoexistence.test,0,0,stdout
@@ -479,6 +482,7 @@ tests/protocol/vdes/M20922VdeTerShoreBroadcast.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShoreToShip.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShortAckWindow.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShortData.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerShortRanks.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerSlotMap.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerTbbChannels.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922VdeTerTbbDualLeg.test,0,0,stdout

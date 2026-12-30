@@ -17,8 +17,8 @@ check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
 The [observation ledger](observations.csv) covers 850 decisions across
-178 native fixtures and two TLS drivers. Of these decisions, 678 have a verified observation within the stated
-scope and 172 have partial evidence. Other decisions may have evidence in
+182 native fixtures and two TLS drivers. Of these decisions, 688 have a verified observation within the stated
+scope and 162 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
@@ -33,6 +33,9 @@ verified six further decisions, including two under the fractional ASM probabili
 The [assignment and reuse tests](../../evidence/model/vdes/qualification.md#assignment-and-reuse)
 verified seven more by changing the advertised resources, the requesting
 vessel or the location of the transmitting ship.
+The [access and coverage comparisons](../../evidence/model/vdes/qualification.md#access-and-coverage-comparisons)
+verified ten more. The satellite retry experiment also distinguishes
+current loss reports from repeated history, leaving V5S-004 partial.
 The [2026-12-30 qualification report](qualification-2026-12-30.md)
 connects each protocol change to its control cases. For the next test,
 use the [partial evidence checks](partial-checks.csv) alongside the
@@ -41,8 +44,8 @@ specific next check for every mandatory decision in either group.
 The [exclusion review](exclusions.csv) records when each excluded
 decision should return to the test plan.
 
-Of the 746 mandatory decisions, **447 have verified observations** and
-98 have partial evidence. Another 118 fall outside the current profiles.
+Of the 746 mandatory decisions, **457 have verified observations** and
+88 have partial evidence. Another 118 fall outside the current profiles.
 The [remaining checks](mandatory-checks.csv) describe the 82 conditional
 decisions and the one pending review. Each appears in the exported
 register under `next_check`.

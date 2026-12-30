@@ -1,0 +1,260 @@
+%description:
+Exercise ITU-R M.2092-2 (02/2026), A5-3.11 and Tables 72 and 80, on an
+addressed downlink with N = 1, 2, 3 and 4. Withhold every reception of
+fragment 1, leaving other downlink and uplink bursts intact. Correlate each
+Type 29 current mask and two history masks with its occupied data positions.
+Measure retries separately from repeated loss reports and check the first
+subframe beyond the sender's retry window.
+
+%extraargs: -r 0..3
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class SatRetryLimitProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr std::array<uint8_t, 4> shipBytes{0x0e, 0x8b, 0x28, 0xe9};
+    // Figure 52, pair A, LC 3. Seed 0 uses the first ASC opportunity
+    // and one Link ID 25 data burst in each assigned subframe.
+    static constexpr std::array<int, 7> ascSlots{3060, 3780, 4590, 5310, 6030, 6840, 7560};
+
+    IRadioMedium *medium = nullptr;
+    IRadio *shipReceiver = nullptr;
+    std::map<cMessage *, std::function<void()>> actions;
+    std::vector<uint8_t> lostBlock;
+    int limit = 0;
+    int session = 0;
+    int controls = 0;
+    int grants = 0;
+    int replies = 0;
+    int bursts = 0;
+    int withheld = 0;
+    int currentLosses = 0;
+    int historyLosses = 0;
+
+    static simtime_t slotStart(int64_t slot)
+    {
+        return SimTime::fromRaw((slot * 2 * SimTime::getScale() + 37) / 75);
+    }
+
+    VdeSatSocketProbe *app(const char *node) const
+    {
+        return check_and_cast<VdeSatSocketProbe *>(getParentModule()->getSubmodule(node)->getSubmodule("satApp"));
+    }
+
+    void at(simtime_t time, std::function<void()> action)
+    {
+        auto timer = new cMessage("Satellite retry limit fixture");
+        actions.emplace(timer, std::move(action));
+        scheduleAt(time, timer);
+    }
+
+    void initialize() override
+    {
+        limit = par("limit").intValue();
+        medium = check_and_cast<IRadioMedium *>(getParentModule()->getSubmodule("radioMedium"));
+        shipReceiver = check_and_cast<IRadio *>(getParentModule()->getSubmodule("vessel")->
+            getSubmodule("satRadio")->getSubmodule("receiver"));
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        at(SimTime(64), [this] { app("satellite")->submitSegment(shipId, 3000); });
+    }
+
+    ~SatRetryLimitProbe() override
+    {
+        for (const auto& action : actions)
+            cancelAndDelete(action.first);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        auto action = actions.at(message);
+        actions.erase(message);
+        delete message;
+        action();
+    }
+
+    void observeGrant(const ITransmission& tx, const std::vector<uint8_t>& bytes)
+    {
+        if (!grants)
+            session = bytes.at(9);
+        requireBulletin(grants <= limit + 2 && replies == grants &&
+            bytes.size() == 39 && std::equal(shipBytes.begin(), shipBytes.end(), bytes.begin() + 3) &&
+            session && bytes[9] == session && bytes[7] == 3 && bytes[8] == 25 &&
+            tx.getStartTime() == slotStart(ascSlots.at(grants)) - SimTime(2, SIMTIME_MS),
+            "Wrong grant, session, or subframe during downlink retries");
+        ++grants;
+    }
+
+    void observeBurst(const ITransmission& tx, const std::vector<uint8_t>& bytes)
+    {
+        const int row = bursts;
+        requireBulletin(row <= limit + 1 && grants == row + 1 && replies == row &&
+            tx.getStartTime() == slotStart(ascSlots.at(row) + 120) - SimTime(2, SIMTIME_MS) &&
+            bytes.size() >= 15 && bytes[7] == 1 && bytes[8] == session &&
+            std::equal(shipBytes.begin(), shipBytes.end(), bytes.begin() + 9) &&
+            bytes[13] == 0 && bytes[14] == (row ? 1 : 5) && bytes[0] == (row ? 31 : 30),
+            "Unexpected data burst or retry after the sender's window");
+        ++bursts;
+        if (!row)
+            return;
+        if (row == 1)
+            lostBlock = bytes;
+        requireBulletin(bytes == lostBlock, "Retransmission changed the missing fragment");
+        const auto arrival = medium->getArrival(shipReceiver, &tx);
+        at(arrival->getStartTime() - SimTime::fromRaw(1), [this] {
+            shipReceiver->setRadioMode(IRadio::RADIO_MODE_OFF);
+            ++withheld;
+        });
+        at(arrival->getEndTime() + SimTime::fromRaw(1), [this] {
+            shipReceiver->setRadioMode(IRadio::RADIO_MODE_RECEIVER);
+        });
+    }
+
+    void observeAck(const ITransmission& tx, const std::vector<uint8_t>& bytes)
+    {
+        const int row = replies;
+        requireBulletin(row <= limit + 2 && grants == row + 1 &&
+            bursts == std::min(row + 1, limit + 2) && withheld == std::min(row, limit + 1) &&
+            bytes.size() == 12 && bytes[1] == 1 &&
+            std::equal(shipBytes.begin(), shipBytes.end(), bytes.begin() + 2) &&
+            tx.getStartTime() == slotStart(ascSlots.at(row) + 515),
+            "Wrong Type 29 endpoints, count, or LC 3 acknowledgement slot");
+
+        // Table 80 maps mask 2 to the current subframe and masks 1 and 0
+        // to the previous two. The only occupied position in a row is bit 0.
+        // An all-ones mask for a grant with no burst does not request a retry
+        // of a particular fragment.
+        for (int age = 0; age < 3; ++age) {
+            const int reportedRow = row - age;
+            const auto mask = bytes[9 - age];
+            const unsigned expected = reportedRow == 0 ? 0xfe : 0xff;
+            if (mask != expected)
+                throw cRuntimeError("Type 29 row %d mask %d was %02x, expected %02x",
+                    row, 2 - age, unsigned(mask), expected);
+            if (reportedRow >= 1 && reportedRow <= limit + 1 && (mask & 1)) {
+                if (age == 0)
+                    ++currentLosses;
+                else
+                    ++historyLosses;
+            }
+        }
+        ++replies;
+    }
+
+    using cListener::receiveSignal;
+    using cListener::finish;
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto tag = packet->findTag<PacketProtocolTag>();
+        if (!tag || tag->getProtocol() != &vdeSatProtocol)
+            return;
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        switch (bytes.at(0)) {
+            case 10:
+                requireBulletin(bytes.at(10) == limit << 4, "MAC Type 10 did not advertise the configured N");
+                ++controls;
+                break;
+            case 12:
+                observeGrant(*tx, bytes);
+                break;
+            case 29:
+                observeAck(*tx, bytes);
+                break;
+            case 30: case 31: case 32:
+                observeBurst(*tx, bytes);
+                break;
+        }
+    }
+
+    void finish() override
+    {
+        const auto& results = app("satellite")->results;
+        const auto stop = slotStart(ascSlots.at(limit + 2) + 120) - SimTime(2, SIMTIME_MS);
+        requireBulletin(controls && grants == limit + 3 && replies == grants && bursts == limit + 2,
+            "Missing or extra MAC control, grant, data burst, or feedback");
+        // The last failed transmission still appears in the current mask.
+        // It cannot trigger another retry. Its loss is copied only once,
+        // because the next grant is empty and the session stops there.
+        requireBulletin(withheld == limit + 1 && currentLosses == limit + 1 && historyLosses == 2 * limit + 1,
+            "The receiver's current loss reports and historical copies do not match the failed transmissions");
+        requireBulletin(results.size() == 1 && std::get<1>(results.front()) == VDE_NO_ACK &&
+            std::get<2>(results.front()) == stop && app("vessel")->segments.empty(),
+            "Retry exhaustion did not stop the sender at the next data opportunity or delivered a partial segment");
+        EV_INFO << "Satellite retry limit passed N=" << limit << ", current NACKs=" << currentLosses
+                << ", historical copies=" << historyLosses << ", sender retries=" << bursts - 2 << "\n";
+    }
+};
+
+Define_Module(SatRetryLimitProbe);
+
+} // namespace inet::vdes::test
+
+%file: SatRetryLimit.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple SatRetryLimitProbe
+{
+    parameters:
+        int limit;
+        @class(::inet::vdes::test::SatRetryLimitProbe);
+}
+
+network SatRetryLimitFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        probe: SatRetryLimitProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SatRetryLimitFixture
+ned-path = .;../../fixture
+sim-time-limit = 286s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.limit = ${limit=1..4}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='${limit}'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 4, successful 4
+%contains: stdout
+Satellite retry limit passed N=1, current NACKs=2, historical copies=3, sender retries=1
+%contains: stdout
+Satellite retry limit passed N=2, current NACKs=3, historical copies=5, sender retries=2
+%contains: stdout
+Satellite retry limit passed N=3, current NACKs=4, historical copies=7, sender retries=3
+%contains: stdout
+Satellite retry limit passed N=4, current NACKs=5, historical copies=9, sender retries=4

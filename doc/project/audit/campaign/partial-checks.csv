@@ -50,7 +50,6 @@ V2E-105,"Determine final-CRC bit order after framing and before modulation using
 V3A-006,"Use the fixed access, RATDMA and MITDMA results as controls. Extend a paired test to each enabled access profile and check exact fractional UTC boundary, reservation overlap and complete burst fit."
 V3A-013,"Add a common RF fixture in which one earlier candidate is affected separately by a decoded AIS reservation, ASM reservation or VDE observation, with otherwise identical equipment state."
 V3A-014,"Repeat the enabled/disabled paired aperture used for ASM2 with AIS and VDE functions, verify identical RF inputs and compare rejected candidates and the departing ASM burst."
-V3A-016,Place a multi-slot same-channel ASM booking only in the final slot of the candidate span; use both channels and observe the next complete free departure.
 V3A-025,"Place the same designated ASM request immediately before and within a real satellite bulletin reception commitment, then check separate terrestrial and simultaneous windows."
 V3A-050,Expose candidate and rejection counters after each forced decline in a fixed three-decline draw sequence and compare the corresponding RF departure.
 V3A-085,"Compare independent source ID octets for every supported ASM message type, using deliberately different source and destination IDs on addressed responses and repeater paths."
@@ -64,8 +63,6 @@ V4A-021,"While a ship uses one valid board, move across a coverage boundary and 
 V4A-025,"Exercise every modeled signaling type on controlled simplex, duplex and autonomous maps. Place equivalent RF one slot outside assigned RA, ASC or DSCH intervals as negative controls."
 V4A-035,"For each other supported signed message, inject a valid signature and a deliberately invalid sibling, then compare observable service state and response behavior."
 V4A-036,Check any additional modeled signer or verifier with fixed P-256 interoperability vectors and a wrong-curve negative control. Keep the existing bulletin path as a reference.
-V4A-040,"Join the existing successful controlled and autonomous broadcasts with the same payload and monitor the selected coverage before RF. Under control, also decode Type 4 on ASC."
-V4A-043,"Run matched controlled and autonomous requests with the same endpoint data, asserting request before allocation before fragment RF on both paths and end-to-end delivery."
 V4A-076,Define an AIS service outcome for the selected collision scenario. Compare reselected AIS opportunities and successful deliveries with and without VDE under matched RF occupancy.
 V4A-080,Force conflicting AIS timing against each RAC candidate tier with a candidate-order oracle and compare the selected RF opportunity for each tie and late change.
 V4A-092,"In one autonomous short-data fixture, force the final rank in the default interval and cross the per-frame quota with identical requests."
@@ -74,26 +71,19 @@ V4A-104,Feed identical RF reservations with each local function enabled and disa
 V4A-106,"Enumerate each RAC availability condition and make a single candidate fail only that condition, then require the next eligible RF opportunity."
 V4A-108,"Provide several fallback candidates at different tiers and times. Force every selection rank as the set reaches eight, and separately exhaust rule five with fewer than eight slots."
 V4A-117,"Capture production shore Messages 4, 90 and 92 with explicit ASC positions and compare the permitted alternative under controlled high congestion."
-V4A-118,"Capture live ship Messages 4, 90 and 92 on the applicable RAC with exact burst positions and independent slot-map boundaries."
 V4A-125,"Inject correctly addressed ACK, reassignment and de-assignment in the neighboring non-DSCH positions, then compare acceptance with the assigned DSCH position."
 V4A-133,"Force all available ranks in a newly free current-frame data lane while separately varying AIS commitments, learned ASM occupancy and alternate RAC tiers."
 V4A-137,"After three retries and terminal failure, introduce a fresh request and stale valid feedback for the old session. Verify only the fresh session proceeds."
-V4A-142,"Decode both actual logical constituents independently in each autonomous RAC burst, then link message 4 fields to the broadcast RF on its assigned data lane."
-V4A-145,Identify the shore Type 4 by source and destination and compare its complete interval with the independent ASC grid after in-coverage ship broadcast solicitation.
 V4A-149,"Queue a competing transfer for the same lane at each boundary before final ACK, after final ACK and after retry exhaustion, and compare observable lane availability."
-V4A-155,"Decode autonomous peer Message 90 and the reverse Message 4 independently, enforcing their RF order, matching endpoints and subsequent use of the granted lane."
-V4A-170,Force each random index for ship-to-shore Message 93 and compare departures against an independently enumerated MAC-announced window that contains a blocked candidate.
-V4A-175,Repeat the ranked candidate comparison for controlled vessel-to-vessel short data with a changed MAC interval and candidate at the final valid boundary.
 V4W-059,Count emitted waveform bits at each modeled terrestrial Link ID. Keep fixed information lengths and the adjacent invalid-size packet controls.
 V4W-066,"Repeat the rate transition under duplex operation, compare center frequencies and both directional legs before and after adaptation, and retain the simplex control."
 V4W-074,"Capture production shore BBSC on every supported leg and check the transmitted Link ID and complete slot interval, independently of the scripted board."
 V4W-118,"Separate short-data ACK at a ship on RAC from ACK at shore on ASC, following Table 40 as the role-specific rule. Exercise both directions with identical data and no assigned DSCH."
-V4W-125,"Capture a real shore-originated Message 90 on ASC and mobile Message 90 on RAC in linked sessions, checking the complete RF windows independently."
 V5A-033,Extend the independent byte-order vectors to uncovered multi-byte fields including every board descriptor and optional short-data format that the profile supports.
 V5A-034,"Compare the remaining supported satellite wire units with Annex 4 conventions and Annex 5 exceptions using independent field positions, length semantics and invalid-length controls."
 V5A-073,Capture simultaneous mixed-direction assignments and data with high-numbered uplink channels. Compare guard slots against a lower-channel permutation using the same traffic.
 V5R-026,Use an independently specified antenna pattern and pointing trajectory with live terrestrial coverage. Compare EIRP and per-4 kHz mask across the resulting footprint.
-V5S-004,Sweep N with one persistently missing fragment over multiple grants. Count explicit retry requests versus history mask carryover and final sender retries.
+V5S-004,Resolve whether the final Type 29 current-mask loss bit after N retries is a request under A5-3.11 or mandatory status only. Check the ship against that interpretation with an independent satellite peer that continues granting after exhaustion.
 V5S-020,"Exercise two actual forwarding hops, compare unchanged original endpoints and payload with per-hop next-hop identities, and verify only the final address receives it."
 V5S-036,Present competing assignments and feedback from two satellites to one ship with the same wire session value; compare selected satellite and disjoint RF state.
 V5W-044,"Keep successive short data, resource requests and feedback pending while advertising busy value 255. Compare actual suppression with the pre-busy and post-busy control intervals."

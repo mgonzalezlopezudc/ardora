@@ -1,0 +1,223 @@
+%description:
+M.2092-2 A4-4.16 and Figures 33, 34, 37 and 38. Follow the same
+ship-originated segment on both sides of the coverage distinction,
+first as a broadcast and then addressed to the receiving ship.
+
+%extraargs: -r 0..3
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
+namespace inet::vdes::test {
+
+class CoveragePathsProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shore = 244000001;
+    static constexpr uint32_t sender = 244001001;
+    static constexpr uint32_t peer = sender + 1;
+    struct Hop {
+        int64_t request = -1;
+        int64_t grant = -1;
+        int lane = 0;
+        int fragments = 0;
+        int lastOffset = -1;
+        int link = 0;
+    };
+    Hop direct, relay;
+    bool controlled = false;
+    uint32_t destination = 0;
+    VdeTerSocketProbe *origin = nullptr, *receiver = nullptr;
+    VdeTerMac *mac = nullptr;
+    VdesSlotClock clock;
+    cMessage *action = nullptr;
+    uint64_t id = 0;
+    std::vector<uint8_t> payload;
+
+    void checkCoverage()
+    {
+        const auto board = mac->getActiveBoard();
+        require(controlled ? board && std::get<0>(board->identity) == shore : !board,
+            "Unexpected serving terrestrial bulletin");
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        controlled = network->par("controlled").boolValue();
+        destination = network->par("addressed").boolValue() ? peer : 0;
+        origin = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship", 0)->getSubmodule("terApp"));
+        receiver = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship", 1)->getSubmodule("terApp"));
+        mac = check_and_cast<VdeTerMac *>(network->getSubmodule("ship", 0)->getSubmodule("terMac"));
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        action = new cMessage("Send segment");
+        scheduleAt(SimTime(5), action);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        checkCoverage();
+        for (int i = 0; i < 500; ++i)
+            payload.push_back((37 * i + 19) % 251);
+        id = origin->submitSegment(destination, payload);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto frames = decodeVdeTerFrames(*packet);
+        const auto slot = clock.slotAt(tx->getStartTime());
+        const int offset = slot % 90;
+        // The default upper map alternates RAC and ASC after BBSC.
+        // On the controlled simplex map the six RAC slots precede six ASC slots.
+        const bool rac = offset % 6 == 0 && offset >= 18 && (controlled ? offset <= 48 : offset % 12 == 6);
+        const bool asc = controlled && offset % 6 == 0 && offset >= 54;
+        const auto node = findContainingNode(dynamic_cast<const cModule *>(tx->getTransmitterRadio()));
+        const auto station = node->par("mmsi").intValue();
+        const bool forwarding = controlled && destination && station == shore && direct.fragments;
+        auto& hop = forwarding ? relay : direct;
+        const bool combined = forwarding || (!controlled && !destination);
+        const auto bytes = packet->peekDataAsBytes();
+        const auto& data = bytes->getBytes();
+        auto address = [&](int pos) {
+            uint32_t result = 0;
+            for (int i = 0; i < 4; ++i)
+                result = (result << 8) | data.at(pos + i);
+            return result;
+        };
+        for (const auto& frame : frames) {
+            const int type = frame->getMessageType();
+            if (type != 90 && type != 4 && !dynamicPtrCast<const VdeTerDataFragment>(frame))
+                continue;
+            checkCoverage();
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            require(tx->getStartTime() == clock.atSlot(slot) && tx->getEndTime() <= clock.atSlot(slot + 1) &&
+                band->getBandwidth() == Hz(100000) && band->getCenterFrequency() == Hz(controlled ? 157237500 : 161837500),
+                "Transmission outside the expected slot or band");
+            if (type == 90) {
+                require(hop.request < 0 && (forwarding ? asc : rac) && station == (forwarding ? shore : sender) &&
+                    frames.size() == (combined ? 2 : 1) && data.at(1) == 90 && data.at(2) == 0 && data.at(3) == 24 &&
+                    address(4) == sender && address(8) == station &&
+                    address(12) == (controlled && !forwarding ? shore : destination) && address(16) == destination,
+                    "Unexpected Message 90 position or routing");
+                hop.request = slot;
+            }
+            else if (type == 4) {
+                const int start = combined ? 25 : 1;
+                const int first = controlled ? 3 : 15;
+                const int channel = data.at(start + 11);
+                require(hop.request >= 0 && hop.grant < 0 && (combined ? hop.request == slot : hop.request < slot) &&
+                    (controlled ? asc : rac) && frames.size() == (combined ? 2 : 1) &&
+                    station == (controlled ? shore : destination ? peer : sender) &&
+                    data.at(start) == 4 && data.at(start + 1) == 0 && data.at(start + 2) == 17 &&
+                    address(start + 3) == station && address(start + 7) == (combined ? destination : sender) &&
+                    channel >= first && channel <= first + 8 && (channel - first) % 2 == 0 &&
+                    data.at(start + 12) == channel + 1 && data.at(start + 14) == 1,
+                    "Unexpected Message 4 origin, order, control slot or assigned lane");
+                hop.grant = slot;
+                hop.lane = 1 + (channel - first) / 2;
+                hop.link = data.at(start + 13);
+            }
+            else {
+                const auto fragment = staticPtrCast<const VdeTerDataFragment>(frame);
+                require(hop.grant >= 0 && slot / 90 == hop.grant / 90 + 1 &&
+                    offset % 6 == hop.lane && offset < 84 && offset > hop.lastOffset && data.at(0) == hop.link &&
+                    station == (forwarding ? shore : sender) && fragment->getSourceId() == station &&
+                    fragment->getDestinationId() == (controlled && destination && !forwarding ? shore : destination),
+                    "Data did not follow its allocation");
+                hop.lastOffset = offset;
+                ++hop.fragments;
+            }
+        }
+    }
+
+    void finish() override
+    {
+        require(direct.fragments > 0 && (controlled && destination ? relay.fragments > 0 : relay.fragments == 0) &&
+            origin->outcomes.size() == 1 && origin->outcomes.at(id).first == VDE_SUCCESS &&
+            receiver->segments.size() == 1 && origin->segments.empty(), "Unexpected hop or delivery count");
+        const auto& segment = receiver->segments.front();
+        require(segment->getSourceId() == sender && segment->getDestinationId() == destination &&
+            segment->getPayloadArraySize() == payload.size(), "Wrong delivered segment");
+        for (size_t i = 0; i < payload.size(); ++i)
+            require(segment->getPayload(i) == payload[i], "Changed payload");
+        EV << "VDE-TER coverage path passed\n";
+    }
+
+  public:
+    ~CoveragePathsProbe() { cancelAndDelete(action); }
+};
+
+Define_Module(CoveragePathsProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple CoveragePathsProbe
+{
+    @class(::inet::vdes::test::CoveragePathsProbe);
+}
+
+network CoveragePathsFixture
+{
+    parameters:
+        bool controlled;
+        bool addressed;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = parent.controlled;
+            hasTerApp = parent.controlled;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship[2]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: CoveragePathsProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = CoveragePathsFixture
+ned-path = ../../fixture
+sim-time-limit = 30s
+cmdenv-event-banners = false
+seed-set = 0
+*.controlled = ${controlled=false,true}
+*.addressed = ${addressed=false,true}
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship[0].mobility.initialX = 200m
+*.ship[1].mobility.initialX = -200m
+
+%contains: stdout
+Run statistics: total 4, successful 4

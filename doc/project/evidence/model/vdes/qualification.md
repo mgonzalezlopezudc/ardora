@@ -53,6 +53,79 @@ oracle and retain the general statement as an edition discrepancy
 (V2E-040 and V2M-018). The mode lookup checks the format index, which is also
 needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#reading-a-link-id-in-the-packet-model)
 
+## Access and coverage comparisons
+
+The four fixtures below passed in debug and release. Their [run selections](coverage.md)
+cover ten mandatory decisions and one open question about how the ship
+reports a lost satellite fragment.
+
+### When does a reservation block access?
+
+A two-slot ASM burst needs both slots to be free on the selected channel
+(A3-4.5.3, p. 43, V3A-016). In `M20922AsmSpanConflict`, a peer advertises
+a two-slot reservation beginning at slot 2402. The vessel can therefore
+start Message 6 at 2400. Moving that reservation one slot earlier leaves
+2400 free but blocks 2401, so the first complete opportunity starts at
+2403. The same shift occurs on ASM1 and ASM2, each enabled separately.
+The peer sends only the advertisement, isolating the effect of the booking
+from interference during transmission.
+
+For short terrestrial messages, `M20922VdeTerShortRanks` forces every
+possible selection index after the ship learns an AIS reservation for
+slot 306. The 18-hexslot interval begins at 289 and ends just before 397.
+Each hexslot contains six slots, but only eight random access channel
+(RAC) positions remain eligible after excluding 306. The test checks the
+draw range and the transmission at each of 294, 300, 312, 318, 378, 384,
+390 and 396 for ship-to-shore Message 93. For ship-to-ship Message 92,
+a controller override extends the interval to 20 hexslots, adding 402
+and 408. The final candidate is exactly one slot before the new end.
+This verifies how a draw selects an eligible slot under the two maps
+(A4-4.20–21 and A4-4.28.9–10, pp. 97–98 and 105–106, V4A-170 and
+V4A-175). The forced draws do not measure random number quality.
+
+### Who allocates the channel?
+
+`M20922VdeTerCoveragePaths` sends the same 500 bytes in four cases.
+Before submission and on air, the test checks which shore bulletin
+the originating ship uses. It reads the request and allocation fields
+from the transmitted bytes, then checks the granted frame, lane and Link
+ID against the data bursts and compares every delivered byte.
+
+| Destination | Outside shore coverage | Inside controlled simplex coverage |
+|---|---|---|
+| Broadcast | The ship combines Messages 90 and 4 in one RAC burst. | The ship sends Message 90 on RAC and shore replies with Message 4 on the announcement signalling channel (ASC). |
+| Second ship | The recipient returns Message 4 on RAC after the sender’s Message 90. | Shore grants the first hop on ASC, then announces and allocates the second hop on ASC. |
+
+The probe compares each complete control burst with its permitted slot.
+In the controlled frame, RAC occupies every sixth slot from offset 18
+through 48 and ASC from 54 through 84. On the autonomous upper leg the
+two functions alternate from offset 18. Data must use the assigned lane
+in the following frame, although a transmitter may skip unavailable
+positions. These cases cover V4A-040, V4A-043, V4A-142, V4A-145, V4A-155
+and V4W-125 (Table 39, A4-4.16 and Figures 33, 34, 37 and 38, pp. 81,
+93 and 99–104). Together with the mobile Message 92 sweep they cover
+all three mobile message types in A4-4.22 (p. 98, V4A-118).
+
+### Does the last loss report request another retry?
+
+In `M20922VdeSatRetryLimit`, the ship receives the first fragment and
+misses the second on every attempt. For each advertised limit N from
+one to four, the satellite sends exactly N byte-identical retries and
+reports failure at the next grant’s first data opportunity. The ship
+delivers no partial segment.
+
+The distinction between current and historical reports matters here.
+For N = 2, the ship reports the original loss and both failed retries
+in three current masks. Five further reports repeat those losses in the
+two history masks through the last observed grant. Across the sweep,
+the corresponding counts are N + 1 and 2N + 1, counting only occupied
+positions. Type 29 has no separate field for requesting another attempt.
+A5-3.11 requires both accurate loss reporting and a limit on requests
+(p. 149, Tables 72 and 80 on pp. 138 and 143–144). Whether the final
+current loss bit counts as a request remains unresolved. V5S-004 stays
+partial because the satellite’s stopping rule alone cannot establish
+independent enforcement by the ship.
+
 ## Assignment and reuse
 
 Five fixtures passed in release and debug, covering seven mandatory decisions.

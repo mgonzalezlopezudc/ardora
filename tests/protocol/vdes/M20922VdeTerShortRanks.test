@@ -1,0 +1,294 @@
+%description:
+ITU-R M.2092-2 A4-4.28.9 and A4-4.28.10. Force each RAC draw for
+ship-to-shore Message 93 and controlled ship-to-ship Message 92.
+Exclude one slot reserved by AIS Message 20. For the ship-to-ship runs,
+override the bulletin interval so the last valid slot is a RAC start.
+
+%extraargs: -r 0..17
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+
+#include "omnetpp/cmersennetwister.h"
+
+namespace inet::vdes::test {
+
+namespace {
+
+constexpr uint32_t controller = 244000001;
+constexpr uint32_t sender = 244001001;
+constexpr uint32_t peer = 244001002;
+constexpr int bulletinHexslots = 18;
+constexpr int overrideHexslots = 20;
+constexpr int searchSlot = 289;
+constexpr int bookingSlot = 250;
+constexpr int blockedSlot = 306;
+constexpr int shoreRanks = 8;
+
+bool isShipToShip(int run)
+{
+    return run >= shoreRanks;
+}
+
+// The controlled simplex bulletin puts RAC on TDMA lane 0, at hexslots
+// 3 through 8 of each 90-slot frame. A4-4.9.9 Table 47 gives the SI unit.
+std::vector<int> expectedSlots(bool shipToShip)
+{
+    const int end = searchSlot + 6 * (shipToShip ? overrideHexslots : bulletinHexslots);
+    std::vector<int> slots;
+    for (int slot = searchSlot; slot < end; ++slot) {
+        const int offset = slot % 90;
+        if (offset >= 18 && offset <= 48 && offset % 6 == 0 && slot != blockedSlot)
+            slots.push_back(slot);
+    }
+    return slots;
+}
+
+} // namespace
+
+class ShortRankDraw : public cMersenneTwister
+{
+    int rank = -1;
+    size_t count = 0;
+
+  public:
+    int draws = 0;
+
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        if (id == 1) {
+            const bool shipToShip = isShipToShip(seed);
+            rank = shipToShip ? seed - shoreRanks : seed;
+            count = expectedSlots(shipToShip).size();
+        }
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (rank < 0)
+            return cMersenneTwister::intRand(n);
+        if (n != count || draws != 0 || static_cast<size_t>(rank) >= count)
+            throw cRuntimeError("RAC draw %d requested %u slots for rank %d, expected %zu slots and one draw",
+                draws + 1, n, rank, count);
+        ++draws;
+        ++numDrawn;
+        return rank;
+    }
+};
+
+Register_Class(ShortRankDraw);
+
+class ShortRankProbe : public cSimpleModule, public cListener
+{
+    VdesSlotClock clock;
+    VdeTerSocketProbe *source = nullptr;
+    VdeTerSocketProbe *destination = nullptr;
+    ShortRankDraw *draw = nullptr;
+    bool shipToShip = false;
+    int expectedSlot = -1;
+    uint64_t request = 0;
+    int bookings = 0;
+    int searches = 0;
+    simtime_t departureEnd;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        const int run = par("variant");
+        shipToShip = isShipToShip(run);
+        const auto slots = expectedSlots(shipToShip);
+        require(slots.size() == (shipToShip ? 10 : shoreRanks) &&
+            (!shipToShip || slots.back() == searchSlot + 6 * overrideHexslots - 1),
+            "Fixture must sweep the whole RAC window, including its final slot in the override");
+        expectedSlot = slots.at(shipToShip ? run - shoreRanks : run);
+
+        auto network = getParentModule();
+        auto vessel = network->getSubmodule("ship", 0);
+        auto recipient = shipToShip ? network->getSubmodule("ship", 1) : network->getSubmodule("shore");
+        source = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        destination = check_and_cast<VdeTerSocketProbe *>(recipient->getSubmodule("terApp"));
+        auto mac = vessel->getSubmodule("terMac");
+        draw = check_and_cast<ShortRankDraw *>(mac->getRNG(0));
+        mac->subscribe("racCandidateSearchStarted", this);
+        vessel->getSubmodule("reporting")->subscribe("reportReceived", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        scheduleAt(clock.atSlot(bookingSlot), new cMessage("Announce AIS booking", 0));
+        if (shipToShip)
+            scheduleAt(clock.atSlot(264), new cMessage("Extend RAC interval", 1));
+        scheduleAt(clock.atSlot(searchSlot), new cMessage("Submit short data", 2));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        const int action = event->getKind();
+        delete event;
+        if (action == 0) {
+            auto booking = makeShared<ais::AisDataLinkManagement>();
+            booking->setMmsi(2440001);
+            booking->setReservationsArraySize(1);
+            ais::AisReservation reservation;
+            reservation.offset = blockedSlot - bookingSlot;
+            reservation.slotCount = 1;
+            reservation.timeoutMinutes = 1;
+            booking->setReservations(0, reservation);
+            auto aisMac = getParentModule()->getSubmodule("shore")->getSubmodule("aisMac");
+            sendDirect(new Packet("RAC fixture AIS booking", booking), aisMac->gate("scriptedIn"));
+        }
+        else if (action == 1) {
+            auto control = makeShared<VdeTerMacControl>();
+            control->setSourceId(controller);
+            control->setRacInterval(overrideHexslots);
+            control->setShortDataLimit(8);
+            auto packet = new Packet("RAC interval override", encodeVdeTerFrame(17, control));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
+            auto band = packet->addTag<SignalBandReq>();
+            band->setCenterFrequency(getVdeTerDataFrequency(VdeTerLeg::LOWER));
+            band->setBandwidth(Hz(100000));
+            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            send(packet, "scriptedOut");
+        }
+        else {
+            require(bookings == 1, "The sender did not receive the AIS reservation before submitting");
+            request = source->submit(shipToShip ? peer : controller, 6, shipToShip);
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t absolute, cObject *) override
+    {
+        const int64_t epochSlots = 946684800LL / 60 * 2250;
+        require(++searches == 1 && absolute == epochSlots + searchSlot &&
+            simTime() == clock.atSlot(searchSlot), "Expected one RAC search at the submission slot");
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("reportReceived")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto report = dynamicPtrCast<const ais::AisDataLinkManagement>(packet->peekAtFront<ais::AisMessage>());
+            if (report && report->getMmsi() == 2440001) {
+                const auto receivedSlot = clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime());
+                require(report->getReservationsArraySize() == 1 && receivedSlot == bookingSlot,
+                    "Unexpected AIS booking burst");
+                const auto& booking = report->getReservations(0);
+                require(receivedSlot + booking.offset == blockedSlot && booking.slotCount == 1 &&
+                    booking.timeoutMinutes == 1 && booking.increment == 0, "Incorrect AIS reservation");
+                ++bookings;
+            }
+            return;
+        }
+
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*tx->getPacket()));
+        if (!data)
+            return;
+        require(departureEnd == SIMTIME_ZERO && data->getMessageType() == (shipToShip ? 92 : 93) &&
+            data->getSourceId() == sender && data->getDestinationId() == (shipToShip ? peer : controller),
+            "Unexpected or repeated short-data burst");
+        if (tx->getStartTime() != clock.atSlot(expectedSlot))
+            throw cRuntimeError("Short data departed at slot %lld, expected RAC slot %d",
+                (long long)clock.slotAt(tx->getStartTime()), expectedSlot);
+        require(tx->getEndTime() <= clock.atSlot(expectedSlot + 1), "Short data overran its RAC slot");
+        departureEnd = tx->getEndTime();
+    }
+
+    void finish() override
+    {
+        require(bookings == 1 && searches == 1 && draw->draws == 1 && departureEnd != SIMTIME_ZERO,
+            "Missing AIS booking, RAC draw, or short-data departure");
+        require(source->outcomes.size() == 1 && source->outcomes.at(request).first == VDE_SUCCESS &&
+            (shipToShip ? source->outcomes.at(request).second > departureEnd :
+                source->outcomes.at(request).second == departureEnd), "Unexpected short-data completion");
+        destination->verifyShortData({{sender, shipToShip ? peer : controller, 6}});
+        EV << "VDE-TER short-data RAC rank verified at slot " << expectedSlot << "\n";
+    }
+};
+
+Define_Module(ShortRankProbe);
+
+} // namespace inet::vdes::test
+
+%file: ShortRanks.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple ShortRankProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::ShortRankProbe);
+    gates:
+        output scriptedOut;
+}
+
+network ShortRanksFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship[2]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        scriptedRadio: ScriptedVdeTerRadio;
+        probe: ShortRankProbe;
+    connections allowunconnected:
+        probe.scriptedOut --> scriptedRadio.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = ShortRanksFixture
+ned-path = .;../../fixture
+sim-time-limit = 22s
+cmdenv-event-banners = false
+seed-set = ${case}
+num-rngs = 2
+rng-class = "inet::vdes::test::ShortRankDraw"
+*.ship[0].terMac.rng-0 = 1
+*.probe.variant = ${case=0..17}
+*.shore.terMac.bulletinRacInterval = 18
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship[0].mobility.initialX = 200m
+*.ship[1].mobility.initialX = -200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+VDE-TER short-data RAC rank verified at slot
+
+%contains: stdout
+Run statistics: total 18, successful 18

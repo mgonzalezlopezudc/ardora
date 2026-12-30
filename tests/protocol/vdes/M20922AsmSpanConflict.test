@@ -1,0 +1,201 @@
+%description:
+Check ITU-R M.2092-2 Annex 3 §4.5.3 with a two-slot Message 6 on each ASM
+channel. An over-the-air MITDMA advertisement reserves two slots on the same
+channel. Move the reservation from just after the first candidate to its last
+slot, leaving the first slot free. Observe the actual start and RF span.
+
+%extraargs: -r 0..3
+
+%file: test.cc
+#include "AsmSocketTestSupport.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+using namespace units::values;
+
+class FixtureAsmMac : public AsmMac
+{
+  protected:
+    // Take the first admitted candidate while preserving the live slot decisions.
+    double drawAccessProbability() override { return 0; }
+};
+
+Define_Module(FixtureAsmMac);
+
+class AsmAccessProbe : public cSimpleModule, public cListener
+{
+  private:
+    static constexpr int advertisementSlot = 2340;
+    static constexpr int firstCandidate = 2400;
+    static constexpr int span = 2;
+    static constexpr int senderId = 244001001;
+    static constexpr int peerId = 244002000;
+    static constexpr int applicationId = 0x3711;
+
+    AsmEndpoint endpoint;
+    cMessage *action = nullptr;
+    cModule *transmitter = nullptr;
+    Hz frequency = Hz(0);
+    int reservationStart = 0;
+    int expectedStart = 0;
+    unsigned advertisements = 0;
+    unsigned departures = 0;
+    uint64_t requestId = 0;
+    const std::vector<uint8_t> payload = std::vector<uint8_t>(64, 0xa5);
+
+    static simtime_t atSlot(int slot)
+    {
+        // Annex 2 gives 2250 slots per UTC minute. Round to the ps grid.
+        return SimTime::fromRaw((slot * 2 * SimTime::getScale() + 37) / 75);
+    }
+
+    void advertiseReservation()
+    {
+        auto message = makeShared<AsmMitdmaMessage>();
+        message->setSessionId(1);
+        message->setSourceId(peerId);
+        message->setBlockCounter(2);
+        message->setApplicationBitsArraySize(24);
+        AsmMitdmaReservation next;
+        next.increment = reservationStart - advertisementSlot;
+        next.slots = span;
+        message->setReservations(0, next);
+        auto packet = new Packet("Span test reservation", encodeAsmMitdmaFrame(1, message));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(frequency);
+        band->setBandwidth(Hz(16000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        send(packet, "scriptedOut");
+    }
+
+  protected:
+    using cListener::finish;
+
+    void initialize() override
+    {
+        const int pattern = par("accessPattern").intValue();
+        const bool overlap = pattern % 2 == 1;
+        frequency = Hz(pattern < 2 ? 161950000 : 162000000);
+        reservationStart = firstCandidate + (overlap ? span - 1 : span);
+        expectedStart = overlap ? reservationStart + span : firstCandidate;
+
+        auto port = getParentModule()->getSubmodule("station", 0)->getSubmodule("radioPort");
+        transmitter = port->getSubmodule("transmitter");
+        port->subscribe("packetSentToUpper", this);
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        endpoint.socket.setOutputGate(gate("appOut", 0));
+        endpoint.socket.setCallback(&endpoint);
+        endpoint.socket.bind();
+        action = new cMessage("advertise reservation and submit Message 6");
+        scheduleAt(atSlot(advertisementSlot), action);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message != action)
+            endpoint.socket.processMessage(message);
+        else if (simTime() == atSlot(advertisementSlot)) {
+            advertiseReservation();
+            scheduleAt(atSlot(firstCandidate), action);
+        }
+        else {
+            ASM_CHECK(advertisements == 1);
+            AsmGeographicArea area;
+            area.west = 2640;
+            area.east = 2700;
+            area.south = 31140;
+            area.north = 31260;
+            requestId = endpoint.socket.sendGeographic(area, applicationId, payload);
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *object, cObject *) override
+    {
+        if (signal == registerSignal("packetSentToUpper")) {
+            const auto packet = check_and_cast<const Packet *>(object);
+            if (!packet->isName("Span test reservation"))
+                return;
+            const auto start = packet->getTag<SignalTimeInd>()->getStartTime();
+            ASM_CHECK(!packet->hasBitError() && start >= atSlot(advertisementSlot) &&
+                start < atSlot(advertisementSlot + 1) && simTime() < atSlot(firstCandidate));
+            ASM_CHECK(packet->getTag<SignalBandInd>()->getCenterFrequency() == frequency);
+            const auto frame = decodeAsmMitdmaFrame(*packet);
+            ASM_CHECK(frame && frame->getSourceId() == peerId && frame->getBlockId() == 0 &&
+                frame->getBlockCounter() == 2 && frame->getReservations(0).slots == span &&
+                frame->getReservations(0).increment == reservationStart - advertisementSlot);
+            ++advertisements;
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(object);
+        if (dynamic_cast<const cModule *>(tx->getTransmitterRadio()) != transmitter)
+            return;
+        const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        ASM_CHECK(analog->getCenterFrequency() == frequency);
+        if (tx->getStartTime() != atSlot(expectedStart))
+            throw cRuntimeError("Message 6 started at %s, expected slot %d", tx->getStartTime().str().c_str(), expectedStart);
+        ASM_CHECK(tx->getEndTime() - tx->getStartTime() == SimTime(504) / 9600 &&
+            tx->getEndTime() > atSlot(expectedStart + 1) && tx->getEndTime() <= atSlot(expectedStart + span));
+        const auto packet = tx->getPacket();
+        ASM_CHECK(packet && packet->peekDataAsBytes()->getByte(0) == 2);
+        const auto frame = dynamicPtrCast<const AsmGeographicMessage>(decodeAsmDeliveryFrame(*packet));
+        ASM_CHECK(frame && frame->getSourceId() == senderId);
+        verifyPayload(*frame, applicationId, payload);
+        ++departures;
+    }
+
+    void finish() override
+    {
+        ASM_CHECK(advertisements == 1 && departures == 1);
+        ASM_CHECK(endpoint.outcomes.size() == 1 && endpoint.outcomes.front() == std::make_pair(requestId, ASM_SUCCESS));
+        EV_INFO << "ASM span passed. Reservation starts at slot " << reservationStart
+                << ", Message 6 starts at slot " << expectedStart << ".\n";
+    }
+
+  public:
+    ~AsmAccessProbe() override { cancelAndDelete(action); }
+};
+
+Define_Module(AsmAccessProbe);
+
+} // namespace inet::vdes::test
+
+%inifile: omnetpp.ini
+
+[General]
+network = AsmAccessFixture
+ned-path = ../../fixture
+sim-time-limit = 66s
+simtime-resolution = ps
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "spanConflict"
+*.probe.accessPattern = ${pattern=0..3}
+*.station[0].mac.asm1Enabled = ${pattern} < 2
+*.station[0].mac.asm2Enabled = ${pattern} >= 2
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.station[0].mobility.initialX = 0m
+*.station[1].mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+*.radioMedium.backgroundNoise.power = -118.94dBm
+
+%contains: stdout
+ASM span passed. Reservation starts at slot 2402, Message 6 starts at slot 2400.
+
+%contains: stdout
+ASM span passed. Reservation starts at slot 2401, Message 6 starts at slot 2403.
+
+%contains: stdout
+Run statistics: total 4, successful 4

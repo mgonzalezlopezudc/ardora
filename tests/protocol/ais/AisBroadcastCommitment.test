@@ -1,6 +1,7 @@
 %description:
 After a five-second assignment, submit a safety broadcast at 130 s.
-Check the pending slot before and after the first two access draws.
+Set the access draws to reject two slots and accept the third at 130.080 s.
+Check the pending slot before and after the first two draws.
 Repeat with a simultaneous Message 16 addressed to another station,
 then with a matching command that should interrupt the request. Decode
 the ship's RF bursts through 190 s to check the scheduled Message 14
@@ -9,6 +10,7 @@ and rule out a late broadcast after interruption.
 %extraargs: -r 0..2
 
 %includes:
+#include <omnetpp/cmersennetwister.h>
 #include "AisCheck.h"
 #include "AisTestSupport.h"
 #include "ardora/linklayer/ais/AisFrameCodec.h"
@@ -19,6 +21,29 @@ and rule out a late broadcast after interruption.
 %global:
 using namespace inet;
 using namespace inet::ais;
+
+// Earlier position reports also consume random draws. Keep the seeded
+// sequence intact and override only the ship MAC's three access draws.
+class BroadcastRng : public cMersenneTwister
+{
+  public:
+    double doubleRand() override
+    {
+        const auto draw = cMersenneTwister::doubleRand();
+        const auto mac = dynamic_cast<const AisMac *>(getSimulation()->getContextModule());
+        if (!mac || !mac->getParentModule()->isName("ship"))
+            return draw;
+        // The request starts in slot 4875. Control only its next three slot boundaries.
+        const auto now = simTime();
+        if (now == aisBitTime(4876 * AIS_BITS_PER_SLOT) || now == aisBitTime(4877 * AIS_BITS_PER_SLOT))
+            return 0.99;
+        if (now == aisBitTime(4878 * AIS_BITS_PER_SLOT))
+            return 0;
+        return draw;
+    }
+};
+
+Register_Class(BroadcastRng);
 
 class Probe : public inet::aistest::ObservationProbe, public AisSocket::Callback
 {
@@ -183,6 +208,7 @@ network AisTestNet
 network = AisTestNet
 sim-time-limit = 190s
 seed-set = 0
+rng-class = "AisBroadcastCommitment::BroadcastRng"
 cmdenv-event-banners = false
 **.mobility.initFromDisplayString = false
 **.mobility.initialZ = 0m

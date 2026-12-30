@@ -59,6 +59,58 @@ static void verifyNumberedFragments(int link, int size, int capacity, const Ptr<
     }
 }
 
+// Table 10 splits Link ID 28 into four 660-byte sub-blocks. Change one
+// payload byte on each side of the boundaries without changing the trailer
+// location. The reference is polynomial long division, independent of the
+// byte-wise register in paddedBlock. For the 2636-byte big-endian integer M,
+// divide (M << 32) XOR (0xffffffff << (8 * 2636)) by 0x104c11db7 over GF(2).
+static void verifyBlockCrc(const Ptr<VdeSatFragment>& fragment, const std::vector<uint8_t>& baseline)
+{
+    struct Vector { size_t offset; uint32_t remainder; };
+    for (const auto& test : std::vector<Vector>{
+        {15, 0xfd605953},
+        {659, 0x6ebac4df},
+        {660, 0x451a3a9d},
+        {1319, 0x14b1d80c},
+        {1320, 0x4851fc07},
+        {1979, 0x83565bc7},
+        {1980, 0xae1934ef},
+        {2635, 0x2139e03a},
+    }) {
+        auto changed = staticPtrCast<VdeSatFragment>(fragment->dupShared());
+        changed->setPayload(test.offset - 15, 0);
+        auto expected = baseline;
+        expected[test.offset] = 0;
+        if (decodeVdeSatFrame(28, Packet("Stale CRC", makeShared<BytesChunk>(expected))))
+            throw cRuntimeError("Stale Link ID 28 CRC accepted at byte %zu", test.offset);
+        for (int i = 0; i < 4; ++i)
+            expected[2636 + i] = test.remainder >> (24 - 8 * i);
+        if (encodeVdeSatFrame(28, changed)->getBytes() != expected ||
+            !decodeVdeSatFrame(28, Packet("Repaired CRC", makeShared<BytesChunk>(expected))))
+            throw cRuntimeError("Link ID 28 CRC differs at byte %zu", test.offset);
+    }
+    // Table 89 fills the unused bytes with Type 35. The fixed remainders
+    // use the same polynomial division as above, including the filler.
+    for (const auto& [count, remainder] :
+        std::array<std::pair<int, uint32_t>, 2>{{{2620, 0x687ba232}, {2618, 0xdecdb4d5}}}) {
+        auto part = staticPtrCast<VdeSatFragment>(fragment->dupShared());
+        part->setPayloadArraySize(count);
+        part->setChunkLength(B(15 + count));
+        auto expected = baseline;
+        expected[1] = (12 + count) >> 8;
+        expected[2] = (12 + count) & 255;
+        for (int i = 0; i < count; ++i) {
+            expected[15 + i] = (i * 37 + 11 + i / 256) & 255;
+            part->setPayload(i, expected[15 + i]);
+        }
+        std::fill(expected.begin() + 15 + count, expected.end() - 4, 0x23);
+        for (int i = 0; i < 4; ++i)
+            expected[2636 + i] = remainder >> (24 - 8 * i);
+        if (encodeVdeSatFrame(28, part)->getBytes() != expected)
+            throw cRuntimeError("Link ID 28 padding or CRC differs for %d payload bytes", count);
+    }
+}
+
 %activity:
 {
     auto pair = VdeSatChannelPair::defaultPair(0);
@@ -94,6 +146,7 @@ for (const auto& [link, size, capacity, symbols, rate, slots] :
         expected.insert(expected.end(), {0xc7, 0xd3, 0xdd, 0x5f});
         if (block != expected)
             throw cRuntimeError("Mode 28 differs from the independent 4 by 660 byte vector");
+        verifyBlockCrc(fragment, expected);
     }
     if (bytes->getBytes() != block)
         throw cRuntimeError("Independent full-capacity mode %d vector differs", link);

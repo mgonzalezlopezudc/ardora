@@ -1,0 +1,170 @@
+%description:
+A5-3.14. For each of one to four consecutive five-slot RAC opportunities,
+deny admission before selection or immediately after the draw at the selected
+slot. Count the draws and observe the actual RF departure or access failure.
+
+%extraargs: -r 0..8
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+#include "omnetpp/cmersennetwister.h"
+
+namespace inet::vdes::test {
+
+class RacSelectionCounter : public cMersenneTwister
+{
+  public:
+    int selections = 0;
+    uint32_t intRand(uint32_t n) override
+    {
+        if (n == 1)
+            ++selections;
+        return cMersenneTwister::intRand(n);
+    }
+};
+
+Register_Class(RacSelectionCounter);
+
+class RacRetryProbe : public cSimpleModule, public cListener
+{
+    static constexpr int first = 2880;
+    static constexpr int stride = 5;
+    VdesSlotClock clock;
+    VdeSatSocketProbe *sender = nullptr;
+    VdesTransmissionCoordinator *coordinator = nullptr;
+    RacSelectionCounter *random = nullptr;
+    std::vector<simtime_t> starts;
+    int denied = 0;
+    bool late = false;
+
+    using cListener::receiveSignal;
+    using cListener::finish;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto vessel = getParentModule()->getSubmodule("vessel");
+        sender = check_and_cast<VdeSatSocketProbe *>(vessel->getSubmodule("satApp"));
+        coordinator = check_and_cast<VdesTransmissionCoordinator *>(vessel->getSubmodule("coordinator"));
+        random = check_and_cast<RacSelectionCounter *>(vessel->getSubmodule("satMac")->getRNG(0));
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        const int run = par("variant");
+        late = run > 4;
+        denied = late ? run - 4 : run;
+        scheduleAt(clock.atSlot(first - 1), new cMessage("Submit", 0));
+        if (late)
+            for (int i = 0; i < denied; ++i)
+                scheduleAt(clock.atSlot(first + stride * i), new cMessage("Late conflict", i + 1));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        const int index = event->getKind();
+        delete event;
+        using Service = IVdesOwnTransmissionState::Service;
+        if (!index) {
+            requireBulletin(random->selections == 0, "RAC stream used before submission");
+            if (!late && denied)
+                requireBulletin(coordinator->admit(Service::AIS, simTime(), clock.atSlot(first + stride * denied)),
+                    "Unable to occupy the initially unavailable opportunities");
+            sender->submit(7, 1);
+        }
+        else {
+            requireBulletin(random->selections == index, "Conflict did not follow a live draw");
+            requireBulletin(coordinator->admit(Service::AIS, simTime(), simTime() + SimTime(1, SIMTIME_MS)),
+                "Unable to deny the selected opportunity");
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto message = decodeVdeSatFrame(20, *tx->getPacket());
+        if (message && message->getMessageType() == 23)
+            starts.push_back(tx->getStartTime());
+    }
+
+    void finish() override
+    {
+        const bool exhausted = denied == 4;
+        const int expected = (late ? denied : 0) + !exhausted;
+        if (random->selections != expected)
+            throw cRuntimeError("Expected %d random selections, observed %d", expected, random->selections);
+        requireBulletin(sender->results.size() == 1 &&
+            std::get<1>(sender->results.front()) == (exhausted ? VDE_NO_ACCESS : VDE_SUCCESS),
+            "Wrong RAC terminal outcome");
+        if (exhausted)
+            requireBulletin(starts.empty(), "Transmitted after four denied opportunities");
+        else
+            requireBulletin(starts == std::vector<simtime_t>{clock.atSlot(first + stride * denied)},
+                "Missed the first usable opportunity or repeated the transmission");
+        EV << "RAC selection and retry counts passed\n";
+    }
+};
+
+Define_Module(RacRetryProbe);
+
+} // namespace inet::vdes::test
+
+%file: RacRetry.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple RacRetryProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::RacRetryProbe);
+}
+
+network RacRetryFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        probe: RacRetryProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = RacRetryFixture
+ned-path = .;../../fixture
+sim-time-limit = 79s
+cmdenv-event-banners = false
+seed-set = 0
+num-rngs = 2
+rng-class = "inet::vdes::test::RacSelectionCounter"
+*.vessel.satMac.rng-0 = 1
+*.probe.variant = ${case=0..8}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+RAC selection and retry counts passed
+%contains: stdout
+Run statistics: total 9, successful 9

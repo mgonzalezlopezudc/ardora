@@ -1,0 +1,146 @@
+%description:
+M.2092-2 A5-3.14. Compare an uncontested satellite uplink with a live
+same-vessel AIS report at the request or any of three assigned data slots.
+
+%extraargs: -r 0..4
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+#include "ardora/linklayer/ais/AisMac.h"
+
+namespace inet::vdes::test {
+
+class SatAisConflictProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t vesselId = 244001001;
+    VdesSlotClock clock;
+    int conflict = -1;
+    IRadioMedium *medium = nullptr;
+    cModule *vessel = nullptr;
+    simtime_t previousEnd = SIMTIME_ZERO;
+    std::vector<std::pair<int, int>> departures;
+    int session = 0;
+
+    using cListener::receiveSignal;
+    using cListener::finish;
+
+    void initialize() override
+    {
+        vessel = getParentModule()->getSubmodule("vessel");
+        auto radioMedium = getParentModule()->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
+        constexpr std::array<int, 5> slots{-1, 2880, 3540, 3541, 3542};
+        conflict = slots.at(par("variant").intValue());
+        if (conflict >= 0)
+            scheduleAt(clock.atSlot(conflict), new cMessage("Competing position report"));
+    }
+
+    void handleMessage(cMessage *trigger) override
+    {
+        delete trigger;
+        auto report = makeShared<ais::AisClassAPositionReport>();
+        report->setMmsi(vesselId);
+        report->setLatitude(31200000);
+        report->setLongitude(2700000);
+        sendDirect(new Packet("Competing ship AIS", report), vessel->getSubmodule("aisMac")->gate("scriptedIn"));
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+        const auto packet = tx->getPacket();
+        if (findContainingNode(radio) != vessel) {
+            const auto grant = dynamicPtrCast<const VdeSatAllocation>(decodeVdeSatFrame(32, *packet));
+            if (grant) {
+                requireBulletin(session == 0 && grant->getShips(0) == vesselId && grant->getChannels(0) == 7 &&
+                    grant->getLinkIds(0) == 21 && grant->getSessions(0) != 0, "Unexpected satellite grant");
+                session = grant->getSessions(0);
+            }
+            return;
+        }
+        const auto slot = clock.slotAt(tx->getStartTime());
+        requireBulletin(tx->getStartTime() == clock.atSlot(slot) && tx->getStartTime() >= previousEnd &&
+            tx->getEndTime() > tx->getStartTime(), "Overlapping or misaligned vessel RF");
+        previousEnd = tx->getEndTime();
+        const auto tag = packet->findTag<PacketProtocolTag>();
+        if (tag && tag->getProtocol() == &vdeSatProtocol) {
+            const auto message = decodeVdeSatFrame(*packet);
+            requireBulletin(message != nullptr, "Invalid satellite RF");
+            if (const auto part = dynamicPtrCast<const VdeSatFragment>(message))
+                requireBulletin(session != 0 && part->getSessionId() == session && part->getSourceId() == vesselId,
+                    "Fragment outside the assigned session");
+            departures.emplace_back(slot, message->getMessageType());
+        }
+        else {
+            const auto report = dynamicPtrCast<const ais::AisClassAPositionReport>(ais::decodeAisFrame(*packet));
+            requireBulletin(report && report->getMmsi() == vesselId, "Expected own AIS position report");
+            departures.emplace_back(slot, 1);
+        }
+    }
+
+    void finish() override
+    {
+        // Pair A RAC advances in five-slot steps. LC 7 admits one
+        // Link ID 21 burst per slot, starting at minute slot 1290.
+        std::vector<std::pair<int, int>> expected;
+        if (conflict == 2880)
+            expected.emplace_back(2880, 1);
+        expected.emplace_back(conflict == 2880 ? 2885 : 2880, 20);
+        int slot = 3540;
+        for (int type : {30, 31, 32}) {
+            if (slot == conflict)
+                expected.emplace_back(slot++, 1);
+            expected.emplace_back(slot++, type);
+        }
+        if (departures != expected) {
+            std::string observed;
+            for (const auto& [start, type] : departures)
+                observed += " " + std::to_string(type) + "@" + std::to_string(start);
+            throw cRuntimeError("Unexpected own RF for AIS slot %d:%s", conflict, observed.c_str());
+        }
+        EV << "Vessel AIS and satellite RF sequence passed\n";
+    }
+};
+
+Define_Module(SatAisConflictProbe);
+
+} // namespace inet::vdes::test
+
+%file: Conflict.ned
+simple SatAisConflictProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::SatAisConflictProbe);
+}
+
+network SatAisConflictFixture extends VdeSatBulletinFixture
+{
+    submodules:
+        conflictProbe: SatAisConflictProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SatAisConflictFixture
+ned-path = .;../../fixture
+sim-time-limit = 236s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "segmentUplink"
+*.conflictProbe.variant = ${case=0..4}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Vessel AIS and satellite RF sequence passed
+%contains: stdout
+Satellite segment passed
+%contains: stdout
+Run statistics: total 5, successful 5

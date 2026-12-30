@@ -60,7 +60,29 @@ class INET_API BundleProtocolAgent : public ApplicationBase
         simtime_t expiry;
     };
 
+    /** Borrowed subject of the bundleDispatchPending signal. */
+    struct DispatchPendingEvent : cObject
+    {
+        const BundleIdentity& identity;
+
+        explicit DispatchPendingEvent(const BundleIdentity& identity) : identity(identity) {}
+    };
+
   private:
+    // The receive procedure owns a pending bundle before it can enter the
+    // bounded store. The subject becomes identifiable once its envelope is read.
+    struct Reception
+    {
+        BundleProtocolAgent& agent;
+        Reception *previous;
+        std::optional<BundleIdentity> identity;
+
+        explicit Reception(BundleProtocolAgent& agent);
+        ~Reception();
+        void identify(const BundleDecodeResult& decoded);
+        bool matches(const BundleIdentity& subject) const;
+    };
+
     struct Service
     {
         int gateIndex;
@@ -90,6 +112,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     std::vector<std::string> producerIds;
     std::map<std::string, Service> services;
     std::optional<BundleStore> store;
+    Reception *reception = nullptr;
     bool persistentStore = false;
     bool storeOffline = false;
     size_t storeRestarts = 0;
@@ -180,6 +203,8 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     void exportQueue(const char *path) const;
     void importQueue(const char *path);
     void notifyForwardingChange();
+    void announceDispatchPending(const BundleIdentity& identity);
+    void startStoredDispatch(const BundleIdentity& identity);
     void sendResult(const BundleRequest& request, BundleRequestOutcome outcome, const BundleIdentity *identity = nullptr);
     void handleRequest(const BundleRequest& request, uint64_t nowMs);
     void originateFragments(const BundleRequest& request, const BundlePrimaryBlock& primary, uint64_t nowMs);
@@ -250,6 +275,8 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     bool hasRetentionConstraint(const BundleIdentity& identity, BundleStore::Constraint constraint) const;
     enum class TcpProgress { STARTED, END_SENT, COMPLETED, ABORTED_BEFORE_END };
     void recordTcpProgress(const BundleIdentity& identity, TcpProgress progress);
+    enum class TcpDirection { TRANSMIT, RECEIVE };
+    void recordTcpFailure(TcpDirection direction, uint64_t transferId, cModule *adapter);
     void recordTcpForwarding(const BundleIdentity& identity);
     void recordTcpInterrupted(const BundleIdentity& identity);
     ~BundleProtocolAgent() override;

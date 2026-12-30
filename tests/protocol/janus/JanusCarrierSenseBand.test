@@ -1,0 +1,143 @@
+%description:
+ANEP-87 A v2 §2.2.1. Compare narrow interferers just inside and outside
+each edge of JANUS band A at the end of the minimum acquisition interval.
+
+%extraargs: -r 0..3
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include <vector>
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BitCountChunk.h"
+
+using namespace inet;
+using namespace inet::units::values;
+
+class JanusBandObserver : public cSimpleModule, public cListener
+{
+    cMessage *interference = nullptr;
+    std::vector<simtime_t> departures;
+    std::vector<bool> energyBusy;
+    std::vector<double> power;
+
+    void initialize() override
+    {
+        auto node = getParentModule()->getSubmodule("local");
+        auto mac = node->getSubmodule("mac");
+        mac->subscribe("channelPower", this);
+        mac->subscribe("energyBusy", this);
+        node->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        interference = new cMessage("Narrow band interference");
+        scheduleAt(SimTime(2110, SIMTIME_MS), interference);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        JANUS_CHECK(message == interference);
+        auto packet = new Packet("Unmodulated data interference", makeShared<BitCountChunk>(b(40)));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::unknown);
+        send(packet, "interferenceOut");
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, double value, cObject *) override
+    {
+        JANUS_CHECK(signal == registerSignal("channelPower"));
+        JANUS_CHECK(simTime() == SimTime(100 * (power.size() + 1), SIMTIME_MS));
+        power.push_back(value);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, bool value, cObject *) override
+    {
+        JANUS_CHECK(signal == registerSignal("energyBusy"));
+        energyBusy.push_back(value);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *) override
+    {
+        JANUS_CHECK(signal == transmissionStartedSignal);
+        departures.push_back(simTime());
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        JANUS_CHECK(power.size() >= 22 && energyBusy.size() == power.size() - 21);
+        const bool inside = par("inside");
+        JANUS_CHECK(energyBusy.front() == inside);
+        JANUS_CHECK((power[21] > power.front() * 4) == inside);
+        JANUS_CHECK(departures.size() == 1);
+        JANUS_CHECK(inside ? departures[0] > SimTime(2.2) : departures[0] == SimTime(2.2));
+    }
+
+  public:
+    ~JanusBandObserver() override { cancelAndDelete(interference); }
+};
+
+Define_Module(JanusBandObserver);
+
+%file: test.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import inet.physicallayer.wireless.generic.GenericRadio;
+
+simple JanusBandObserver
+{
+    parameters:
+        bool inside;
+        @class(::JanusBandObserver);
+    gates:
+        output interferenceOut;
+}
+
+network JanusBandFixture
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        local: JanusNode;
+        sourcePosition: StationaryMobility;
+        interferer: GenericRadio {
+            parameters:
+                antenna.mobilityModule = "^.^.sourcePosition";
+        }
+        observer: JanusBandObserver;
+    connections allowunconnected:
+        observer.interferenceOut --> interferer.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = JanusBandFixture
+simtime-resolution = ns
+sim-time-limit = 10s
+seed-set = 0
+*.interferer.transmitter.analogModel.centerFrequency = ${frequency=9415Hz,9465Hz,13575Hz,13625Hz}
+*.observer.inside = ${inside=false,true,true,false ! frequency}
+*.local.mac.backgroundEstimationMode = "adaptive"
+*.local.app.startTime = 0s
+*.local.app.sendInterval = 30s
+*.local.radio.initialRadioMode = "receiver"
+*.local.radio.transmitter.analogModel.power = 100pW
+*.local.radio.receiver.analogModel.defaultSensitivity = -110dBm
+*.radioMedium.backgroundNoise.power = -90dBm
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 1.1s
+**.initFromDisplayString = false
+**.subjectModule = ""
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+*.interferer.initialRadioMode = "transmitter"
+*.interferer.signalAnalogRepresentation = "dimensional"
+*.interferer.transmitter.bitrate = 1000bps
+*.interferer.transmitter.headerLength = 96b
+*.interferer.transmitter.preambleDuration = 0s
+*.interferer.transmitter.analogModel.bandwidth = 40Hz
+*.interferer.transmitter.analogModel.power = 200pW
+*.interferer.receiver.analogModel.defaultCenterFrequency = 11520Hz
+*.interferer.receiver.analogModel.defaultBandwidth = 4160Hz
+*.interferer.receiver.analogModel.defaultSensitivity = -90dBm
+
+%contains: stdout
+Run statistics: total 4, successful 4

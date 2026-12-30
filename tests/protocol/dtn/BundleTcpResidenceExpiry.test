@@ -233,7 +233,7 @@ class TcpResidenceObserver : public cSimpleModule, public cListener
                 survivor.sequence = 1;
                 const auto data = agent->prepareForwardingData(survivor);
                 if (!data || data->getBytes() != fragmentWires[1] ||
-                    agent->hasRetentionConstraint(survivor, BundleStore::Constraint::FORWARD_PENDING) ||
+                    !agent->hasRetentionConstraint(survivor, BundleStore::Constraint::FORWARD_PENDING) ||
                     agent->hasRetentionConstraint(survivor, BundleStore::Constraint::TCP_SEGMENTS_PENDING))
                     throw cRuntimeError("Unrelated fragment lost or selected for transfer");
             }

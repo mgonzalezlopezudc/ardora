@@ -15,6 +15,13 @@ class CampaignTest(unittest.TestCase):
     def test_fixture_versions(self):
         self.assertEqual(fingerprints(self.observations), (CAMPAIGN / 'inputs.sha256').read_text())
 
+    def test_native_scenario_and_validator_inputs(self):
+        manifest = fingerprints(self.observations)
+        for dependency in ('tests/check-configurations.py', 'tests/protocol/vdes/check-random-access.py',
+                           'tests/protocol/vdes/check-uncoordinated-sharing.py',
+                           'tests/protocol/vdes/fixture/AsmDeliveryFixture.ned'):
+            self.assertIn('  ' + dependency + '\n', manifest)
+
     def test_tls_driver_inputs(self):
         manifest = fingerprints([{'fixture': TLS_PEER}])
         for item in (TLS_PAIR, TLS_PEER, 'tcpcl-tls-relay.test', 'verify_tcpcl_framing.py',
@@ -57,6 +64,23 @@ class CampaignTest(unittest.TestCase):
         for row in checks:
             self.assertTrue(row['next_check'].strip())
             self.assertEqual(row['next_check'], unobserved[row['decision']])
+
+    def test_partial_and_excluded_decisions(self):
+        rows = list(register(self.observations))
+        partial = {r['id']: r['next_check'] for r in rows
+                   if r['force'] == 'mandatory' and r['campaign_verdict'] == 'partial'}
+        plan = records(CAMPAIGN / 'partial-checks.csv')
+        self.assertCountEqual([r['decision'] for r in plan], list(partial))
+        for r in plan:
+            self.assertTrue(r['next_check'].strip())
+            self.assertEqual(partial[r['decision']], r['next_check'])
+        outside = {r['id']: r['next_check'] for r in rows if r['campaign_verdict'] == 'outside profile'}
+        groups = records(CAMPAIGN / 'exclusions.csv')
+        self.assertCountEqual([k for group in groups for k in group['decisions'].split()], list(outside))
+        for group in groups:
+            self.assertTrue(group['area'].strip() and group['revisit_when'].strip() and group['decisions'].split())
+            for key in group['decisions'].split():
+                self.assertEqual(outside[key], group['revisit_when'])
 
     def test_conditional_profiles(self):
         rows = {r['id']: r for r in register(self.observations) if r['campaign_verdict'] == 'conditional'}

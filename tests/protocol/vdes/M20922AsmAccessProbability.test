@@ -1,0 +1,232 @@
+%description:
+Exercise M.2092-2 A3-4.5.7.4 Figure 17 and A3-4.5.7.5 Table 19.
+Sweep both sides of 100/N for every initial candidate count from 8 to 235.
+For N = 8, 12, 101 and 235, force one to three successive declines and
+bracket each resulting threshold. Observe each draw slot and the RF departure.
+Table 19 lists an RTPS maximum of 12, although 100/8 = 12.5, and an RTPI
+minimum of 1, although the increment with 235 candidates is less than 1.
+The fixture follows the unclamped formulas and Figure 17's update order.
+
+%extraargs: -r 0..479
+
+%file: test.cc
+#include "AsmSocketTestSupport.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+
+using namespace inet;
+using namespace inet::vdes;
+using namespace inet::vdes::asm_;
+using namespace inet::vdes::test;
+using namespace inet::physicallayer;
+using namespace inet::units::values;
+
+namespace {
+
+constexpr int firstSlot = 2250;
+constexpr uint16_t applicationId = 0x3711;
+
+struct Trial
+{
+    int candidateCount;
+    int declinesBeforeBoundary;
+    bool aboveThreshold;
+
+    static Trial fromRun(int run)
+    {
+        constexpr int initialTrials = 2 * (235 - 8 + 1);
+        constexpr std::array candidateCounts{8, 12, 101, 235};
+        if (run < initialTrials)
+            return {8 + run / 2, 0, run % 2 != 0};
+        const int later = run - initialTrials;
+        return {candidateCounts.at(later / 6), 1 + (later / 2) % 3, later % 2 != 0};
+    }
+
+    int acceptedAttempt() const { return declinesBeforeBoundary + aboveThreshold; }
+
+    double threshold() const
+    {
+        // With the pre-decrement denominator, 100 - RTP2 is multiplied by
+        // (N-k-1)/(N-k) after decline k. These factors telescope.
+        const int n = candidateCount;
+        return 100.0 * (n + declinesBeforeBoundary * (n - 1)) / (n * n);
+    }
+};
+
+} // namespace
+
+class ProbabilityAsmMac : public AsmMac
+{
+    int draws = 0;
+
+  protected:
+    bool isCandidateFree(int channel, int64_t slot) const override
+    {
+        const auto trial = Trial::fromRun(par("trial").intValue());
+        return slot >= firstSlot && slot < firstSlot + trial.candidateCount &&
+            AsmMac::isCandidateFree(channel, slot);
+    }
+
+    double drawAccessProbability() override
+    {
+        const auto trial = Trial::fromRun(par("trial").intValue());
+        const int attempt = draws++;
+        ASM_CHECK(attempt <= trial.acceptedAttempt());
+        ASM_CHECK(simTime() == VdesSlotClock().atSlot(firstSlot + attempt));
+        if (attempt < trial.declinesBeforeBoundary)
+            return 99;
+        if (attempt == trial.declinesBeforeBoundary)
+            return trial.threshold() + (trial.aboveThreshold ? 0.0001 : -0.0001);
+        return 0;
+    }
+
+  public:
+    int getDrawCount() const { return draws; }
+};
+Define_Module(ProbabilityAsmMac);
+
+class ProbabilityProbe : public cSimpleModule, public cListener
+{
+    AsmEndpoint endpoint;
+    cMessage *submit = nullptr;
+    uint64_t requestId = 0;
+    int departures = 0;
+
+    using cListener::finish;
+
+    Trial trial() const { return Trial::fromRun(getParentModule()->par("trial").intValue()); }
+
+    void initialize() override
+    {
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        endpoint.socket.setOutputGate(gate("appOut"));
+        endpoint.socket.setCallback(&endpoint);
+        endpoint.socket.bind();
+        submit = new cMessage("submit ASM broadcast");
+        scheduleAt(VdesSlotClock().atSlot(firstSlot), submit);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == submit)
+            requestId = endpoint.socket.broadcast(applicationId, {0xaa, 0x55});
+        else
+            endpoint.socket.processMessage(message);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto expectedSlot = firstSlot + trial().acceptedAttempt();
+        if (tx->getStartTime() != VdesSlotClock().atSlot(expectedSlot))
+            throw cRuntimeError("ASM RF departure at slot %lld, expected %d",
+                (long long)VdesSlotClock().slotAt(tx->getStartTime()), expectedSlot);
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        ASM_CHECK(band->getCenterFrequency() == Hz(161950000));
+        const auto frame = decodeAsmFrame(*tx->getPacket());
+        ASM_CHECK(frame && frame->getSourceId() == 244001001);
+        verifyPayload(*frame, applicationId, {0xaa, 0x55});
+        ++departures;
+    }
+
+    void finish() override
+    {
+        const auto transmitter = check_and_cast<ProbabilityAsmMac *>(
+            getParentModule()->getSubmodule("station")->getSubmodule("mac"));
+        ASM_CHECK(transmitter->getDrawCount() == trial().acceptedAttempt() + 1);
+        ASM_CHECK(departures == 1 && endpoint.outcomes.size() == 1);
+        ASM_CHECK(endpoint.outcomes.front().first == requestId && endpoint.outcomes.front().second == ASM_SUCCESS);
+        EV << "ASM access probability observations passed\n";
+    }
+
+  public:
+    ~ProbabilityProbe() override { cancelAndDelete(submit); }
+};
+Define_Module(ProbabilityProbe);
+
+%file: test.ned
+import inet.common.lifecycle.NodeStatus;
+import inet.mobility.static.StationaryMobility;
+import ardora.linklayer.vdes.asm.AsmMac;
+import ardora.physicallayer.wireless.vdes.AsmRadioPort;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple ProbabilityAsmMac extends AsmMac
+{
+    parameters:
+        int trial;
+        @class(::ProbabilityAsmMac);
+}
+
+simple ProbabilityProbe
+{
+    parameters:
+        @class(::ProbabilityProbe);
+    gates:
+        input appIn;
+        output appOut;
+}
+
+module ProbabilityStation
+{
+    parameters:
+        @networkNode;
+        int trial;
+    gates:
+        input appIn;
+        output appOut;
+    submodules:
+        status: NodeStatus;
+        mobility: StationaryMobility;
+        mac: ProbabilityAsmMac {
+            trial = parent.trial;
+            sourceId = 244001001;
+            radioPortModule = "^.radioPort";
+        }
+        radioPort: AsmRadioPort {
+            mobilityModule = "^.^.^.mobility";
+            radioMediumModule = "^.^.^.radioMedium";
+        }
+    connections:
+        appIn --> mac.appIn;
+        mac.appOut --> appOut;
+        mac.transmitOut --> radioPort.transmitIn;
+        for i = 0..1 {
+            radioPort.receiveOut[i] --> mac.receiveIn[i];
+        }
+}
+
+network AsmAccessProbability
+{
+    parameters:
+        int trial;
+    submodules:
+        radioMedium: VdesRadioMedium;
+        station: ProbabilityStation {
+            trial = parent.trial;
+        }
+        probe: ProbabilityProbe;
+    connections:
+        probe.appOut --> station.appIn;
+        station.appOut --> probe.appIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AsmAccessProbability
+sim-time-limit = 67s
+cmdenv-event-banners = false
+*.trial = ${trial=0..479}
+*.station.mac.asm2Enabled = false
+*.station.mobility.initFromDisplayString = false
+*.station.mobility.initialX = 0m
+*.station.mobility.initialY = 0m
+*.station.mobility.initialZ = 0m
+
+%contains: stdout
+ASM access probability observations passed
+
+%contains: stdout
+Run statistics: total 480, successful 480

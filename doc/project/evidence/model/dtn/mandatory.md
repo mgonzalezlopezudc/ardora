@@ -24,7 +24,7 @@ The [origination and endpoint checks](origination.md) extend the initial review 
 
 The active endpoint sends its contact header at TCP establishment. The passive endpoint waits for the active header, and the endpoints negotiate before bundle transmission. Refused or silent TCP opens retry with the configured delay and without overlap. Missing and malformed headers, an unknown message and a disabled KEEPALIVE each have a separate control.
 
-[BundleTcpSession](../../../../../tests/protocol/dtn/BundleTcpSession.test) passed all 53 runs in release and debug. The active role receives a lower-version contact prefix in run 50. Both builds initially reset TCP. After the closure correction, both sent FIN without SESS_INIT or SESS_TERM. Run 30 separately observes the passive role's v4 contact header and immediate SESS_TERM Version mismatch, followed by FIN after the peer reply. Runs 24 and 51 set all seven reserved contact bits with CAN_TLS clear in each receiving role.
+[BundleTcpSession](../../../../../tests/protocol/dtn/BundleTcpSession.test) exercises 56 cases. The active role receives a lower-version contact prefix in run 50. Both builds initially reset TCP. After the closure correction, both sent FIN without SESS_INIT or SESS_TERM. Run 30 separately observes the passive role's v4 contact header and immediate SESS_TERM Version mismatch, followed by FIN after the peer reply. Runs 24 and 51 set all seven reserved contact bits with CAN_TLS clear in each receiving role.
 
 Run 51 proposes a smaller Segment MRU on an established session. Message Unexpected is followed by the remaining segment at the original negotiated limit. This exercises the live change restriction in TC4-126. Applying a changed value on a new session remains untested. TC4-114, TC4-122 and TC4-125 remain conditional. The profile always supplies a local node ID, accepts only the configured peer ID, and has no separate keepalive acceptance policy.
 
@@ -32,17 +32,39 @@ The transfer cases differentiate whole-bundle and segmented transfers, early ref
 
 [TcpclMandatoryWireFlags](../../../../../tests/protocol/dtn/TcpclMandatoryWireFlags.test) passed all four runs in each mode. Two runs check outbound segmentation with one literal Transfer Length item and verify that reserved ACK bits leave transfer progress unchanged. Two runs send a two-segment bundle without a Transfer Length item, check exact application delivery, and compare the results with reserved session item, segment and termination flags clear or set. Reserved segment bits are copied in the ACK. Other controls distinguish matching, short, long and duplicate Transfer Length items, and optional and critical unknown items with the same reserved flags set.
 
-The CLA hands each complete message to TCP in one request. Early-refusal cases observe the segment tail after refusal while TCP is still delivering the message. Evidence for an application with partially submitted messages remains open, including termination at that boundary. The model also lacks a BPA failure indication for a transfer interrupted by TCP closure. Session item emission, exhaustion of 64-bit transfer IDs and the remaining certificate controls are outside the observations above.
+The CLA hands each complete message to TCP in one request. Early-refusal cases observe the segment tail after refusal while TCP is still delivering the message. Evidence for an application with partially submitted messages remains open, including termination at that boundary. Session item emission, exhaustion of 64-bit transfer IDs and the remaining certificate controls are outside the observations above.
+
+### Failure during a duplex transfer
+
+In run 53, the independent peer withholds the acknowledgement for the
+first 32 bytes of transfer 0. It opens transfer 7 in the reverse direction
+and waits for the acknowledgement of its first byte before resetting TCP.
+The old adapter discarded both transfers without telling the bundle
+protocol agent (BPA). The BPA now emits one transmission failure for 0
+and one reception failure for 7, with the adapter as signal details.
+Direction matters because each sender chooses its own IDs.
+
+Run 54 lets the outgoing transfer complete, then sends a new START while
+the adapter is ending the session. Refusing that new transfer must preserve
+the failure indication for 7. In run 55 the peer closes after a single
+byte of a two-byte first segment. The identifier is already available
+even though the complete segment cannot be parsed. The test checks both
+failure indications and the absence of stale forwarding or segmentation
+holds on the retained copy. A prefix shorter than the transfer ID provides
+no such identifier. Run 51 supplies a successful control.
+
+See the [lifecycle measurements](lifecycle.md) for the distinction
+between a retained copy and a pending transfer.
 
 ## Paired TLS evidence
 
-The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 12 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
+The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 14 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
 
 | Decisions | Observed result and boundary |
 |---|---|
 | TC4-039, TC4-051 | The independent peer requires exact `dtn! 04 01` contact bytes in both TLS-configured roles. When that peer advertises CAN_TLS clear, both production roles return plaintext `05 00 04`, accept `05 01 04` and close simulated TCP without further data. |
 | TC4-058, TC4-079, TC4-080, TC4-087 | With CAN_TLS set on both sides, the independent peer negotiates TLS 1.3 immediately after the contact headers. The active role initiates an encrypted SESS_INIT with the expected node and MRUs. The matched transfer and SESS_TERM exchange ends with TLS close alerts on that connection. A separate TCP restart with TLS reestablishment and a broader BCP 195 parameter matrix remain untested. |
-| TC4-061, TC4-062 | A trusted certificate with only an HTTPS URI in its BundleEID SAN fails in each role. TC4-061 remains partial because a certificate containing both an invalid entry and a valid entry is untested. An uppercase, three-component IPN SAN with explicit default allocator zero matches the corresponding two-component TCPCL node ID and completes the transfer in both roles. TCPCL uses the same endpoint normalization for the certificate identity and the node advertised in SESS_INIT. |
+| TC4-061, TC4-062 | A trusted certificate with only an HTTPS URI in its BundleEID SAN fails in each role. Both roles complete the transfer when that same URI precedes a matching IPN node in a second BundleEID entry. An uppercase, three-component IPN SAN with explicit default allocator zero matches the corresponding two-component TCPCL node ID and completes the transfer in both roles. TCPCL uses the same endpoint normalization for the certificate identity and the node advertised in SESS_INIT. |
 | TC4-063, TC4-070, TC4-078 | The two roles present v3 leaves with the expected BundleEID SAN. The independent peer checks its OID and exact ASN.1 IA5String encoding. Leaf profile variations, an alternative CA policy and a wrong ASN.1 string form remain untested. |
 | TC4-083, TC4-085, TC4-086 | The independent TLS peer requires a certificate signed by its configured CA. Both roles present leaves with the expected BundleEID, and the passive role rejects an otherwise trusted client certificate with a different NODE-ID. Intermediate-chain presentation remains untested. |
 | TC4-088, TC4-090, TC4-092, TC4-093 | The loopback peer tests a certificate for a different BP node in both roles and independently observes production TCP closure. The two-node controls also reject an untrusted server and a server certificate missing the configured extended purpose. Exact `bad_certificate` alerts, intermediate chain validation and isolated KeyUsage failures remain untested. |

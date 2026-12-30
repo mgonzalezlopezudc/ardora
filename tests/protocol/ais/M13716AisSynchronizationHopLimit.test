@@ -1,0 +1,124 @@
+%description:
+M.1371-6 A2-3.1.1.2 and A2-3.1.1.3. Change a received timing source
+from direct to relayed synchronization and verify the receiving Class A
+station's transmitted state and phase.
+
+%extraargs: -r 0..1
+
+%includes:
+#include "AisSynchronizationProbe.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public aistest::SynchronizationProbe
+{
+    static constexpr uint32_t firstMmsi = 244001002;
+    static constexpr uint32_t secondMmsi = 244001003;
+    static constexpr int times[] = {70, 72, 81, 83, 101, 103, 113, 115, 132, 134};
+    cMessage *clock = nullptr;
+    size_t sent = 0;
+
+    simtime_t stimulusTime(size_t index) const
+    {
+        const auto phase = index % 2 == 0 ? 2 : 12;
+        return SimTime(times[index]) + SimTime(phase, SIMTIME_MS);
+    }
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        clock = new cMessage("Scripted clock state transition");
+        scheduleAt(stimulusTime(0), clock);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        AIS_CHECK(message == clock);
+        const bool primary = sent % 2 == 0;
+        const bool base = par("base");
+        // The second peer remains a qualifying base relay. The first
+        // changes its two-bit state while retaining its timing phase.
+        const int states[] = {base ? 2 : 0, base ? 3 : 1, base ? 2 : 0};
+        const int state = primary ? states[sent < 4 ? 0 : sent < 8 ? 1 : 2] : 2;
+        auto report = makeShared<AisClassAPositionReport>();
+        report->setMmsi(primary ? firstMmsi : secondMmsi);
+        report->setLatitude(31200000);
+        report->setLongitude(2700000);
+        report->setSpeedOverGround(0);
+        report->setCourseOverGround(0);
+        report->setTrueHeading(0);
+        report->setUtcSecond(0);
+        report->setCommunicationState((state << 17) | (3 << 14) | (primary ? 30 : 20));
+        auto packet = new Packet("Mobile timing report", report);
+        packet->setKind(sent % 2);
+        sendDirect(packet, getParentModule()->getSubmodule("peer")->getSubmodule("mac")->gate("scriptedIn"));
+        if (++sent < std::size(times))
+            scheduleAt(stimulusTime(sent), clock);
+    }
+
+    void verify() const override
+    {
+        const auto clocks = select("ship", false, 1, 1);
+        AIS_CHECK(clocks.size() == std::size(times));
+        for (size_t index = 0; index < clocks.size(); index++)
+            AIS_CHECK(clocks[index].report->getMmsi() == (index % 2 == 0 ? firstMmsi : secondMmsi));
+        const int primaryState = par("base").boolValue() ? 3 : 1;
+        verifyClock(clocks, SimTime(90), SimTime(100), primaryState, firstMmsi);
+        verifyClock(clocks, SimTime(106), SimTime(131), 3, secondMmsi);
+        verifyClock(clocks, SimTime(136), SimTime(156), primaryState, firstMmsi);
+    }
+
+  public:
+    ~Observer() override { cancelAndDelete(clock); }
+};
+Define_Module(Observer);
+
+%activity:
+EV << "Synchronization hop observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+    parameters:
+        bool base;
+}
+
+network AisSynchronizationHopLimit
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        peer: ScriptedAisStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        observer: Observer;
+}
+
+%inifile: omnetpp.ini
+[General]
+ned-path = ../../fixture
+network = AisSynchronizationHopLimit
+sim-time-limit = 156s
+seed-set = 0
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialZ = 0m
+*.peer.mobility.initialY = 0m
+*.ship.mobility.initialY = 1200m
+*.ship.mac.directUtc = false
+*.ship.mac.initialPhase = 6ms
+*.ship.mobility.typename = "LinearMobility"
+*.ship.mobility.initialMovementHeading = 0deg
+*.ship.mobility.speed = 5mps
+*.observer.base = ${base=false,true}
+
+%contains: stdout
+Run statistics: total 2, successful 2

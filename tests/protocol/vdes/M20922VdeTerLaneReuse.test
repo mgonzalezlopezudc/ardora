@@ -1,0 +1,249 @@
+%description:
+M.2092-2 A4-4.25. Submit a different vessel's request during the first free
+frame after an unrenewed uplink. The sole logical channel stays free through
+that frame, then activates at the next boundary for the new vessel.
+
+%extraargs: -r 0
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+
+namespace inet::vdes::test {
+
+class VdeTerLaneReuseProbe : public cSimpleModule, public cListener
+{
+  private:
+    static constexpr uint32_t controller = 244000001;
+    static constexpr uint32_t firstVessel = 244001001;
+    static constexpr int frameSlots = 90;
+    static constexpr int slotStride = 6;
+    static constexpr int lane = 1;
+    static constexpr int dataChannel = 3;
+    static constexpr int signallingChannel = 4;
+    static constexpr int observerHoldFrames = 3;
+    enum class Phase { FIRST_REQUEST, SECOND_REQUEST, BEFORE_BOUNDARY, AT_BOUNDARY, COMPLETE };
+
+    VdesSlotClock relative;
+    VdesSlotClock utc{VdeTerBulletin::EPOCH};
+    cMessage *action = nullptr;
+    const cModule *shoreNode = nullptr;
+    std::array<const cModule *, 2> shipNodes{};
+    std::array<VdeTerSocketProbe *, 2> ships{};
+    std::array<VdeTerMac *, 2> macs{};
+    std::array<uint64_t, 2> sends{};
+    std::array<int, 2> requests{};
+    std::array<int, 2> fragments{};
+    std::array<int, 2> acknowledgments{};
+    std::array<int64_t, 2> activations{-1, -1};
+    int64_t freeFrame = -1;
+    Phase phase = Phase::FIRST_REQUEST;
+
+    int64_t absoluteFrame(int64_t frame) const { return utc.slotAt(SIMTIME_ZERO) / frameSlots + frame; }
+    int64_t firstDataSlot(int64_t frame) const { return absoluteFrame(frame) * frameSlots + lane; }
+    static uint8_t payload(int ship) { return ship == 0 ? 0x5a : 0xa5; }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+    virtual void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        shoreNode = network->getSubmodule("shore");
+        for (int i = 0; i < 2; ++i) {
+            shipNodes[i] = network->getSubmodule("ship", i);
+            ships[i] = check_and_cast<VdeTerSocketProbe *>(shipNodes[i]->getSubmodule("terApp"));
+            macs[i] = check_and_cast<VdeTerMac *>(shipNodes[i]->getSubmodule("terMac"));
+        }
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        action = new cMessage("Exercise released uplink lane");
+        scheduleAt(SimTime(5), action);
+    }
+
+    virtual void handleMessage(cMessage *) override
+    {
+        const auto tick = SimTime::fromRaw(1);
+        switch (phase) {
+            case Phase::FIRST_REQUEST:
+                phase = Phase::SECOND_REQUEST;
+                sends[0] = ships[0]->submitSegment(controller, std::vector<uint8_t>(100, payload(0)));
+                break;
+            case Phase::SECOND_REQUEST:
+                require(ships[0]->outcomes.at(sends[0]).first == VDE_SUCCESS && acknowledgments[0] == 1,
+                    "The original client had not completed its uplink before reuse");
+                require(macs[1]->observesUplinkAssignment(dataChannel, absoluteFrame(freeFrame - 1)) &&
+                    !macs[1]->observesUplinkAssignment(dataChannel, absoluteFrame(freeFrame)) &&
+                    !macs[0]->permitsAssignedData(firstDataSlot(freeFrame)),
+                    "Observer did not see the original lane transition from held to free");
+                phase = Phase::BEFORE_BOUNDARY;
+                sends[1] = ships[1]->submitSegment(controller, std::vector<uint8_t>(100, payload(1)));
+                scheduleAt(relative.atSlot((freeFrame + 1) * frameSlots) - tick, action);
+                break;
+            case Phase::BEFORE_BOUNDARY:
+                require(requests[1] == 1 && activations[1] == freeFrame + 1,
+                    "The new client's RAC request and next-frame grant did not both occur in the free frame");
+                require(fragments[1] == 0 &&
+                    !macs[1]->observesUplinkAssignment(dataChannel, absoluteFrame(freeFrame)) &&
+                    !macs[1]->permitsAssignedData(firstDataSlot(freeFrame)),
+                    "The lane did not remain free through the last tick of the request frame");
+                phase = Phase::AT_BOUNDARY;
+                scheduleAt(simTime() + tick, action);
+                break;
+            case Phase::AT_BOUNDARY:
+                require(macs[1]->observesUplinkAssignment(dataChannel, absoluteFrame(freeFrame + 1)) &&
+                    macs[1]->permitsAssignedData(firstDataSlot(freeFrame + 1)) &&
+                    !macs[0]->permitsAssignedData(firstDataSlot(freeFrame + 1)),
+                    "The next frame boundary did not activate the lane for the new client alone");
+                phase = Phase::COMPLETE;
+                break;
+            case Phase::COMPLETE:
+                throw cRuntimeError("Unexpected lane reuse check");
+        }
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto node = findContainingNode(dynamic_cast<const cModule *>(tx->getTransmitterRadio()));
+        const auto slot = relative.slotAt(tx->getStartTime());
+        for (const auto& decoded : decodeVdeTerFrames(*tx->getPacket())) {
+            require(relative.atSlot(slot) == tx->getStartTime(), "VDE-TER burst started off its slot boundary");
+            observe(decoded, node, slot / frameSlots, slot % frameSlots);
+        }
+    }
+
+    void observe(const Ptr<const VdeTerMessage>& decoded, const cModule *node, int64_t frame, int offset)
+    {
+        if (const auto request = dynamicPtrCast<const VdeTerResourceRequest>(decoded)) {
+            const auto ship = request->getSourceId() - firstVessel;
+            require(ship < ships.size() && node == shipNodes[ship] && request->getDestinationId() == controller &&
+                request->getOriginalSourceId() == firstVessel + ship && request->getOriginalDestinationId() == controller &&
+                offset % slotStride == 0 && offset >= 18 && offset <= 48 &&
+                (ship == 0 || (phase == Phase::BEFORE_BOUNDARY && frame == freeFrame)),
+                "Resource request did not reach RAC from the intended client in its request frame");
+            ++requests[ship];
+        }
+        else if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(decoded)) {
+            const auto ship = grant->getDestinationId() - firstVessel;
+            require(ship < ships.size() && node == shoreNode && grant->getSourceId() == controller &&
+                requests[ship] == 1 && activations[ship] == -1 && offset % slotStride == 0 && offset >= 54 && offset <= 84 &&
+                grant->getTransmitChannel() == dataChannel && grant->getReceiveChannel() == signallingChannel &&
+                grant->getFrameDelay() == 1 && (ship == 0 || frame == freeFrame),
+                "Shore did not issue exactly one next-frame grant on the sole channel to the requesting client");
+            activations[ship] = frame + grant->getFrameDelay();
+            if (ship == 0) {
+                freeFrame = activations[0] + observerHoldFrames;
+                scheduleAt(relative.atSlot(freeFrame * frameSlots) + SimTime::fromRaw(1), action);
+            }
+        }
+        else if (const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(decoded)) {
+            const auto ship = fragment->getSourceId() - firstVessel;
+            require(ship < ships.size() && node == shipNodes[ship] && fragment->getDestinationId() == controller &&
+                frame == activations[ship] && offset % slotStride == lane && offset < 84 &&
+                (ship == 0 || phase == Phase::COMPLETE),
+                "Data used the lane outside the client's assigned frame");
+            ++fragments[ship];
+        }
+        else if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(decoded)) {
+            const auto ship = ack->getDestinationId() - firstVessel;
+            require(ship < ships.size() && node == shoreNode && ack->getSourceId() == controller &&
+                frame == activations[ship] && offset == 84 + lane &&
+                ack->getNackMask(0) == 0 && ack->getNackMask(1) == 0 && ack->getNackMask(2) == 0,
+                "Shore did not acknowledge a client's data on its assigned signalling slot");
+            ++acknowledgments[ship];
+        }
+    }
+
+    virtual void finish() override
+    {
+        const auto shore = check_and_cast<const VdeTerSocketProbe *>(shoreNode->getSubmodule("terApp"));
+        if (phase != Phase::COMPLETE || requests != std::array<int, 2>{1, 1} || fragments != std::array<int, 2>{1, 1} ||
+            acknowledgments != std::array<int, 2>{1, 1} || shore->segments.size() != 2)
+            throw cRuntimeError("Incomplete lane reuse: phase %d, requests %d/%d, fragments %d/%d, ACKs %d/%d, deliveries %zu",
+                static_cast<int>(phase), requests[0], requests[1], fragments[0], fragments[1], acknowledgments[0], acknowledgments[1],
+                shore->segments.size());
+        for (int i = 0; i < 2; ++i) {
+            const auto& segment = shore->segments.at(i);
+            require(ships[i]->outcomes.size() == 1 && ships[i]->outcomes.at(sends[i]).first == VDE_SUCCESS &&
+                segment->getSourceId() == firstVessel + i && segment->getDestinationId() == controller &&
+                segment->getPayloadArraySize() == 100,
+                "Unexpected uplink result or delivered segment identity");
+            for (size_t byte = 0; byte < segment->getPayloadArraySize(); ++byte)
+                require(segment->getPayload(byte) == payload(i), "Delivered segment payload changed");
+        }
+        EV << "VDE-TER next-frame lane reuse passed\n";
+    }
+
+  public:
+    virtual ~VdeTerLaneReuseProbe() { cancelAndDelete(action); }
+};
+
+Define_Module(VdeTerLaneReuseProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple VdeTerLaneReuseProbe
+{
+    @class(::inet::vdes::test::VdeTerLaneReuseProbe);
+}
+
+network VdeTerLaneReuseFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship[2]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: VdeTerLaneReuseProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerLaneReuseFixture
+ned-path = ../../fixture
+sim-time-limit = 30s
+cmdenv-event-banners = false
+seed-set = 0
+*.shore.terMac.firstAllocationLane = 1
+*.shore.terMac.uplinkLanes = 1
+*.shore.terMac.allocationDelay = 1
+# Include the required eight RAC candidates over two frames. The fixed seed
+# selects a RAC slot in the free frame for the second vessel.
+*.shore.terMac.bulletinRacInterval = 20
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship[0].mobility.initialX = 200m
+*.ship[1].mobility.initialX = -200m
+
+%contains: stdout
+VDE-TER next-frame lane reuse passed

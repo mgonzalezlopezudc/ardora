@@ -1,0 +1,313 @@
+%description:
+RFC 9171 sections 5.2, 5.4 and 5.6. Observe pending dispatch before
+origination or reception hands a bundle to the local delivery or forwarding
+path. Follow the same whole and fragmented identities through contact wait.
+
+%file: BundleLifecycleProbe.cc
+#include <set>
+
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include "inet/common/packet/Packet.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+class BundleLifecycleProbe : public cSimpleModule, public cListener
+{
+    using Constraint = BundleStore::Constraint;
+
+    BundleProtocolAgent *agent = nullptr;
+    cModule *cla = nullptr;
+    int scenario = 0;
+    bool origin = false;
+    bool registered = false;
+    int replies = 0;
+    int deliveries = 0;
+    int snapshots = 0;
+    std::set<BundleIdentity> remote;
+    std::set<BundleIdentity> dispatched;
+    std::set<BundleIdentity> submitted;
+
+    void submit(uint64_t sequence, const char *destination, size_t length)
+    {
+        auto request = new BundleRequest("sample");
+        request->setProducerId("probe");
+        request->setRequestId(sequence);
+        request->setDestination(destination);
+        request->setLifetimeMs(6000);
+        request->setAduArraySize(length);
+        for (size_t i = 0; i < length; ++i)
+            request->setAdu(i, 0xa0 + sequence + i);
+        sendDelayed(request, SimTime(1), "requestOut");
+    }
+
+    void checkQueued(const BundleIdentity& identity)
+    {
+        if (agent->hasRetentionConstraint(identity, Constraint::DISPATCH_PENDING) ||
+            !agent->hasRetentionConstraint(identity, Constraint::FORWARD_PENDING) ||
+            agent->hasRetentionConstraint(identity, Constraint::TCP_SEGMENTS_PENDING) ||
+            agent->getForwardingRecords().count(identity) != 1)
+            throw cRuntimeError("Pending bundle has the wrong forwarding state");
+    }
+
+    void checkReleased(const BundleIdentity& identity)
+    {
+        if (agent->hasRetentionConstraint(identity, Constraint::DISPATCH_PENDING) ||
+            agent->hasRetentionConstraint(identity, Constraint::FORWARD_PENDING) ||
+            agent->getForwardingExpiry(identity))
+            throw cRuntimeError("Local delivery or deletion left pending state");
+    }
+
+    void inject()
+    {
+        for (uint64_t sequence : {0, 1}) {
+            BundlePrimaryBlock primary{"ipn:2.1", "ipn:4.0", 1000, sequence, 6000};
+            primary.requestDeletionReport = true;
+            primary.reportTo = primary.source;
+            auto wire = BundleEncoding::encode(primary, {0xb1});
+            if (sequence == 0)
+                wire.at(wire.size() - 2) ^= 1; // Corrupt the payload CRC, leaving the primary intact.
+            const auto outcome = agent->admitTcpBundle(std::move(wire));
+            if (outcome != (sequence == 0 ? BundleStore::Admission::INVALID : BundleStore::Admission::ACCEPTED))
+                throw cRuntimeError("Wrong admission result for CRC comparison");
+            checkReleased({primary.source, primary.creationMs, sequence});
+        }
+    }
+
+    void sample(bool afterContact)
+    {
+        const bool available = scenario != 2;
+        if (submitted.size() != (origin && afterContact && available ? remote.size() : 0))
+            throw cRuntimeError("Unexpected submission while the contact is unavailable");
+        for (const auto& identity : remote) {
+            if (origin || (afterContact && available))
+                checkQueued(identity);
+            else
+                checkReleased(identity);
+        }
+        checkReleased(origin ? BundleIdentity{"ipn:1.0", 2000, 2} : BundleIdentity{"ipn:4.0", 1000, 1});
+        ++snapshots;
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void initialize() override
+    {
+        origin = par("origin");
+        scenario = par("scenario");
+        agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+        cla = getParentModule()->getSubmodule("cla");
+        agent->subscribe("bundleDispatchPending", this);
+        cla->subscribe("bundleSubmitted", this);
+
+        if (scenario == 1) {
+            remote.insert({"ipn:1.0", 2000, 0, BundleFragmentExtent{0, 2}});
+            remote.insert({"ipn:1.0", 2000, 0, BundleFragmentExtent{2, 1}});
+        }
+        else
+            remote.insert({"ipn:1.0", 2000, 0});
+        remote.insert({"ipn:1.0", 2000, 1});
+
+        auto registration = new BundleRegistration("active registration");
+        registration->setEndpoint(origin ? "ipn:1.1" : "ipn:2.1");
+        registration->setActive(true);
+        sendDelayed(registration, SimTime(100, SIMTIME_MS), "registrationOut");
+
+        if (origin) {
+            submit(0, "ipn:3.1", scenario == 1 ? 3 : 1);
+            submit(1, "ipn:3.1", 1);
+            submit(2, "ipn:1.1", 1);
+        }
+        else
+            scheduleAt(SimTime(2), new cMessage("inject"));
+        scheduleAt(SimTime(2500, SIMTIME_MS), new cMessage("waiting"));
+        scheduleAt(SimTime(4200, SIMTIME_MS), new cMessage("after contact"));
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        std::unique_ptr<cMessage> owner(msg);
+        if (msg->isSelfMessage()) {
+            if (msg->isName("inject"))
+                inject();
+            else
+                sample(msg->isName("after contact"));
+        }
+        else if (auto result = dynamic_cast<BundleRequestResult *>(msg)) {
+            if (!origin || result->getOutcome() != BUNDLE_ACCEPTED ||
+                result->getRequestId() != static_cast<uint64_t>(replies) ||
+                result->getSequence() != static_cast<uint64_t>(replies) ||
+                result->getCreationMs() != 2000 || std::string_view(result->getSource()) != "ipn:1.0")
+                throw cRuntimeError("Incorrect result for concurrently submitted request");
+            ++replies;
+        }
+        else if (auto result = dynamic_cast<BundleRegistrationResult *>(msg)) {
+            if (registered || !result->getAccepted())
+                throw cRuntimeError("Incorrect registration result");
+            registered = true;
+        }
+        else {
+            auto delivery = check_and_cast<BundleDelivery *>(msg);
+            if (std::string_view(delivery->getSource()) != (origin ? "ipn:1.0" : "ipn:4.0") ||
+                std::string_view(delivery->getDestination()) != (origin ? "ipn:1.1" : "ipn:2.1") ||
+                delivery->getCreationMs() != (origin ? 2000 : 1000) ||
+                delivery->getSequence() != (origin ? 2 : 1) ||
+                delivery->getAduArraySize() != 1 || delivery->getAdu(0) != (origin ? 0xa2 : 0xb1))
+                throw cRuntimeError("Wrong payload or identity at local delivery");
+            ++deliveries;
+        }
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (source == agent && signal == registerSignal("bundleDispatchPending")) {
+            const auto& identity = check_and_cast<BundleProtocolAgent::DispatchPendingEvent *>(value)->identity;
+            const bool forwarding = remote.count(identity);
+            const bool local = origin ?
+                identity.source == "ipn:1.0" && identity.creationMs == 2000 && identity.sequence == 2 :
+                identity.source == "ipn:4.0" && identity.creationMs == 1000 && identity.sequence <= 1;
+            const bool expectedTime = origin ? simTime() == SimTime(1) :
+                forwarding ? simTime() > SimTime(3) && simTime() < SimTime(4) : simTime() == SimTime(2);
+            if ((!local && !forwarding) || !expectedTime || !dispatched.insert(identity).second ||
+                !agent->hasRetentionConstraint(identity, Constraint::DISPATCH_PENDING) ||
+                agent->hasRetentionConstraint(identity, Constraint::FORWARD_PENDING) ||
+                agent->hasRetentionConstraint(identity, Constraint::TCP_SEGMENTS_PENDING) ||
+                agent->getForwardingExpiry(identity).has_value() != origin)
+                throw cRuntimeError("Incorrect initial dispatch state");
+        }
+        else if (source == cla && signal == registerSignal("bundleSubmitted")) {
+            const auto bytes = check_and_cast<Packet *>(value)->peekDataAsBytes()->getBytes();
+            const auto decoded = BundleEncoding::decode(bytes, 4000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+            const auto identity = BundleIdentity::fromDecoded(decoded);
+            const auto expectedTime = SimTime(3000 + 10 * submitted.size(), SIMTIME_MS);
+            if (!origin || scenario == 2 || simTime() != expectedTime ||
+                decoded.status != BundleDecodeStatus::ACCEPTED || !remote.count(identity) || !submitted.insert(identity).second ||
+                decoded.primary.destination != "ipn:3.1" || decoded.primary.lifetimeMs != 6000)
+                throw cRuntimeError("Wrong bundle handed to the contact");
+            checkQueued(identity);
+            const auto offset = identity.fragmentExtent ? identity.fragmentExtent->first : 0;
+            const auto length = identity.fragmentExtent ? identity.fragmentExtent->second : 1;
+            if (decoded.payloadLength != length)
+                throw cRuntimeError("Wrong submitted payload length");
+            for (size_t i = 0; i < length; ++i)
+                if (bytes.at(decoded.payloadOffset + i) != 0xa0 + identity.sequence + offset + i)
+                    throw cRuntimeError("Wrong submitted payload byte");
+        }
+        else
+            throw cRuntimeError("Unexpected instrumentation event");
+    }
+
+    void finish() override
+    {
+        const auto expectedDispatches = origin ? remote.size() + 1 : (scenario != 2 ? remote.size() : 0) + 2;
+        if (!registered || snapshots != 2 || deliveries != 1 || replies != (origin ? 3 : 0) ||
+            dispatched.size() != expectedDispatches)
+            throw cRuntimeError("Missing or repeated lifecycle observations");
+        if (origin)
+            EV_INFO << "Bundle lifecycle checks passed for " << scenario << "\n";
+    }
+};
+
+Define_Module(BundleLifecycleProbe);
+
+%file: fixture.ned
+import inet.applications.contract.IApp;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+import inet.node.inet.StandardHost;
+
+simple BundleLifecycleProbe
+{
+    parameters:
+        @class(::BundleLifecycleProbe);
+        bool origin;
+        int scenario;
+    gates:
+        output requestOut;
+        output registrationOut;
+        input resultIn;
+        input consumerIn;
+}
+
+module BundleLifecycleApp like IApp
+{
+    parameters:
+        bool origin;
+        int scenario;
+    gates:
+        input socketIn;
+        output socketOut;
+    submodules:
+        agent: BundleProtocolAgent {
+            sourceEid = parent.origin ? "ipn:1.0" : "ipn:2.0";
+            epochOffsetMs = 1000;
+            producerIds = "probe";
+            localServiceEids = parent.origin ? "ipn:1.1" : "ipn:2.1";
+            udpClaModule = "^.cla";
+            fragmentPayloadBytes = parent.origin && parent.scenario == 1 ? 2B : 0B;
+            forwardFragments = !parent.origin && parent.scenario == 1;
+        }
+        cla: BundleUdpCla {
+            agentModule = "^.agent";
+            peers = parent.origin ? "relay%ppp0 9020 128" : "origin%ppp0 9010 128";
+            routes = parent.origin ? "ipn:3.1 0" : "";
+            contacts = parent.origin && parent.scenario != 2 ? "0 3 4" : "";
+            pacingSeconds = "0.01";
+            localPort = parent.origin ? 9010 : 9020;
+        }
+        probe: BundleLifecycleProbe {
+            origin = parent.origin;
+            scenario = parent.scenario;
+        }
+    connections:
+        socketIn --> cla.socketIn;
+        cla.socketOut --> socketOut;
+        cla.bundleOut --> agent.bundleIn;
+        probe.requestOut --> agent.producerIn++;
+        agent.producerOut++ --> probe.resultIn;
+        probe.registrationOut --> agent.registrationIn++;
+        agent.consumerOut++ --> probe.consumerIn;
+}
+
+network BundleLifecycleNetwork
+{
+    types:
+        channel Wire extends ned.DatarateChannel
+        {
+            datarate = 1Mbps;
+            delay = 1ms;
+        }
+    submodules:
+        configurator: Ipv4NetworkConfigurator;
+        origin: StandardHost;
+        relay: StandardHost;
+    connections:
+        origin.pppg++ <--> Wire <--> relay.pppg++;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = BundleLifecycleNetwork
+simtime-resolution = ns
+sim-time-limit = 4.3s
+cmdenv-express-mode = false
+**.app[0].probe.cmdenv-log-level = INFO
+**.cmdenv-log-level = WARN
+**.numApps = 1
+**.app[0].typename = "BundleLifecycleApp"
+*.origin.app[0].origin = true
+*.relay.app[0].origin = false
+*.origin.app[0].scenario = ${case=0..2}
+*.relay.app[0].scenario = ${case}
+
+%extraargs: -r 0..2
+
+%contains-regex: stdout
+Bundle lifecycle checks passed for 0
+.*
+Bundle lifecycle checks passed for 1
+.*
+Bundle lifecycle checks passed for 2

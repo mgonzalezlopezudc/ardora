@@ -1,0 +1,228 @@
+%description:
+Compare actual same-ship AIS, designated ASM and terrestrial VDE RF at a shared transmission opportunity.
+The VDE-only control fixes the seeded RAC draw. In the competing runs ASM is submitted after
+the draw and AIS is injected at the drawn slot. The final control removes the VDE request.
+
+%extraargs: -r 0..4
+
+%file: test.cc
+#include <sstream>
+
+#include "VdeTerShortTestSupport.h"
+
+namespace inet::vdes::test {
+
+class VdesArbitrationProbe : public cSimpleModule, public cListener
+{
+  private:
+    static constexpr uint32_t controller = 244000001;
+    static constexpr uint32_t mmsi = 244001001;
+    static constexpr int64_t firstSearchSlot = 210;
+    static constexpr int64_t competingSlot = 390;
+    static constexpr int64_t retriedSlot = 666;
+    enum class Service { AIS, ASM, VDE };
+
+    VdesSlotClock clock;
+    cModule *ship = nullptr;
+    IRadioMedium *medium = nullptr;
+    cMessage *submit = nullptr;
+    cMessage *ais = nullptr;
+    VdeTerSocketProbe *sender = nullptr;
+    uint64_t requestId = 0;
+    simtime_t previousEnd = SIMTIME_ZERO;
+    std::vector<std::pair<Service, int64_t>> transmissions;
+    std::vector<int64_t> searches;
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        ship = getParentModule()->getSubmodule("ship");
+        sender = check_and_cast<VdeTerSocketProbe *>(ship->getSubmodule("terApp"));
+        auto radioMedium = getParentModule()->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
+        ship->getSubmodule("terMac")->subscribe("racCandidateSearchStarted", this);
+        submit = new cMessage("Submit VDE short data");
+        if (par("sendVde").boolValue())
+            scheduleAt(clock.atSlot(firstSearchSlot), submit);
+        if (par("sendAis").boolValue()) {
+            ais = new cMessage("Submit AIS at the VDE opportunity");
+            scheduleAt(clock.atSlot(competingSlot), ais);
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == submit)
+            requestId = sender->submit(controller, 6, false);
+        else {
+            auto report = makeShared<ais::AisClassAPositionReport>();
+            report->setMmsi(mmsi);
+            report->setLatitude(31200000);
+            report->setLongitude(2700000);
+            sendDirect(new Packet("Competing ship AIS", report), ship->getSubmodule("aisMac")->gate("scriptedIn"));
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t absoluteSlot, cObject *) override
+    {
+        // The MAC reports an absolute UTC slot. This fixture uses slots since simulation start.
+        const auto slot = clock.slotAt(simTime());
+        require(simTime() == clock.atSlot(slot), "VDE search did not start at a slot boundary");
+        constexpr int64_t epochSlot = 946684800LL / 60 * 2250;
+        require(absoluteSlot == epochSlot + slot, "Announced search slot differs from the UTC event time");
+        searches.push_back(slot);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+        if (findContainingNode(radio) != ship)
+            return;
+        const auto packet = tx->getPacket();
+        const auto slot = clock.slotAt(tx->getStartTime());
+        require(tx->getStartTime() == clock.atSlot(slot) && tx->getStartTime() >= previousEnd &&
+            tx->getEndTime() > tx->getStartTime(), "Ship RF overlapped or had invalid timing");
+        previousEnd = tx->getEndTime();
+        if (const auto report = dynamicPtrCast<const ais::AisClassAPositionReport>(ais::decodeAisFrame(*packet))) {
+            require(report->getMmsi() == mmsi, "Incorrect source of competing AIS RF");
+            transmissions.emplace_back(Service::AIS, slot);
+        }
+        else if (const auto broadcast = asm_::decodeAsmFrame(*packet)) {
+            require(broadcast->getSourceId() == mmsi, "Incorrect source of competing ASM RF");
+            transmissions.emplace_back(Service::ASM, slot);
+        }
+        else if (const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*packet))) {
+            require(data->getMessageType() == 93 && data->getSourceId() == mmsi &&
+                data->getDestinationId() == controller && data->getPayloadArraySize() == 6,
+                "Unexpected transmission of VDE short data");
+            transmissions.emplace_back(Service::VDE, slot);
+        }
+        else
+            throw cRuntimeError("Unexpected ship RF at slot %lld", static_cast<long long>(slot));
+    }
+
+    void finish() override
+    {
+        const auto sendAis = par("sendAis").boolValue();
+        const auto sendAsm = ship->par("hasAsmApp").boolValue();
+        const auto sendVde = par("sendVde").boolValue();
+        std::vector<std::pair<Service, int64_t>> expected;
+        std::vector<int64_t> expectedSearches;
+        if (sendAis)
+            expected.emplace_back(Service::AIS, competingSlot);
+        if (sendAsm)
+            expected.emplace_back(Service::ASM, competingSlot + sendAis);
+        if (sendVde) {
+            const auto retry = sendAis || sendAsm;
+            expected.emplace_back(Service::VDE, retry ? retriedSlot : competingSlot);
+            expectedSearches.push_back(firstSearchSlot);
+            if (retry)
+                expectedSearches.push_back(firstSearchSlot + 235);
+        }
+        require(transmissions == expected, "Unexpected RF winner or retry slot in the matched arbitration run");
+        if (searches != expectedSearches) {
+            std::ostringstream observed;
+            for (const auto slot : searches)
+                observed << ' ' << slot;
+            throw cRuntimeError("Unexpected VDE search start slots:%s", observed.str().c_str());
+        }
+        require(sender->outcomes.size() == size_t(sendVde), "Unexpected number of VDE request outcomes");
+        if (sendVde)
+            require(sender->outcomes.at(requestId).first == VDE_SUCCESS, "Expected successful VDE request");
+        EV_INFO << "VDES arbitration observations passed\n";
+    }
+
+  public:
+    ~VdesArbitrationProbe() override
+    {
+        cancelAndDelete(submit);
+        cancelAndDelete(ais);
+    }
+};
+
+Define_Module(VdesArbitrationProbe);
+
+} // namespace inet::vdes::test
+
+%file: VdesArbitrationFixture.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple VdesArbitrationProbe
+{
+    parameters:
+        bool sendAis;
+        bool sendVde;
+        @class(::inet::vdes::test::VdesArbitrationProbe);
+}
+
+network VdesArbitrationFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+            aisProfile = "scripted";
+        }
+        probe: VdesArbitrationProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdesArbitrationFixture
+ned-path = ../../fixture
+sim-time-limit = 20s
+cmdenv-event-banners = false
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+seed-set = 0
+# VDE only, AIS + VDE, ASM + VDE, all three, and AIS + ASM.
+*.probe.sendAis = ${case=0..4} % 2 == 1 || ${case} == 4
+*.probe.sendVde = ${case} != 4
+*.ship.hasAsmApp = ${case} >= 2
+*.ship.asmApp.typename = "AsmTrafficApp"
+# The VDE search starts at 5.6 s. Queue ASM 10 ms before the chosen
+# opportunity so it competes with the existing draw rather than changing it.
+*.ship.asmApp.sendTime = 10.39s
+*.ship.asmApp.applicationData = "fixed ASM"
+*.ship.asmApp.requireDesignatedAccess = true
+*.ship.asmMac.fixedSchedule = xml("<schedule><block channel='1' slot='390'/><block channel='1' slot='391'/></schedule>")
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+
+%contains: stdout
+Run statistics: total 5, successful 5
+
+%contains: stdout
+VDES arbitration observations passed

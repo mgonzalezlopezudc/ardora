@@ -223,13 +223,13 @@ The bridge does not interpret contact headers, TLS records, or bundles.
 The Python peer validates the CA chain during the handshake and reads the
 certificate's BundleEID SAN independently from the TCPCL node ID.
 
-The campaign runs six cases in each role, for 12 per build mode. The
+The campaign runs seven cases in each role, for 14 per build mode. The
 matched certificate case and the case with an equivalent explicit-allocator
 IPN identity each complete a three-segment transfer over mutual TLS
 1.3, followed by SESS_TERM and TLS closure alerts. Both roles reject a
 trusted certificate for another BP node and a certificate whose sole
-BundleEID entry is an HTTPS URI. The latter case leaves open how a leaf
-with both a valid node ID and an invalid entry is handled. Both roles
+BundleEID entry is an HTTPS URI. A leaf with the same HTTPS entry
+followed by a valid IPN node ID completes the transfer in both roles. Both roles
 also terminate with Contact Failure when the trusted peer advertises a
 different SESS_INIT node ID. When the peer declines TLS, the first
 message after contact is plaintext SESS_TERM Contact Failure

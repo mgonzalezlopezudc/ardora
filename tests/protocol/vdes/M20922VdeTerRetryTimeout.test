@@ -1,0 +1,182 @@
+%description:
+A4-4.27. Compare four unavailable RAC searches under two announced intervals.
+After timeout, an authorized interval change admits a fresh short request.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+
+namespace inet::vdes::test {
+
+class RetryTimeoutProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t controller = 244000001;
+    VdesSlotClock clock;
+    VdeTerSocketProbe *ship = nullptr;
+    VdeTerSocketProbe *shore = nullptr;
+    std::vector<int64_t> starts;
+    int interval = 0;
+    uint64_t original = 0;
+    uint64_t fresh = 0;
+    simtime_t departure;
+    simtime_t completion;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        auto vessel = network->getSubmodule("ship");
+        ship = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        vessel->getSubmodule("terMac")->subscribe("racCandidateSearchStarted", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        interval = 6 * par("hexslots").intValue();
+        scheduleAt(SimTime(5), new cMessage("First request", 0));
+        scheduleAt(clock.atSlot(414), new cMessage("Extend interval", 1));
+        scheduleAt(clock.atSlot(420), new cMessage("Fresh request", 2));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        const int phase = event->getKind();
+        delete event;
+        if (!phase)
+            original = ship->submit(controller, 5, false);
+        else if (phase == 1) {
+            require(ship->outcomes.size() == 1 && ship->outcomes.at(original) ==
+                std::make_pair(VDE_NO_ACCESS, clock.atSlot(188 + 4 * interval)) &&
+                departure == SIMTIME_ZERO && shore->received.empty(), "Wrong final timeout or premature data");
+            auto control = makeShared<VdeTerMacControl>();
+            control->setSourceId(controller);
+            control->setRacInterval(40);
+            control->setShortDataLimit(8);
+            auto packet = new Packet("Authorized extension", encodeVdeTerFrame(17, control));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
+            auto band = packet->addTag<SignalBandReq>();
+            band->setCenterFrequency(getVdeTerDataFrequency(VdeTerLeg::LOWER));
+            band->setBandwidth(Hz(100000));
+            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            send(packet, "out");
+        }
+        else
+            fresh = ship->submit(controller, 6, false);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, intval_t absolute, cObject *) override
+    {
+        const auto relative = absolute - 946684800LL / 60 * 2250;
+        require(clock.atSlot(relative) == simTime(), "Search signal and UTC slot disagree");
+        starts.push_back(relative);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*tx->getPacket()));
+        if (!data)
+            return;
+        const auto slot = clock.slotAt(tx->getStartTime());
+        require(departure == SIMTIME_ZERO && data->getSourceId() == 244001001 &&
+            data->getDestinationId() == controller && data->getPayloadArraySize() == 6 &&
+            slot >= 420 && slot < 660 && slot % 6 == 0 && slot % 90 >= 18 && slot % 90 <= 48 &&
+            tx->getStartTime() == clock.atSlot(slot), "Unexpected recovered short-data RF");
+        departure = tx->getStartTime();
+        completion = tx->getEndTime();
+    }
+
+    void finish() override
+    {
+        require(starts == std::vector<int64_t>{188, 188 + interval, 188 + 2 * interval, 188 + 3 * interval, 420},
+            "Unexpected search starts under the announced RAC interval");
+        require(fresh != original && departure > SIMTIME_ZERO && ship->outcomes.size() == 2 &&
+            ship->outcomes.at(fresh) == std::make_pair(VDE_SUCCESS, completion), "Fresh request did not complete");
+        shore->verifyShortData({{244001001, controller, 6}});
+        EV << "RAC timeout and recovery passed\n";
+    }
+};
+
+Define_Module(RetryTimeoutProbe);
+
+} // namespace inet::vdes::test
+
+%file: RetryTimeout.ned
+import inet.applications.contract.IApp;
+import inet.common.SimpleModule;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadio;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+simple RetryTimeoutProbe
+{
+    parameters:
+        int hexslots;
+        @class(::inet::vdes::test::RetryTimeoutProbe);
+    gates:
+        output out;
+}
+
+network RetryTimeoutFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        scriptedRadio: ScriptedVdeTerRadio;
+        probe: RetryTimeoutProbe;
+    connections allowunconnected:
+        probe.out --> scriptedRadio.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = RetryTimeoutFixture
+ned-path = .;../../fixture
+sim-time-limit = 19s
+cmdenv-event-banners = false
+seed-set = 0
+# Restrict searches to announced RAC slots, excluding spare data lanes.
+**.terMac.reuseFreeDataForRac = false
+*.probe.hexslots = ${length=6,7}
+*.shore.terMac.bulletinRacInterval = ${length}
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+RAC timeout and recovery passed
+%contains: stdout
+Run statistics: total 2, successful 2

@@ -1,0 +1,215 @@
+%description:
+M.2092-2 A6-4 and A5-3.10.1 Table 67. A live replacement SBB changes the
+logical data channels on pair A. Use the same ship and satellite before and
+after activation. Compare the broadcast map, allocation, RF and delivered
+payload in a separate run for each direction.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class VdeSatChannelChangeProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr uint32_t uplinkDestination = 7;
+
+    bool uplink = false;
+    int period = 0;
+    int boards = 0;
+    int boardParts = 0;
+    int channel = -1;
+    cModule *shipRadio = nullptr;
+    cModule *recipientRadio = nullptr;
+    size_t boardPartsReceived = 0;
+    std::vector<std::vector<uint8_t>> broadcastParts;
+    std::array<int, 2> grants{};
+    std::array<std::vector<std::vector<uint8_t>>, 2> sent, received;
+    VdeSatSocketProbe *sender = nullptr;
+    VdeSatSocketProbe *recipient = nullptr;
+    cMessage *submit = nullptr;
+
+    int expectedChannel() const
+    {
+        return uplink ? 7 - period : 3 + period;
+    }
+
+    void checkBulletin(const std::vector<uint8_t>& bytes, int type)
+    {
+        requireBulletin(bytes.size() == 39 && type == boardParts + 1,
+            "Missing or out-of-order satellite bulletin fragment");
+        if (type == 1) {
+            requireBulletin(bytes[4] == 0 && bytes[5] == (boards ? 2 : 1) &&
+                bytes[6] == 0 && bytes[7] == 0 && bytes[8] == 0 && bytes[9] == (boards ? 125 : 0),
+                "Unexpected advertised bulletin version or start");
+        }
+        else if (type == 2) {
+            const std::array<uint8_t, 17> pair{
+                0x08, 0xb2, 0x04, 0xca, 0x11, 0x66, 0x26, 0x66, 0x62, 0x2c, 0x00,
+                0x01, uint8_t(boards && !uplink ? 0x45 : 0x44), 0x44,
+                uint8_t(boards && uplink ? 0x45 : 0x44), 0x23, 0x55};
+            requireBulletin(std::equal(pair.begin(), pair.end(), bytes.begin() + 1),
+                "Pair A wire fields differ from the announced logical data map");
+        }
+        if (++boardParts == 6) {
+            boardParts = 0;
+            ++boards;
+        }
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void initialize() override
+    {
+        uplink = par("uplink");
+        auto network = getParentModule();
+        auto ship = network->getSubmodule("vessel");
+        auto satellite = network->getSubmodule("satellite");
+        sender = check_and_cast<VdeSatSocketProbe *>((uplink ? ship : satellite)->getSubmodule("satApp"));
+        recipient = check_and_cast<VdeSatSocketProbe *>((uplink ? satellite : ship)->getSubmodule("satApp"));
+        shipRadio = ship->getSubmodule("satRadio")->getSubmodule("receiver");
+        recipientRadio = uplink ? satellite->getSubmodule("satRadio")->getSubmodule("receiver") : shipRadio;
+        shipRadio->subscribe("packetSentToUpper", this);
+        if (recipientRadio != shipRadio)
+            recipientRadio->subscribe("packetSentToUpper", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        submit = new cMessage("Submit segment under active bulletin");
+        scheduleAt(SimTime(64), submit);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        requireBulletin(boardPartsReceived >= 6 * (period + 1), "Segment submitted before the expected bulletin arrived");
+        if (simTime() == SimTime(134)) {
+            requireBulletin(recipient->segments.size() == 1 && sender->results.size() == 1 && boards == 2 && boardPartsReceived == 12,
+                "The first transfer must complete before submitting under the replacement bulletin");
+            period = 1;
+            channel = -1;
+        }
+        sender->submitSegment(uplink ? uplinkDestination : shipId, 40, period * 73);
+        if (!period)
+            scheduleAt(SimTime(134), submit);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
+    {
+        const auto tx = signal == IRadioMedium::signalAddedSignal ? check_and_cast<const ITransmission *>(value) : nullptr;
+        const auto packet = tx ? tx->getPacket() : check_and_cast<const Packet *>(value);
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        if (bytes.empty())
+            return;
+        const auto type = bytes.front();
+        if (!tx) {
+            if (packet->hasBitError())
+                return;
+            if (source == shipRadio && type >= 1 && type <= 6) {
+                requireBulletin(boardPartsReceived < broadcastParts.size() && bytes == broadcastParts[boardPartsReceived],
+                    "Ship received different bulletin bytes from those broadcast");
+                ++boardPartsReceived;
+            }
+            if (source == recipientRadio && type >= 30 && type <= 32)
+                received[period].push_back(bytes);
+            return;
+        }
+        const auto protocol = packet->findTag<PacketProtocolTag>();
+        if (!protocol || protocol->getProtocol() != &vdeSatProtocol)
+            return;
+        if (type >= 1 && type <= 6) {
+            checkBulletin(bytes, type);
+            broadcastParts.push_back(bytes);
+        }
+        else if (type == 12) {
+            const auto mode = uplink ? 21 : 25;
+            requireBulletin(bytes.size() == 39 && bytes[3] == 0x0e && bytes[4] == 0x8b &&
+                bytes[5] == 0x28 && bytes[6] == 0xe9 && bytes[7] == expectedChannel() && bytes[8] == mode,
+                "Data allocation differs from expected logical channel and mode");
+            channel = bytes[7];
+            ++grants[period];
+        }
+        else if (type >= 30 && type <= 32) {
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto aligned = tx->getStartTime() + (uplink ? SIMTIME_ZERO : SimTime(2, SIMTIME_MS));
+            const auto slot = std::llround(aligned.dbl() * 75 / 2);
+            const auto offset = ((slot % 2250) - 90) % 720;
+            // Figure 52 data channel starts within each 720-slot subframe.
+            // Reclassifying one DC as empty preserves every window boundary.
+            const auto first = uplink ? (period ? 390 : 480) : (period ? 210 : 120);
+            const auto start = SimTime::fromRaw((slot * 2 * SimTime::getScale() + 37) / 75);
+            requireBulletin(channel == expectedChannel() && aligned == start && offset == first &&
+                band->getCenterFrequency() == Hz(uplink ? 157312500 : 161912500) && band->getBandwidth() == Hz(50000),
+                "Data RF did not use the allocated pair A window");
+            sent[period].push_back(bytes);
+        }
+    }
+
+    void finish() override
+    {
+        requireBulletin(boards >= 2 && recipient->segments.size() == 2 && sender->results.size() == 2,
+            "Both advertised resource maps must complete a transfer");
+        for (int i = 0; i < 2; ++i) {
+            std::vector<uint8_t> payload(40);
+            for (size_t j = 0; j < payload.size(); ++j)
+                payload[j] = j + 73 * i;
+            requireBulletin(grants[i] == 1 && sent[i].size() == 1 && sent[i] == received[i] &&
+                recipient->segments[i] == std::make_tuple(uplink ? shipId : 1u, uplink ? uplinkDestination : shipId, payload) &&
+                std::get<1>(sender->results[i]) == VDE_SUCCESS,
+                "Advertised assignment did not produce identical received RF bytes and the expected payload");
+        }
+        EV_INFO << (uplink ? "Changed uplink resource verified" : "Changed downlink resource verified") << "\n";
+    }
+
+  public:
+    ~VdeSatChannelChangeProbe() override
+    {
+        cancelAndDelete(submit);
+    }
+};
+
+Define_Module(VdeSatChannelChangeProbe);
+
+} // namespace inet::vdes::test
+
+%file: ChannelChange.ned
+simple VdeSatChannelChangeProbe
+{
+    parameters:
+        bool uplink;
+        @class(::inet::vdes::test::VdeSatChannelChangeProbe);
+}
+
+network VdeSatChannelChangeFixture extends VdeSatBulletinFixture
+{
+    submodules:
+        channelChange: VdeSatChannelChangeProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatChannelChangeFixture
+ned-path = .;../../fixture
+sim-time-limit = 237s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "channelChange"
+*.channelChange.uplink = ${uplink=false,true}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/><control version='2' due='124' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+*.satellite.satMac.bulletins = ${uplink} ? xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/><board version='2' start='125' lifetime='5' advertiseAt='100'><pair index='0' sizes='662666622c00' functions='014444452355'/></board></bulletins>") : xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/><board version='2' start='125' lifetime='5' advertiseAt='100'><pair index='0' sizes='662666622c00' functions='014544442355'/></board></bulletins>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Changed downlink resource verified
+
+%contains: stdout
+Changed uplink resource verified
+
+%contains: stdout
+Run statistics: total 2, successful 2

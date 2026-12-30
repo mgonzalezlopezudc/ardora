@@ -119,6 +119,10 @@ for (const auto& [link, capacity, bytes] : std::array<std::tuple<int, int, int>,
     for (int bit = 0; bit < capacity; ++bit)
         if (decoded->getApplicationBits(bit) != (bit % 3 == 0))
             throw cRuntimeError("Full block changed bit %d", bit);
+    auto reference = full;
+    replaceCrc(reference);
+    if (reference != full)
+        throw cRuntimeError("Independent full-block CRC differs for ASM Link ID %d", link);
     // Data Count starts at bit 45 of the information block.
     full[6] = (full[6] & 0xf8) | ((capacity + 1) >> 8);
     full[7] = (capacity + 1) & 255;

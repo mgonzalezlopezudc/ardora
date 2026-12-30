@@ -167,12 +167,13 @@ def wait_for_port(process, path, startup_timeout):
 
 
 def run_case(work, binary, fixture, inet_active, control, startup_timeout):
+    succeeded = control in ("matched", "normalized-ipn", "mixed")
     role = "Active" if inet_active else "Passive"
     directory = work / f"{role.lower()}-{control}"
     directory.mkdir()
     peer = "sink" if inet_active else "source"
     certificate = {"wrong-certificate": "wrong", "non-node-uri": "web",
-                   "normalized-ipn": peer + "-explicit"}.get(control, peer)
+                   "normalized-ipn": peer + "-explicit", "mixed": peer + "-mixed"}.get(control, peer)
     local_certificate = "source" if inet_active else "sink"
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if inet_active else ssl.PROTOCOL_TLS_CLIENT)
     context.minimum_version = ssl.TLSVersion.TLSv1_3
@@ -204,7 +205,7 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
                 # EOF alone could also come from relay destruction at shutdown.
                 with connection.dup() as transport:
                     run_wire_peer(connection, context, inet_active, control)
-                    if control != "matched":
+                    if not succeeded:
                         transport.settimeout(5)
                         if transport.recv(1):
                             raise RuntimeError("Unexpected bytes after negative negotiation")
@@ -216,7 +217,6 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
                 process.kill()
                 process.wait()
     scalars = read_scalars(directory / "result.sca")
-    succeeded = control in ("matched", "normalized-ipn")
     if not succeeded and scalars.get(("InteropFixture.relay.app[0]", "peerClosed")) != 1:
         raise RuntimeError(f"{directory.name} missing simulated TCP peer closure")
     assert scalars[CLA, "failed"] == (not succeeded), directory.name
@@ -248,8 +248,11 @@ def main():
         # RFC 9758 identifies the same default allocator in both forms.
         issue("source-explicit", "IPN:0.10.0", work)
         issue("sink-explicit", "IPN:0.11.0", work)
+        # A non-node URI must not mask a subsequent matching BundleEID.
+        issue("source-mixed", ("https://example.org/", "ipn:10.0"), work)
+        issue("sink-mixed", ("https://example.org/", "ipn:11.0"), work)
         for inet_active in (True, False):
-            for control in ("matched", "wrong-certificate", "wrong-session", "no-tls", "non-node-uri", "normalized-ipn"):
+            for control in ("matched", "wrong-certificate", "wrong-session", "no-tls", "non-node-uri", "normalized-ipn", "mixed"):
                 run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
 
     if args.work_dir:

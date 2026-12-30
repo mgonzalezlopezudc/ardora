@@ -1,0 +1,193 @@
+%description:
+On the live pair A access path, check the RF burst of a ship's Message 20
+against Table 68 and the five empty station records in a satellite Message 34
+against Table 83. Runs 2–7 repeat the same request on the default and moved
+SBB maps. Force draws at the first and last complete bursts of one RAC and
+the first burst of the next RAC. Run 8 requests on pair A and uses the resulting shared pair C grant for data.
+The service probe checks delivery in every run.
+
+%extraargs: -r 0..8
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+#include "omnetpp/cmersennetwister.h"
+
+namespace inet::vdes::test {
+
+class VdeSatAccessWireDraw : public cMersenneTwister
+{
+    int stream = -1;
+    int run = -1;
+    int draws = 0;
+
+  public:
+    void initialize(int seed, int id, int streams, int proc, int partitions, cConfiguration *cfg) override
+    {
+        cMersenneTwister::initialize(seed, id, streams, proc, partitions, cfg);
+        stream = id;
+        run = seed;
+        draws = 0;
+    }
+
+    uint32_t intRand(uint32_t n) override
+    {
+        if (stream != 1 || run < 2 || run == 8)
+            return cMersenneTwister::intRand(n);
+        if (++draws != 1 || n != 37)
+            throw cRuntimeError("Expected one Type 20 draw from 37 RAC opportunities, got draw %d with %u", draws, n);
+        ++numDrawn;
+        constexpr std::array<int, 3> indices{0, 34, 35};
+        return indices[(run - 2) / 2];
+    }
+};
+
+Register_Class(VdeSatAccessWireDraw);
+
+class VdeSatAccessWireProbe : public cSimpleModule, public cListener
+{
+    int run = -1;
+    int requests = 0;
+    int replies = 0;
+    int session = -1;
+    int fragments = 0;
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void initialize() override
+    {
+        run = par("run");
+        auto medium = getParentModule()->getSubmodule("radioMedium");
+        medium->subscribe(IRadioMedium::signalAddedSignal, this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto protocol = packet->findTag<PacketProtocolTag>();
+        if (!protocol || protocol->getProtocol() != &vdeSatProtocol)
+            return;
+
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        if (!bytes.empty() && bytes.front() == 20) {
+            ++requests;
+            const auto time = tx->getStartTime();
+            const auto slot = std::llround(time.dbl() * 75 / 2);
+            const auto slotStart = [](int64_t index) {
+                return SimTime::fromRaw((index * 2 * SimTime::getScale() + 37) / 75);
+            };
+            // Figure 52 and Table 68 put the RAC at 2880 and 3600.
+            // Under A5-3.6 the moved SBB adds two direction guards before
+            // each RAC, debits them from the RAC and preserves its final guard.
+            constexpr std::array<int, 9> expectedSlots{2880, -1, 2880, 2882, 3050, 3052, 3600, 3602, 2880};
+            if (bytes.size() != 12 || band->getCenterFrequency() != Hz(157312500) ||
+                band->getBandwidth() != Hz(50000) || slot != expectedSlots[run] || time != slotStart(slot) ||
+                tx->getEndTime() != time + SimTime(263) / 2100 || tx->getEndTime() > slotStart(slot + 5))
+                throw cRuntimeError("Message 20 RF at slot %lld differs from expected pair A RAC slot %d",
+                    static_cast<long long>(slot), expectedSlots[run]);
+        }
+        else if (run == 8 && !bytes.empty() && bytes.front() == 12) {
+            // Table 76. The first grant is for the only ship in this network.
+            if (requests != 1 || session != -1 || bytes.size() != 39 ||
+                bytes[3] != 0x0e || bytes[4] != 0x8b || bytes[5] != 0x28 || bytes[6] != 0xe9 ||
+                bytes[7] < 24 || bytes[7] >= 36 || bytes[8] != 21)
+                throw cRuntimeError("Expected one shared uplink grant after the pair A request");
+            session = bytes[9];
+        }
+        else if (run == 8 && !bytes.empty() && bytes.front() >= 30 && bytes.front() <= 32) {
+            if (bytes.size() != 92 || bytes[8] != session || band->getCenterFrequency() != Hz(157262500) ||
+                band->getBandwidth() != Hz(50000))
+                throw cRuntimeError("Uplink data differs from the shared pair C grant");
+            ++fragments;
+        }
+        else if (!bytes.empty() && bytes.front() == 34 && band->getCenterFrequency() == Hz(161912500)) {
+            ++replies;
+            // Table 83: header and six station records, each with a four-byte
+            // station identity and one NACK octet.
+            const std::vector<uint8_t> headerAndShip{34, 0, 31, 1, 0x0e, 0x8b, 0x28, 0xe9, 0};
+            if (bytes.size() != 39 || !std::equal(headerAndShip.begin(), headerAndShip.end(), bytes.begin()) ||
+                !std::all_of(bytes.begin() + 9, bytes.begin() + 34, [](uint8_t octet) { return octet == 0; }))
+                throw cRuntimeError("Message 34 has an unexpected occupied record or nonzero empty station ID");
+        }
+    }
+
+    void finish() override
+    {
+        const bool segmented = run != 1;
+        if (requests != (segmented ? 1 : 0) || replies != (segmented ? 0 : 1))
+            throw cRuntimeError("Missing or repeated Message 20 or Message 34 RF");
+        if (run == 8 && !fragments)
+            throw cRuntimeError("No data observed after the shared uplink grant");
+        if (run >= 2) {
+            const auto vessel = check_and_cast<const VdeSatMac *>(getParentModule()->getSubmodule("vessel")->getSubmodule("satMac"));
+            const auto& map = vessel->getSlotMap();
+            const int shift = run % 2 == 0 ? 0 : 2;
+            for (const int start : {2880, 3600, 4320}) {
+                const int first = start + shift;
+                const int last = first + 170;
+                const int guard = start + 179;
+                const auto rac = map.at(first);
+                const auto finalGuard = map.at(guard);
+                if (rac.first != first || rac.length != guard - first ||
+                    !map.fits(first, 5, VdeSatSlotFunction::RAC) || !map.fits(last, 5, VdeSatSlotFunction::RAC) ||
+                    map.fits(last + 5, 5, VdeSatSlotFunction::RAC) ||
+                    finalGuard.function != VdeSatSlotFunction::GUARD || finalGuard.first != guard || finalGuard.length != 1)
+                    throw cRuntimeError("Received SBB has an incorrect RAC window or guard at slot %d", start);
+            }
+        }
+        EV_INFO << (segmented ? "Pair A request RAC verified" : "Empty satellite short-ACK station IDs verified") << "\n";
+    }
+};
+
+Define_Module(VdeSatAccessWireProbe);
+
+} // namespace inet::vdes::test
+
+%file: AccessWire.ned
+simple VdeSatAccessWireProbe
+{
+    parameters:
+        int run;
+        @class(::inet::vdes::test::VdeSatAccessWireProbe);
+}
+
+network VdeSatAccessWireFixture extends VdeSatBulletinFixture
+{
+    submodules:
+        wireProbe: VdeSatAccessWireProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatAccessWireFixture
+ned-path = .;../../fixture
+sim-time-limit = ${case} == 1 ? 119s : 236s
+cmdenv-event-banners = false
+seed-set = ${case=0..8}
+num-rngs = 2
+rng-class = "inet::vdes::test::VdeSatAccessWireDraw"
+*.vessel.satMac.rng-0 = 1
+*.probe.scenario = ${case} == 1 ? "uplink" : "segmentUplink"
+*.wireProbe.run = ${case}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.sharing = ${case} == 8
+*.satellite.satMac.preferSharedUplink = ${case} == 8
+*.satellite.satMac.accessControls = (${case} < 2 || ${case} == 8) ? xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>") : xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='12' racLimit='3' fragmentRetries='3'/></controls>")
+*.satellite.satMac.bulletins = ${case} >= 3 && ${case} % 2 == 1 ? xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'><pair index='0' sizes='662666622c00' functions='012414444355'/></board></bulletins>") : xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/></bulletins>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Pair A request RAC verified
+
+%contains: stdout
+Empty satellite short-ACK station IDs verified
+
+%contains: stdout
+Run statistics: total 9, successful 9

@@ -1,0 +1,234 @@
+%description:
+M.2092-2 A4-4.24 and A4-4.17. Send a controlled simplex uplink that needs
+three full data frames and one final fragment. Match each assignment to the
+next data frame and match the assigned DSCH to its compound ACK and renewal.
+The final DSCH completes the session with an ACK alone.
+
+%extraargs: -r 0
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+
+namespace inet::vdes::test {
+
+class VdeTerRenewalProbe : public cSimpleModule, public cListener
+{
+  private:
+    static constexpr uint32_t controller = 244000001;
+    static constexpr uint32_t vessel = 244001001;
+    static constexpr int frameSlots = 90;
+    static constexpr int dataSlots = 14;
+    static constexpr int slotStride = 6;
+    static constexpr int lane = 2;
+    static constexpr int dschOffset = 84 + lane;
+    static constexpr int fullFrames = 3;
+    static constexpr int fragmentCapacity = 215;
+    static constexpr int segmentHeader = 4;
+    static constexpr int segmentLength = fullFrames * dataSlots * fragmentCapacity + 1 - segmentHeader;
+
+    VdesSlotClock clock{VdeTerBulletin::EPOCH};
+    cMessage *action = nullptr;
+    VdeTerSocketProbe *shore = nullptr;
+    VdeTerSocketProbe *ship = nullptr;
+    const cModule *shoreRadio = nullptr;
+    const cModule *shipRadio = nullptr;
+    uint64_t requestId = 0;
+    int64_t assignedFrame = -1;
+    int grants = 0;
+    int acknowledgments = 0;
+    int fragments = 0;
+    simtime_t finalAckEnd;
+
+    static uint8_t payloadByte(size_t position)
+    {
+        return (position * 193 + position / 251 + 17) % 256;
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    virtual void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        auto shoreNode = network->getSubmodule("shore");
+        auto shipNode = network->getSubmodule("ship");
+        shore = check_and_cast<VdeTerSocketProbe *>(shoreNode->getSubmodule("terApp"));
+        ship = check_and_cast<VdeTerSocketProbe *>(shipNode->getSubmodule("terApp"));
+        shoreRadio = shoreNode->getSubmodule("terRadio")->getSubmodule("transmitter");
+        shipRadio = shipNode->getSubmodule("terRadio")->getSubmodule("transmitter");
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        action = new cMessage("Submit four-frame uplink");
+        scheduleAt(SimTime(7), action);
+    }
+
+    virtual void handleMessage(cMessage *message) override
+    {
+        require(message == action, "Unexpected renewal probe message");
+        std::vector<uint8_t> payload(segmentLength);
+        for (size_t i = 0; i < payload.size(); ++i)
+            payload[i] = payloadByte(i);
+        requestId = ship->submitSegment(controller, payload);
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto messages = decodeVdeTerFrames(*packet);
+        const auto radio = dynamic_cast<const cModule *>(tx->getTransmitterRadio());
+        const auto slot = clock.slotAt(tx->getStartTime());
+        const auto frame = slot / frameSlots;
+        const auto offset = slot % frameSlots;
+
+        for (const auto& message : messages) {
+            if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message)) {
+                require(radio == shoreRadio && grant->getSourceId() == controller && grant->getDestinationId() == vessel &&
+                    grant->getTransmitChannel() == 5 && grant->getReceiveChannel() == 6 &&
+                    grant->getFrameDelay() == 1 && clock.atSlot(slot) == tx->getStartTime(),
+                    "Grant changed the vessel, controlled simplex lane or next-frame activation");
+                if (grants == 0)
+                    require(messages.size() == 1 && offset >= 54 && offset < 84 && offset % slotStride == 0,
+                        "Initial grant must occupy an ASC slot");
+                else
+                    require(grants == acknowledgments && grants <= fullFrames && assignedFrame == frame &&
+                        offset == dschOffset && messages.size() == 2 && messages[0]->getMessageType() == 13,
+                        "Renewal must accompany the current frame ACK in its assigned DSCH");
+                ++grants;
+                assignedFrame = frame + grant->getFrameDelay();
+            }
+
+            if (const auto data = dynamicPtrCast<const VdeTerDataFragment>(message)) {
+                const auto position = fragments % dataSlots;
+                const auto row = fragments / dataSlots;
+                const bool finalRow = row == fullFrames;
+                require(fragments <= fullFrames * dataSlots && grants == row + 1 && acknowledgments == row &&
+                    radio == shipRadio && data->getSourceId() == vessel && data->getDestinationId() == controller &&
+                    frame == assignedFrame && offset == lane + slotStride * position &&
+                    clock.atSlot(slot) == tx->getStartTime() && messages.size() == 1,
+                    "Uplink transmitted outside the next-frame grant's ordered data slots");
+                const int expectedType = position == 0 ? 74 : position == dataSlots - 1 ? 76 : 75;
+                require(data->getFragmentNumber() == fragments && data->getMessageType() == expectedType &&
+                    data->getFramePosition() == position + 1 && data->getFragmentCount() == (finalRow ? 1 : dataSlots) &&
+                    data->getPayloadArraySize() == (finalRow ? 1 : fragmentCapacity),
+                    "Unexpected fragment ordinal, position or payload length");
+                // The Link ID precedes the Table 49/51 header, whose field 8 is the continuation flag.
+                if (position == dataSlots - 1 || finalRow)
+                    require(packet->peekDataAsBytes()->getBytes().at(15) == !finalRow,
+                        "Wrong on-air continuation flag at the data-frame boundary");
+                ++fragments;
+            }
+
+            if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(message)) {
+                const bool final = acknowledgments == fullFrames;
+                require(acknowledgments <= fullFrames && grants == acknowledgments + 1 &&
+                    fragments == (final ? fullFrames * dataSlots + 1 : (acknowledgments + 1) * dataSlots) &&
+                    radio == shoreRadio && ack->getSourceId() == controller && ack->getDestinationId() == vessel &&
+                    frame == assignedFrame && offset == dschOffset && clock.atSlot(slot) == tx->getStartTime() &&
+                    ack->getNackMask(0) == 0 && ack->getNackMask(1) == 0 && ack->getNackMask(2) == 0 &&
+                    ack->getAdaptation() == 0 && messages[0]->getMessageType() == 13 &&
+                    messages.size() == (final ? 1 : 2) && (final || messages[1]->getMessageType() == 4),
+                    "An assigned DSCH must renew the active session and the final one must acknowledge without renewing");
+                if (final)
+                    finalAckEnd = tx->getEndTime();
+                ++acknowledgments;
+            }
+        }
+    }
+
+    virtual void finish() override
+    {
+        require(grants == fullFrames + 1 && acknowledgments == fullFrames + 1 &&
+            fragments == fullFrames * dataSlots + 1,
+            "Expected three DSCH renewals and one final response, with no follow-on allocation or data");
+        require(simTime() >= clock.atSlot((assignedFrame + 4) * frameSlots),
+            "Post-completion observation did not cover three subsequent frames");
+        require(ship->outcomes.size() == 1 && ship->outcomes.count(requestId) == 1,
+            "Expected exactly one terminal result for the uplink request");
+        const auto& [result, completed] = ship->outcomes.at(requestId);
+        require(result == VDE_SUCCESS && completed >= finalAckEnd &&
+            completed < clock.atSlot(clock.slotAt(finalAckEnd) + 1),
+            "The uplink must complete on receipt of the final DSCH");
+        require(shore->segments.size() == 1 && ship->segments.empty(),
+            "Expected exactly one delivered segment at the shore only");
+        const auto& segment = shore->segments.front();
+        require(segment->getSourceId() == vessel && segment->getDestinationId() == controller &&
+            segment->getPayloadArraySize() == segmentLength,
+            "Reassembled segment has the wrong endpoints or length");
+        for (size_t i = 0; i < segmentLength; ++i)
+            require(segment->getPayload(i) == payloadByte(i), "Reassembled segment payload changed");
+        EV << "VDE-TER successive DSCH renewals and final release passed\n";
+    }
+
+  public:
+    virtual ~VdeTerRenewalProbe() { cancelAndDelete(action); }
+};
+
+Define_Module(VdeTerRenewalProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple VdeTerRenewalProbe
+{
+    parameters:
+        @class(::inet::vdes::test::VdeTerRenewalProbe);
+}
+
+network VdeTerRenewalFixture
+{
+    parameters:
+        **.terMac.reuseFreeDataForRac = false;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: VdeTerRenewalProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerRenewalFixture
+ned-path = ../../fixture
+sim-time-limit = 45s
+cmdenv-event-banners = false
+seed-set = 0
+*.shore.terMac.firstAllocationLane = 2
+*.shore.terMac.uplinkLanes = 2
+*.shore.terMac.allocationDelay = 1
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+
+%contains: stdout
+VDE-TER successive DSCH renewals and final release passed

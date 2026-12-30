@@ -1,0 +1,187 @@
+%description:
+Verify the Message 7 wire offset and increment, the mobile's reservation
+window, and a shore data burst at the next recurrence for ITU-R M.2092-2
+Annex 3 §7.10, Table 33 codes 0–13. Check shore configuration rejection
+of reserved codes 14 and 15 in separate simulator invocations.
+
+%extraargs: -r 0..13
+%postrun-command: python3 check-reserved.py
+
+%file: check-reserved.py
+import os
+from pathlib import Path
+import subprocess
+
+ardora = Path(os.environ["ARDORA_ROOT"]) / "bin" / "ardora"
+probe = Path.cwd().parent / "probe"
+for code in (14, 15):
+    schedule = (
+        'xml("<schedule><advertisement channel=\'1\' slot=\'300\' timeout=\'2\'/>'
+        f"<block channel='2' slot='414' span='2' incrementCode='{code}'/>"
+        '</schedule>")'
+    )
+    result = subprocess.run(
+        [ardora, "-l", probe, "-n", ".", "-u", "Cmdenv",
+         "-f", "omnetpp.ini", "-r", "0", f"--*.first.asmMac.fixedSchedule={schedule}"],
+        capture_output=True, text=True, timeout=20,
+    )
+    if (
+        result.returncode != 1
+        or "Invalid ASM fixed schedule attribute 'incrementCode'" not in result.stderr
+        or "first.asmMac" not in result.stderr
+    ):
+        raise RuntimeError(f"Code {code}: expected shore MAC rejection\n{result.stdout}\n{result.stderr}")
+    print(f"Shore MAC rejected Table 33 code {code}")
+
+%file: test.cc
+#include <array>
+
+#include "AsmCheck.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+
+namespace inet::vdes::test {
+
+using namespace asm_;
+using namespace physicallayer;
+
+class FixedAccessProbe : public cSimpleModule, public cListener
+{
+  private:
+    // The Table 33 spacing between reservation starts; zero means one per frame.
+    static constexpr std::array<int, 14> INTERVALS{
+        2250, 30, 45, 50, 75, 90, 125, 150, 225, 250, 375, 450, 750, 1125
+    };
+    static constexpr int FRAME_SLOTS = 2250;
+    static constexpr int ADVERTISEMENT_SLOT = 300;
+    static constexpr int BLOCK_PHASE = 414;
+    static constexpr int BLOCK_SPAN = 2;
+    static constexpr int TIMEOUT = 2;
+
+    VdesSlotClock clock;
+    IRadioMedium *medium = nullptr;
+    cMessage *inspect = nullptr;
+    int code = 0;
+    int advertisements = 0;
+    int dataBursts = 0;
+    bool inspected = false;
+
+    int firstReservation() const
+    {
+        int start = BLOCK_PHASE;
+        while (start - INTERVALS[code] > ADVERTISEMENT_SLOT)
+            start -= INTERVALS[code];
+        return start;
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        code = par("variant");
+        ASM_CHECK(code >= 0 && code < static_cast<int>(INTERVALS.size()));
+        auto radioMedium = getParentModule()->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
+        inspect = new cMessage("inspect Table 33 reservations");
+        scheduleAt(SimTime(9), inspect);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        ASM_CHECK(message == inspect && advertisements == 1 && !inspected);
+        auto peer = getParentModule()->getSubmodule("peer");
+        auto mac = check_and_cast<AsmMac *>(peer->getSubmodule("asmMac"));
+        constexpr int expiry = ADVERTISEMENT_SLOT + TIMEOUT * FRAME_SLOTS;
+        std::array<bool, expiry + BLOCK_SPAN> expected{};
+        for (auto start = firstReservation(); start < expiry; start += INTERVALS[code])
+            for (int slot = start; slot < start + BLOCK_SPAN; ++slot)
+                expected[slot] = true;
+        for (size_t slot = 0; slot < expected.size(); ++slot) {
+            if (mac->isFatdmaExcluded(slot) != expected[slot])
+                throw cRuntimeError("Table 33 code %d, slot %zu: expected exclusion %d",
+                                    code, slot, expected[slot]);
+        }
+        inspected = true;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto radio = dynamic_cast<const cModule *>(medium->getRadio(tx->getTransmitterRadioId()));
+        const auto shore = getParentModule()->getSubmodule("first");
+        if (radio == nullptr || radio->getParentModule() != shore->getSubmodule("asmRadio"))
+            return;
+
+        const auto packet = tx->getPacket();
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        ASM_CHECK(!bytes.empty());
+        if (bytes[0] == 5) {
+            ASM_CHECK(tx->getStartTime() == clock.atSlot(ADVERTISEMENT_SLOT + FRAME_SLOTS * advertisements));
+            ASM_CHECK(analog->getCenterFrequency() == Hz(161950000));
+            ASM_CHECK(bytes.size() == 37 && (bytes[1] >> 4) == 7);
+            // The one-byte Link ID precedes the Table 33 bit fields.
+            const int offset = ((bytes[6] & 1) << 11) | (bytes[7] << 3) | (bytes[8] >> 5);
+            const int increment = (bytes[9] >> 1) & 15;
+            ASM_CHECK(offset == firstReservation() - ADVERTISEMENT_SLOT && increment == code);
+            ++advertisements;
+        }
+        else {
+            const auto frame = decodeAsmFrame(*packet);
+            ASM_CHECK(frame && frame->getMessageId() == 2 && frame->getSourceId() == 244001001);
+            ASM_CHECK(analog->getCenterFrequency() == Hz(162000000));
+            // The application submits after the block at phase 414 has ended.
+            ASM_CHECK(tx->getStartTime() == clock.atSlot(BLOCK_PHASE + INTERVALS[code]));
+            ++dataBursts;
+        }
+    }
+
+    void finish() override
+    {
+        ASM_CHECK(inspected && advertisements == 2 && dataBursts == 1);
+        EV << "ASM Table 33 interval code " << code << " passed\n";
+    }
+
+  public:
+    ~FixedAccessProbe() override { cancelAndDelete(inspect); }
+};
+
+Define_Module(FixedAccessProbe);
+
+} // namespace inet::vdes::test
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdesFixedAccessFixture
+ned-path = ../../fixture
+sim-time-limit = 72s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "interval-codes"
+*.probe.variant = ${code=0..13}
+*.first.aisProfile = "shore"
+*.first.aisMac.shoreSlot = 100
+*.first.hasAsmApp = true
+*.first.asmApp.typename = "AsmTrafficApp"
+*.first.asmApp.sendTime = 11.1s
+*.first.asmApp.applicationData = "shore data"
+*.first.asmApp.requireDesignatedAccess = true
+*.first.asmMac.fixedSchedule = xml("<schedule><advertisement channel='1' slot='300' timeout='2'/><block channel='2' slot='414' span='2' incrementCode='${code}'/></schedule>")
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.first.mobility.initialX = 0m
+*.peer.mobility.initialX = 200m
+
+%contains: stdout
+Run statistics: total 14, successful 14

@@ -1,0 +1,244 @@
+%description:
+Exercise M.2092-2 A5-3.12 and Table 82 with the second Type 13 withheld.
+Keep the first renewal active and compare feedback loss alone with losses
+of the second or last data burst in the second subframe.
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class FeedbackLossProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr uint32_t destination = 0x10203040;
+    static constexpr int fragmentCount = 83; // ceil((6000 application bytes + 4 header bytes) / 73)
+    static constexpr int rowSize = 30; // Figure 52, LC 7, thirty one-slot Link ID 21 bursts
+    static constexpr std::array<int, 5> ascSlots{3060, 3780, 4590, 5310, 6030};
+    std::vector<uint8_t> payload;
+    std::vector<uint8_t> lostBlock;
+    std::map<cMessage *, std::function<void()>> actions;
+    int session = 0;
+    int requests = 0;
+    int replies = 0;
+    int bursts = 0;
+    int withheldFeedback = 0;
+    int withheldData = 0;
+    simtime_t recoveryArrival;
+
+    int lostIndex() const
+    {
+        constexpr std::array<int, 3> lost{-1, 31, 59};
+        return lost.at(par("variant").intValue());
+    }
+
+    VdeSatSocketProbe *app(const char *node) const
+    {
+        return check_and_cast<VdeSatSocketProbe *>(getParentModule()->getSubmodule(node)->getSubmodule("satApp"));
+    }
+
+    IRadioMedium *medium() const
+    {
+        return check_and_cast<IRadioMedium *>(getParentModule()->getSubmodule("radioMedium"));
+    }
+
+    IRadio *receiver(const char *node) const
+    {
+        return check_and_cast<IRadio *>(getParentModule()->getSubmodule(node)->getSubmodule("satRadio")->getSubmodule("receiver"));
+    }
+
+    void at(simtime_t time, std::function<void()> action)
+    {
+        auto timer = new cMessage("Feedback loss fixture");
+        actions.emplace(timer, std::move(action));
+        scheduleAt(time, timer);
+    }
+
+    void suppress(const ITransmission& tx, const char *node)
+    {
+        auto radio = receiver(node);
+        const auto arrival = medium()->getArrival(radio, &tx);
+        at(arrival->getStartTime() - SimTime::fromRaw(1), [radio] { radio->setRadioMode(IRadio::RADIO_MODE_OFF); });
+        at(arrival->getEndTime() + SimTime::fromRaw(1), [radio] { radio->setRadioMode(IRadio::RADIO_MODE_RECEIVER); });
+    }
+
+    void initialize() override
+    {
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        payload.resize(6000);
+        for (size_t i = 0; i < payload.size(); ++i)
+            payload[i] = i % 251;
+        at(SimTime(64), [this] { app("vessel")->submitSegment(destination, payload, SimTime(230)); });
+    }
+
+    ~FeedbackLossProbe() override
+    {
+        for (const auto& action : actions)
+            cancelAndDelete(action.first);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        auto action = actions.at(message);
+        actions.erase(message);
+        delete message;
+        action();
+    }
+
+    void observeAck(const ITransmission& tx, const std::vector<uint8_t>& bytes)
+    {
+        const int reply = ++replies;
+        const int finalReply = lostIndex() < 0 ? 3 : 4;
+        requireBulletin(session && reply <= finalReply && bytes.size() == 39 && bytes[1] == 1 &&
+            bytes[2] == 0x0e && bytes[3] == 0x8b && bytes[4] == 0x28 && bytes[5] == 0xe9 && bytes[6] == session,
+            "Unexpected Type 13 address, session, or count");
+        const auto asc = VdesSlotClock().atSlot(ascSlots.at(reply)) - SimTime(2, SIMTIME_MS);
+        requireBulletin(tx.getStartTime() >= asc && tx.getStartTime() < asc + SimTime(2400, SIMTIME_MS),
+            "Type 13 outside the ASC following its data");
+        requireBulletin((reply == finalReply) == (bytes[7] == 0) && (reply != 1 || bytes[7] >= 2),
+            "First Type 13 did not grant both later subframes, or final renewal was invalid");
+
+        // Table 82 shifts every allocated position into the mask, including idle positions.
+        for (int bit = 0; bit < 200; ++bit) {
+            const int position = reply * rowSize - 200 + bit;
+            const bool received = (position >= 0 && position < fragmentCount && position != lostIndex()) ||
+                (reply == 4 && position == 3 * rowSize);
+            const bool nack = bytes[10 + bit / 8] & (0x80 >> (bit % 8));
+            if (nack == received)
+                throw cRuntimeError("Type 13 reply %d has wrong mask bit %d at allocated position %d", reply, bit, position);
+        }
+        if (reply == 2) {
+            suppress(tx, "vessel");
+            ++withheldFeedback;
+        }
+        if (reply == 3)
+            recoveryArrival = medium()->getArrival(receiver("vessel"), &tx)->getEndTime();
+    }
+
+    void observeData(const ITransmission& tx, const std::vector<uint8_t>& bytes)
+    {
+        const int ordinal = bursts++;
+        const bool retry = ordinal == fragmentCount;
+        const int index = retry ? lostIndex() : ordinal;
+        const int position = retry ? 3 * rowSize : ordinal;
+        requireBulletin(session && ordinal <= fragmentCount && index >= 0 && bytes.size() == 92 &&
+            bytes[0] == (index == 0 ? 30 : index == fragmentCount - 1 ? 32 : 31) && bytes[8] == session &&
+            bytes[13] == 0 && bytes[14] == (index == 0 ? fragmentCount - 1 : index) &&
+            tx.getStartTime() == VdesSlotClock().atSlot(ascSlots.at(position / rowSize) + 480 + position % rowSize),
+            "Unexpected uplink fragment, session, order, or slot");
+        if (retry)
+            requireBulletin(recoveryArrival != SIMTIME_ZERO && tx.getStartTime() > recoveryArrival && bytes == lostBlock,
+                "The next Type 13 did not trigger a byte-identical retry of the missing fragment");
+        else if (index == lostIndex()) {
+            lostBlock = bytes;
+            suppress(tx, "satellite");
+            ++withheldData;
+        }
+    }
+
+    using cListener::receiveSignal;
+    using cListener::finish;
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto tag = packet->findTag<PacketProtocolTag>();
+        if (!tag || tag->getProtocol() != &vdeSatProtocol)
+            return;
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        switch (bytes.at(0)) {
+            case 20:
+                ++requests;
+                break;
+            case 12:
+                requireBulletin(!session && requests == 1 && tx->getStartTime() ==
+                    VdesSlotClock().atSlot(ascSlots.front()) - SimTime(2, SIMTIME_MS), "Unexpected initial or replacement grant");
+                session = bytes.at(9);
+                break;
+            case 13:
+                observeAck(*tx, bytes);
+                break;
+            case 30: case 31: case 32:
+                observeData(*tx, bytes);
+                break;
+        }
+    }
+
+    void finish() override
+    {
+        const bool dataLoss = lostIndex() >= 0;
+        requireBulletin(requests == 1 && session && withheldFeedback == 1 && withheldData == dataLoss &&
+            bursts == fragmentCount + dataLoss && replies == 3 + dataLoss, "Missing or extra grant, loss, burst or feedback");
+        const auto& results = app("vessel")->results;
+        const auto& delivery = app("satellite")->segments;
+        requireBulletin(results.size() == 1 && std::get<1>(results.front()) == VDE_SUCCESS &&
+            std::get<2>(results.front()) >= recoveryArrival && delivery.size() == 1 &&
+            delivery.front() == std::make_tuple(shipId, destination, payload), "Expected one successful, intact delivery");
+        EV_INFO << "Satellite recovery after lost feedback passed\n";
+    }
+};
+
+Define_Module(FeedbackLossProbe);
+
+} // namespace inet::vdes::test
+
+%file: FeedbackLoss.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple FeedbackLossProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::FeedbackLossProbe);
+}
+
+network FeedbackLossFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        probe: FeedbackLossProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = FeedbackLossFixture
+ned-path = .;../../fixture
+sim-time-limit = 236s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.variant = ${case=0..2}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.maximumUplinkKilobytes = 20
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='15'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%extraargs: -r 0..2
+%contains: stdout
+Satellite recovery after lost feedback passed
+%contains: stdout
+Run statistics: total 3, successful 3

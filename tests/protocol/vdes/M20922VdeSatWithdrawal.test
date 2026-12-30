@@ -1,0 +1,234 @@
+%description:
+M.2092-2 A5-3.2. Replace the second uplink ACK during an existing LC 7
+renewal. Both cases receive the same ACK mask, with only the resource
+reallocation field changed. The ship still has fragments to send.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class VdeSatWithdrawalProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr uint32_t destination = 0x10203040;
+    static constexpr int payloadBytes = 6000;
+    static constexpr int lastIndex = 82;
+
+    bool withdraw = false;
+    int requests = 0;
+    int session = 0;
+    int replies = 0;
+    int fragments = 0;
+    int receivedReplacement = 0;
+    std::vector<uint8_t> originalBytes;
+    cMessage *submit = nullptr;
+    cMessage *radioOff = nullptr;
+    cMessage *radioOn = nullptr;
+    IRadioMedium *medium = nullptr;
+    IRadio *shipReceiver = nullptr;
+    VdeSatSocketProbe *shipApp = nullptr;
+    VdeSatSocketProbe *satApp = nullptr;
+    simtime_t replacementReceivedAt;
+
+    void replaceReply(const ITransmission& tx, const VdeSatUplinkAck& ack)
+    {
+        requireBulletin(fragments == 60 && shipApp->results.empty() && ack.getRenewal() > 0,
+            "Replacement did not interrupt a queued segment after two occupied LC 7 windows");
+        originalBytes = tx.getPacket()->peekDataAsBytes()->getBytes();
+        const auto arrival = medium->getArrival(shipReceiver, &tx);
+        radioOff = new cMessage("Suppress original ACK at ship");
+        radioOn = new cMessage("Restore ship reception for replacement ACK");
+        scheduleAt(arrival->getStartTime() - SimTime::fromRaw(1), radioOff);
+        scheduleAt(arrival->getEndTime() + SimTime::fromRaw(1), radioOn);
+
+        auto reply = makeShared<VdeSatUplinkAck>(ack);
+        if (withdraw)
+            reply->setRenewal(0);
+        auto replacement = new Packet("Scripted renewal", encodeVdeSatFrame(32, reply));
+        replacement->addTag<PacketProtocolTag>()->setProtocol(&vdeSatProtocol);
+        replacement->addTag<VdesModeReq>()->setLinkId(32);
+        auto band = replacement->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(161912500));
+        band->setBandwidth(Hz(50000));
+        replacement->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDelayed(replacement, SimTime(400, SIMTIME_MS), "out");
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void initialize() override
+    {
+        withdraw = par("withdraw");
+        auto network = getParentModule();
+        auto ship = network->getSubmodule("vessel");
+        shipApp = check_and_cast<VdeSatSocketProbe *>(ship->getSubmodule("satApp"));
+        satApp = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("satellite")->getSubmodule("satApp"));
+        auto receiverModule = ship->getSubmodule("satRadio")->getSubmodule("receiver");
+        shipReceiver = check_and_cast<IRadio *>(receiverModule);
+        receiverModule->subscribe("packetSentToUpper", this);
+        auto radioMedium = network->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(radioMedium);
+        radioMedium->subscribe(IRadioMedium::signalAddedSignal, this);
+        submit = new cMessage("Submit segment");
+        scheduleAt(SimTime(64), submit);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == submit)
+            shipApp->submitSegment(destination, payloadBytes);
+        else if (message == radioOff)
+            shipReceiver->setRadioMode(IRadio::RADIO_MODE_OFF);
+        else if (message == radioOn)
+            shipReceiver->setRadioMode(IRadio::RADIO_MODE_RECEIVER);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("packetSentToUpper")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            if (!packet->isName("Scripted renewal"))
+                return;
+            const auto bytes = packet->peekDataAsBytes()->getBytes();
+            requireBulletin(!packet->hasBitError() && bytes.size() == 39 && originalBytes.size() == 39 &&
+                bytes[7] == (withdraw ? 0 : originalBytes[7]),
+                "Ship did not decode the scripted Message 13 renewal");
+            for (size_t i = 0; i < 35; ++i)
+                if (i != 7)
+                    requireBulletin(bytes[i] == originalBytes[i], "Replacement changed Message 13 outside reallocation");
+            ++receivedReplacement;
+            replacementReceivedAt = simTime();
+            return;
+        }
+
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto protocol = packet->findTag<PacketProtocolTag>();
+        if (!protocol || protocol->getProtocol() != &vdeSatProtocol || packet->isName("Scripted renewal"))
+            return;
+
+        if (const auto message = decodeVdeSatFrame(32, *packet)) {
+            if (const auto grant = dynamicPtrCast<const VdeSatAllocation>(message)) {
+                requireBulletin(requests == 1 && session == 0 && grant->getShips(0) == shipId &&
+                    grant->getChannels(0) == 7 && grant->getLinkIds(0) == 21 && grant->getSessions(0) != 0,
+                    "Expected one original LC 7 uplink allocation");
+                session = grant->getSessions(0);
+            }
+            else if (const auto ack = dynamicPtrCast<const VdeSatUplinkAck>(message)) {
+                requireBulletin(ack->getShipId() == shipId && ack->getSessionId() == session,
+                    "Uplink ACK addresses a different ship or session");
+                ++replies;
+                if (replies == 1)
+                    requireBulletin(fragments == 30 && ack->getRenewal() >= 2,
+                        "First ACK did not already allocate the third LC 7 window");
+                else if (replies == 2)
+                    replaceReply(*tx, *ack);
+            }
+            return;
+        }
+        if (const auto message = decodeVdeSatFrame(20, *packet))
+            requests += message->getMessageType() == 20;
+        if (const auto fragment = dynamicPtrCast<const VdeSatFragment>(decodeVdeSatFrame(21, *packet))) {
+            // Figure 52 pair A, LC 7. The three consecutive windows
+            // straddle the extra 90-slot bulletin at the minute boundary.
+            constexpr std::array<int, 3> starts{3540, 4260, 5070};
+            const auto expected = VdesSlotClock().atSlot(starts.at(fragments / 30) + fragments % 30);
+            requireBulletin(fragment->getSourceId() == shipId && fragment->getSessionId() == session &&
+                fragment->getIndex() == (fragments == 0 ? lastIndex : fragments) &&
+                fragment->getMessageType() == (fragments == 0 ? 30 : fragments == lastIndex ? 32 : 31) &&
+                tx->getStartTime() == expected && (fragments < 60 || (!withdraw && receivedReplacement == 1)),
+                "Unexpected ship RF in LC 7 data window");
+            ++fragments;
+        }
+    }
+
+    void finish() override
+    {
+        requireBulletin(requests == 1 && receivedReplacement == 1 && replies >= 2 &&
+            fragments == (withdraw ? 60 : lastIndex + 1), "Incomplete withdrawal or continuation RF check");
+        const auto& results = shipApp->results;
+        requireBulletin(results.size() == 1 && std::get<1>(results.front()) == (withdraw ? VDE_NO_ACK : VDE_SUCCESS),
+            "Wrong result for interrupted or completed uplink");
+        if (withdraw)
+            requireBulletin(std::get<2>(results.front()) == replacementReceivedAt && satApp->segments.empty(),
+                "Withdrawal was not applied on receipt or the incomplete segment was delivered");
+        else {
+            std::vector<uint8_t> expected(payloadBytes);
+            for (size_t i = 0; i < expected.size(); ++i)
+                expected[i] = i % 251;
+            requireBulletin(satApp->segments.size() == 1 &&
+                satApp->segments.front() == std::make_tuple(shipId, destination, expected),
+                "Continuation did not deliver the complete segment");
+        }
+        EV_INFO << (withdraw ? "Zero renewal stopped after 60 fragments" : "Nonzero renewal completed 83 fragments") << "\n";
+    }
+
+  public:
+    ~VdeSatWithdrawalProbe() override
+    {
+        cancelAndDelete(submit);
+        cancelAndDelete(radioOff);
+        cancelAndDelete(radioOn);
+    }
+};
+
+Define_Module(VdeSatWithdrawalProbe);
+
+} // namespace inet::vdes::test
+
+%file: Withdrawal.ned
+import ardora.physicallayer.wireless.vdes.VdeSatRadioPort;
+
+simple VdeSatWithdrawalProbe
+{
+    parameters:
+        bool withdraw;
+        @class(::inet::vdes::test::VdeSatWithdrawalProbe);
+    gates:
+        output out;
+}
+
+network VdeSatWithdrawalFixture extends VdeSatBulletinFixture
+{
+    submodules:
+        withdrawal: VdeSatWithdrawalProbe;
+        replacement: VdeSatRadioPort {
+            satellite = true;
+            listen = false;
+            radioMediumModule = "^.^.radioMedium";
+            mobilityModule = "^.^.^.satellite.mobility";
+        }
+    connections allowunconnected:
+        withdrawal.out --> replacement.transmitIn;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatWithdrawalFixture
+ned-path = .;../../fixture
+sim-time-limit = 200s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "withdrawal"
+*.withdrawal.withdraw = ${withdraw=false,true}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.maximumUplinkKilobytes = 20
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='15'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Zero renewal stopped after 60 fragments
+%contains: stdout
+Nonzero renewal completed 83 fragments
+%contains: stdout
+Run statistics: total 2, successful 2

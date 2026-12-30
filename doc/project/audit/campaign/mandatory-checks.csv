@@ -1,13 +1,9 @@
 decision,next_check
 BP4-052,"Audit each supported scheme entry against the IANA registry and follow the linked specification to its parsing, interpretation and CBOR encoding provisions."
 BP5-006,Trace the decision to enable each type of status report to a documented acceptable-risk determination. Drive a burst under constrained reverse-contact capacity and check any configured authorization and rate limit separately.
-BP5-012,"At the outbound request transition, assert that the new identity briefly has Dispatch pending before any forwarding or local delivery decision."
 BP5-017,"Activate local delivery on a node also eligible as a forwarding target, then observe disavowal for this one subject without changing the node’s membership for a second bundle."
 BP5-018,After a local delivery attempt offer both the same node and a reachable peer as forwarding targets. Require that only the peer can receive the subject.
-BP5-020,Inspect retention for the same identity at the start of forwarding. Assert Forward pending is added even while waiting for the selected contact.
-BP5-021,"Inspect retention immediately before dispatch and after forwarding begins, requiring Dispatch pending to disappear while Forward pending remains."
 BP5-047,"Keep destination membership under the relevant registration condition, make forwarding finally fail, and assert removal of Forward pending without releasing still-applicable delivery state."
-BP5-055,Observe the incoming subject by identity at the BPA reception gate and check Dispatch pending from initial admission until the reception procedure completes or deletes it.
 BP5-098,"Cancel a retained originating bundle before its open contact, assert deletion with reason 3 and no transmission, and contrast a cancellation request after the bundle is released."
 TC4-066,"Present otherwise valid v1 and v2 end certificates to each TLS role, using conforming v3 as a positive control. Require handshake failure before any SESS_INIT."
 TC4-067,"Present certificates with empty Subject and critical identifying SAN, and with nonempty Subject lacking Common Name. Require successful authenticated sessions with otherwise valid chains and node identities."
@@ -17,7 +13,6 @@ TC4-125,Use a configured acceptable interval policy and offer unacceptable value
 TC4-127,"Enable a production session extension with a nonzero value length and compare emitted flags, type, length and body against a literal SESS_INIT vector."
 TC4-129,"Emit a supported production session extension with criticality active and inspect the whole flags octet, requiring only the critical bit and no reserved bits."
 TC5-024,"Seed the transfer allocator at the final uint64 ID. Complete that transfer and offer another, then require Resource Exhaustion SESS_TERM and no reuse or wraparound."
-TC5-094,"Break TCP while separate inbound and outbound transfers are incomplete. Observe per-transfer BPA failure indication with direction and identity, and contrast normal completion."
 TC5-103,"Force transport termination while an outbound message remains partially submitted, and assert that no SESS_TERM is inserted into its unfinished byte stream."
 TC5-104,Force termination with a partially submitted message and observe independent TCP closure at the peer despite absence of a decodable SESS_TERM.
 V2E-021,"Capture the transmitter power envelope on a sample grid finer than the ramp, and measure the crossing interval between −50 dBc and −1.5 dBc against approximately 417 µs."
@@ -82,10 +77,8 @@ V4A-198,"Produce signed segments with and without Valid Until. Decode the exact 
 V4W-046,Model two shore stations that negotiate adjacent service boundaries. Check the transmitted geographic descriptors and verify a moving vessel receives matching exclusive service on each side. The overlap fixture starts from configured maps.
 V4W-047,"Give two independent shore stations competing bulletin and data opportunities. Check that their coordination changes the transmitted LC 0 schedule and subsequent resource assignments, with joint RF occupancy compared at the overlap."
 V4W-123,Originate real Message 90 with a simplified terrestrial terminal and an ordinary terminal as control. Compare the four capability octets with Table 39 and require bit 4 only for the simplified role.
-V5W-066,Capture an actual ship Message 20 and compare its full RF interval with independently derived RAC positions and guard limits under both default and changed SBB layouts. Existing addressed-session tests count requests and check the subsequent grant.
 V5W-075,"Send a payload of exactly one byte over the start-fragment capacity and another at the start-plus-end limit. Compare packet types 30 and 32, their ordinal fields and delivered payload, with adjacent start-only and continuation controls."
 V5W-095,Trigger both active-session replacement and cancellation in the satellite MAC while a ship still has original data queued. Decode field 5 in emitted Message 13 and check zero in both cases against a nonzero continuation control.
 V5W-102,Force a new Link ID while some uplink fragments are acknowledged and others remain missing. Compare all 200 mask bits and verify the exact retransmitted data under the new grant while previously acknowledged fragments stay absent.
-V5W-104,Capture an actual Type 34 with occupied and empty entries. Compare each four-byte empty Ship Station ID with zero while checking nonzero IDs and NACK flags at neighboring positions.
 V5W-113,"Queue acknowledged variable-length short content that needs the alternate RAC Link ID. Compare production packets with and without satellite advertisement, verifying Type 37 only on the enabled Link ID and correct fallback or refusal in the disabled case."
 V5W-115,Queue unacknowledged variable-length short content under matched boards differing only in the advertised alternate RAC Link ID. Check Type 38 appears only when enabled and produces no acknowledgment.

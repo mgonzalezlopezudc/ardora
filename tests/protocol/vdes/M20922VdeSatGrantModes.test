@@ -1,0 +1,172 @@
+%description:
+A5-3.5.5. Give one fixed receiver successive 900-byte downlink sessions.
+Move a terrestrial reservation between the first and second session so
+the satellite grants Link IDs 25 and 28 in both orders.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class GrantModesProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t vessel = 244001001;
+    VdeSatSocketProbe *sender = nullptr;
+    VdeSatSocketProbe *recipient = nullptr;
+    int submitted = 0;
+    int grants = 0;
+    int fragments = 0;
+    int session = 0;
+    bool shared = false;
+    std::vector<std::tuple<uint32_t, uint32_t, std::vector<uint8_t>>> expected;
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void initialize() override
+    {
+        const auto network = getParentModule();
+        sender = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("satellite")->getSubmodule("satApp"));
+        recipient = check_and_cast<VdeSatSocketProbe *>(network->getSubmodule("vessel")->getSubmodule("satApp"));
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        scheduleAt(SimTime(100), new cMessage("First downlink"));
+        scheduleAt(SimTime(180), new cMessage("Second downlink"));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        delete event;
+        checkCompleted();
+        shared = submitted != par("variant").intValue();
+        grants = fragments = session = 0;
+        std::vector<uint8_t> payload(900);
+        for (size_t i = 0; i < payload.size(); ++i)
+            payload[i] = (i * 37 + submitted * 79) % 251;
+        expected.emplace_back(1, vessel, payload);
+        ++submitted;
+        sender->submitSegment(vessel, payload, SIMTIME_ZERO);
+    }
+
+    void checkCompleted() const
+    {
+        if (!submitted)
+            return;
+        requireBulletin(grants == (shared ? 1 : 2) && fragments == grants &&
+            sender->results.size() == size_t(submitted) && std::get<1>(sender->results.back()) == VDE_SUCCESS &&
+            recipient->segments == expected, "Missing grant, completion or byte-exact downlink delivery");
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto tag = packet->findTag<PacketProtocolTag>();
+        if (!tag || tag->getProtocol() != &vdeSatProtocol)
+            return;
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        const auto type = bytes.at(0);
+        if (type != 12 && (type < 30 || type > 32))
+            return;
+        requireBulletin(submitted > 0, "Downlink before first submission");
+        // Figures 52–53. DC1 begins 120 slots after the ASC. Both
+        // downlink transmissions are advanced by 2 ms in this profile.
+        const int asc = (submitted == 1 ? 4590 : 7560) + 720 * fragments;
+        const auto start = VdesSlotClock().atSlot(asc + (type == 12 ? 0 : 120)) - SimTime(2, SIMTIME_MS);
+        if (tx->getStartTime() != start)
+            throw cRuntimeError("Session %d type %d at %s, expected %s", submitted, int(type),
+                tx->getStartTime().str().c_str(), start.str().c_str());
+        if (type == 12) {
+            requireBulletin(grants == fragments && bytes.size() == 39 &&
+                bytes[3] == 0x0e && bytes[4] == 0x8b && bytes[5] == 0x28 && bytes[6] == 0xe9 &&
+                bytes[7] == (shared ? 27 : 3) && bytes[8] == (shared ? 28 : 25) &&
+                bytes[9] != 0 && (!session || session == bytes[9]), "Incorrect Table 76 downlink grant");
+            session = bytes[9];
+            ++grants;
+            return;
+        }
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        // Tables 77 and 79. Four segment header bytes plus 900 data bytes
+        // fit in one 2621-byte payload or split into 578 and 326 bytes.
+        const int count = shared ? 904 : fragments == 0 ? 578 : 326;
+        requireBulletin(grants == fragments + 1 && type == (fragments == 0 ? 30 : 32) &&
+            bytes.size() == (shared ? 2640 : 597) && bytes[8] == session &&
+            bytes[1] * 256 + bytes[2] == 12 + count && bytes[13] == 0 && bytes[14] == (shared ? 0 : 1) &&
+            band->getCenterFrequency() == Hz(shared ? 161837500 : 161912500) &&
+            band->getBandwidth() == Hz(shared ? 100000 : 50000) &&
+            tx->getEndTime() - start == (shared ? SimTime(86112) / 36000 : SimTime(10046) / 4200),
+            "Burst does not match the grant, fragment capacity or Link ID timing");
+        ++fragments;
+    }
+
+    void finish() override
+    {
+        requireBulletin(submitted == 2, "Both downlinks must run");
+        checkCompleted();
+        EV << "Successive satellite grant modes passed\n";
+    }
+};
+
+Define_Module(GrantModesProbe);
+
+} // namespace inet::vdes::test
+
+%file: GrantModes.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple GrantModesProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::GrantModesProbe);
+}
+
+network GrantModesFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            enableSharing = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            enableSatSharing = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        probe: GrantModesProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = GrantModesFixture
+ned-path = .;../../fixture
+sim-time-limit = 250s
+cmdenv-event-banners = false
+seed-set = 0
+*.satellite.satMac.terrestrialReservations = ${case} == 0 ? xml("<reservations><window first='258' count='1'/></reservations>") : xml("<reservations><window first='978' count='1'/></reservations>")
+*.probe.variant = ${case=0..1}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Successive satellite grant modes passed
+%contains: stdout
+Run statistics: total 2, successful 2

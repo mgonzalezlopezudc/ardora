@@ -1,0 +1,99 @@
+decision,next_check
+A7E-278,Exercise a service with a separate application receipt for addressed binary or safety data. Hold Message 7 or 13 constant and vary whether the receiving application processes and acknowledges the message.
+BP4-003,Compare production output against deterministic CBOR vectors for every supported block and administrative record field. Exercise preferred unsigned widths and byte-string lengths at transitions and keep legal container encodings distinct from the profile's receive restrictions.
+BP4-019,Select CRC type 1 for production primary and payload output. Compare the entire checksum item against an independently encoded two-byte CBOR byte string.
+BP4-021,Choose an asymmetric CRC-16 on a production block and compare the emitted high and low octets with an independent checksum in network byte order.
+BP4-077,Audit administrative endpoint allocation for the deployment. Compare exact and canonically equivalent duplicate configuration against distinct allocator and service controls if configuration validation is provided.
+BP4-090,Exercise a fragment whose primary block is protected by a primary-targeted BIB with CRC type zero. Independently check the ten-element primary array and the absence of a checksum item.
+BP4-109,"Originate a CRC-16 primary and compare every wire byte with a reference checksum retaining the CBOR byte-string head and zeroing only the CRC value. If an indefinite primary array becomes supported, include the inner break in its independent receive vector."
+BP4-117,"Originate a CRC-16 canonical block and check the exact serialized value and field presence. If an indefinite canonical array becomes supported, compare independent receive vectors that include and exclude the inner break from checksum coverage."
+BP4E-014,Originate with an inaccurate-clock setting that writes creation time zero. Independently decode the output and require exactly one Bundle Age block with the initial age.
+BP4E-016,Compare zero and nonzero creation timestamps on production output when Bundle Age construction or relay rewriting is enabled. Count type 7 blocks after repeated forwarding through two nodes.
+BP4E-018,Exercise a configured Hop Count originator with limits 0/1/255/256. Require independent wire output at both inclusive bounds and no production output at either invalid setting.
+BP5-025,Give a selected next hop two production CLA choices with only one eligible for the bundle. Reverse eligibility and then make neither eligible. Observe actual submission or the contraindicated disposition.
+BP5-026,Qualify production TCPCLv4 over TCP with an independent implementation against the remaining applicable RFC 9174 wire and lifecycle requirements. Correlate a successful BP transfer and acceptance at the receiving BPA.
+BP5-033,Originate a bundle with Bundle Age and independently advance simulation time before its contact. Compare the emitted Age with exact elapsed time since creation and verify no extra residence is applied.
+BP5-038,Drive a terminal unsuccessful CLA outcome without retry and enable and request forwarding reporting. If a forwarding report is emitted require the exact no-additional-information reason on the return contact.
+BP5-051,Receive a nonzero timestamp from a source marked inaccurate and give the bundle an Age block that disagrees with subtraction. Set the two inferred ages on opposite sides of lifetime and require the block to govern disposition.
+BP5-055,Inject an envelope that cannot be decoded and sample the pre-identification reception hold independently of any stored bundle with the same primary fields.
+BP5-058,Send a structurally malformed canonical block with valid primary and requested deletion reporting. Decode the returned reason-8 report and require no forwarding or delivery for that subject.
+BP5-060,"Place a reporting, removable or deleting unprocessable block after an independently malformed block. Observe rejection and suppression of the later block action, forwarding and delivery for the same subject."
+BP5-069,Observe Reassembly pending by full fragment identity after the first extent leaves a gap. Close the gap and distinguish the named hold from the aggregate byte count and expiry.
+BP5-074,Offer a passive registration configured to abandon and a second configured to defer. Reactivate both and require delivery only for the deferred subject under the expected queue order.
+BP5-092,Deliver a later extent before the fragment supplying byte zero. Observe replacement of the byte-zero fragment's payload with the exact full ADU without changing the reconstructed subject's identity.
+BP5-093,Complete one reassembly with at least three stored extents while another identity still has a gap. Inspect removal of Reassembly pending on every matching noncarrier fragment and preservation on the unrelated one.
+BP5-096,Delete or expire subjects with dispatch-only and reassembly-only holds alongside a live unrelated subject. Compare the named holds and disposed bytes with the existing forwarding and segmentation cases.
+BP6-009,Send a status record with independently encoded fourth and additional registered status items. Compare recognized indications and field order with the four-item baseline and malformed-short control.
+BP6-048,Qualify each additional BPSec target and policy claimed by the supported profile. Use independently encoded protected vectors and paired acceptance and refusal controls for the selected roles and target combinations.
+I2C-019,"Observe candidate sets on both bands for each supported burst span with a scheduled opposite-band occupation. Move its slot through the full candidate span and its one-slot guard, with adjacent legal starts as controls."
+I2C-073,Obtain clarification on the Table 14 minimum or document the formula as the selected profile. Compare the increment at four and 150 initial candidates and preserve terminal 100 percent access.
+I2C-085,Deliver matched Message 4 and Message 20 from a different base to the production shore station at reported distances on both sides of 120 NM. Compare exclusion in the RATDMA candidate set with an authorized FATDMA use of the reserved block.
+I2N-158,"Select an application service with its own processing receipt. Delay or suppress that receipt while preserving the link acknowledgment, then check that the sender distinguishes transport success from application processing."
+TC4-058,"End one connection after mutual authentication. Reconnect with the same peer address and changed credentials, and check that authentication state does not carry over."
+TC4-063,"Exercise path constraints, invalid intermediate authorities, validity bounds, name constraints and critical extensions against the applicable PKIX profile."
+TC4-070,Compare a leaf without a BundleEID to one with several names including the correct node. Record which identity authenticated each session.
+TC4-078,"Send the same URI in an IA5String and a different ASN.1 string type. Check a registered scheme, a malformed URI and a valid non-node endpoint separately."
+TC4-080,"Pin the applicable BCP 195 revision, then compare the permitted TLS versions, cipher suites and key exchange settings with accepted handshakes."
+TC4-086,Request a client chain containing an intermediate and vary its order and end certificate independently. Capture the presented chain at the server.
+TC4-090,"Use a trusted root and an intermediate. Compare a complete path against a missing intermediate, an invalid signature and an expired leaf in each role."
+TC4-092,Capture the peer alert on path validation failure. Distinguish an authentication alert from a bare transport close and verify no session was started.
+TC4-093,Independently remove digitalSignature from KeyUsage and bundleSecurity from ExtendedKeyUsage for clients and servers. Check the combined case and absent extensions.
+TC4-099,Complete mutual TLS and omit the advertised node ID. Compare the encrypted termination with the mismatched and matching identity controls.
+TC4-126,"After refusing changed parameters on an existing session, negotiate a new session with the smaller segment limit and observe the next transfer boundaries."
+TC5-065,"Pause a local writer mid-segment, deliver refusal before the final write and verify completion of the current segment without starting the next one."
+V2E-013,Run AIS and VDES from independently configured nonzero UTC epochs on the same station. Compare both protocols at successive minute boundaries and adjacent ticks.
+V2E-041,Capture the bit sequence entering terrestrial and satellite waveform encoders for asymmetric octets. Compare each byte direction with the logical ASM wire vectors as a control.
+V2E-042,"Capture the protected block entering FEC on one terrestrial and one satellite multisegment transmission. Compare payload, padding and appended applicable CRC independently of serializer output."
+V2E-047,"Generate one byte below the capacity of a terrestrial, Link ID 20 satellite, and longer satellite mode. Compare final padding before FEC against each mode rule."
+V2E-097,Compare packet remainders with independently sourced H.222.0 and V.42 procedure vectors. Check initialization and finalization conventions separately at the pre-FEC boundary for each protected packet.
+V2E-105,"Determine final-CRC bit order after framing and before modulation using asymmetric, non-palindromic remainder values in terrestrial and satellite waveforms."
+V3A-006,"Use the fixed access, RATDMA and MITDMA results as controls. Extend a paired test to each enabled access profile and check exact fractional UTC boundary, reservation overlap and complete burst fit."
+V3A-013,"Add a common RF fixture in which one earlier candidate is affected separately by a decoded AIS reservation, ASM reservation or VDE observation, with otherwise identical equipment state."
+V3A-014,"Repeat the enabled/disabled paired aperture used for ASM2 with AIS and VDE functions, verify identical RF inputs and compare rejected candidates and the departing ASM burst."
+V3A-016,Place a multi-slot same-channel ASM booking only in the final slot of the candidate span; use both channels and observe the next complete free departure.
+V3A-025,"Place the same designated ASM request immediately before and within a real satellite bulletin reception commitment, then check separate terrestrial and simultaneous windows."
+V3A-050,Expose candidate and rejection counters after each forced decline in a fixed three-decline draw sequence and compare the corresponding RF departure.
+V3A-085,"Compare independent source ID octets for every supported ASM message type, using deliberately different source and destination IDs on addressed responses and repeater paths."
+V3T-018,Read the measured numeric load in a moving window with a multi-slot decoded burst straddling each endpoint. Compare occupied-slot percentage independently of quiet-tier effects.
+V3T-019,Drive ordinary traffic above 50 occupied slots on each enabled channel independently and in the same rolling minute. Include a multi-slot burst at the limit.
+V3T-020,"Exercise both channels at 21, 22 and 23 retry slots with concurrent ordinary traffic and unaddressed repetitions. Compare which attempts debit each allowance."
+V3T-021,"Keep the addressed controls and exercise a repeat-enabled broadcast through its applicable repeat procedure. Distinguish relays, first RF and retried RF before claiming coverage."
+V3W-027,Attempt Message 0 origin and reception under a satellite ASM Link ID and compare explicit refusal with otherwise identical terrestrial access.
+V3W-140,Transmit two nearby AIS Message 4 reports under distinct shore identities with the same Message 7 wire and power. Compare learned reservations for the matching and mismatched identity.
+V4A-021,"While a ship uses one valid board, move across a coverage boundary and advertise an independent new physical channel and slot map. Compare the first live RF and old allocation retirement."
+V4A-025,"Exercise every modeled signaling type on controlled simplex, duplex and autonomous maps. Place equivalent RF one slot outside assigned RA, ASC or DSCH intervals as negative controls."
+V4A-035,"For each other supported signed message, inject a valid signature and a deliberately invalid sibling, then compare observable service state and response behavior."
+V4A-036,Check any additional modeled signer or verifier with fixed P-256 interoperability vectors and a wrong-curve negative control. Keep the existing bulletin path as a reference.
+V4A-040,"Join the existing successful controlled and autonomous broadcasts with the same payload and monitor the selected coverage before RF. Under control, also decode Type 4 on ASC."
+V4A-043,"Run matched controlled and autonomous requests with the same endpoint data, asserting request before allocation before fragment RF on both paths and end-to-end delivery."
+V4A-076,Define an AIS service outcome for the selected collision scenario. Compare reselected AIS opportunities and successful deliveries with and without VDE under matched RF occupancy.
+V4A-080,Force conflicting AIS timing against each RAC candidate tier with a candidate-order oracle and compare the selected RF opportunity for each tie and late change.
+V4A-092,"In one autonomous short-data fixture, force the final rank in the default interval and cross the per-frame quota with identical requests."
+V4A-103,Add a live VDE occupancy change to the independently varied AIS and ASM candidate controls. Compare occupancy learned from each co-located receiver and ensuing ship departure.
+V4A-104,Feed identical RF reservations with each local function enabled and disabled separately. Verify whether each observed reservation affects the candidate set and selected departure.
+V4A-106,"Enumerate each RAC availability condition and make a single candidate fail only that condition, then require the next eligible RF opportunity."
+V4A-108,"Provide several fallback candidates at different tiers and times. Force every selection rank as the set reaches eight, and separately exhaust rule five with fewer than eight slots."
+V4A-117,"Capture production shore Messages 4, 90 and 92 with explicit ASC positions and compare the permitted alternative under controlled high congestion."
+V4A-118,"Capture live ship Messages 4, 90 and 92 on the applicable RAC with exact burst positions and independent slot-map boundaries."
+V4A-125,"Inject correctly addressed ACK, reassignment and de-assignment in the neighboring non-DSCH positions, then compare acceptance with the assigned DSCH position."
+V4A-133,"Force all available ranks in a newly free current-frame data lane while separately varying AIS commitments, learned ASM occupancy and alternate RAC tiers."
+V4A-137,"After three retries and terminal failure, introduce a fresh request and stale valid feedback for the old session. Verify only the fresh session proceeds."
+V4A-142,"Decode both actual logical constituents independently in each autonomous RAC burst, then link message 4 fields to the broadcast RF on its assigned data lane."
+V4A-145,Identify the shore Type 4 by source and destination and compare its complete interval with the independent ASC grid after in-coverage ship broadcast solicitation.
+V4A-149,"Queue a competing transfer for the same lane at each boundary before final ACK, after final ACK and after retry exhaustion, and compare observable lane availability."
+V4A-155,"Decode autonomous peer Message 90 and the reverse Message 4 independently, enforcing their RF order, matching endpoints and subsequent use of the granted lane."
+V4A-170,Force each random index for ship-to-shore Message 93 and compare departures against an independently enumerated MAC-announced window that contains a blocked candidate.
+V4A-175,Repeat the ranked candidate comparison for controlled vessel-to-vessel short data with a changed MAC interval and candidate at the final valid boundary.
+V4W-059,Count emitted waveform bits at each modeled terrestrial Link ID. Keep fixed information lengths and the adjacent invalid-size packet controls.
+V4W-066,"Repeat the rate transition under duplex operation, compare center frequencies and both directional legs before and after adaptation, and retain the simplex control."
+V4W-074,"Capture production shore BBSC on every supported leg and check the transmitted Link ID and complete slot interval, independently of the scripted board."
+V4W-118,"Separate short-data ACK at a ship on RAC from ACK at shore on ASC, following Table 40 as the role-specific rule. Exercise both directions with identical data and no assigned DSCH."
+V4W-125,"Capture a real shore-originated Message 90 on ASC and mobile Message 90 on RAC in linked sessions, checking the complete RF windows independently."
+V5A-033,Extend the independent byte-order vectors to uncovered multi-byte fields including every board descriptor and optional short-data format that the profile supports.
+V5A-034,"Compare the remaining supported satellite wire units with Annex 4 conventions and Annex 5 exceptions using independent field positions, length semantics and invalid-length controls."
+V5A-073,Capture simultaneous mixed-direction assignments and data with high-numbered uplink channels. Compare guard slots against a lower-channel permutation using the same traffic.
+V5R-026,Use an independently specified antenna pattern and pointing trajectory with live terrestrial coverage. Compare EIRP and per-4 kHz mask across the resulting footprint.
+V5S-004,Sweep N with one persistently missing fragment over multiple grants. Count explicit retry requests versus history mask carryover and final sender retries.
+V5S-020,"Exercise two actual forwarding hops, compare unchanged original endpoints and payload with per-hop next-hop identities, and verify only the final address receives it."
+V5S-036,Present competing assignments and feedback from two satellites to one ship with the same wire session value; compare selected satellite and disjoint RF state.
+V5W-044,"Keep successive short data, resource requests and feedback pending while advertising busy value 255. Compare actual suppression with the pre-busy and post-busy control intervals."

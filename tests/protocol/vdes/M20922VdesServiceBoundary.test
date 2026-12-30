@@ -1,0 +1,340 @@
+%description:
+Check M.2092-2 A6-4 shore assignment precedence at a TBB service boundary with a fixed pair-C assignment in runs 0–2.
+Inside the service area, independently move the shore lane and the start
+of the satellite data window in runs 0, 3, 4 and 5.
+
+%extraargs: -r 0..5
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple BoundaryMobility extends StationaryMobility
+{
+    @class(::inet::vdes::test::BoundaryMobility);
+}
+
+simple ServiceBoundaryProbe
+{
+    int scenario;
+    @class(::inet::vdes::test::ServiceBoundaryProbe);
+}
+
+network ServiceBoundaryFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            enableSharing = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            enableSatSharing = true;
+            enableTer = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            terMac.controllerId = 1;
+            terMac.sharingSimplex = true;
+            terMac.firstAscPosition = 9;
+            terMac.lastAscPosition = 9;
+            mobility.initialX = 6378137m;
+            mobility.initialY = -75m;
+            mobility.initialZ = 0m;
+        }
+        origin: VdesVessel {
+            mmsi = 244001002;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = -10m;
+            mobility.initialZ = 0m;
+        }
+        boundary: ServiceBoundaryProbe;
+    connections allowunconnected:
+}
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+#include "inet/mobility/static/StationaryMobility.h"
+
+namespace inet::vdes::test {
+
+class BoundaryMobility : public StationaryMobility
+{
+  public:
+    void moveEastTo(double y)
+    {
+        Enter_Method_Silent();
+        lastPosition.y = y;
+        emitMobilityStateChangedSignal();
+    }
+};
+
+Define_Module(BoundaryMobility);
+
+class ServiceBoundaryProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t vesselId = 244001001;
+    static constexpr uint32_t originId = 244001002;
+    static constexpr uint32_t shoreId = 244000001;
+    BoundaryMobility *mobility = nullptr;
+    VdeSatSocketProbe *shipApp = nullptr;
+    VdeSatSocketProbe *satApp = nullptr;
+    VdeSatSocketProbe *shoreApp = nullptr;
+    VdeSatSocketProbe *originApp = nullptr;
+    cModule *satelliteReceiver = nullptr;
+    cModule *terrestrialReceiver = nullptr;
+    cMessage *step = nullptr;
+    int position = 0;
+    int lane = 2;
+    int window = 4260;
+    int action = 0;
+    int satelliteSession = 0;
+    int terrestrialGrants = 0;
+    int terrestrialFragments = 0;
+    int lastTerrestrialSlot = -1;
+    bool occupied = false;
+    int satelliteFragments = 0;
+    std::vector<int> overlaps;
+    VdeTerMac *terrestrialMac = nullptr;
+    VdeSatMac *satelliteMac = nullptr;
+
+    static simtime_t slotStart(int64_t slot) { return VdesSlotClock().atSlot(slot); }
+
+    static VdeSatSocketProbe *app(cModule *node, const char *name)
+    {
+        return check_and_cast<VdeSatSocketProbe *>(node->getSubmodule(name));
+    }
+
+    static void checkTransfer(const VdeSatSocketProbe& sender, const VdeSatSocketProbe& receiver,
+        uint32_t source, uint32_t destination, unsigned bytes)
+    {
+        std::vector<uint8_t> expected(bytes);
+        for (size_t i = 0; i < expected.size(); ++i)
+            expected[i] = i % 251;
+        requireBulletin(sender.results.size() == 1 && std::get<1>(sender.results.front()) == VDE_SUCCESS &&
+            receiver.segments.size() == 1 && receiver.segments.front() == std::make_tuple(source, destination, expected),
+            "Segment completion or delivered bytes changed across the boundary");
+    }
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        auto vessel = network->getSubmodule("vessel");
+        mobility = check_and_cast<BoundaryMobility *>(vessel->getSubmodule("mobility"));
+        shipApp = app(vessel, "satApp");
+        terrestrialMac = check_and_cast<VdeTerMac *>(vessel->getSubmodule("terMac"));
+        satelliteMac = check_and_cast<VdeSatMac *>(vessel->getSubmodule("satMac"));
+        satApp = app(network->getSubmodule("satellite"), "satApp");
+        shoreApp = app(network->getSubmodule("shore"), "terApp");
+        originApp = app(network->getSubmodule("origin"), "terApp");
+        terrestrialReceiver = vessel->getSubmodule("terRadio")->getSubmodule("receiver", 2);
+        satelliteReceiver = vessel->getSubmodule("satRadio")->getSubmodule("receiver");
+        terrestrialReceiver->subscribe("packetSentToUpper", this);
+        satelliteReceiver->subscribe("packetSentToUpper", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        const int scenario = par("scenario");
+        position = scenario < 3 ? scenario : 0;
+        lane = scenario == 3 || scenario == 5 ? 1 : 2;
+        window = scenario >= 4 ? 4245 : 4260;
+        step = new cMessage("boundary scenario");
+        scheduleAt(SimTime(1), step);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        requireBulletin(message == step, "Unexpected probe message");
+        switch (action++) {
+            case 0:
+                mobility->moveEastTo(-20);
+                scheduleAt(SimTime(100), step);
+                break;
+            case 1:
+                shipApp->submitSegment(10, 500);
+                scheduleAt(SimTime(104), step);
+                break;
+            case 2:
+                originApp->submitSegment(shoreId, 1500);
+                scheduleAt(SimTime(112), step);
+                break;
+            case 3: {
+                // In the ECEF equatorial plane, y = 0 is exactly the zero-degree meridian.
+                // All cases acquired the grants west of it, then move to -10, 0 or +10 m.
+                const auto tbb = terrestrialMac->getActiveBoard();
+                const auto sbb = satelliteMac->getActiveBoard();
+                requireBulletin(tbb && std::get<0>(tbb->identity) == shoreId && tbb->value.east == 0 &&
+                    sbb && sbb->value.start->getVersion() == 1 && sbb->sharedMap &&
+                    satelliteSession != 0 && terrestrialGrants == 1 && satelliteFragments == 0,
+                    "Both serving bulletins and their assignments must reach the vessel before it moves");
+                const auto block = sbb->sharedMap->at(window);
+                requireBulletin(block.function == VdeSatSlotFunction::DC && block.logicalChannel == 7 &&
+                    block.first == window && block.length == 4290 - window, "Wrong pair-C bulletin window");
+                mobility->moveEastTo(10 * (position - 1));
+                requireBulletin(terrestrialMac->getActiveBoard() == (position == 2 ? nullptr : tbb) &&
+                    satelliteMac->getActiveBoard() == sbb, "Movement changed the wrong serving bulletin");
+                break;
+            }
+        }
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal != IRadioMedium::signalAddedSignal) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            if (packet->hasBitError())
+                return;
+            if (source == satelliteReceiver) {
+                const auto message = decodeVdeSatFrame(32, *packet);
+                const auto grant = dynamicPtrCast<const VdeSatAllocation>(message);
+                if (grant && grant->getShips(0) == vesselId) {
+                    requireBulletin(satelliteSession == 0 && grant->getChannels(0) == 31 &&
+                        grant->getLinkIds(0) == 21 && grant->getSessions(0) != 0,
+                        "Vessel did not receive a single shared pair-C satellite grant");
+                    satelliteSession = grant->getSessions(0);
+                }
+            }
+            else {
+                for (const auto& frame : decodeVdeTerFrames(*packet)) {
+                    const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(frame);
+                    if (grant && grant->getSourceId() == shoreId && grant->getDestinationId() == originId) {
+                        requireBulletin(grant->getTransmitChannel() == 3 + 2 * lane && grant->getReceiveChannel() == 4 + 2 * lane &&
+                            grant->getFrameDelay() == 3 && simTime() >= slotStart(4014) && simTime() < slotStart(4015),
+                            "Unexpected terrestrial grant at the satellite-sending vessel");
+                        ++terrestrialGrants;
+                    }
+                }
+            }
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto tag = packet->findTag<PacketProtocolTag>();
+        if (!tag)
+            return;
+        if (tag->getProtocol() == &vdeTerProtocol) {
+            const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(decodeVdeTerFrame(*packet));
+            if (fragment && fragment->getSourceId() == originId && fragment->getDestinationId() == shoreId) {
+                const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+                const auto slot = VdesSlotClock().slotAt(tx->getStartTime());
+                requireBulletin(slot / 90 == 47 && slot % 6 == lane && slot > lastTerrestrialSlot,
+                    "Terrestrial fragment outside its assigned frame or lane");
+                lastTerrestrialSlot = slot;
+                terrestrialFragments++;
+                if (slot == 4262)
+                    occupied = true;
+                requireBulletin(tx->getStartTime() == slotStart(slot) && tx->getEndTime() <= slotStart(slot + 1) &&
+                    band->getCenterFrequency() == Hz(157237500) && band->getBandwidth() == Hz(100000),
+                    "Terrestrial data departed outside its assigned lower-band lane");
+            }
+        }
+        else if (tag->getProtocol() == &vdeSatProtocol && packet->getDataLength() == B(92)) {
+            const auto fragment = dynamicPtrCast<const VdeSatFragment>(decodeVdeSatFrame(21, *packet));
+            requireBulletin(fragment && fragment->getSourceId() == vesselId && fragment->getDestinationId() == 10 &&
+                fragment->getSessionId() == satelliteSession && action == 4,
+                "Unexpected pair-C data or session identity");
+            const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            const auto slot = VdesSlotClock().slotAt(tx->getStartTime());
+            requireBulletin(band->getCenterFrequency() == Hz(157262500) && band->getBandwidth() == Hz(50000) &&
+                tx->getStartTime() == slotStart(slot) && tx->getEndTime() <= slotStart(slot + 1) &&
+                tx->getStartPosition().y == 10 * (position - 1), "Wrong pair-C RF interval, band or vessel position");
+            // A one-slot guard either side of the assigned lane protects
+            // terrestrial arrivals. Slot 4260 itself carries control traffic.
+            const int first = position == 2 ? window : window == 4260 ? 4262 + lane : 4244 + lane;
+            if (satelliteFragments++ == 0 && slot != first)
+                throw cRuntimeError("First pair-C departure at %lld, expected %d", (long long)slot, first);
+            // The next subframe follows the 90-slot bulletin at the minute boundary.
+            requireBulletin((slot >= window && slot < 4290) || (slot >= window + 810 && slot < 5100),
+                "Pair-C burst outside the advertised data windows");
+            // The grant covers the assigned lane for frames 47 through 49.
+            for (int candidate = 47 * 90 + lane; candidate < 50 * 90; candidate += 6)
+                if (tx->getEndTime() > slotStart(candidate) && tx->getStartTime() < slotStart(candidate + 1))
+                    overlaps.push_back(candidate);
+        }
+    }
+
+    void finish() override
+    {
+        requireBulletin(action == 4 && (lane != 2 || occupied) && terrestrialFragments == 7 && satelliteFragments == 7 &&
+            overlaps == (position == 2 ? std::vector<int>{4262} : std::vector<int>{}),
+            "Unexpected fragment count or overlap with the terrestrial assignment");
+        checkTransfer(*originApp, *shoreApp, originId, shoreId, 1500);
+        checkTransfer(*shipApp, *satApp, vesselId, 10, 500);
+        EV_INFO << "Service boundary case " << position << " passed\n";
+    }
+
+  public:
+    ~ServiceBoundaryProbe() { cancelAndDelete(step); }
+};
+
+Define_Module(ServiceBoundaryProbe);
+
+} // namespace inet::vdes::test
+
+%inifile: omnetpp.ini
+
+[General]
+network = ServiceBoundaryFixture
+ned-path = ../../fixture
+sim-time-limit = 216s
+cmdenv-event-banners = false
+seed-set = 0
+*.boundary.scenario = ${scenario=0..5}
+# Transfer 15 slots from LC 6 to LC 7 in pair C while keeping its end fixed.
+*.satellite.satMac.bulletins = ${scenario} >= 4 ? xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'><pair index='2' sizes='662666532c00' functions='554444442355'/></board></bulletins>") : xml("<bulletins><board version='1' start='0' lifetime='10' advertiseAt='0'/></bulletins>")
+*.shore.hasTerApp = true
+*.shore.terApp.typename = "VdeSatSocketProbe"
+*.shore.terMac.bulletinEast = 0
+*.shore.terMac.firstAllocationLane = (${scenario} == 3 || ${scenario} == 5) ? 1 : 2
+*.shore.terMac.allocationDelay = 3
+num-rngs = 2
+*.origin.hasTerApp = true
+*.origin.terApp.typename = "VdeSatSocketProbe"
+*.origin.terMac.reuseFreeDataForRac = false
+*.origin.terMac.rng-0 = 1
+*.vessel.mobility.typename = "BoundaryMobility"
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+*.satellite.satMac.preferSharedUplink = true
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Service boundary case 0 passed
+
+%contains: stdout
+Service boundary case 1 passed
+
+%contains: stdout
+Service boundary case 2 passed
+
+%contains: stdout
+Run statistics: total 6, successful 6

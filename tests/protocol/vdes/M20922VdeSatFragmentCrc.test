@@ -1,0 +1,161 @@
+%description:
+Distinguish a Link ID 21 information block from the application segment.
+Compare all three RF bursts for a changed first byte, a changed final byte
+and final fragments requiring 45, one or no Type 35 padding bytes.
+
+%extraargs: -r 0..4
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+#include "VdeSatTestBlock.h"
+
+namespace inet::vdes::test {
+
+class FragmentCrcProbe : public cSimpleModule, public cListener
+{
+    std::vector<uint8_t> payload;
+    std::vector<std::vector<uint8_t>> blocks;
+
+    VdeSatSocketProbe *app(const char *node) const
+    {
+        return check_and_cast<VdeSatSocketProbe *>(getParentModule()->getSubmodule(node)->getSubmodule("satApp"));
+    }
+
+    void initialize() override
+    {
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        const int run = par("variant");
+        payload.resize(run == 4 ? 215 : run == 3 ? 214 : 170);
+        for (size_t i = 0; i < payload.size(); ++i)
+            payload[i] = (37 * i + 19) & 255;
+        if (run == 1)
+            payload.front() ^= 0x80;
+        if (run == 2)
+            payload.back() ^= 0x01;
+        scheduleAt(SimTime(64), new cMessage("Send three fragments"));
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        delete message;
+        app("vessel")->submitSegment(0x10203040, payload, SimTime(230));
+    }
+
+    using cListener::receiveSignal;
+    using cListener::finish;
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto packet = check_and_cast<const ITransmission *>(value)->getPacket();
+        const auto tag = packet->findTag<PacketProtocolTag>();
+        if (!tag || tag->getProtocol() != &vdeSatProtocol)
+            return;
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        if (!bytes.empty() && bytes.front() >= 30 && bytes.front() <= 32)
+            blocks.push_back(bytes);
+    }
+
+    void finish() override
+    {
+        const auto& results = app("vessel")->results;
+        const auto& received = app("satellite")->segments;
+        requireBulletin(results.size() == 1 && std::get<1>(results.front()) == VDE_SUCCESS &&
+            received.size() == 1 && std::get<2>(received.front()) == payload, "Incomplete three-burst delivery");
+        requireBulletin(blocks.size() == 3 && blocks.front().size() == 92 && blocks.front()[8] != 0,
+            "Expected three Link ID 21 data bursts with a nonzero session");
+
+        // Tables 77–79. The start gives the last index. The unsigned segment
+        // begins with sequence zero and its two-byte application length.
+        std::vector<uint8_t> segment{0, 0, 0, uint8_t(payload.size())};
+        segment.insert(segment.end(), payload.begin(), payload.end());
+        std::vector<uint8_t> joined;
+        for (size_t i = 0; i < 3; ++i) {
+            const size_t count = std::min<size_t>(73, segment.size() - i * 73);
+            std::vector<uint8_t> message{uint8_t(30 + i), 0, uint8_t(12 + count),
+                0x0e, 0x8b, 0x28, 0xe9, 1, blocks.front()[8], 0x10, 0x20, 0x30, 0x40, 0, uint8_t(i == 0 ? 2 : i)};
+            const auto first = segment.begin() + i * 73;
+            message.insert(message.end(), first, first + count);
+            const auto expected = paddedBlock(message, 92);
+            if (blocks[i] != expected)
+                throw cRuntimeError("Independent padded RF vector differs at fragment %zu", i);
+            joined.insert(joined.end(), expected.begin(), expected.end() - 4);
+            // Reverse the bit order within each protected byte, keeping
+            // the order of bytes and the trailer representation unchanged.
+            std::vector<uint8_t> reversed(expected.begin(), expected.end() - 4);
+            for (auto& byte : reversed) {
+                unsigned value = byte;
+                byte = 0;
+                for (int bit = 0; bit < 8; ++bit, value >>= 1)
+                    byte = (byte << 1) | (value & 1);
+            }
+            const auto alternate = paddedBlock(reversed, 92);
+            requireBulletin(!std::equal(expected.end() - 4, expected.end(), alternate.end() - 4),
+                "Vector cannot distinguish LSB-first input");
+        }
+        const auto carried = paddedBlock(joined, joined.size() + 4);
+        requireBulletin(!std::equal(carried.end() - 4, carried.end(), blocks.back().end() - 4),
+            "Final trailer cannot distinguish a register carried across three bursts");
+        EV << "Independent Link ID 21 fragment CRCs passed\n";
+    }
+};
+
+Define_Module(FragmentCrcProbe);
+
+} // namespace inet::vdes::test
+
+%file: FragmentCrc.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple FragmentCrcProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::FragmentCrcProbe);
+}
+
+network FragmentCrcFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        probe: FragmentCrcProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = FragmentCrcFixture
+ned-path = .;../../fixture
+sim-time-limit = 236s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.variant = ${case=0..4}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Independent Link ID 21 fragment CRCs passed
+%contains: stdout
+Run statistics: total 5, successful 5

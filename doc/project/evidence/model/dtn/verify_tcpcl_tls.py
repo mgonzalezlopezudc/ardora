@@ -33,10 +33,12 @@ def issue(name, node, work, bundle_security=True):
     openssl("req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
             "-noenc", "-subj", f"/CN={name}", "-keyout", f"{name}.key", "-out", f"{name}.csr", work=work)
     purposes = f"serverAuth,clientAuth,{OID}.3.35" if bundle_security else "serverAuth,clientAuth"
+    identities = (node,) if isinstance(node, str) else node
+    names = ",".join(f"otherName:{OID}.8.11;IA5:{identity}" for identity in identities)
     extensions = work / f"{name}.ext"
     extensions.write_text(
         "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
-        f"extendedKeyUsage={purposes}\nsubjectAltName=otherName:{OID}.8.11;IA5:{node}\n",
+        f"extendedKeyUsage={purposes}\nsubjectAltName={names}\n",
         encoding="utf-8",
     )
     openssl("x509", "-req", "-days", "1", "-in", f"{name}.csr", "-CA", "test-ca.pem",

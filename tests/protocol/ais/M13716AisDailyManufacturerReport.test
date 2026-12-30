@@ -1,0 +1,86 @@
+%description:
+M.1371-6 A7-3.22. Follow a Class A manufacturer identifier at the transmitter
+and shore receiver from startup through three daily recurrences.
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+class Observer : public aistest::ObservationProbe
+{
+    void verify() const override
+    {
+        const auto sent = select("ship", true, 24, 24);
+        const auto received = select("shore", false, 24, 24);
+        AIS_CHECK(sent.size() == 4 && received.size() == sent.size());
+        AIS_CHECK(sent.front().frameStart >= SimTime(60) && sent.front().frameStart <= SimTime(720));
+        constexpr int secondsPerDay = 86400;
+        for (size_t index = 0; index < sent.size(); index++) {
+            const auto partB = dynamicPtrCast<const AisStaticDataReportB>(received[index].report);
+            AIS_CHECK(partB && partB->getMmsi() == 244001001 && partB->getManufacturerId() == 1250999896491);
+            AIS_CHECK(received[index].frequency == sent[index].frequency);
+            AIS_CHECK(received[index].frameStart >= sent[index].frameStart);
+            AIS_CHECK(received[index].frameStart - sent[index].frameStart < SimTime(1, SIMTIME_MS));
+            const auto elapsed = sent[index].frameStart - sent.front().frameStart;
+            AIS_CHECK(elapsed >= SimTime(index * secondsPerDay));
+            AIS_CHECK(elapsed <= SimTime(index * (secondsPerDay + 4)));
+            if (index > 0) {
+                const auto interval = sent[index].frameStart - sent[index - 1].frameStart;
+                AIS_CHECK(interval >= SimTime(secondsPerDay));
+                AIS_CHECK(interval <= SimTime(secondsPerDay + 4));
+            }
+        }
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+}
+
+network AisDailyManufacturerReport
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; profile = "classA"; }
+        observer: Observer;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AisDailyManufacturerReport
+sim-time-limit = 260000s
+seed-set = 0
+cmdenv-express-mode = true
+cmdenv-log-finalization = true
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialY = 0m
+*.ship.mobility.initialY = 100m
+*.ship.reporting.manufacturerId = 1250999896491
+
+%contains: stdout
+AIS protocol observations passed

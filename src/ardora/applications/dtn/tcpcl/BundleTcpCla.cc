@@ -89,6 +89,7 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     bool sessionInterrupted = false;
     std::vector<uint8_t> incoming;
     std::optional<uint64_t> incomingId, declaredLength;
+    std::optional<uint64_t> incompleteStart;
     std::set<uint64_t> incomingIds;
     std::optional<uint8_t> refusalReason;
     size_t started = 0, terminated = 0, received = 0, acknowledged = 0, rejected = 0, failed = 0, interrupted = 0;
@@ -608,8 +609,12 @@ void BundleTcpCla::receiveMessage(const std::vector<uint8_t>& bytes)
             // already in flight without admitting bytes (RFC 9174 §§6.1, 5.2.4).
             const auto id = getUnsigned(bytes, 2, 8);
             if (bytes[1] & START) {
-                if (incomingId && !refusalReason)
+                if (incomingId && !refusalReason) {
+                    // The crossed START replaces the unfinished transfer. Its
+                    // refusal applies only to the new ID, never to the old one.
+                    agent->recordTcpFailure(BundleProtocolAgent::TcpDirection::RECEIVE, *incomingId, this);
                     sessionInterrupted = true;
+                }
                 incoming.clear();
                 incomingId = id;
                 refusalReason.reset();
@@ -681,8 +686,15 @@ void BundleTcpCla::socketDataArrived(TcpSocket *connected, Packet *packet, bool 
         while (!pending.empty() && phase != Phase::TLS && phase != Phase::CLOSING && phase != Phase::CLOSED) {
             const bool contact = phase == Phase::CONTACT;
             const auto length = contact ? framer->contactLength(pending) : framer->messageLength(pending);
-            if (!length)
+            if (!length) {
+                // A reset can precede the end of the first segment. Only an
+                // identifiable START in an established session names a transfer.
+                if (phase == Phase::ESTABLISHED && !incomingId && pending.size() >= 10 &&
+                    pending[0] == SEGMENT && (pending[1] & START))
+                    incompleteStart = getUnsigned(pending, 2, 8);
                 break;
+            }
+            incompleteStart.reset();
             std::vector<uint8_t> frame(pending.begin(), pending.begin() + *length);
             pending.erase(pending.begin(), pending.begin() + *length);
             if (contact)
@@ -750,6 +762,15 @@ void BundleTcpCla::fail()
 
 void BundleTcpCla::clearTransfer()
 {
+    // RFC 9174 §6.1 requires independent indications for the two streams.
+    // A refused incoming transfer is already terminal, even if its tail is in flight.
+    if (outgoing)
+        agent->recordTcpFailure(BundleProtocolAgent::TcpDirection::TRANSMIT, outboundId, this);
+    if (incomingId && !refusalReason)
+        agent->recordTcpFailure(BundleProtocolAgent::TcpDirection::RECEIVE, *incomingId, this);
+    else if (incompleteStart)
+        agent->recordTcpFailure(BundleProtocolAgent::TcpDirection::RECEIVE, *incompleteStart, this);
+    incompleteStart.reset();
     releaseTransfer();
     cancelEvent(keepaliveTimer);
     cancelEvent(idleTimer);

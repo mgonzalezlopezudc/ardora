@@ -16,18 +16,34 @@ The [AIS follow-up](ais-follow-up.csv) records a scope and a proposed
 check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
-The [observation ledger](observations.csv) covers 806 decisions across
-155 native fixtures and two TLS drivers. Of these decisions, 611 have a verified observation within the stated
-scope and 195 have partial evidence. Other decisions may have evidence in
+The [observation ledger](observations.csv) covers 850 decisions across
+178 native fixtures and two TLS drivers. Of these decisions, 678 have a verified observation within the stated
+scope and 172 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
 
 ## Mandatory decisions
 
-Of the 746 mandatory decisions, **407 have verified observations** and
-131 have partial evidence. Another 118 fall outside the current profiles.
-The [remaining checks](mandatory-checks.csv) describe the 89 conditional
+The [VDES boundary checks](../../evidence/model/vdes/qualification.md#boundary-checks)
+added five verified mandatory decisions after the initial campaign.
+[Priority, CRC and withdrawal checks](../../evidence/model/vdes/qualification.md#priority-crc-and-withdrawal)
+added eight more. The [access and recovery tests](../../evidence/model/vdes/qualification.md#access-and-recovery)
+verified six further decisions, including two under the fractional ASM probability profile.
+The [assignment and reuse tests](../../evidence/model/vdes/qualification.md#assignment-and-reuse)
+verified seven more by changing the advertised resources, the requesting
+vessel or the location of the transmitting ship.
+The [2026-12-30 qualification report](qualification-2026-12-30.md)
+connects each protocol change to its control cases. For the next test,
+use the [partial evidence checks](partial-checks.csv) alongside the
+[unobserved decisions](mandatory-checks.csv). The register includes a
+specific next check for every mandatory decision in either group.
+The [exclusion review](exclusions.csv) records when each excluded
+decision should return to the test plan.
+
+Of the 746 mandatory decisions, **447 have verified observations** and
+98 have partial evidence. Another 118 fall outside the current profiles.
+The [remaining checks](mandatory-checks.csv) describe the 82 conditional
 decisions and the one pending review. Each appears in the exported
 register under `next_check`.
 
@@ -81,19 +97,26 @@ observable result.
 
 The 68 supporting fixtures passed in release and debug, with 1,532
 selected runs per mode. Sixteen additional regression fixtures passed.
-The subsequent replay includes eight paired TLS cases and twelve
+The subsequent replay includes eight paired TLS cases and fourteen
 independent peer cases per mode. The [TCPCL qualification report](../../evidence/model/dtn/tcpclv4-qualification.md)
 explains the certificate and session checks.
 
 ## Decisions requiring interpretation
 
 The [source questions](source-questions.csv) list a specific comparison
-or clarification for each of the 30 open cases. For example, RFC 9174
+or clarification for each of the 19 open cases. For example, RFC 9174
 requires reserved bits to be sent as zero and also requires an exact echo
 of received segment flags. An ordinary transfer with no unknown flags
 cannot distinguish those instructions. Keep TC5-048 open for that input.
 
-Ten other questions now have explicit ARDORA interpretations. The
+The latest review records eleven additional profile interpretations.
+[AIS](../../evidence/model/ais/qualification.md) covers AIS4-078 and A7L-098.
+[JANUS](../../evidence/model/janus/qualification.md) covers JD-051 and JD-078.
+[VDES](../../evidence/model/vdes/qualification.md) covers V2E-040, V2M-018,
+V4A-053, V4W-133, V5A-075, V5S-018 and V5W-032. Only V4A-053 also
+has a new behavioral verdict among these eleven.
+
+An earlier review recorded the following ten interpretations. The
 qualification field keeps the original discrepancy. These choices do
 not represent published corrections to the standards.
 
@@ -130,7 +153,7 @@ evaluating that published version.
 | 6. BPv7 and TCPCLv4 | The [DTN report](../../evidence/model/dtn/campaign.md) covers the original 52 decisions. Later checks cover [BPSec origination](../../evidence/model/dtn/origination.md) and [mutual TLS](../../evidence/model/dtn/mandatory.md#paired-tls-evidence). | Exercise opaque record transfer across a simulated link, then qualify optional transport and security profiles individually. |
 | 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 57 conditional entries and test adaptive background estimation with changing noise. |
 | 8. VDES | [Footprint, allocation and sharing tests](../../evidence/model/vdes/campaign.md) distinguish power-mask compliance from delivery. The [paired sensitivity analysis](../../evidence/model/vdes/sharing-sensitivity.md) explains why V55 remains partial. | Repeat across traffic loads and receiver margins. At 3.125 W the two weakest links each lost 16 of 192 messages. |
-| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 30 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,511 conditional entries by configuration. |
+| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 19 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,488 conditional entries by configuration. |
 | 10. Maintain traceability | Public checks validate each observation and CI exports a per-decision register. Private checks verify archive pins, locators and generated mappings. | Repeat native measurements after relevant changes, retain the two build records and review the scope before updating a verdict. |
 
 ## Read a decision
@@ -162,11 +185,11 @@ python3 doc/project/enforcement/campaign.py --export decisions.csv --conditional
 make check-standards
 ```
 
-Use `profiles.csv` to select the next configuration. Its 115 rows group
-the 1,511 conditional decisions by source and applicability rationale,
+Use `profiles.csv` to select the next configuration. Its 121 rows group
+the 1,488 conditional decisions by source and applicability rationale,
 starting with the groups containing the most mandatory decisions. The
-89 mandatory entries apply only when their conditions hold. For example,
-the first group contains 48 mandatory VDES decisions among 117 entries. Look up each ID in `decisions.csv` to match station role,
+82 mandatory entries apply only when their conditions hold. For example,
+the first group contains 48 mandatory VDES decisions among 114 entries. Look up each ID in `decisions.csv` to match station role,
 channel and session before selecting stimuli. A shared rationale can span
 several configurations, so a single run may cover only part of a group.
 
@@ -174,8 +197,7 @@ The TLS drivers use OpenSSL and `uv` with the Python `cryptography`
 package. The runner allows 60 seconds for the simulator to load and
 open the independent peer connection. This allowance ends before the
 first contact exchange. With both modes built and the simulation
-environment active, choose a
-new output directory. The [campaign runner](../../enforcement/campaign.py)
+environment active, choose a new output directory. The [campaign runner](../../enforcement/campaign.py)
 executes each distinct fixture once per mode, including all 432 V55 runs.
 It checks the reported fixture set and writes separate logs and CSV files
 with SHA-256 digests of the test files and loaded project library. Keep the
@@ -199,7 +221,8 @@ is recorded. Refresh generated tables as described in the inventory.
 
 
 The [input manifest](inputs.sha256) identifies fixture versions and
-locally included test headers, TLS drivers and their supporting files. Public checks detect a changed assertion
+local test headers, shared NED fixtures, external Python result checks,
+TLS drivers and their supporting files. Public checks detect a changed assertion
 even when the fixture name and selected runs remain unchanged. After
 rerunning affected tests and reviewing their scope, refresh it with
 `python3 doc/project/enforcement/campaign.py --fingerprints > doc/project/audit/campaign/inputs.sha256`.

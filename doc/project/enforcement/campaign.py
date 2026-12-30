@@ -24,7 +24,7 @@ TLS_CASES = {
     TLS_PAIR: ('mutual-tls', 'wrong-server-node', 'wrong-client-node', 'untrusted-server',
                'wrong-extended-purpose', 'cleartext-passive', 'cleartext-active', 'wrong-session-node'),
     TLS_PEER: tuple(f'{role}-{case}' for role in ('active', 'passive')
-                    for case in ('matched', 'wrong-certificate', 'wrong-session', 'no-tls', 'non-node-uri', 'normalized-ipn')),
+                    for case in ('matched', 'wrong-certificate', 'wrong-session', 'no-tls', 'non-node-uri', 'normalized-ipn', 'mixed')),
 }
 TLS_INPUTS = {
     TLS_PAIR: ('tests/protocol/dtn/BundleTcpSession.test',),
@@ -105,7 +105,18 @@ def fingerprints(observations):
             continue
         files.add(path)
         pending.extend(ROOT / dep for dep in TLS_INPUTS.get(path.relative_to(ROOT).as_posix(), ()))
-        for header in re.findall(r'^\s*#include "([^"]+)"', path.read_text(), re.M):
+        text = path.read_text()
+        if path.suffix == '.test':
+            # opp_test runs each case two directories below its suite.
+            # Embedded scripts are already part of the .test digest.
+            for script in re.findall(r'^%postrun-command:\s+python3 (\.\./\.\./\S+\.py)\b', text, re.M):
+                validator = (path.parent / script[6:]).resolve()
+                if not validator.is_relative_to(ROOT / 'tests'):
+                    raise ValueError(f'External validation script: {script}')
+                pending.append(validator)
+            if re.search(r'^ned-path\s*=\s*\.\./\.\./fixture\s*$', text, re.M):
+                pending.extend((path.parent / 'fixture').rglob('*.ned'))
+        for header in re.findall(r'^\s*#include "([^"]+)"', text, re.M):
             candidate = (path.parent / header).resolve()
             if candidate.is_relative_to(ROOT / 'tests') and candidate.is_file():
                 pending.append(candidate)
@@ -127,7 +138,10 @@ def register(observations):
     original = {k: r for r in records(AUDIT / 'direct-requirements/assessment.csv') for k in r['decisions'].split()}
     followup = {r['decision']: r for r in records(CAMPAIGN / 'ais-follow-up.csv')}
     questions = {r['decision']: r['next_check'] for r in records(CAMPAIGN / 'source-questions.csv')}
-    mandatory = {r['decision']: r['next_check'] for r in records(CAMPAIGN / 'mandatory-checks.csv')}
+    mandatory = {r['decision']: r['next_check'] for plan in ('mandatory-checks.csv', 'partial-checks.csv')
+                 for r in records(CAMPAIGN / plan)}
+    exclusions = {k: group['revisit_when'] for group in records(CAMPAIGN / 'exclusions.csv')
+                  for k in group['decisions'].split()}
     tests = defaultdict(list)
     for r in observations:
         for key in r['decisions'].split():
@@ -150,7 +164,7 @@ def register(observations):
                        campaign_verdict=verdict,
                        observations=' | '.join(f"{t['verdict']} {t['check']} {t['fixture']} [{t['selection']}] {t['scope']}" for t in tests[key]),
                        review_scope=task.get('scope', ''),
-                       next_check=questions.get(key, mandatory.get(key, task.get('next_check', ''))),
+                       next_check=questions.get(key, mandatory.get(key, exclusions.get(key, task.get('next_check', '')))),
                        historical_evidence=prior.get('evidence', ''), historical_next_check=prior.get('next_check', ''))
 
 

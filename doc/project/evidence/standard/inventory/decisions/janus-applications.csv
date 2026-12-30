@@ -49,7 +49,7 @@ JD-047,D.000.06,60,Table XVIII,definition,JANUS application,Object fields,Use te
 JD-048,D.000.06,60,Table XVIII,unresolved,JANUS application,Password encoding,Field semantics left open in table.,,,protocol
 JD-049,D.000.07,62,Table XIX,definition,JANUS application,Unmanned response,"Clear schedule and use name nibble, two-bit error index and two ten-bit values.",,,protocol
 JD-050,D.000.07,62,Table XIX,definition,JANUS application,Linking request,Include request CRC at 49–56.,,D.000.06,protocol
-JD-051,D.000.08,63,Table XX,unresolved,JANUS application,Trap type,Resolve application number before implementation.,Table field gives 6 while heading and pseudo-XML give 8.,,protocol
+JD-051,D.000.08,63,Table XX,definition,JANUS application,Selecting the Trap application,Use application 8.,"ARDORA interpretation. The Table XX value 6 conflicts with its caption, heading and pseudo-XML. Application 6 already identifies Get Request.",,protocol
 JD-052,D.000.08,63,Table XX,definition,JANUS application,Unscheduled trap,"Encode name nibble, six-bit device and two seven-bit trap identifiers.",,,protocol
 JD-053,D.000.08,63,Table XX,definition,JANUS application,Last fields,Use two-bit time indicator then request CRC.,,,protocol
 JD-054,D.002,64,class,definition,JANUS application,Underwater AIS,Select class 2.,,,protocol
@@ -76,7 +76,7 @@ JD-074,D.008.50,73,Table XXV,definition,JANUS application,Configuration,Use four
 JD-075,D.008.50,73,Table XXV,definition,JANUS application,Sound velocity,Use eight-bit value with 255 indicating at least 1548 m/s.,,,protocol
 JD-076,D.008.50,73,Table XXV,definition,JANUS application,Time,Use ten bits with 1023 empty.,,,protocol
 JD-077,D.008.50,74,Table XXVII,definition,JANUS application,Channel,Use two bits for stationarity and scattering combination.,,,protocol
-JD-078,D.008.50,74,Table XXVII,unresolved,JANUS application,Request layout,Pseudo-XML appears to omit AIS position flag from Table XXV.,,,protocol
+JD-078,D.008.50,74,"Table XXV and pseudo-XML, pp. 72–74",definition,JANUS application,Building a class 8 type 50 request,Keep the AIS position flag at bit 26 and WMO1 at bit 27.,ARDORA interpretation. Prefer Table XXV offsets. The pseudo-XML omits one bit from the 34-bit block.,,protocol
 JD-079,D.011,75,class,definition,JANUS application,Text,Use class 11.,,,protocol
 JD-080,D.011.01,75,baseline,mandatory,JANUS application,SMS,Enable schedule and clear repeat flag.,,,protocol
 JD-081,D.011.01,76,Table XXVIII,definition,JANUS application,Length,Derive cargo capacity from reservation and modulation.,,,protocol

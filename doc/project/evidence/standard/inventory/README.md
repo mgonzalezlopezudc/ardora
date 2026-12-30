@@ -7,7 +7,7 @@ a table or figure, or [decisions](decisions/) for the actual interpretation.
 
 **Draft status.** All 920 indexed headings in the five primary editions
 have draft entries. There are 4,616 decisions for those editions and 46
-for selected supporting clauses. Of these, 30 flag unresolved questions.
+for selected supporting clauses. Of these, 19 flag unresolved questions.
 A heading can group many obligations or contain only a diagram, example
 or bibliography. Each decision records one interpretation, which can
 still group related fields. Independent review of individual requirements,
@@ -108,13 +108,13 @@ code 10. See [J2-123](decisions/janus-baseline.csv).
 
 ## What the mappings cover
 
-All 73 selected statements have draft source links. The 2,103
-[associations](catalog-links.csv) involve 2,038 distinct decisions because
+All 73 selected statements have draft source links. The 2,138
+[associations](catalog-links.csv) involve 2,072 distinct decisions because
 some decisions contribute to several statements. A link identifies a
 relevant passage. Individual fields, exceptions and model applicability
 still need review.
 
-The [catalog coverage table](catalog-coverage.csv) follows each of the 83
+The [catalog coverage table](catalog-coverage.csv) follows each of the 84
 statement and feature pairs. Decision counts include the informative
 subset and repeat when a statement has several features. Checks and
 distinct fixture paths belong to the feature as a whole. For example,
@@ -127,9 +127,9 @@ between a fixture and complete evidence. BP-C-REGISTRY now exercises
 administrative delivery. BP-C-BPSEC still carries an open item alongside
 the protected CRC and origination checks. The table excludes the `Open` marker from counts.
 
-The [mapping gaps](mapping-gaps.csv) group the remaining 2,624 decisions
-by source and clause. The 2,235 entries in `unmapped` have a draft scope assessment below. Another
-359 entries provide background and 30 require source clarification.
+The [mapping gaps](mapping-gaps.csv) group the remaining 2,590 decisions
+by source and clause. The 2,212 entries in `unmapped` have a draft scope assessment below. Another
+359 entries provide background and 19 require source clarification.
 These counts cover only clauses with draft decisions. Consult
 [sections.csv](sections.csv) for pending material in supporting documents.
 
@@ -143,11 +143,11 @@ topic, subject to individual review. A new profile can change a judgment.
 
 | Protocol profile | Applicable | Conditional | Outside | Review | Total |
 |---|---:|---:|---:|---:|---:|
-| [Terrestrial AIS](../../protocol/ais/standards.md) | 0 | 539 | 509 | 1 | 1,049 |
-| [VDES](../../protocol/vdes/standards.md) | 0 | 698 | 145 | 1 | 844 |
-| [BPv7 and TCPCL](../../protocol/bpv7/features.md) | 0 | 223 | 65 | 0 | 288 |
-| [JANUS](../../protocol/janus/standards.md) | 0 | 51 | 3 | 0 | 54 |
-| **Total** | **0** | **1,511** | **722** | **2** | **2,235** |
+| [Terrestrial AIS](../../protocol/ais/standards.md) | 0 | 541 | 509 | 1 | 1,051 |
+| [VDES](../../protocol/vdes/standards.md) | 0 | 699 | 145 | 1 | 845 |
+| [BPv7 and TCPCL](../../protocol/bpv7/features.md) | 0 | 195 | 65 | 0 | 260 |
+| [JANUS](../../protocol/janus/standards.md) | 0 | 53 | 3 | 0 | 56 |
+| **Total** | **0** | **1,488** | **722** | **2** | **2,212** |
 
 - **Applicable** identifies behavior in the selected profile. Start by
   comparing the decision with the catalog wording and a peer observation.

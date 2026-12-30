@@ -1,0 +1,104 @@
+%description:
+M.1371-6 A6-4.3.2.5. Verify the one-slot RF envelope for the Class B CS
+station's autonomous position report and both parts of its static report.
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+using namespace inet::physicallayer;
+
+class Observer : public aistest::ObservationProbe
+{
+    std::array<unsigned, 3> bursts{};
+
+    void initialize() override
+    {
+        ObservationProbe::initialize();
+        getParentModule()->getSubmodule("ship")->getSubmodule("radio")
+            ->getSubmodule("transmitter")->subscribe("transmissionStarted", this);
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *details) override
+    {
+        if (signal != registerSignal("transmissionStarted")) {
+            ObservationProbe::receiveSignal(source, signal, value, details);
+            return;
+        }
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto report = decodeAisFrame(*tx->getPacket());
+        AIS_CHECK(report && report->getMmsi() == 244001001);
+        const auto start = tx->getStartTime();
+        const auto slot = std::llround((start - SimTime(20.0 / 9600)).dbl() * 37.5);
+        const auto origin = SimTime(slot / 37.5);
+        AIS_CHECK(std::abs((start - origin - SimTime(20.0 / 9600)).dbl()) < 1e-6);
+        AIS_CHECK(tx->getEndTime() <= SimTime((slot + 1) / 37.5));
+        if (report->getMessageId() == 18)
+            ++bursts[0];
+        else if (dynamicPtrCast<const AisStaticDataReportA>(report))
+            ++bursts[1];
+        else {
+            AIS_CHECK(dynamicPtrCast<const AisStaticDataReportB>(report));
+            ++bursts[2];
+        }
+    }
+
+    void verify() const override
+    {
+        AIS_CHECK(bursts[0] > 1 && bursts[1] >= 1 && bursts[2] == bursts[1]);
+        AIS_CHECK(select("shore", false, 18, 18).size() == bursts[0]);
+        AIS_CHECK(select("shore", false, 24, 24).size() == bursts[1] + bursts[2]);
+    }
+};
+
+Define_Module(Observer);
+
+%activity:
+EV << "Class B CS autonomous slot observer compiled\n";
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisShoreStation;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple Observer
+{
+}
+
+network AisClassBCsAutonomousSlot
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        shore: AisShoreStation { mmsi = 1234500; }
+        ship: AisVessel { mmsi = 244001001; profile = "classBCs"; }
+        observer: Observer;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AisClassBCsAutonomousSlot
+sim-time-limit = 800s
+seed-set = 0
+cmdenv-express-mode = true
+cmdenv-log-finalization = true
+*.observer.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialY = 0m
+*.ship.mobility.initialY = 1200m
+
+%contains: stdout
+AIS protocol observations passed

@@ -22,6 +22,30 @@ namespace inet::dtn {
 
 Define_Module(BundleProtocolAgent);
 
+BundleProtocolAgent::Reception::Reception(BundleProtocolAgent& agent) :
+    agent(agent), previous(agent.reception)
+{
+    agent.reception = this;
+}
+
+BundleProtocolAgent::Reception::~Reception()
+{
+    agent.reception = previous;
+}
+
+void BundleProtocolAgent::Reception::identify(const BundleDecodeResult& decoded)
+{
+    if (decoded.primaryEnd) {
+        identity = BundleIdentity::fromDecoded(decoded);
+        agent.announceDispatchPending(*identity);
+    }
+}
+
+bool BundleProtocolAgent::Reception::matches(const BundleIdentity& subject) const
+{
+    return identity && !(*identity < subject) && !(subject < *identity);
+}
+
 BundleProtocolAgent::~BundleProtocolAgent()
 {
     cancelAndDelete(expiryTimer);
@@ -377,6 +401,7 @@ void BundleProtocolAgent::importQueue(const char *path)
             throw cRuntimeError("Duplicate or stale bundle queue entry %zu", i);
         auto& record = records.emplace(*result.acceptedIdentity, ForwardingRecord{decoded.primary.destination, SimTime::fromRaw(admission)}).first->second;
         record.originatedHere = true;
+        staged.setConstraint(*result.acceptedIdentity, BundleStore::Constraint::FORWARD_PENDING, true);
     }
     if (input.peek() != std::char_traits<char>::eof() || input.bad())
         throw cRuntimeError("Invalid bundle queue trailer");
@@ -415,6 +440,21 @@ void BundleProtocolAgent::notifyForwardingChange()
 {
     if (udpCla)
         udpCla->forwardingRecordsChanged();
+}
+
+void BundleProtocolAgent::announceDispatchPending(const BundleIdentity& identity)
+{
+    DispatchPendingEvent event(identity);
+    emit(registerSignal("bundleDispatchPending"), &event);
+}
+
+void BundleProtocolAgent::startStoredDispatch(const BundleIdentity& identity)
+{
+    store->setConstraint(identity, BundleStore::Constraint::DISPATCH_PENDING, true);
+    if (reception && reception->matches(identity))
+        reception->identity.reset();
+    else
+        announceDispatchPending(identity);
 }
 
 const std::map<BundleIdentity, BundleProtocolAgent::ForwardingRecord>& BundleProtocolAgent::getForwardingRecords()
@@ -626,6 +666,7 @@ void BundleProtocolAgent::handleRequest(const BundleRequest& request, uint64_t n
     }
     lastCreationMs = nowMs;
     lastSequence = sequence;
+    startStoredDispatch(*result.acceptedIdentity);
     sendResult(request, BUNDLE_ACCEPTED, &*result.acceptedIdentity);
     const auto creditExpiry = initialCredits ?
         SimTime::fromRaw((primary.creationMs + primary.lifetimeMs + 1 - epochOffsetMs) * ticksPerMs) : SIMTIME_ZERO;
@@ -676,6 +717,8 @@ void BundleProtocolAgent::originateFragments(const BundleRequest& request, const
     }
     lastCreationMs = primary.creationMs;
     lastSequence = primary.sequence;
+    for (const auto& fragment : identities)
+        startStoredDispatch(fragment);
     const BundleIdentity identity{primary.source, primary.creationMs, primary.sequence};
     sendResult(request, BUNDLE_ACCEPTED, &identity);
     for (const auto& fragment : identities)
@@ -735,7 +778,9 @@ void BundleProtocolAgent::handleIncoming(Packet& packet, uint64_t nowMs)
 
 void BundleProtocolAgent::admitWaypointBundle(std::vector<uint8_t>&& wire, uint64_t nowMs)
 {
+    Reception pending(*this);
     const auto decoded = BundleEncoding::decodeProtectedWaypoint(wire, nowMs);
+    pending.identify(decoded);
     if (decoded.status != BundleDecodeStatus::ACCEPTED || !decoded.hopCountBlock ||
         decoded.hopCountBlock->count >= decoded.hopCountBlock->limit ||
         decoded.primary.source != bpsecWaypointSource || decoded.primary.destination != bpsecWaypointDestination) {
@@ -761,6 +806,7 @@ void BundleProtocolAgent::admitWaypointBundle(std::vector<uint8_t>&& wire, uint6
 
 BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_t>&& wire, uint64_t nowMs, bool allowFragments)
 {
+    Reception pending(*this);
     auto incoming = security ? BundleEncoding::openProtected(wire, nowMs, *security, acceptBpsecWaypointHopCount)
                              : std::optional(std::move(wire));
     if (!incoming) {
@@ -769,6 +815,7 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
     }
     const bool supportFragments = allowFragments && (maxReassemblyBytes || forwardFragments);
     const auto decoded = BundleEncoding::decodeReceived(*incoming, nowMs, supportFragments);
+    pending.identify(decoded);
     const auto extent = decoded.fragment ?
         std::optional(BundleFragmentExtent{decoded.fragment->offset, decoded.payloadLength}) : std::nullopt;
     if (decoded.status == BundleDecodeStatus::BAD_CRC && decoded.primaryEnd && enableDeletionReports &&
@@ -856,6 +903,7 @@ BundleStore::Admission BundleProtocolAgent::storeIncomingBundle(std::vector<uint
     else if (result.outcome == BundleStore::Admission::CONFLICT)
         ++conflicts;
     else if (result.acceptedIdentity) {
+        startStoredDispatch(*result.acceptedIdentity);
         if (decoded.primary.administrative && decoded.primary.destination == sourceEid) {
             ++accepted;
             receiveAdministrativeRecord(*result.acceptedIdentity, nowMs);
@@ -904,6 +952,10 @@ BundleStore::Admission BundleProtocolAgent::admitTcpBundle(std::vector<uint8_t>&
 bool BundleProtocolAgent::hasRetentionConstraint(const BundleIdentity& identity, BundleStore::Constraint constraint) const
 {
     Enter_Method_Silent();
+    if (constraint == BundleStore::Constraint::DISPATCH_PENDING)
+        for (auto pending = reception; pending; pending = pending->previous)
+            if (pending->matches(identity))
+                return true;
     return store && store->hasConstraint(identity, constraint);
 }
 
@@ -928,8 +980,19 @@ void BundleProtocolAgent::recordTcpProgress(const BundleIdentity& identity, TcpP
         if (progress != TcpProgress::COMPLETED)
             --record.tcpTransfersWithUnsentData;
     }
+    // The queued hold predates START. Once TCP takes the bundle, the last
+    // attempt releases it on success or terminal failure (RFC 9171 §5.4).
     store->setConstraint(identity, BundleStore::Constraint::FORWARD_PENDING, record.activeTcpTransfers != 0);
     store->setConstraint(identity, BundleStore::Constraint::TCP_SEGMENTS_PENDING, record.tcpTransfersWithUnsentData != 0);
+}
+
+void BundleProtocolAgent::recordTcpFailure(TcpDirection direction, uint64_t transferId, cModule *adapter)
+{
+    Enter_Method_Silent();
+    // TCPCL transfer IDs are local to a direction and session. A partial
+    // reception may not contain enough of the primary block to name a bundle.
+    const auto signal = direction == TcpDirection::TRANSMIT ? "tcpTransmissionFailed" : "tcpReceptionFailed";
+    emit(registerSignal(signal), static_cast<uintval_t>(transferId), adapter);
 }
 
 void BundleProtocolAgent::recordTcpForwarding(const BundleIdentity& identity)
@@ -1169,8 +1232,12 @@ void BundleProtocolAgent::handleAccepted(const BundleIdentity& identity, const s
 {
     ++accepted;
     peakStoredBytes = std::max(peakStoredBytes, store->getByteCount());
+    if (!store->hasConstraint(identity, BundleStore::Constraint::DISPATCH_PENDING))
+        startStoredDispatch(identity);
     const auto service = services.find(destination);
     if (service == services.end()) {
+        store->setConstraint(identity, BundleStore::Constraint::FORWARD_PENDING, true);
+        store->setConstraint(identity, BundleStore::Constraint::DISPATCH_PENDING, false);
         std::optional<simtime_t> routingDeletionExpiry;
         if ((deleteOnNoKnownRoute || deleteOnNoTimelyContact) && !administrative && !identity.fragmentExtent &&
             !BundleEncoding::isSameNode(destination, sourceEid))
@@ -1189,6 +1256,7 @@ void BundleProtocolAgent::handleAccepted(const BundleIdentity& identity, const s
 
 void BundleProtocolAgent::deliver(const BundleIdentity& identity, int gateIndex, uint64_t nowMs)
 {
+    store->setConstraint(identity, BundleStore::Constraint::DISPATCH_PENDING, false);
     const auto wire = store->release(identity, nowMs);
     if (!wire)
         throw cRuntimeError("Pending bundle is no longer in storage");
@@ -1249,6 +1317,7 @@ void BundleProtocolAgent::generateStatusReport(const BundlePrimaryBlock& subject
     }
     lastCreationMs = nowMs;
     lastSequence = sequence;
+    startStoredDispatch(*result.acceptedIdentity);
     ++selectCounter(receptionReportsGenerated, forwardingReportsGenerated, deliveryReportsGenerated, deletionReportsGenerated);
     if (primary.destination == sourceEid) {
         ++accepted;
@@ -1262,6 +1331,7 @@ void BundleProtocolAgent::generateStatusReport(const BundlePrimaryBlock& subject
 void BundleProtocolAgent::receiveAdministrativeRecord(const BundleIdentity& identity, uint64_t nowMs)
 {
     peakStoredBytes = std::max(peakStoredBytes, store->getByteCount());
+    store->setConstraint(identity, BundleStore::Constraint::DISPATCH_PENDING, false);
     const auto wire = store->release(identity, nowMs);
     if (!wire)
         throw cRuntimeError("Administrative bundle missing after admission");

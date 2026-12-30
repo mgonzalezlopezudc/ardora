@@ -1,0 +1,396 @@
+# VDES packet-mode and access qualification
+
+> **Kind:** measurement · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [VDES standards](../../protocol/vdes/standards.md), [Mandatory VDES checks](mandatory.md), [VDES profile review](campaign.md)
+
+This qualification compares the modeled Link IDs with their burst dimensions in
+ITU-R M.2092-2 (February 2026), then follows an uplink resource request and a short
+acknowledgment onto the satellite radio path. The Link ID lookup tells the model
+how much information fits in a burst and how long it occupies the channel. The
+access probes show whether those bursts appear at the protocol's allotted times
+and carry the expected bytes. The two new fixtures and the two cited ASM
+access fixtures passed in debug and release. Page numbers below refer to
+physical PDF pages.
+[Edition and archive pin](../../standard/inventory/sources.csv)
+
+## Link ID dimensions and waveform limits
+
+The packet-mode fixture compares each mode's channel bandwidth, information
+capacity, symbol rate, total burst symbols and scheduled slots with Tables 7–11.
+For each mode it divides total symbols by symbol rate and checks that the
+resulting airtime fits in the allotted slots. That distinction matters for
+satellite Link ID 20. Its 263 symbols at 2,100 symbols/s give about 125.24 ms,
+inside the five TDMA slots that reserve 133.33 ms. The two terrestrial 100 kHz
+modes 17 and 19 occupy the same interval and carry 234 and 702 information
+bytes, respectively. A test of airtime alone could miss their interchange.
+[Mode dimensions fixture](../../../../../tests/protocol/vdes/M20922VdesModeDimensions.test)
+
+| Mode family | M.2092-2 table and pages | Link IDs in the lookup comparison | Scope |
+|---|---|---|---|
+| ASM | Table 7, pp. 23–24 | 1, 2, 3, 5, 6, 7 | Terrestrial ASM in both coding families |
+| Terrestrial VDE | Table 8, pp. 24–25 | 11, 17, 19 | 25 kHz bulletin mode and both modeled 100 kHz modes |
+| Satellite VDE uplink | Table 9, pp. 25–26 | 20, 21 | Five-slot access and single-slot data |
+| Satellite VDE data downlink | Table 10, pp. 26–27 | 25, 28 | 50 kHz exclusive and 100 kHz shared profiles |
+| Satellite VDE short downlink | Table 11, pp. 27–28 | 32 | 15-slot burst and 39-byte information block |
+
+The comparison establishes packet dimensions for V2M-003, V2M-009, V2M-016,
+V2M-027 and V2M-033 within the listed selections. The requirements also
+describe modulation and coding. Waveform evidence must inspect the symbol
+stream and its spectrum, including the applicable root-raised-cosine roll-off
+and spreading. Table 8 marks Link IDs 12–16 and 18 as optional future
+configurations and reserves 35–38 for radionavigation. Rejection of the latter
+already has a separate selector fixture. Mandatory requirements for waveform
+families outside the modeled lookup remain subject to their own applicability
+review. [Reserved terrestrial modes fixture](../../../../../tests/protocol/vdes/M20922VdeTerReservedModes.test)
+
+The general satellite-field omission in A2-1.2.3.4, p. 15, conflicts with the
+mode-specific accounting. Table 9 explicitly assigns zero Link ID symbols
+to uplink 20 and 16 to 21–24, while Table 10 assigns zero to its downlink
+family. In Link ID 21, subtracting 28 ramp symbols, 27 sync symbols and
+556 net symbols from 627 leaves 16. Table 7 labels ASM Link ID 4 as satellite
+and leaves the same 16-symbol field after subtracting its ramps, syncword
+and net symbols. Use the mode-specific tables to construct a waveform
+oracle and retain the general statement as an edition discrepancy
+(V2E-040 and V2M-018). The mode lookup checks the format index, which is also
+needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#reading-a-link-id-in-the-packet-model)
+
+## Assignment and reuse
+
+Five fixtures passed in release and debug, covering seven mandatory decisions.
+They change the resource available to a station and follow the resulting
+transmission through delivery. The [coverage table](coverage.md) links each
+fixture to its run selections.
+
+**Terrestrial reuse and timeout.** Under A4-4.25 (pp. 98–99), the second
+vessel must wait even after the first vessel stops using the only simplex
+lane. In `M20922VdeTerLaneReuse`, the observer holds the assignment for
+three frames. During the first free frame the second vessel requests and
+receives a grant for the same channels. The test checks that permission is
+still absent one simulation tick before the next frame and becomes active
+exactly at its boundary. Both transfers arrive intact (V4A-131).
+
+For A4-4.27 (p. 99), `M20922VdeTerRetryTimeout` disables the use of spare
+data lanes for random access, leaving the announced opportunities as the
+only candidates. Starting at slot 188, four unsuccessful searches of 36
+or 42 slots produce a no-access result at slot 332 or 356 respectively.
+An authorized control at slot 414 extends the interval to 240 slots.
+A fresh request at slot 420 then succeeds, distinguishing recovery from
+a late transmission of the expired request (V4A-138).
+
+**Satellite assignments.** In `M20922VdeSatGrantModes`, moving a terrestrial
+reservation reverses the order in which the same receiver gets Link IDs
+25 and 28 for two 900-byte downlinks (A5-3.5.5, p. 126, V5A-048). Both
+first bursts start 120 slots after the corresponding announcement. With
+four extra header bytes, ID 25 needs two 50 kHz bursts carrying 578 and
+326 bytes, while ID 28 carries all 904 bytes in one 100 kHz burst. The test
+compares the grant, timing, airtime and received bytes across successive
+sessions. A mode change within one session and waveform performance remain
+outside this comparison.
+
+In `M20922VdeSatChannelChange`, a replacement satellite bulletin changes
+the logical channel on pair A (A6-4, p. 158 and Table 67, V6-028 and
+V6-029). Downlink channel 3 moves to 4, shifting the first data slot
+from 120 to 210 within the subframe. In the uplink run, channel 7 moves
+to 6 and the slot shifts from 480 to 390. Each receiver gets the replacement
+map and the expected payload. The carriers stay at 161.9125 MHz downlink
+and 157.3125 MHz uplink, so these runs establish time assignment changes
+on a fixed frequency pair.
+
+**Service area priority.** In `M20922VdesServiceBoundary`, a vessel receives
+both assignments before moving to 10 m inside the eastern boundary, exactly
+on it or 10 m outside (A6-4, p. 159, V6-032 and V6-033). Inside and on the
+boundary, the first pair-C uplink burst waits until slot 4264. Outside,
+it starts at 4260 and a later burst overlaps the terrestrial transmission
+in slot 4262. Both payloads arrive in all three cases. Inside the area,
+independently moving the shore lane and advancing the satellite window by
+15 slots preserves separation in all four combinations. These observations
+cover priority under one shore controller. They do not measure handover
+between controllers or establish whether overlap would cause harmful
+interference in a physical receiver.
+
+## Access and recovery
+
+The third follow-up verified six additional mandatory decisions within
+the profiles below. Of the 130 VDES decisions still open, 63 have partial
+evidence and 67 depend on a profile choice. The eleven fixtures ran a combined
+579 simulations per build in release and debug with OMNeT++ 6.5.0 and INET 4.8.0.
+The [ledger](../../../audit/campaign/observations.csv) records the exact
+selections. Page references below use physical PDF pages of ITU-R M.2092-2.
+
+### How the transmission probability changes
+
+An ASM transmitter draws a value at each candidate slot. When the draw
+exceeds the current transmission probability, the transmitter declines
+the slot and increases the threshold for the next draw. With eight
+candidates, the starting threshold is 12.5%. Figure 17 (p. 46) uses the
+candidate count before decrementing it, so the first increase is
+(100 − 12.5) / 8 = 10.9375 percentage points. The next threshold is
+23.4375%. Decrementing first would give 25%.
+
+The [ASM probability sweep](../../../../../tests/protocol/vdes/M20922AsmAccessProbability.test)
+places draws 0.0001 percentage points to either side of the calculated
+threshold. Runs 0–455 cover every initial candidate count from 8 to 235.
+Runs 456–479 repeat the comparison after one, two and three declines
+with 8, 12, 101 and 235 candidates. The fixture controls the candidate
+set and draws, then checks the draw times, transmitted frame and result.
+
+V3A-060 and V3A-067 are verified for the fractional formulas. Table 19
+(p. 47) gives a maximum starting value of 12 even though 100 / 8 is 12.5.
+Its minimum increment of 1 also exceeds the formula's first increment
+with 235 candidates. V3A-061 retains the interpretation question. V3A-050
+remains partial because the draw sequence alone cannot establish both
+internal counter values after each decline.
+
+### When the shore renews a lane
+
+The [terrestrial renewal test](../../../../../tests/protocol/vdes/M20922VdeTerRenewals.test)
+sends 43 fragments in one controlled simplex session. The first three
+frames each carry 14 fragments. The shore uses the assigned data
+signalling channel (DSCH) to acknowledge each frame and grant the same
+lane for the next frame. After the last fragment, the fourth DSCH
+carries an acknowledgment alone. The fixture checks the reassembled
+payload and observes at least three more frames without a further grant
+or data burst. This verifies V4A-128 under A4-4.24 (p. 98). Reuse by a
+different client is a separate question under V4A-131.
+
+### Satellite access before and after the draw
+
+In the [priority test](../../../../../tests/protocol/vdes/M20922VdeSatAisConflict.test)
+a ship normally requests a grant at slot 2880 and sends its three
+fragments at slots 3540, 3541 and 3542. A scripted AIS report transmitted
+by the same vessel at slot 2880 moves the request to slot 2885. Injecting
+the report at any of the three data slots delays that fragment and those
+following it by one slot. The radio bursts never overlap and the complete
+payload arrives in every run (V5S-060).
+
+The [retry test](../../../../../tests/protocol/vdes/M20922VdeSatRacRetries.test)
+uses synthetic equipment commitments to distinguish two causes of denial.
+A commitment already in force removes the only candidate before selection,
+so the transmitter makes no draw for that interval. A commitment arriving
+at the selected slot instead follows an observed draw. In both cases the
+first usable five-slot opportunity carries the message after one, two or
+three denials. Four denials exhaust the initial attempt and three retries
+without a transmission. This verifies V5S-062 under A5-3.14 (pp. 155–156).
+
+### Recovering a missing fragment after a lost acknowledgment
+
+The [combined loss test](../../../../../tests/protocol/vdes/M20922VdeSatFeedbackLoss.test)
+withholds the second Type 13 acknowledgment after the first has granted
+two more subframes. The ship continues sending under that grant. If only
+the acknowledgment is lost, the ship sends no duplicate data. When the
+satellite also misses fragment 31 or 59, the next acknowledgment identifies
+the gap and the ship repeats only that fragment, byte for byte. Each run
+checks all 200 feedback bits and exactly one complete delivery. Together
+with the longer [rollover test](../../../../../tests/protocol/vdes/M20922VdeSatUplinkAckRollover.test),
+this verifies V5S-016 for a single Link ID 21 session under A5-3.12
+(pp. 149–150).
+
+## Priority, CRC and withdrawal
+
+The second follow-up verified eight mandatory decisions, leaving 136 VDES
+decisions open. The ten fixtures selected for this review ran 25 simulations
+in each of the release and debug builds. The [observations](../../../audit/campaign/observations.csv)
+identify the complementary cases behind each decision.
+
+### Which service gets the slot?
+
+The [arbitration fixture](../../../../../tests/protocol/vdes/M20922VdesArbitration.test)
+uses the same seed and one vessel. In the first four runs, terrestrial VDE
+starts looking for a random access opportunity at slot 210. The first run
+establishes that VDE uses slot 390 when unopposed. The other runs introduce
+designated ASM 10 ms before that slot or scripted AIS at its start. The
+probe decodes the ship's transmissions on the radio medium and checks that
+their airtimes do not overlap.
+
+| Run | Requests | Transmissions in order |
+|---|---|---|
+| 0 | VDE | VDE 390 |
+| 1 | AIS and VDE | AIS 390, VDE 666 |
+| 2 | ASM and VDE | ASM 390, VDE 666 |
+| 3 | All three | AIS 390, ASM 391, VDE 666 |
+| 4 | AIS and ASM | AIS 390, ASM 391 |
+
+When VDE loses the slot it starts a new search at slot 445, one 235-slot
+interval after the first search. Each VDE request completes. The priority
+order follows A1-2.6 and A4-4.21 (physical PDF pp. 10 and 97, V1-091–093
+and V4A-097). The exact slots depend on this seed and schedule.
+
+### Which bytes affect the checksum?
+
+A change in the first 660 bytes of a Link ID 28 burst changes its final
+CRC. A change in the first burst of a three-burst uplink affects that
+burst's CRC independently of the last burst. The difference matters when
+reading “datagram” in A2-1.2.5 (p. 22). Figure 6 puts the CRC before
+forward error correction, and Table 10 footnote 2 refers to the packet
+structure in A4-4.6 (p. 74). Annex 5 describes a multi-packet transfer
+and identifies individual bursts for retry in A5-3.12 (pp. 149–150).
+ARDORA therefore treats the protected unit as one packet, including its
+padding, even when the session spans several packets.
+
+The [three-burst fixture](../../../../../tests/protocol/vdes/M20922VdeSatFragmentCrc.test)
+compares all 92 bytes of each transmitted Link ID 21 packet against an
+independent vector. Runs 0–2 use a 170-byte application payload, changing
+one bit in the first or last byte in runs 1 and 2. Runs 3 and 4 increase
+the length to 214 and 215 bytes. After the four-byte segment header and
+two 73-byte fragments, these lengths leave 45, one and zero bytes of filler
+in the last packet. Table 89 (p. 148) specifies Type 35, so the satellite
+filler is `0x23`. The ASM Message 2 vector exercises actual zero padding.
+The Link ID 28 vectors also use fixed polynomial remainders with one and
+three Type 35 bytes after the payload.
+
+Reversing the input bits within each byte changes every reference CRC.
+Carrying the register across the three protected blocks also gives a
+different final trailer. These comparisons support CRC selection,
+protected extent and input bit order (V2E-093, V2E-103 and V2E-104).
+Equivalence with the referenced external procedures and the order of the
+trailer bits at the waveform interface remain open (V2E-097 and V2E-105).
+
+### When does an existing grant end?
+
+The [withdrawal fixture](../../../../../tests/protocol/vdes/M20922VdeSatWithdrawal.test)
+starts with a 6,000-byte uplink on pair A, logical channel 7. The first
+acknowledgment already grants a third transmission window. After 60 of 83
+fragments, the fixture suppresses reception of the second acknowledgment
+and sends a replacement over the radio. Both runs preserve the same
+acknowledgment mask. Only the renewal field and resulting CRC differ.
+
+With nonzero renewal the ship sends the remaining 23 fragments and the
+satellite delivers the complete payload. With zero renewal the ship
+reports `VDE_NO_ACK` on receipt and sends no further data through 200 s.
+The satellite delivers no incomplete payload. The earlier reallocation
+fixture covers transfer of the channel to a different ship or session.
+Together they verify V5A-027 under A5-3.2 (p. 126). The socket result is
+ARDORA's way of reporting the interruption.
+
+## Boundary checks
+
+The follow-up to the [initial qualification](../../../audit/campaign/qualification-2026-12-30.md)
+initially verified five additional mandatory decisions. Nine fixtures ran in both release and debug with OMNeT++ 6.5.0 and
+INET 4.8.0. Each build ran 46 selected simulations plus three configuration
+rejection controls. The following claims apply to those packet-mode cases.
+
+**CRC-32 polynomial (V2E-095).** A2-1.2.5 gives the polynomial that produces
+the four check bytes at the end of a block. For all six ASM modes, three
+terrestrial VDE modes and four satellite CRC-32 modes, the emitted remainder
+agrees with an independent calculation. Link ID 20 uses CRC-16. The
+[satellite vectors](../../../../../tests/protocol/vdes/M20922VdeSatModes.test)
+also test how far a change propagates within the 2,640-byte Link ID 28
+block. Changing the first payload byte invalidates the trailer even though
+the last 660 bytes are untouched. The test repeats this comparison on both
+sides of each 660-byte boundary and at the final payload byte. Each modified
+block decodes after replacing the trailer with a remainder computed by
+polynomial division. These sub-blocks belong to one transmission. The [three-burst comparison](#which-bytes-affect-the-checksum) examines separate transmissions in a session.
+
+**ASM reservation intervals (V3W-147).** The [Table 33 sweep](../../../../../tests/protocol/vdes/M20922AsmIntervalCodes.test)
+uses one two-slot ASM2 reservation announced on ASM1. Code zero reserves
+the block once per frame. Codes 1 through 13 repeat it at the specified
+spacing. Each run compares the Message 7 fields, the nearby mobile's
+excluded slots through timeout and the shore transmission at a recurrence.
+The shore rejects reserved codes 14 and 15 during configuration.
+
+**Terrestrial grant delays (V4W-101).** With a 2.4-second frame, the
+largest Table 37 delay spans 612 seconds. A five-minute bulletin would
+expire during this wait, so the [controlled simplex fixture](../../../../../tests/protocol/vdes/M20922VdeTerGrantDelay.test)
+uses a 20-minute bulletin. At delays 254 and 255 the vessel lacks permission
+one simulation tick before the target frame and has it at the boundary and
+one tick later. The transmission falls in its assigned lane during that
+frame and the shore receives all 100 bytes. When a valid checksum protects
+a zero delay, the vessel requests a fresh grant and succeeds with delay one.
+A delay of 256 cannot fit the field and fails at shore configuration.
+
+## Satellite access and short acknowledgments
+
+An addressed ship requests an uplink allocation with Type 20. A5-3.10.5
+specifies the random access channel (RAC) for this transmission. With the
+default pair A layout, Figure 52 (p. 129) gives RAC starts at relative minute
+slots 630, 1350 and 2070, consistent with the assignments in Table 68. The probe checks the complete five-slot opportunity,
+including the final guard of each RAC window, against the actual 12-byte
+request, 157.3125 MHz center frequency, 50 kHz bandwidth and RF start and
+end. The successful segmented transfer confirms that the satellite used
+the request. This covers the default placement for V5A-023 and V5W-066.
+Runs 2–7 change the satellite bulletin while holding the selected opportunity
+rank fixed. The first burst, last complete burst and first burst of the next
+window move from slots 2880, 3050 and 3600 to slots 2882, 3052 and 3602.
+The final guard stays fixed, so the next five-slot start after the last
+complete burst cannot fit. This verifies V5W-066 on pair A.
+
+Run 8 separates the request channel from the assigned data channel. The
+ship requests access on pair A at 157.3125 MHz. The satellite responds
+with a Type 12 grant assigning pair C to that ship. The probe checks that the
+92-byte data bursts at 157.2625 MHz carry the session identifier from the
+grant. Together with the timing controls, this verifies V5A-023 for the
+modeled access path. It does not show a Type 20 request on pair C.
+[Satellite access wire fixture](../../../../../tests/protocol/vdes/M20922VdeSatAccessWire.test)
+
+In the second run, the ship sends acknowledged short data. Table 83
+(p. 146) defines the Type 34 reply with six station records, each consisting
+of a four-byte identity and a one-byte NACK flag. The satellite fills the first
+record for station 244001001 and sends zeros in the other five records. The
+probe compares all 25 empty-record octets and the occupied record on the actual
+downlink before the ship's completion check. This qualifies V5W-104 for the
+single-ship reply emitted by the current profile.
+[Satellite short-data completion fixture](../../../../../tests/protocol/vdes/M20922VdeSatShortUplink.test)
+
+## Access rules that need separate evidence
+
+The fixed-access fixture checks the exact timing of ASM Message 7 and
+contrasts an active shore reservation with a later mobile opportunity after
+expiry. The scheduled-message fixture carries a two-burst Message 1 chain.
+A forced decline shifts the first burst by one slot, and the next burst
+follows the reservation in the transmitted opening message. These are
+independent fixed and random access observations for A3-4.5.2 (V3A-006).
+Further observations would need to distinguish each enabled access profile
+and its eligible slot rules.
+[Fixed access fixture](../../../../../tests/protocol/vdes/M20922AsmFatdma.test),
+[Opening RATDMA fixture](../../../../../tests/protocol/vdes/M20922AsmDeliveryRatdma.test)
+
+A3-4.5.3 (p. 43) establishes eight candidate slots as the target and
+Table 19 (p. 47) note 1 says the initial set is at least eight. The prose
+and the table's formula imply a starting probability of 12.5% for eight
+candidates, while the maximum column gives 12 and note 2 refers to six
+candidates and prints −12. The reviewed draws bracket 12.5% as a model
+choice grounded in the explicit formula. A draw immediately above 12%
+distinguishes the formula from an integer cap, while the six-candidate
+reading would give about 16.7%. Figure 17 supplies the order for the tested
+increment and decrement. The discrepancy remains on record as V3A-061.
+[Live RATDMA fixture](../../../../../tests/protocol/vdes/M20922AsmLiveRatdma.test)
+
+Terrestrial short addressed acknowledgments have a separate role
+distinction. A4-4.9.3 Table 38 (p. 80) describes the assigned data signaling
+channel for segmented traffic and gives RAC in the generic note on short
+data. A4-4.9.5 Table 40 (p. 82) specifies the short-data roles explicitly.
+A ship replies on RAC and shore replies on ASC. A test that exercises only
+a ship acknowledgment verifies one role. The source exception should be
+recorded when comparing both directions (V4W-118 and V4W-133).
+[Controlled short-data directions fixture](../../../../../tests/protocol/vdes/M20922VdeTerControlledShortDirections.test)
+
+Of the 150 mandatory VDES decisions outstanding at intake, 69 were
+conditional and 81 had partial evidence. The decision follow-up records
+carry a separate check for each row. Signal-level work dominates the
+outstanding Annex 2 rows. The remaining packet-model cases include
+unobserved receiver roles, opposing coverage states, narrowly exercised
+slot maps and feedback following changed assignments.
+
+## Source decisions for the pinned edition
+
+These readings supply boundaries for draft checks. Interpretations grounded in
+an explicit table or role take precedence within the selected test scope. The
+listed editorial discrepancies still matter for equipment interoperability and
+for extending the scope to other modes.
+
+| Decision | Evidence-based boundary |
+|---|---|
+| V2E-040 | A2-1.2.3.4, p. 15, gives general satellite omission. Table 7 gives satellite ASM Link ID 4 a 16-symbol field, confirmed by its burst sum. Table 10 lists zero for its downlink modes. Construct waveform oracles for the two layouts separately. |
+| V2M-018 | Table 9, pp. 25–26, gives uplink 20 zero symbols and 21–24 sixteen. In each of 21–24, subtracting ramps, syncword, pilots and net symbols leaves sixteen. Link ID 23 is future-use optional. |
+| V2M-047 | A2-1.2.8, pp. 28–29, gives an octet, a 0.25 dB step and clipping limits. It leaves substep quantization open. The terrestrial model's nearest-integer conversion is a profile choice. |
+| V3A-061 | A3-4.5.3, Figure 16 and Table 19 note 1 support an eight-candidate target. Use the explicit 100/N formula for the fractional profile oracle and retain the conflict with Table 19's maximum and note 2. |
+| V3L-050 | Table 16's strict inequalities leave exact breakpoints unstated. Figure 15 joins at −60 dBc at 16 kHz and −70 dBc at 25 kHz, steps from 0 to −25 dBc at 8 kHz, and ends at 62.5 kHz. Any acceptance rule at the discontinuity is a separate profile choice. |
+| V3W-024 | Table 25 lists FATDMA and RATDMA for Messages 2, 4 and 6. Their individual clauses describe unreserved nonperiodic RATDMA, and A3-4.5.3 identifies configured shore FATDMA. Keep that shore scope and seek clarification before generalizing the fixed-access entry to mobile designated access. |
+| V4A-053 | The explicit duplex definition on p. 93 assigns the ACK a matching TDMA channel number on the other physical leg. Figure 30 repeats the lower-leg ACK label from Figure 29. The existing duplex mapping probe checks both directions against the assigned DSCH. [Duplex mapping fixture](../../../../../tests/protocol/vdes/M20922VdeTerDuplexMapping.test) |
+| V4W-133 | Table 40 gives the role-specific short-addressed ACK rule, ship RAC and shore ASC. The Table 38 DSCH rule remains applicable to assigned segmented feedback. The existing short-direction evidence checks the ship side. |
+| V5A-075 | Figures 52–53 place default DSCH at 600, 1320 and 2040. The slot-map gaps are 19.2, 19.2 and 21.6 s cyclically. The prose cadence of 20 s agrees with their mean. |
+| V5R-019 | Figure 44 shows downlink reception at 0 and 8 ms after surface UTC with the 2 ms precompensation. Figure 45 shows uplink reception at 2 and 10 ms after surface UTC, or 0 and 8 ms after the shifted receiver epoch. The 2–8 ms prose does not uniquely specify a receive gate. |
+| V5R-067 | A5-2.5.1 on p. 119 gives four columns, while its formula indexes columns 1, 3, 5 and 7. The pinned PDF shows attachment icons and exposes zero embedded files to `pdfdetach`. An authoritative table or signal vector is needed to choose the column rule. |
+| V5R-098 | Continuous π/4-QPSK alternation preserves parity under even syncword spacing and flips it under odd spacing. This contradicts the two-pattern result attributed to even spacing in A5-2.10. Preserve the inconsistency and seek a waveform vector with explicit starting parity. |
+| V5S-018 | Table 82 and A5-3.12 measure the mask and explicit missing-feedback retry trigger in allocated bursts, including empty positions. Keep the separate provisional-send wording about fragments visible. The rollover test includes empty positions and detects the allocated-burst trigger. [Rollover fixture](../../../../../tests/protocol/vdes/M20922VdeSatUplinkAckRollover.test) |
+| V5W-032 | Table 64 gives pair E uplink 1224 at 157.2125 MHz, the midpoint of Appendix 18 channels 1024 and 1084 at 157.200 and 157.225 MHz. Table 69 repeats pair C's 157.2625 MHz. Use the supported pair E value for a draft tuning check and retain the mismatch in the edition record. |
+| V5W-047 | Table 72 specifies the default five-slot sequence and full RAC burst fit, while A5-3.14 excludes the last guard slot. The model extends that grid to configurable horizons. A separate oracle is needed for intermediate start offsets when using a shorter advertised Link ID. |

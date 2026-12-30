@@ -1,0 +1,62 @@
+%description:
+Compare the packet-mode lookup with the channel bandwidth, information capacity,
+symbol rate, total burst symbols and scheduled slots for the implemented Link IDs
+in ITU-R M.2092-2 Tables 7–11. Distinguish the format index from the on-air burst
+field, which a packet-mode lookup does not expose.
+
+%includes:
+#include <cmath>
+
+#include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
+
+%activity:
+using namespace inet::physicallayer;
+
+struct BurstDimensions
+{
+    uint8_t linkId;
+    int channelBandwidthHz;
+    int informationBytes;
+    int symbolsPerSecond;
+    int burstSymbols;
+    int scheduledSlots;
+};
+
+const BurstDimensions expected[] = {
+    // Table 7, physical PDF pages 23–24. ASM terrestrial modes.
+    {1, 16000, 48, 9600, 248, 1},
+    {2, 16000, 112, 9600, 504, 2},
+    {3, 16000, 176, 9600, 760, 3},
+    {5, 16000, 36, 9600, 248, 1},
+    {6, 16000, 84, 9600, 504, 2},
+    {7, 16000, 132, 9600, 760, 3},
+    // Table 8, physical PDF pages 24–25. The two 100 kHz rows share timing.
+    {11, 25000, 54, 19200, 496, 1},
+    {17, 100000, 234, 76800, 1984, 1},
+    {19, 100000, 702, 76800, 1984, 1},
+    // Table 9, physical PDF pages 25–26. Link ID 20 uses the symbol rate after spreading.
+    {20, 50000, 12, 2100, 263, 5},
+    {21, 50000, 92, 33600, 627, 1},
+    // Table 10, physical PDF pages 26–27. Link ID 28 uses four 660-byte sub-blocks.
+    {25, 50000, 597, 4200, 10046, 90},
+    {28, 100000, 4 * 660, 36000, 86112, 90},
+    // Table 11, physical PDF pages 27–28. Total burst includes ramps.
+    {32, 50000, 39, 4200, 192 + 180 + 1269 + 4, 15},
+};
+
+for (const auto& reference : expected) {
+    const auto& mode = getVdesPhyMode(reference.linkId);
+    if (mode.linkId != reference.linkId || mode.bandwidth.get() != reference.channelBandwidthHz ||
+        mode.informationBytes != reference.informationBytes || mode.symbolRate != reference.symbolsPerSecond ||
+        mode.symbols != reference.burstSymbols || mode.slots != reference.scheduledSlots)
+        throw cRuntimeError("M.2092-2 packet-mode dimensions differ for Link ID %u", unsigned(reference.linkId));
+
+    const double airtime = double(reference.burstSymbols) / reference.symbolsPerSecond;
+    if (std::abs(mode.getDuration().dbl() - airtime) > 1e-12 ||
+        mode.getDuration().dbl() >= reference.scheduledSlots * (60.0 / 2250))
+        throw cRuntimeError("Packet-mode airtime differs for Link ID %u", unsigned(reference.linkId));
+}
+EV << "All 14 modeled Link ID dimensions match Tables 7–11\n";
+
+%contains: stdout
+All 14 modeled Link ID dimensions match Tables 7–11

@@ -1,0 +1,225 @@
+%description:
+Check the 254- and 255-frame Message 4 delays through the shore and vessel MACs, with a CRC-valid on-air zero and a shore configuration of 256 as rejection controls.
+
+%file: test.cc
+#include "VdeTerAllocationTestSupport.h"
+
+namespace inet::vdes::test {
+
+class VdeTerGrantDelayProbe : public cSimpleModule, public cListener
+{
+  private:
+    static constexpr uint32_t shoreId = 244000001;
+    static constexpr uint32_t vesselId = 244001001;
+    // The test epoch is aligned to the 90-slot terrestrial frame.
+    static constexpr int64_t epochFrame = 946684800 / 12 * 5;
+    const simtime_t frameDuration = SimTime(2400, SIMTIME_MS);
+    const simtime_t tick = SimTime::fromRaw(1);
+    VdeTerSocketProbe *ship = nullptr;
+    VdeTerSocketProbe *shore = nullptr;
+    VdeTerMac *mac = nullptr;
+    cMessage *step = nullptr;
+    uint64_t transaction = 0;
+    int delay = 0;
+    int checks = 0;
+    int requests = 0;
+    int grants = 0;
+    int fragments = 0;
+    int64_t targetFrame = -1;
+    simtime_t target;
+    std::vector<unsigned> receivedDelays;
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    virtual void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        const auto vessel = network->getSubmodule("ship");
+        const auto station = network->getSubmodule("shore");
+        ship = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        shore = check_and_cast<VdeTerSocketProbe *>(station->getSubmodule("terApp"));
+        mac = check_and_cast<VdeTerMac *>(vessel->getSubmodule("terMac"));
+        delay = par("delay");
+        if (delay == 0) {
+            const auto radioOut = station->getSubmodule("terMac")->gate("radioOut");
+            const auto radioIn = radioOut->getNextGate();
+            radioOut->disconnect();
+            radioOut->connectTo(radioIn, cChannelType::get("VdeTerInvalidGrant")->create("zeroFrameGrant"));
+        }
+        vessel->getSubmodule("terRadio")->subscribe("packetSentToUpper", this);
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        step = new cMessage("Frame delay observation");
+        scheduleAt(SimTime(5), step);
+    }
+
+    virtual void handleMessage(cMessage *) override
+    {
+        if (transaction == 0) {
+            transaction = ship->submitSegment(shoreId, std::vector<uint8_t>(100, 0x5a));
+            return;
+        }
+        const bool active = checks != 0;
+        const auto frame = epochFrame + simTime().raw() / frameDuration.raw();
+        require(frame == (active ? targetFrame : targetFrame - 1), "Probe missed the requested frame boundary");
+        require(mac->observesUplinkAssignment(3, frame) == active &&
+                    mac->permitsAssignedData(frame * 90 + 1) == active,
+            "The vessel changed assignment permission at the wrong frame boundary");
+        if (++checks == 1)
+            scheduleAt(target, step);
+        else if (checks == 2)
+            scheduleAt(target + tick, step);
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        if (signal == registerSignal("packetSentToUpper")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            const auto bytes = packet->peekDataAsBytes();
+            if (bytes->getChunkLength() == B(235) && bytes->getByte(0) == 17 && bytes->getByte(1) == 4) {
+                require(!packet->hasBitError(), "Grant arrived with a radio bit error");
+                receivedDelays.push_back(bytes->getByte(15));
+            }
+            return;
+        }
+        const auto transmission = check_and_cast<const ITransmission *>(value);
+        const auto packet = transmission->getPacket();
+        const auto decoded = decodeVdeTerFrame(*packet);
+        if (packet->isName("VDE-TER Message 4")) {
+            const auto wireDelay = packet->peekDataAsBytes()->getByte(15);
+            if (delay == 0 && wireDelay == 0) {
+                require(grants == 0 && requests == 1 && !decoded, "Zero delay was not rejected by the decoder");
+                ++grants;
+                return;
+            }
+            const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(decoded);
+            const int expectedDelay = delay == 0 ? 1 : delay;
+            require(grants == (delay == 0 ? 1 : 0) && requests == grants + 1 &&
+                    grant && wireDelay == expectedDelay && grant->getFrameDelay() == expectedDelay &&
+                    grant->getSourceId() == shoreId && grant->getDestinationId() == vesselId &&
+                    grant->getTransmitChannel() == 3 && grant->getReceiveChannel() == 4,
+                "Unexpected Message 4 delay, identity or channel assignment");
+            ++grants;
+            const auto grantFrame = transmission->getStartTime().raw() / frameDuration.raw();
+            targetFrame = epochFrame + grantFrame + expectedDelay;
+            target = frameDuration * (grantFrame + expectedDelay);
+            scheduleAt(target - tick, step);
+        }
+        else if (const auto request = dynamicPtrCast<const VdeTerResourceRequest>(decoded)) {
+            require(request->getSourceId() == vesselId && request->getDestinationId() == shoreId,
+                "Unexpected Message 90 identity");
+            ++requests;
+        }
+        else if (const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(decoded)) {
+            const auto start = transmission->getStartTime();
+            const auto offset = std::llround((start - target).dbl() * 75 / 2);
+            require(targetFrame >= 0 && offset >= 1 && offset < 84 && offset % 6 == 1 &&
+                    start == target + SimTime(offset * 2.0 / 75) &&
+                    fragment->getSourceId() == vesselId && fragment->getDestinationId() == shoreId,
+                "Vessel data did not start in its assigned lane and activation frame");
+            ++fragments;
+        }
+    }
+
+    virtual void finish() override
+    {
+        const auto expected = delay == 0 ? std::vector<unsigned>{0, 1} : std::vector<unsigned>{unsigned(delay)};
+        require(receivedDelays == expected && grants == int(expected.size()) && requests == grants &&
+                checks == 3 && fragments == 1 && shore->segments.size() == 1 &&
+                ship->outcomes.at(transaction).first == VDE_SUCCESS,
+            "Incomplete grant observations or delivery");
+        const auto& segment = shore->segments.front();
+        require(segment->getSourceId() == vesselId && segment->getDestinationId() == shoreId &&
+                segment->getPayloadArraySize() == 100, "Incorrect delivered segment");
+        for (size_t byte = 0; byte < 100; ++byte)
+            require(segment->getPayload(byte) == 0x5a, "Delivered segment bytes changed");
+        EV << "VDE-TER grant delay observations passed for " << delay << "\n";
+    }
+
+  public:
+    virtual ~VdeTerGrantDelayProbe() { cancelAndDelete(step); }
+};
+
+Define_Module(VdeTerGrantDelayProbe);
+
+} // namespace inet::vdes::test
+
+%file: VdeTerGrantDelayFixture.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple VdeTerGrantDelayProbe
+{
+    parameters:
+        int delay;
+        @class(::inet::vdes::test::VdeTerGrantDelayProbe);
+}
+
+network VdeTerGrantDelayFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: VdeTerGrantDelayProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerGrantDelayFixture
+ned-path = .;../../fixture
+sim-time-limit = 640s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.delay = ${delay=254,255,0}
+*.shore.terMac.allocationDelay = ${delay} == 0 ? 1 : ${delay}
+*.shore.terMac.uplinkLanes = 1
+# Keep the selected bulletin valid through the maximum grant delay.
+*.shore.terMac.bulletinLifetimeMinutes = 20
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+
+[Config OverflowDelay]
+*.probe.delay = 256
+*.shore.terMac.allocationDelay = 256
+
+%extraargs: -r 0..2
+%contains: stdout
+Run statistics: total 3, successful 3
+%contains: stdout
+VDE-TER grant delay observations passed for 254
+%contains: stdout
+VDE-TER grant delay observations passed for 255
+%contains: stdout
+VDE-TER grant delay observations passed for 0
+
+%postrun-command: python3 ../../../../check-configurations.py --fail-case OverflowDelay "Invalid VDE-TER allocation delay or uplink lane count"

@@ -30,7 +30,7 @@ Segment-only scenarios reject short-data callbacks as well.
 | Fixture | What it checks |
 |---|---|
 | `M20922VdeTerFragmentation.test` | 211, 212, 500 and 65,535 bytes through the allocated RF path. The maximum-length case loses ordinal 255 while wire values zero and one arrive, then recovers 255. Every completed payload is compared byte for byte. A 65,536-byte request is rejected. |
-| `M20922VdeTerFragmentLoss.test` | First, middle and last fragment interference, actual NACK and grant in the same DSCH, complete loss of a frame, retry exhaustion, and an AIS transmission introduced after the frame count was announced. |
+| `M20922VdeTerFragmentLoss.test` | First, middle and last fragment interference, actual NACK and grant in the same DSCH, complete loss of a frame, retry exhaustion followed by delayed feedback and fresh access, and an AIS transmission introduced after the frame count was announced. |
 | `M20922VdeTerAckLoss.test` | Radio loss of a final acknowledgment and of a compound acknowledgment/grant. Independently removes either constituent between successful radio reception and MAC processing. Verifies recovery from an older mask, three successive missed acknowledgments, missing-renewal failure and successful fresh access. |
 | `M20922VdeTerSessionConcurrency.test` | Overlapping frames from two vessels on different logical channels with independent payloads and terminal results. |
 | `M20922VdeTerSessionLifecycle.test` | Shuts down or crashes a vessel after actual data RF and restarts it. The incomplete segment expires at the peer and a new request delivers independently. |

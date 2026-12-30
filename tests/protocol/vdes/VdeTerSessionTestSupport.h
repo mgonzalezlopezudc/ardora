@@ -35,6 +35,10 @@ class VdeTerSessionResponseChannel : public cIdealChannel
         denyRenewal = true;
     }
 
+    // Match the complete decoded radio packet on its way into the ship MAC.
+    std::vector<uint8_t> expectedReplay;
+    int replayCount = 0;
+
     int pendingLosses() const { return remaining; }
 
     void discardBroadcastAnnouncement(uint32_t source)
@@ -47,6 +51,8 @@ class VdeTerSessionResponseChannel : public cIdealChannel
     virtual Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
     {
         Result result;
+        if (!expectedReplay.empty() && check_and_cast<Packet *>(message)->peekDataAsBytes()->getBytes() == expectedReplay)
+            ++replayCount;
         if (remaining == 0)
             return result;
         auto packet = check_and_cast<Packet *>(message);
@@ -102,7 +108,6 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
     std::map<std::pair<uint32_t, int64_t>, uint16_t> feedback;
     std::map<std::pair<uint32_t, int64_t>, uint16_t> previousFeedback;
     std::map<std::pair<uint32_t, int64_t>, int64_t> feedbackSlot;
-    std::map<std::pair<uint32_t, int64_t>, uint8_t> adaptations;
     VdeTerSessionResponseChannel *responseLoss = nullptr;
     std::map<int64_t, uint16_t> oldestFeedback;
     std::map<int64_t, std::vector<unsigned>> ackRows;
@@ -162,9 +167,14 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         ships[vessel]->submitSegment(controller, payload(size, seed));
     }
 
+    Ptr<const Chunk> oldResponse;
+    simtime_t replayTime = SimTime(-1);
+    int freshRequests = 0;
+    bool exhaustRetries() const { return scenario == "loss" && variant == 3; }
+
     simtime_t freshAckSubmissionTime() const
     {
-        return SimTime(variant >= 5 ? 100 : 75);
+        return SimTime(exhaustRetries() || variant >= 5 ? 100 : 75);
     }
 
     void jam(int64_t frame)
@@ -182,6 +192,11 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         value->setRacInterval(interval);
         value->setShortDataLimit(8);
         auto packet = new Packet("VDE-TER reply interval", encodeVdeTerFrame(17, value));
+        sendLowerBand(packet);
+    }
+
+    void sendLowerBand(Packet *packet)
+    {
         packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
         const auto band = packet->addTag<SignalBandReq>();
         band->setCenterFrequency(getVdeTerDataFrequency(VdeTerLeg::LOWER));
@@ -385,7 +400,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             responseLoss->denyNextRenewal(firstVessel);
             source->connectTo(destination, responseLoss);
         }
-        if ((scenario == "ack" && variant >= 2) || (scenario == "downlink" && variant == 4)) {
+        if (exhaustRetries() || (scenario == "ack" && variant >= 2) || (scenario == "downlink" && variant == 4)) {
             auto source = network->getSubmodule("ship", 0)->getSubmodule("terRadio")->gate("receiveOut", 2);
             auto destination = source->getNextGate();
             source->disconnect();
@@ -393,7 +408,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             responseLoss = channel;
             if (scenario == "downlink")
                 channel->configure(firstVessel, 0, 1, 90);
-            else
+            else if (!exhaustRetries())
                 channel->configure(firstVessel, variant == 4 ? 1 : 0, variant == 3 ? 3 : variant >= 5 ? 2 : 1);
             source->connectTo(destination, channel);
         }
@@ -464,16 +479,20 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             initiateOperation(operation);
             return;
         }
+        if (exhaustRetries() && simTime() == replayTime) {
+            require(ships[0]->outcomes.at(1).first == VDE_NO_ACK && shore->segments.empty() && oldResponse,
+                "Replay requires a failed transfer and captured renewal");
+            auto packet = new Packet("Delayed ACK and renewal", oldResponse);
+            responseLoss->expectedReplay = packet->peekDataAsBytes()->getBytes();
+            sendLowerBand(packet);
+            scheduleAt(freshAckSubmissionTime(), action);
+            return;
+        }
         if (message == interference) {
             auto value = makeShared<VdeTerShortData>();
             value->setSourceId(244001900);
             auto packet = new Packet("Session interferer", encodeVdeTerFrame(17, value));
-            packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
-            const auto band = packet->addTag<SignalBandReq>();
-            band->setCenterFrequency(getVdeTerDataFrequency(VdeTerLeg::LOWER));
-            band->setBandwidth(Hz(100000));
-            packet->addTag<SignalPowerReq>()->setPower(W(50));
-            send(packet, "scriptedOut");
+            sendLowerBand(packet);
             return;
         }
         if (scenario == "shortDirections") {
@@ -585,6 +604,12 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
             return;
         const auto opportunity = getVdeTerOpportunity(VdeTerMap::CONTROLLED_SIMPLEX, clock.slotAt(tx->getStartTime()));
         const auto frame = opportunity.slot.frame;
+        if (exhaustRetries() && simTime() == replayTime && packet->peekDataAsBytes()->getBytes() == responseLoss->expectedReplay) {
+            require(opportunity.function == VdeTerSlotFunction::DSCH && messages.size() == 2,
+                "Delayed renewal did not use DSCH");
+            return;
+        }
+        const bool recovered = exhaustRetries() && simTime() >= freshAckSubmissionTime();
         if (scenario == "shortDirections") {
             for (const auto& message : messages) {
                 if (const auto data = dynamicPtrCast<const VdeTerShortData>(message)) {
@@ -613,6 +638,14 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
         const auto downlink = scenario == "downlink" || scenario == "downlinkPriority" ||
             scenario == "shoreBroadcast" || continuationDownlink();
         for (const auto& message : messages) {
+            if (exhaustRetries() && replayTime >= SIMTIME_ZERO) {
+                if (message->getMessageType() == 90) {
+                    require(recovered && message->getSourceId() == firstVessel, "Unexpected access after terminal failure");
+                    ++freshRequests;
+                }
+                if (dynamicPtrCast<const VdeTerDataFragment>(message))
+                    require(freshRequests == 1, "Data resumed without fresh access");
+            }
             if (scenario == "relay") {
                 if (const auto announcement = dynamicPtrCast<const VdeTerResourceRequest>(message)) {
                     if (opportunity.function == VdeTerSlotFunction::RAC) {
@@ -705,7 +738,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 }
                 if (fresh && fragment->getSourceId() == firstVessel)
                     require(fragment->getFragmentNumber() == freshFragments++, "Fresh continuation did not restart from ordinal zero");
-                ordinals[key.first].push_back(fragment->getFragmentNumber());
+                if (!recovered)
+                    ordinals[key.first].push_back(fragment->getFragmentNumber());
                 if (scenario == "relay" && !relayed && simTime() < SimTime(75))
                     lastInitialUplinkEnd = tx->getEndTime();
                 if (scenario == "lifecycle" && !stopped && !stop->isScheduled())
@@ -725,7 +759,7 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     require(position == row.size() + 1, "Nonconsecutive fragment position");
                     row.push_back(fragment->getFragmentNumber());
                 }
-                if (scenario == "ack" && simTime() >= freshAckSubmissionTime()) {
+                if (recovered || (scenario == "ack" && simTime() >= freshAckSubmissionTime())) {
                     // The fresh segment uses a different payload and length.
                     // A stale fragment with ordinal zero cannot qualify.
                     const auto ordinal = fragment->getFragmentNumber();
@@ -738,6 +772,8 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     for (size_t i = 0; i < expectedLength; ++i)
                         require(fragment->getPayload(headerLength + i) == expected[payloadOffset + i], "Stale payload in the fresh transfer");
                     freshAckFragments.push_back(ordinal);
+                    if (recovered)
+                        continue;
                 }
                 if (scenario == "ack" && variant == 6 && frame == lostFrame + 1 && position == 2 && interferenceCount == 1)
                     jam(frame);
@@ -767,8 +803,22 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                     oldestFeedback[frame] = ack->getNackMask(0);
                 previousFeedback[{peer, frame}] = ack->getNackMask(1);
                 feedbackSlot[{peer, frame}] = clock.slotAt(tx->getStartTime());
-                adaptations[{peer, frame}] = ack->getAdaptation();
-                if (scenario == "loss" && (variant == 3 || variant == 6)) {
+                if (exhaustRetries() && !recovered) {
+                    if (!oldResponse) {
+                        require(messages.size() == 2 && messages.back()->getMessageType() == 4 &&
+                            ack->getNackMask(2) == 1, "Expected a renewal requesting fragment zero");
+                        oldResponse = packet->peekDataAsBytes();
+                    }
+                    if (ack->getAdaptation() == 3) {
+                        require(feedbackSlot.at({peer, lostFrame}) == VdeTerSlot::toAbsoluteSlot(lostFrame,
+                            opportunity.slot.tdmaChannel, opportunity.slot.frameSlot), "Renewal DSCH changed before failure");
+                        // Repeat the first renewal in the same DSCH position one frame after termination.
+                        replayTime = clock.atSlot(VdeTerSlot::toAbsoluteSlot(frame + 1,
+                            opportunity.slot.tdmaChannel, opportunity.slot.frameSlot));
+                        scheduleAt(replayTime, action);
+                    }
+                }
+                if (!recovered && scenario == "loss" && (variant == 3 || variant == 6)) {
                     for (int history = 0; history < 3; ++history)
                         require(ack->getNackMask(2 - history) == inducedLossMasks[frame - history],
                             "ACK/NACK mask does not represent the independently induced fragment losses");
@@ -992,7 +1042,14 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                         throw cRuntimeError("Ordinal %u transmitted %d times and requested %d times", ordinal, int(transmitted), requested);
                 }
             }
-            if (variant < 3 || variant == 5) {
+            if (exhaustRetries()) {
+                require(responseLoss->replayCount == 1 && freshRequests == 1 && results.size() == 2 &&
+                    results.at(1).first == VDE_NO_ACK && results.at(1).second < replayTime &&
+                    results.at(2).first == VDE_SUCCESS && results.at(2).second > freshAckSubmissionTime() &&
+                    freshAckFragments.size() == 4, "Delayed renewal interfered with recovery after retry exhaustion");
+                verifyDelivery(firstVessel, 700, 41);
+            }
+            else if (variant < 3 || variant == 5) {
                 const auto bit = variant == 0 ? 1u : variant == 1 ? (1u << (counts.at(key) - 1)) : 2u;
                 require(feedback.at(key) == bit && results.at(1).first == VDE_SUCCESS, "Selective retry did not recover");
                 verifyDelivery(firstVessel, initialLength, 17);
@@ -1001,8 +1058,6 @@ class VdeTerSessionProbe : public cSimpleModule, public cListener, public Lifecy
                 require(results.at(1).first == VDE_NO_ACK && shore->segments.empty(), "Incomplete transfer was not discarded");
                 if (variant == 4)
                     require(feedback.count(key) == 0 && counts.size() == 1, "An entirely lost row authorized another row");
-                else if (variant == 3)
-                    require(adaptations.rbegin()->second == 3, "Retry exhaustion did not end the transfer");
             }
         }
         else if (scenario == "ack") {

@@ -53,6 +53,30 @@ oracle and retain the general statement as an edition discrepancy
 (V2E-040 and V2M-018). The mode lookup checks the format index, which is also
 needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#reading-a-link-id-in-the-packet-model)
 
+## Terrestrial retry exhaustion
+
+Run 3 of [M20922VdeTerFragmentLoss](../../../../../tests/protocol/vdes/M20922VdeTerFragmentLoss.test)
+checks the general retry rule in Annex 4 §4.27 (V4A-137). The ship sends
+8,000 bytes on a controlled simplex uplink. Interference destroys fragment
+zero on its first transmission and all three retries. The shore station
+ends the exchange with adaptation code 3, the ship reports failure and
+the receiving application gets no incomplete segment.
+
+The first negative acknowledgment and its accompanying grant originally
+caused a retry. One frame after termination, a scripted radio transmits
+those same bytes in the same data signalling channel (DSCH) position.
+The probe sees the replay once at the ship's MAC input, so silence on the
+uplink cannot be explained by losing the replay. No new request or data
+appears until the application submits a different 700-byte segment at
+100 s. One fresh request then leads to four fragments numbered 0 through
+3. The probe checks their bytes and confirms that only this segment
+arrives, exactly once.
+
+This establishes the observable effect of session removal for the tested
+uplink. The replay precedes fresh access, so the result does not cover
+feedback arriving inside another transfer's reply window or the special
+retry rules of other access schemes.
+
 ## Candidate selection and busy control
 
 Five fixtures passed in release and debug. The [coverage table](coverage.md)

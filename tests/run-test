@@ -105,7 +105,9 @@ for file in "$@"; do (
                     exit 0
                 fi
                 # A failed build or missing dependency file cannot authorize reuse.
-                rm -f .complete
+                # Do not let make -B follow the previous dependency list back
+                # to message generators in the ARDORA and INET source trees.
+                rm -f .complete .build/test.o.d
                 probe_makefile -f
                 make -B MODE="$mode" O=.build
                 cp "$library" "$build_dir/"

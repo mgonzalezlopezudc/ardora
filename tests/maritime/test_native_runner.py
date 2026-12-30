@@ -424,16 +424,21 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
             shutil.copy(ROOT / "tests" / name, self.directory / "tests")
         (suite / "ExampleTestSupport.h").write_text('#include "Nested.h"\n')
         (suite / "Nested.h").write_text("original\n")
+        (suite / "External.msg").touch()
+        (suite / "External_m.h").touch()
         paths = [suite / (name + ".test") for name in names]
         for path in paths:
             path.write_text('#include "ExampleTestSupport.h"\n')
         self.tool("opp_makemake", """cat > Makefile <<'EOF'
 libprobe$(if $(filter debug,$(MODE)),_dbg).so: test.cc ../ExampleTestSupport.h
 \tmkdir -p .build
-\techo '$@: ../Nested.h' > .build/test.o.d
+\techo '$@: ../Nested.h ../External_m.h' > .build/test.o.d
 \tcp ../Nested.h $@
 \tif [ -f ../no-deps ]; then rm .build/test.o.d; fi
 \tif [ -f ../break-build ]; then rm ../break-build; exit 1; fi
+# Match opp_makemake's rule for a header owned by a different build.
+%_m.h: %.msg
+\techo "Regenerated external header" >> ../external.log
 -include .build/test.o.d
 EOF
 """)
@@ -464,6 +469,7 @@ esac
             result = self.invoke("--jobs", jobs, "--reuse-vdes-probes", "--keep-going",
                                  *map(str, paths), mode=mode, root=self.directory)
         self.assertFalse(list(suite.glob(".ardora-test.*")))
+        self.assertFalse((suite / "external.log").exists(), result.stdout)
         builds = sum(log.read_text().count("# build\t") for log in stats.glob("*.log"))
         return result, builds
 

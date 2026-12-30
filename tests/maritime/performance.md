@@ -14,8 +14,8 @@ Before comparing timings, check that the runs used the same workload and
 comparable compiler caches. Start by identifying which fixtures ran.
 
 * **Full regression** runs every fixture in debug and release. [GitHub Actions](../../.github/workflows/verification.yml) selects it for changes to model code, scenarios, native tests, build inputs or CI scripts on pull requests and pushes to main. It also runs on Mondays at 03:37 UTC and on manual dispatch with `native=true`.
-* **Focused checks** run six selected fixtures for other changes, such as a project guide. A manual dispatch with `native=false` also selects these six.
-* **Manual sources only** applies when a pull request or push changes only files under `doc/src/`, `doc/_static/` or `doc/_templates/`. These directories are absent from the simulation checkout. The documentation and Python jobs still run. There are no simulation results, receiver comparisons or performance report for this selection. Dispatch the workflow manually to obtain them.
+* **Focused checks** run 15 selected fixtures for other changes, such as a project guide. A manual dispatch with `native=false` also runs this selection.
+* **Manual sources only** applies when every change in a nonempty push or pull request is to `doc/conf.py`, `doc/index.rst` or a file under `doc/src/`, `doc/_static/` or `doc/_templates/`. The simulation checkout omits these paths. The documentation, Python and source archive checks still run. To obtain simulation results, receiver comparisons and a performance report, dispatch the workflow manually.
 
 Both native selections check the project, manual, model sources, analysis scripts and receiver references. The [selection script](../../_scripts/ci-native-selection) compares the tested tree with the pull request base or the branch tip before a push. It selects full regression if that commit is unavailable in the shallow checkout. Shared radios, helpers and imported networks can affect several suites, so model changes run the complete selection.
 

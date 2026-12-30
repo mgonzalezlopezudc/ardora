@@ -77,10 +77,11 @@ time identifies.
 The [verification workflow](../../.github/workflows/verification.yml)
 runs the project, manual, model and showcase checks and receiver comparisons.
 The Python job saves the benchmark report as the `script-benchmarks` artifact.
-When a pull request or push changes only `doc/src/`, `doc/_static/` or
-`doc/_templates/`, only the documentation and Python checks run. Use a
-manual dispatch for fresh simulation results and a performance report.
-Other pull requests and pushes to `main` run six focused fixtures unless the
+When a pull request or push changes only `doc/conf.py`, `doc/index.rst` or
+files under `doc/src/`, `doc/_static/` or `doc/_templates/`, verification
+runs the documentation, Python and source archive checks. Use a manual
+dispatch for fresh simulation results and a performance report.
+Other pull requests and pushes to `main` run 15 focused fixtures unless the
 [changed paths](../../_scripts/ci-native-selection) require the full suite
 or the base commit is unavailable.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compare the tested merge tree to the PR base, or the whole push to its
 # previous tip. A missing base (including a shallow multi-commit push)
-# cannot establish that the six focused fixtures suffice.
+# cannot establish that the focused fixtures suffice.
 set -eu
 base=${1:-}
 if [[ -z $base ]] || ! base_tree=$(git rev-parse --verify --quiet "$base^{tree}"); then
@@ -11,8 +11,11 @@ fi
 
 # The simulator checkout excludes these manual sources. Check the entire
 # diff, including deletions, before omitting simulation and its report.
+# Git also excludes descendants of a named file, so check for those separately.
 if git diff --quiet --no-renames "$base" HEAD -- . \
-    ':(exclude)doc/src/**' ':(exclude)doc/_static/**' ':(exclude)doc/_templates/**' &&
+    ':(exclude)doc/src/**' ':(exclude)doc/_static/**' ':(exclude)doc/_templates/**' \
+    ':(exclude)doc/conf.py' ':(exclude)doc/index.rst' &&
+    git diff --quiet --no-renames "$base" HEAD -- 'doc/conf.py/**' 'doc/index.rst/**' &&
     [[ $base_tree != "$(git rev-parse HEAD^{tree})" ]]; then
     echo manual
 elif git diff --quiet --no-renames "$base" HEAD -- \

@@ -1,0 +1,40 @@
+%description:
+A4-4.15. A secp256k1 certificate has a 256-bit EC key but does not
+match the secp256r1 profile. Require the precise configuration error
+before the first bulletin. TbbReception supplies the P-256 controls.
+
+%file: other.pem
+-----BEGIN CERTIFICATE-----
+MIIBPDCB5KADAgECAgEJMAoGCCqGSM49BAMCMCkxJzAlBgNVBAMMHkFSRE9SQSBi
+dWxsZXRpbiB0ZXN0IHNlY3AyNTZrMTAgFw0wMDAxMDEwMDAwMDBaGA8yMDUwMDEw
+MTAwMDAwMFowKTEnMCUGA1UEAwweQVJET1JBIGJ1bGxldGluIHRlc3Qgc2VjcDI1
+NmsxMFYwEAYHKoZIzj0CAQYFK4EEAAoDQgAEItCizyo6y8jUvOjHqsEXYcQQAUtZ
+sFlGYNS3Q6SP3UQA3T/3ohNDYfhTLjPaQlvcRNRggfLg4fAwZM4EQkKwBTAKBggq
+hkjOPQQDAgNHADBEAiAFIjBfv8SCl1CJqP8W0iYvfVmFFKONawjaYtaQR+kaWgIg
+S+XQEDCo6jBF7T/3rRSx2atjkBtb59zbh6MacqT5/vo=
+-----END CERTIFICATE-----
+
+%file: test.cc
+#include "VdeTerBulletinTestSupport.h"
+
+%inifile: omnetpp.ini
+[General]
+network = VdeTerBulletinFixture
+ned-path = ../../fixture
+sim-time-limit = 1s
+*.probe.scenario = "reception"
+*.probe.variant = 0
+*.ship.terMac.trustedBulletinCertificateFile = "other.pem"
+**.mobility.initFromDisplayString = false
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%exitcode: 1
+%postrun-command: grep '<!>' test.out test.err > certificate-error.out || true
+%contains: certificate-error.out
+Trusted bulletin certificate must have a P-256 public key

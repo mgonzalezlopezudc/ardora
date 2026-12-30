@@ -360,6 +360,7 @@ tests/protocol/underwaterrouting/RuntimeDbrEstimate.test,0,8,exception+file+diag
 tests/protocol/underwaterrouting/RuntimeVbfEstimate.test,0,1,exception+stdout
 tests/protocol/underwaterrouting/Vbf.test,0,1,exception+file+diagnostic+stdout
 tests/protocol/vdes/AsmMotionProvider.test,0,0,stdout
+tests/protocol/vdes/M20922AsmAccessBoundaries.test,0,28,exception+stdout
 tests/protocol/vdes/M20922AsmAccessProbability.test,0,10,exception+stdout
 tests/protocol/vdes/M20922AsmAddressedDelivery.test,0,0,stdout
 tests/protocol/vdes/M20922AsmBaseIdentity.test,0,17,exception+stdout
@@ -378,7 +379,7 @@ tests/protocol/vdes/M20922AsmIntervalCodes.test,0,12,exception+postrun+stdout
 tests/protocol/vdes/M20922AsmLiveRatdma.test,0,0,stdout
 tests/protocol/vdes/M20922AsmLoadPercentage.test,0,4,exception+stdout
 tests/protocol/vdes/M20922AsmLoadWindow.test,0,0,stdout
-tests/protocol/vdes/M20922AsmMessageZeroMode.test,0,5,exception+stdout
+tests/protocol/vdes/M20922AsmMessageZeroMode.test,0,8,exception+stdout
 tests/protocol/vdes/M20922AsmMitdmaChain.test,0,0,stdout
 tests/protocol/vdes/M20922AsmMitdmaEncoding.test,0,4,exception+stdout
 tests/protocol/vdes/M20922AsmMitdmaExpiry.test,0,0,stdout
@@ -432,7 +433,9 @@ tests/protocol/vdes/M20922VdeSatRacDraw.test,0,2,exception+postrun+stdout
 tests/protocol/vdes/M20922VdeSatRacLimit.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatRacRetries.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatReallocation.test,0,0,stdout
+tests/protocol/vdes/M20922VdeSatRelay.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatRetry.test,0,0,stdout
+tests/protocol/vdes/M20922VdeSatRetryIndependent.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatRetryLimit.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatSbbBroadcast.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatSbbEncoding.test,0,1,exception+stdout
@@ -451,6 +454,7 @@ tests/protocol/vdes/M20922VdeSatWithdrawal.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAckLoss.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAisProtection.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerAllocationLoss.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerAllocationSlots.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerAscCapacity.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerAutonomousAddressed.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerAutonomousBroadcast.test,0,0,stdout
@@ -477,6 +481,7 @@ tests/protocol/vdes/M20922VdeTerGrantDelay.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922VdeTerLaneLifetime.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerLaneReuse.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerLateRacRetry.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerLiveHandoff.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerMacOverride.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerModeErrorModel.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerModeTransition.test,0,0,stdout
@@ -508,11 +513,13 @@ tests/protocol/vdes/M20922VdeTerShortAckWindow.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShortData.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerShortQuota.test,0,2,exception+stdout
 tests/protocol/vdes/M20922VdeTerShortRanks.test,0,2,exception+stdout
+tests/protocol/vdes/M20922VdeTerSignalingSlots.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerSlotMap.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerTbbChannels.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922VdeTerTbbDualLeg.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerTbbEncoding.test,0,4,exception+stdout
 tests/protocol/vdes/M20922VdeTerTbbReception.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerTbbWrongCurve.test,0,0,file+diagnostic+postrun
 tests/protocol/vdes/M20922VdeTerWarningHandover.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerWarningRecovery.test,0,0,postrun+stdout
 tests/protocol/vdes/M20922VdeTerWarningSession.test,0,1,exception+stdout
@@ -532,12 +539,14 @@ tests/protocol/vdes/M20922VdesSharedInterference.test,0,0,stdout
 tests/protocol/vdes/M20922VdesSharedMode28.test,0,0,stdout
 tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,0,0,stdout
 tests/protocol/vdes/M20922VdesTerrestrialSharing.test,0,0,stdout
+tests/protocol/vdes/M20922VdesTransmissionBits.test,0,7,exception+stdout
 tests/protocol/vdes/M20922VdesUncoordinatedSharing.test,0,0,postrun+stdout
 tests/protocol/vdes/VdeSatAdaptiveSharing.test,0,0,postrun+stdout
 tests/protocol/vdes/VdeSatConstellationHandover.test,0,6,exception+stdout
 tests/protocol/vdes/VdeSatFootprintBoundary.test,0,0,postrun+stdout
 tests/protocol/vdes/VdeSatLowerFootprint.test,0,0,stdout
 tests/protocol/vdes/VdeSatObservationSegment.test,0,0,stdout
+tests/protocol/vdes/VdeSatPointing.test,0,0,postrun+stdout
 tests/protocol/vdes/VdeTerDownlinkPriority.test,0,0,stdout
 tests/protocol/vdes/VdeTerMotionProvider.test,0,0,stdout
 tests/protocol/vdes/VdeTerRepeatedRestart.test,0,36,exception+stdout

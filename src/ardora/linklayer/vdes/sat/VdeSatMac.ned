@@ -14,6 +14,11 @@ simple VdeSatMac extends SimpleModule
     parameters:
         bool simplifiedTerminal = default(false); // Advertise the simplified terminal class independently of output power.
         bool satellite = default(false); // Act as the satellite when true or as a mobile station when false.
+        // Optional fixed-path receiver model. Reject Type 12 when the arrival
+        // offset from its nominal transmission time differs from the last
+        // selected bulletin fragment by more than this tolerance. Leave at
+        // zero for moving paths unless their delay variation is bounded.
+        double allocationDelayTolerance @unit(s) = default(0s);
         bool enableBulletin = default(true); // Enable satellite bulletin transmission.
         bool enableSharing = default(false); // Enable use of the additional shared satellite channels.
         bool preferSharedUplink = default(false); // Prefer a shared uplink when the equipment permits access.

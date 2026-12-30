@@ -1,0 +1,206 @@
+%description:
+M.2092-2 A4-4.14. Shift a real request, grant or assigned feedback by
+one slot before RF transmission. Check decoding and session progression
+on controlled and sharing simplex, duplex and autonomous links.
+
+%extraargs: -r 0..15
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
+namespace inet::vdes::test {
+
+class AllocationShift : public cDelayChannel
+{
+  public:
+    int type = 0;
+    int64_t original = -1;
+    Result processMessage(cMessage *msg, const SendOptions&, simtime_t now) override
+    {
+        Result result;
+        auto packet = check_and_cast<Packet *>(msg);
+        auto frames = decodeVdeTerFrames(*packet);
+        if (type && frames.size() == 1 && frames.front()->getMessageType() == type) {
+            VdesSlotClock clock;
+            const auto slot = clock.slotAt(now);
+            original = slot;
+            result.delay = clock.atSlot(slot + 1) - now;
+        }
+        return result;
+    }
+};
+
+Define_Channel(AllocationShift);
+
+class AllocationSlots : public cSimpleModule, public cListener
+{
+    VdesSlotClock clock;
+    VdeTerSocketProbe *ship = nullptr;
+    AllocationShift *shift = nullptr;
+    uint64_t id = 0;
+    int profile = 0, target = 0, lane = 0;
+    int requests = 0, grants = 0, data = 0, replies = 0, decoded = 0;
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto net = getParentModule();
+        profile = net->par("profile");
+        target = par("target");
+        auto vessel = net->getSubmodule("ship");
+        auto peer = net->getSubmodule(profile == 2 ? "peer" : "shore");
+        ship = check_and_cast<VdeTerSocketProbe *>(vessel->getSubmodule("terApp"));
+        auto gateOut = (target == 90 ? vessel : peer)->getSubmodule("terMac")->gate("radioOut");
+        auto radio = gateOut->getNextGate();
+        gateOut->disconnect();
+        shift = check_and_cast<AllocationShift *>(cChannelType::get("AllocationDelay")->create("shift"));
+        shift->type = target;
+        gateOut->connectTo(radio, shift);
+        (target == 90 ? peer : vessel)->getSubmodule("terMac")->gate("decodedOut")->connectTo(gate("in"));
+        net->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        scheduleAt(SimTime(7), new cMessage("submit"));
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg->isSelfMessage())
+            id = ship->submitSegment(244000001, std::vector<uint8_t>(100, 0x7d));
+        else {
+            auto packet = check_and_cast<Packet *>(msg);
+            if (target && packet->peekAtFront<VdeTerMessage>()->getMessageType() == target) {
+                require(!packet->hasBitError() && clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime()) ==
+                    shift->original + 1, "Shifted control did not decode at the adjacent slot");
+                ++decoded;
+            }
+        }
+        delete msg;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *obj, cObject *) override
+    {
+        auto tx = check_and_cast<const ITransmission *>(obj);
+        for (auto frame : decodeVdeTerFrames(*tx->getPacket())) {
+            int type = frame->getMessageType();
+            if (dynamicPtrCast<const VdeTerDataFragment>(frame)) {
+                ++data;
+                continue;
+            }
+            if (type != 90 && type != 4 && type != 13)
+                continue;
+            auto slot = clock.slotAt(tx->getStartTime());
+            auto offset = (slot - (target == type)) % 90;
+            const bool upper = profile == 2 || (profile == 1 && type != 90);
+            auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+            require(tx->getStartTime() == clock.atSlot(slot) &&
+                band->getCenterFrequency() == Hz(upper ? 161837500 : 157237500), "Wrong RF start or band");
+            if (type == 13) {
+                ++replies;
+                // Keep the shifted ACK in the same frame on a different DSCH lane.
+                require(lane > 0 && lane < 5 && offset == 84 + lane, "ACK outside assigned DSCH");
+            }
+            else {
+                const auto pos = offset / 6;
+                require(offset % 6 == 0 && pos >= 3 && (profile == 2 ? pos % 2 == 1 :
+                    profile == 1 ? type == 90 || pos % 2 == 0 : (type == 90) == (pos <= 8)),
+                    "Request or grant outside RA/ASC");
+                if (type == 90)
+                    ++requests;
+                else {
+                    ++grants;
+                    auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(frame);
+                    lane = 1 + (grant->getTransmitChannel() - (profile == 1 ? 2 : profile == 2 ? 15 : profile == 3 ? 5 : 3)) / 2;
+                }
+            }
+        }
+    }
+
+    void finish() override
+    {
+        const int shifted = target == 90 ? requests : target == 4 ? grants : replies;
+        if (!requests || (target && (!decoded || decoded != shifted)) ||
+            (grants > 0) != (target != 90) ||
+            (data > 0) != (target == 0 || target == 13) || replies != data ||
+            (ship->outcomes.count(id) && ship->outcomes.at(id).first == VDE_SUCCESS) != (target == 0))
+            throw cRuntimeError("profile %d target %d requests %d grants %d data %d replies %d decoded %d outcomes %zu",
+                profile, target, requests, grants, data, replies, decoded, ship->outcomes.size());
+        EV << "Allocation slot checks passed\n";
+    }
+};
+
+Define_Module(AllocationSlots);
+}
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+channel AllocationDelay extends ned.DelayChannel
+{
+    @class(::inet::vdes::test::AllocationShift);
+}
+
+simple AllocationSlots
+{
+    parameters:
+        int target;
+        @class(::inet::vdes::test::AllocationSlots);
+    gates:
+        input in;
+}
+
+network AllocationSlotFixture
+{
+    parameters:
+        int profile;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation if profile != 2 {
+            terMac.duplex = parent.profile == 1;
+            terMac.sharingSimplex = parent.profile == 3;
+            terMac.firstAllocationLane = 2;
+            terMac.uplinkLanes = 2;
+        }
+        peer: VdesVessel if profile == 2;
+        ship: VdesVessel;
+        probe: AllocationSlots;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AllocationSlotFixture
+ned-path = .;../../fixture
+sim-time-limit = 35s
+cmdenv-event-banners = false
+seed-set = 0
+*.profile = ${profile=0..3}
+*.probe.target = ${target=0,90,4,13}
+*.ship.mmsi = 244001001
+*.*.mmsi = 244000001
+*.*.utcEpochSeconds = 946684800
+*.*.enableTer = true
+*.*.hasTerApp = true
+*.*.terApp.typename = "VdeTerSocketProbe"
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 200m
+**.mobility.initialX = 0m
+
+%contains: stdout
+Allocation slot checks passed
+%contains: stdout
+Run statistics: total 16, successful 16

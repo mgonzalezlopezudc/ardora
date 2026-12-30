@@ -122,8 +122,15 @@ void VdeSatMac::configureDownlink()
     const double limit = par("sharedDownlinkPowerLimit").doubleValueInUnit("W");
     if (!std::isfinite(limit) || limit < 0)
         throw cRuntimeError("Shared downlink power limit must be finite and nonnegative");
+    // A pointing change can put the main lobe anywhere in the declared
+    // footprint. Bound EIRP for every orientation, even between samples.
+    auto port = getModuleByPath(par("radioPortModule"));
+    auto radio = check_and_cast<physicallayer::IRadio *>(port->getSubmodule("transmitter"));
+    const double peakGain = radio->getAntenna()->getGain()->getMaxGain();
+    if (!std::isfinite(peakGain) || peakGain <= 0)
+        throw cRuntimeError("Invalid satellite transmit antenna peak gain");
     const bool fluxAllowed = withinSharedFluxMask(par("minimumSlantRange").doubleValueInUnit("m"),
-        par("minimumElevation").doubleValueInUnit("deg"), watts);
+        par("minimumElevation").doubleValueInUnit("deg"), watts * peakGain);
     if (!par("preferSharedDownlink").boolValue())
         sharingExclusion = "preference";
     else if (!fluxAllowed)
@@ -219,11 +226,11 @@ void VdeSatMac::initialize(int stage)
 {
     if (stage == INITSTAGE_LOCAL) {
         satellite = par("satellite");
+        if (par("allocationDelayTolerance").doubleValue() < 0)
+            throw cRuntimeError("Negative satellite allocation delay tolerance");
         enableBulletin = par("enableBulletin");
         enableSharing = par("enableSharing");
         preferSharedUplink = par("preferSharedUplink");
-        if (satellite)
-            configureDownlink();
         const auto reservations = par("terrestrialReservations").xmlValue();
         if (std::string(reservations->getTagName()) != "reservations")
             throw cRuntimeError("Expected terrestrial <reservations>");
@@ -260,6 +267,8 @@ void VdeSatMac::initialize(int stage)
         port->getSubmodule("transmitter")->subscribe(transmissionEnded, this);
     }
     if (stage == INITSTAGE_LINK_LAYER && satellite) {
+        // The antenna gain model is available after local initialization.
+        configureDownlink();
         auto medium = check_and_cast<cComponent *>(const_cast<physicallayer::IRadioMedium *>(receiver->getMedium()));
         const auto shore = par("coordinatedShoreMac").stdstringValue();
         if (!shore.empty())
@@ -525,14 +534,16 @@ void VdeSatMac::receivePacket(Packet *packet)
     }
     const auto training = packet->findTag<physicallayer::VdeSatTrainingInd>();
     if (opportunity.function == Function::BBSC)
-        processBulletin(message, opportunity, slot, training ? std::optional<uint8_t>(training->getCode()) : std::nullopt);
+        processBulletin(message, opportunity, slot, training ? std::optional<uint8_t>(training->getCode()) : std::nullopt, time - lower);
     if (opportunity.function == Function::ASC) {
-        // Table 76 has no satellite ID. In the fixed-code profile a
-        // different training code rules out the selected downlink. A
-        // matching code alone cannot distinguish satellites sharing a code.
-        if (message->getMessageType() == 12 && training) {
+        // Table 76 has no satellite ID. A fixed training code or a
+        // bounded propagation delay can rule out a different downlink.
+        if (message->getMessageType() == 12) {
             const auto board = getActiveBoard();
-            if (board && board->trainingCode && *board->trainingCode != training->getCode())
+            if (board && training && board->trainingCode && *board->trainingCode != training->getCode())
+                return;
+            const simtime_t tolerance = par("allocationDelayTolerance");
+            if (board && tolerance > SIMTIME_ZERO && std::abs((time - lower - board->bulletinDelay).raw()) > tolerance.raw())
                 return;
         }
         // Tables 74 and 75 use the most recently received ASC subframe.
@@ -555,7 +566,7 @@ void VdeSatMac::receivePacket(Packet *packet)
 }
 
 void VdeSatMac::processBulletin(const Ptr<const VdeSatMessage>& message, const VdeSatOpportunity& opportunity, int64_t slot,
-        std::optional<uint8_t> trainingCode)
+        std::optional<uint8_t> trainingCode, simtime_t arrivalDelay)
 {
     const auto index = (slot - opportunity.first) / slotsPerFragment;
     if (index >= VdeSatBulletin::FRAGMENTS || message->getMessageType() != index + 1)
@@ -579,7 +590,7 @@ void VdeSatMac::processBulletin(const Ptr<const VdeSatMessage>& message, const V
                     pair.downlinkBandwidth == 1 && pair.uplinkBandwidth == 1 &&
                     pair.functions.front() == Function::BBSC && pair.lengths.front() * slotsPerFragment == sbbSlots)
                     boards.insert_or_assign(boardKey(start), Board{*value, *VdeSatSlotMap::expand(pair), utcTime(start.getStartSeconds()), expiry,
-                        VdeSatSlotMap::expand(value->pairs[2]), partial->trainingCode});
+                        VdeSatSlotMap::expand(value->pairs[2]), partial->trainingCode, arrivalDelay});
             }
         }
         partial.reset();

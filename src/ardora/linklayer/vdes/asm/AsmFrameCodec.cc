@@ -14,7 +14,7 @@ const Protocol asmProtocol("asm", "VDES Application Specific Messages");
 
 namespace {
 
-bool isAsmLink(uint8_t linkId)
+bool isTerrestrialAsmLink(uint8_t linkId)
 {
     return linkId != 0 && linkId != 4 && linkId <= 7;
 }
@@ -22,7 +22,7 @@ bool isAsmLink(uint8_t linkId)
 Ptr<BytesChunk> encodeFrame(uint8_t linkId, const Ptr<const FieldsChunk>& message)
 {
     const auto& mode = physicallayer::getVdesPhyMode(linkId);
-    if (!isAsmLink(linkId))
+    if (!isTerrestrialAsmLink(linkId) && !(linkId == 4 && dynamicPtrCast<const AsmBroadcastMessage>(message)))
         throw cRuntimeError("Invalid ASM Link ID %u", static_cast<unsigned>(linkId));
     MemoryOutputStream stream;
     stream.writeByte(mode.linkId);
@@ -66,19 +66,40 @@ Ptr<const BytesChunk> readPrefix(const Packet& packet)
     if (!prefix)
         return nullptr;
     const auto linkId = prefix->getByte(0);
-    return isAsmLink(linkId) ? prefix : nullptr;
+    return isTerrestrialAsmLink(linkId) ? prefix : nullptr;
 }
 
 } // namespace
 
 Ptr<BytesChunk> encodeAsmFrame(const Ptr<const AsmBroadcastMessage>& message)
 {
-    return encodeFrame(1, message);
+    return encodeAsmFrame(1, message);
+}
+
+Ptr<BytesChunk> encodeAsmFrame(uint8_t linkId, const Ptr<const AsmBroadcastMessage>& message)
+{
+    if (linkId == 4 && message->getMessageId() == 0)
+        throw cRuntimeError("ASM Message 0 is terrestrial only");
+    if (linkId != 1 && linkId != 4)
+        throw cRuntimeError("Unsupported ASM broadcast Link ID");
+    return encodeFrame(linkId, message);
 }
 
 Ptr<const AsmBroadcastMessage> decodeAsmFrame(const Packet& packet)
 {
-    return decodeFrame<AsmBroadcastMessage, AsmMessageSerializer>(1, packet);
+    // The packet printer and dissector can see either broadcast mode.
+    const auto satelliteLength = B(1 + physicallayer::getVdesPhyMode(4).informationBytes);
+    return decodeAsmFrame(packet.getDataLength() == satelliteLength ? 4 : 1, packet);
+}
+
+Ptr<const AsmBroadcastMessage> decodeAsmFrame(uint8_t linkId, const Packet& packet)
+{
+    if (linkId != 1 && linkId != 4)
+        return nullptr;
+    auto frame = decodeFrame<AsmBroadcastMessage, AsmMessageSerializer>(linkId, packet);
+    if (linkId == 4 && frame && frame->getMessageId() != 2)
+        return nullptr;
+    return frame;
 }
 
 Ptr<BytesChunk> encodeAsmFatdmaFrame(const Ptr<const AsmFatdmaMessage>& message)
@@ -93,6 +114,8 @@ Ptr<const AsmFatdmaMessage> decodeAsmFatdmaFrame(const Packet& packet)
 
 int getAsmMitdmaCapacity(uint8_t linkId, bool addressed)
 {
+    if (!isTerrestrialAsmLink(linkId))
+        throw cRuntimeError("Expected terrestrial ASM Link ID");
     const auto& mode = physicallayer::getVdesPhyMode(linkId);
     return 8 * (mode.informationBytes - 4) - AsmMitdmaMessageSerializer::HEADER_BITS -
            AsmMitdmaMessageSerializer::TRAILER_BITS - (addressed ? AsmMitdmaMessageSerializer::DESTINATION_BITS : 0);
@@ -124,6 +147,8 @@ Ptr<const AsmMitdmaMessage> decodeAsmMitdmaFrame(const Packet& packet)
 
 int getAsmDeliveryCapacity(uint8_t linkId, uint8_t messageId)
 {
+    if (!isTerrestrialAsmLink(linkId))
+        throw cRuntimeError("Expected terrestrial ASM Link ID");
     const auto& mode = physicallayer::getVdesPhyMode(linkId);
     if (messageId == 4)
         return 8 * (mode.informationBytes - 4) - AsmDeliveryMessageSerializer::INDIVIDUAL_HEADER_BITS;

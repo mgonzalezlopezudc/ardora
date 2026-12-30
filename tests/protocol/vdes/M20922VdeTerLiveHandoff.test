@@ -1,0 +1,218 @@
+%description:
+M.2092-2 A4-4.14, opening paragraph. Move a ship with an active western
+simplex transfer into an eastern duplex control area. Observe retirement
+of the old transfer and the new ASC, DC and DSCH traffic on the mapped legs.
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "VdesEncoderCheck.h"
+#include "../TestBytes.h"
+#include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
+namespace inet::vdes::test {
+
+class VdeTerLiveHandoffProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t west = 244000001;
+    static constexpr uint32_t east = 244000002;
+    static constexpr uint32_t vessel = 244001001;
+    static constexpr int64_t epochSlots = 946684800LL / 60 * 2250;
+    VdesSlotClock clock;
+    VdeTerSocketProbe *ship = nullptr;
+    VdeTerSocketProbe *easternApp = nullptr;
+    VdeTerMac *mac = nullptr;
+    uint64_t oldRequest = 0;
+    uint64_t newRequest = 0;
+    int64_t oldDataSlot = -1;
+    bool oldRenewal = false;
+    int64_t newFrame = -1;
+    int newDataBursts = 0;
+    int newAcks = 0;
+    std::vector<uint8_t> newPayload = std::vector<uint8_t>(300, 0x5c);
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        auto shipNode = network->getSubmodule("ship");
+        mac = check_and_cast<VdeTerMac *>(shipNode->getSubmodule("terMac"));
+        ship = check_and_cast<VdeTerSocketProbe *>(shipNode->getSubmodule("terApp"));
+        easternApp = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore", 1)->getSubmodule("terApp"));
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        scheduleAt(SimTime(73), new cMessage("Western transfer", 0));
+        scheduleAt(SimTime(85), new cMessage("Eastern transfer", 1));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        const auto board = mac->getActiveBoard();
+        const bool afterCrossing = event->getKind() == 1;
+        require(board && std::get<0>(board->identity) == (afterCrossing ? east : west) &&
+            board->value.duplex == afterCrossing, "Ship did not adopt the advertised board");
+        if (afterCrossing) {
+            require(oldDataSlot / 90 == 34 && oldRenewal,
+                "The old lane must be in use and renewed immediately before crossing");
+            require(!mac->permitsAssignedData(epochSlots + oldDataSlot) &&
+                !mac->permitsAssignedData(epochSlots + 35 * 90 + 1),
+                "Western data authorization survived the handover");
+            require(ship->outcomes.count(oldRequest) && ship->outcomes.at(oldRequest).first == VDE_INTERRUPTED,
+                "Handover did not interrupt the live western transfer");
+            newRequest = easternApp->submitSegment(vessel, newPayload);
+        }
+        else {
+            require(board->expiry > SimTime(85), "Western board must remain valid beyond the move");
+            oldRequest = ship->submitSegment(west, std::vector<uint8_t>(30000, 0x19));
+        }
+        delete event;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto slot = clock.slotAt(tx->getStartTime());
+        const int64_t frame = slot / 90;
+        const int offset = slot % 90;
+        const auto band = [&] {
+            return check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel())->getCenterFrequency();
+        };
+        for (const auto& message : decodeVdeTerFrames(*packet)) {
+            const auto type = message->getMessageType();
+            if (const auto data = dynamicPtrCast<const VdeTerDataFragment>(message)) {
+                if (data->getSourceId() == vessel && data->getDestinationId() == west) {
+                    require(tx->getStartTime() < SimTime(84) && offset % 6 == 1 && offset < 84 &&
+                        band() == Hz(157237500) && mac->permitsAssignedData(epochSlots + slot),
+                        "Western payload used an unauthorized slot or remained on air after crossing");
+                    oldDataSlot = slot;
+                }
+                else if (data->getSourceId() == east && data->getDestinationId() == vessel) {
+                    require(frame == newFrame && offset % 6 == 3 && offset < 84 && band() == Hz(161837500),
+                        "Eastern payload left its announced upper-band data channel");
+                    // Link 17 has 215 payload bytes per burst. Compare both
+                    // FEC inputs including the independent CRC-32 remainders.
+                    auto expected = fromHex(newDataBursts == 0 ?
+                        "4a00e60e8b2502000e8b28e90200000000012c" : "4c00680e8b2502000e8b28e9020100");
+                    expected.resize(newDataBursts == 0 ? 230 : 104, 0x5c);
+                    expected.resize(230, 0x51);
+                    const auto crc = fromHex(newDataBursts == 0 ? "f92300f7" : "d40e5d14");
+                    expected.insert(expected.end(), crc.begin(), crc.end());
+                    checkEncoderInput(tx, 17, expected);
+                    ++newDataBursts;
+                }
+            }
+            if (const auto grant = dynamicPtrCast<const VdeTerResourceAllocation>(message)) {
+                if (grant->getSourceId() == west && grant->getDestinationId() == vessel &&
+                    frame == 34 && offset == 85 && grant->getTransmitChannel() == 3 && grant->getFrameDelay() == 1)
+                    oldRenewal = true;
+                if (grant->getSourceId() == east && grant->getDestinationId() == vessel) {
+                    require(newFrame < 0 && (offset == 72 || offset == 84) &&
+                        band() == Hz(161837500) && grant->getTransmitChannel() == 19 &&
+                        grant->getReceiveChannel() == 7 && grant->getFrameDelay() == 1,
+                        "Eastern grant left its announced ASC or described the wrong duplex lane");
+                    newFrame = frame + grant->getFrameDelay();
+                }
+            }
+            if (const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(message)) {
+                if (ack->getSourceId() == vessel && ack->getDestinationId() == east) {
+                    require(frame == newFrame && offset == 87 && band() == Hz(157237500),
+                        "First ship response on the eastern board left the assigned lower-band DSCH");
+                    ++newAcks;
+                }
+            }
+            if (message->getSourceId() == vessel && tx->getStartTime() >= SimTime(84))
+                require(type == 13 && newFrame == frame, "Unexpected ship RF after leaving western coverage");
+        }
+    }
+
+    void finish() override
+    {
+        require(oldDataSlot >= 0 && newFrame >= 0 && newDataBursts == 2 && newAcks == 1,
+            "Missing western data, eastern data or eastern acknowledgment on air");
+        require(easternApp->outcomes.size() == 1 && easternApp->outcomes.at(newRequest).first == VDE_SUCCESS &&
+            ship->segments.size() == 1, "Eastern data transfer did not complete");
+        const auto& segment = ship->segments.front();
+        require(segment->getSourceId() == east && segment->getDestinationId() == vessel &&
+            segment->getPayloadArraySize() == newPayload.size(), "Eastern delivery has wrong identity or length");
+        for (size_t i = 0; i < newPayload.size(); ++i)
+            require(segment->getPayload(i) == newPayload[i], "Eastern delivery changed a payload byte");
+        EV << "VDE-TER live board handoff passed\n";
+    }
+};
+
+Define_Module(VdeTerLiveHandoffProbe);
+}
+
+%file: LiveHandoffFixture.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple VdeTerLiveHandoffProbe
+{
+    parameters:
+        @class(::inet::vdes::test::VdeTerLiveHandoffProbe);
+}
+
+network LiveHandoffFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore[2]: VdesShoreStation {
+            mmsi = 244000001 + index;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+            terMac.controllerId = index + 1;
+            terMac.bulletinPriority = 1 - index;
+            terMac.bulletinFrameOffset = index * 3;
+            terMac.bulletinLifetimeMinutes = 3;
+            terMac.bulletinWest = index == 0 ? -108000 : 2698;
+            terMac.bulletinEast = index == 0 ? 2702 : 108000;
+            terMac.duplex = index == 1;
+            terMac.firstAscPosition = index == 0 ? 9 : 12;
+            terMac.lastAscPosition = index == 0 ? 11 : 14;
+            terMac.firstAllocationLane = index == 0 ? 1 : 3;
+            terMac.uplinkLanes = index == 0 ? 1 : 3;
+            terMac.reuseFreeDataForRac = false;
+            mobility.initialX = index == 0 ? -800m : 800m;
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            aisProfile = "scripted";
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+            mobility.typename = "VdesSatelliteTrajectory";
+        }
+        probe: VdeTerLiveHandoffProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = LiveHandoffFixture
+ned-path = .;../../fixture
+sim-time-limit = 100s
+cmdenv-event-banners = false
+seed-set = 0
+*.shore[1].terRadio.transmitter.transmitter.encodeBits = true
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship.mobility.trajectory = xml("<trajectory><sample time='0' x='-600' y='0' z='0'/><sample time='20' x='0' y='0' z='0'/><sample time='80' x='0' y='0' z='0'/><sample time='90' x='600' y='0' z='0'/></trajectory>")
+
+%contains: stdout
+VDE-TER live board handoff passed

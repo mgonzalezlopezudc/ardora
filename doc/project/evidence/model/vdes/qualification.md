@@ -26,7 +26,7 @@ bytes, respectively. A test of airtime alone could miss their interchange.
 
 | Mode family | M.2092-2 table and pages | Link IDs in the lookup comparison | Scope |
 |---|---|---|---|
-| ASM | Table 7, pp. 23–24 | 1, 2, 3, 5, 6, 7 | Terrestrial ASM in both coding families |
+| ASM | Table 7, pp. 23–24 | 1–7 | Terrestrial ASM and satellite Message 2 on Link 4 |
 | Terrestrial VDE | Table 8, pp. 24–25 | 11, 17, 19 | 25 kHz bulletin mode and both modeled 100 kHz modes |
 | Satellite VDE uplink | Table 9, pp. 25–26 | 20, 21 | Five-slot access and single-slot data |
 | Satellite VDE data downlink | Table 10, pp. 26–27 | 25, 28 | 50 kHz exclusive and 100 kHz shared profiles |
@@ -55,7 +55,7 @@ needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#
 
 ## ASM retries and satellite transfers
 
-The six fixtures in this section passed their 21 selected runs in both
+The seven fixtures in this section passed their 30 selected runs in both
 debug and release. Some runs deliberately reproduce a conflicting
 satellite allocation or check rejection of an unsupported radio mode.
 Those observations explain why the corresponding requirements remain open.
@@ -82,24 +82,57 @@ ignores a Type 12 whose detected code differs from that record.
 | 1 | Satellite 2 sends the withdrawal. | The ship stops after 30 fragments and reports failure at withdrawal reception. |
 | 3–4 | Satellite 1 grants channel 6. The ship detects distinct codes in either order. | The ship starts on channel 7 at slot 5790. Satellite 2 delivers all 3,000 bytes once. |
 | 2, 5–6 | Satellite 1 grants channel 6. Both satellites use SS0 (2, 5) or distinct codes with detection off (6). | The ship starts at slot 5700 and sends 42 fragments three times on channel 6. Neither satellite delivers by 198 s. |
-| 7 | Satellite 2 changes the allocation to channel 6. | All 42 fragments move to slots 5700–5741. The observation ends before feedback. |
+| 7, 11 | Satellite 2 changes the allocation to channel 6. | All 42 fragments move to slots 5700–5741. The observation ends before feedback. |
+| 8–10 | Repeat runs 2, 5 and 6 with a 1 µs delay tolerance. | The ship retains channel 7 and satellite 2 delivers all 3,000 bytes once. |
+| 12–13 | Equal path lengths (12) or a 2 µs tolerance (13) with detection off. | The competing grant redirects all three attempts to channel 6. |
+| 14 | The selected satellite recedes at 1 m/s and changes the allocation. | The ship uses channel 6 for all 42 fragments before feedback. |
+| 15, 17 | A rival moves with the selected satellite (15) or stays 20 km off the original vertical (17). | Both competing grants redirect all three attempts to channel 6. |
+| 16 | The rival remains 30 km off the original vertical. | The ship retains channel 7 and the selected satellite delivers 3,000 bytes once. |
 
-The fixture sets the normalized detection threshold to 0.9 in runs 3–5
-and 7. The default of zero disables detection. Table 62 describes two
-training codes for signal detection, so a matching code alone cannot
-identify a satellite. When either observation is missing or ambiguous,
-the [allocation handler](../../../../../src/ardora/linklayer/vdes/sat/VdeSatDataAccess.cc)
-still accepts a replacement for the same session and subframe. Always
-keeping the first grant would prevent the legitimate change in run 7
-allowed by §A5-3.2. The receiver never uses simulator transmitter identity
-to decide which grant to accept.
+Runs 3–5, 7, 9 and 14–17 use a normalized correlation threshold of 0.9. A
+second optional check compares the grant's arrival offset from its
+nominal transmit time with the offset measured on the last fragment
+of the selected bulletin. The selected satellite is 600 km above the
+ship. Moving the other satellite 20 km sideways adds about 333 m to
+its path, or 1.11 µs at light speed. That difference exceeds 1 µs but
+falls inside 2 µs. Run 11 checks that the tighter tolerance still
+allows a legitimate reassignment under §A5-3.2.
 
-A separate requirement, V5S-020, concerns delivery through the network.
-The [satellite data session](../../../../../src/ardora/linklayer/vdes/sat/VdeSatDataSession.cc)
-passes a reassembled segment to the local application. The exercised
-path ends there. Demonstrating two-hop delivery under §A5-3.13 requires
-a forwarding component that preserves the original source and destination
-while starting the second transfer.
+Runs 14–17 use SS0 on both paths and a 1 µs tolerance. The 1 m/s
+radial speed is a sensitivity input. At the first grant the selected
+path has lengthened by about 142 m since time zero. The static 20 km
+offset now falls inside the tolerance relative to the selected bulletin.
+At 30 km the excess delay still exceeds it. The probe checks each
+grant's measured delay against its path at departure. V5S-036 remains
+partial because the ship cannot separate two otherwise identical
+grants within that tolerance.
+
+Both thresholds default to zero, which disables the corresponding check.
+The timing comparison assumes synchronized transmissions and bounded
+delay variation since the bulletin. On a moving path, an undersized
+tolerance could reject the selected satellite's own grant. Neither
+matching delays nor matching Table 62 codes establish identity. The
+[receiver](../../../../../src/ardora/linklayer/vdes/sat/VdeSatMac.cc)
+uses no simulator transmitter identity to decide which grant to accept.
+
+### Which ship receives a forwarded segment?
+
+For V5S-020 the [relay fixture](../../../../../tests/protocol/vdes/M20922VdeSatRelay.test)
+follows an addressed transfer through the two sessions in §A5-3.13
+(pp. 150–152). Ship 244001001 offers 900 application bytes. Adding the
+four-byte segment header gives 904 bytes, which take 13 uplink fragments
+at 73 bytes each and two downlink fragments at 578 bytes each. The
+satellite grants the first transfer to the source ship and the second
+to the destination. Each fragment retains both original endpoint IDs.
+
+Runs 0 and 1 choose ship 244001002 or 244001003. Both transfers receive
+acknowledgments and only the selected destination delivers the original
+bytes, exactly once. In run 2 the destination is 244001004. The uplink
+still succeeds, but the [relay](../../../../../src/ardora/applications/vdes/VdeSatSegmentRelay.ned)
+reports the missing route and issues no downlink allocation. This
+distinction matters when interpreting a successful send at the source.
+The test covers a single satellite with configured routes and no
+concurrent downlink to the recipient.
 
 ### How many guards separate the two directions?
 
@@ -158,24 +191,164 @@ extra allowance for addressed retransmissions in §A3-5.3. The profile
 sends one scheduled repeat. The individual and scheduled addressed loss
 controls exercise the three-retry ceiling.
 
-[MessageZeroMode](../../../../../tests/protocol/vdes/M20922AsmMessageZeroMode.test)
-changes only the leading Link ID of an encapsulated AIS Message 8.
-The terrestrial decoder accepts Link ID 1 before and after rejecting
-Link ID 4. The mode table also rejects Link ID 4 for every message.
-V3W-027 remains partial until a permitted satellite ASM transfer can
-serve as a positive control for a Message 0-specific refusal.
+### Which broadcast can use satellite ASM?
 
-The remaining physical-layer comparisons need observations beyond these
-packet interfaces. V2E-041, V2E-042, V2E-047, V2E-097 and V2E-105 require
-encoder inputs, protected blocks or bit ordering at the modulation
-boundary. V4W-059 requires a transmitted waveform bit count. V5R-026
-requires an independently specified antenna pattern and pointing trajectory
-for the footprint comparison. Replaying the same serialized bytes cannot
-supply those observations.
+M.2092-2 §A3-7.3 restricts encapsulated AIS (Message 0) to terrestrial
+links. [MessageZeroMode](../../../../../tests/protocol/vdes/M20922AsmMessageZeroMode.test)
+checks that the encoder accepts a 72-bit AIS Message 8 on Link 1 and
+refuses the same Message 0 specifically on Link 4 (V3W-027). Changing
+only the prefix would also give the wrong length. A second negative
+control therefore pads the header and AIS message to 920 bits and adds
+the valid CRC `e5cc b827`. The Link 4 decoder rejects this block too.
+
+Table 28 permits Message 2 on Link 4. In the
+[radio test](../../../../../tests/protocol/vdes/M20922VdesTransmissionBits.test)
+a receiver 600 km away decodes the full 864 application bits, including
+the 16-bit identifier. Tables 7 and 24 give 952 information bits after
+adding the header and CRC. Puncturing leaves 1,269 bits, followed by
+11 termination bits. The 691-symbol burst occupies about 72 ms of the
+three reserved slots. This is a scripted packet transfer at 161.95 MHz.
+The terrestrial ASM MAC continues to use Link 1 for these broadcasts.
+Satellite access scheduling and other satellite ASM messages remain
+outside this comparison.
+
+### How does pointing affect the shared downlink?
+
+The [pointing test](../../../../../tests/protocol/vdes/VdeSatPointing.test)
+uses a 12.5 W Link 28 transmitter and an INET cosine antenna with a
+60° beam width and a peak gain of four. These are scenario choices.
+The satellite changes pointing at 160 and 220 s. The three angles
+relative to the ship are 0°, 20° and 40°, giving effective isotropic
+radiated powers (EIRP) of about 50, 42.93 and 26.91 W. A one-metre
+feed offset avoids an undefined direction to co-located test radios.
+
+The operator must protect terrestrial coverage even when the beam
+points directly at a receiver. ARDORA therefore bounds EIRP using the
+transmit antenna's maximum gain for every pointing direction. For a
+declared minimum elevation of 65°, the §A1-2.1 limit is −133.5 dBW/m²
+per 4 kHz at a vertical dipole. The central 4 kHz contains 4/72 of
+the modeled Link 28 power. Since flux decreases with squared range,
+quadrupling EIRP doubles the minimum safe range from 575,715.22 m
+to about 1,151,430.44 m. Run 0 declares 1,151,430 m and selects exclusive
+Link 25. Run 1 declares one metre more and permits shared Link 28.
+
+For each shared burst the probe compares actual received power with
+the directional free-space prediction at a terrestrial monitor near
+80° elevation and 1,200 km range. It checks the spectral power in
+4 kHz windows spaced 1 kHz apart against independent integration and
+compares the peak with the −132 dBW/m² limit. Both runs carry three
+satellite segments alongside 24 terrestrial transmissions. V5R-026
+covers this conservative footprint model. Its range and elevation
+bounds come from the scenario, and a zero minimum range disables
+the footprint check.
+
+## What bits reach the transmitter?
+
+Set `encodeBits = true` on [VdesTransmitter](../../../../../src/ardora/physicallayer/wireless/vdes/VdesTransmitter.ned)
+to retain two sequences on each INET transmission. The information bits
+include the MAC padding and CRC, before forward error correction (FEC).
+The output contains the scrambled channel bits and, for ASM and terrestrial VDE
+bursts, the synchronization and coded Link ID fields. The packet's
+one-byte ASM or terrestrial VDE Link ID selects the mode and never enters the CRC.
+The receiver still makes its decision from packet-level signal quality.
+
+The [departure fixture](../../../../../tests/protocol/vdes/M20922VdesTransmissionBits.test)
+sends the same 15 bursts with this option disabled and enabled. Both
+runs check packet bytes and airtime at a fixed test frequency. In the
+enabled run every information bit must match the [independent vectors](../../../../../tests/protocol/vdes/VdesInformationVectors.h),
+most significant bit first, including each CRC octet (V2E-041, V2E-042,
+V2E-047 and V2E-105). Leaving one byte unused produces zero on ASM
+Link 1, Message 81 on terrestrial VDE and Message 35 on satellite links
+21, 25, 28 and 32. Link 20 accepts seven or ten message bytes, so the
+seven-byte paging response exercises three padding bytes and CRC-16.
+
+The [terrestrial handoff](../../../../../tests/protocol/vdes/M20922VdeTerLiveHandoff.test)
+also checks both Link 17 blocks carrying a 300-byte transfer. The first
+carries 211 application bytes, while the second carries 89 and needs
+126 padding bytes. Their trailers are `f92300f7` and `d40e5d14`.
+The [satellite fragment runs](../../../../../tests/protocol/vdes/M20922VdeSatFragmentCrc.test)
+compare Link 21 encoder inputs with the captured blocks and independently
+check their contents and CRCs.
+
+For V4W-059, each terrestrial VDE burst adds 54 synchronization bits
+and 32 coded Link ID bits to its data channel. The last column counts
+bits presented for mapping. Ramp and guard intervals carry no labels.
+
+| Link ID | Information bits | Punctured data bits | Termination bits | Channel fill | Total bits |
+|---|---:|---:|---:|---:|---:|
+| 11 | 432 | 864 | 10 | 0 | 960 |
+| 17 | 1,872 | 3,744 | 10 | 0 | 3,840 |
+| 19 | 5,616 | 7,488 | 12 | 8 | 7,594 |
+
+The [reference calculation](../../../../../tests/protocol/vdes/terrestrial_bits.py)
+takes a Link ID and a hexadecimal information block through the CRC on
+each input line. It uses the Table 3 codewords and computes a fingerprint
+over every mapped bit. Table 8 gives the Link 19 fill count. The model
+and reference both assume eight zeros after termination and before
+scrambling, so agreement cannot establish that placement independently.
+
+For ASM Link 5, the fingerprint covers all 394 scrambled data bits in
+[M.2092-2](https://www.itu.int/rec/R-REC-M.2092-2-202602-I/en) §A3-8(e).
+For the other ASM and satellite modes the output comparison checks
+length only. Satellite VDE counts exclude training, Link ID fields, pilots,
+stuffing and spreading. These runs do not measure a modulated signal.
+
+### Which CRC-32 procedure does ARDORA verify?
+
+**V2E-097 is verified for the M.2092-2 and H.222.0 procedure.**
+In run 1 of the [departure fixture](../../../../../tests/protocol/vdes/M20922VdesTransmissionBits.test),
+the probe compares the entire Link 5 information block at the encoder
+input, including the four bytes appended to the acknowledgment.
+
+The 256 protected bits in §A3-8(b) produce the published `5af2947c`
+trailer in step (c). The transmitter matches that example and the
+[H.222.0 Annex A](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-H.222.0-202308-S%21%21PDF-E&lang=e&type=items#page=262)
+procedure with an all-ones initial register, polynomial `04c11db7`
+and an uncomplemented remainder. Processing the complete block leaves zero.
+
+The other citation in §A2-1.2.5 points to [V.42 Annex A (1996)](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-V.42-199610-S%21%21PDF-E&lang=e&type=items#page=55),
+whose checks are 16 bits. The [2002 edition](https://www.itu.int/ITU-T/recommendations/rec.aspx?rec=5692)
+removed that annex. Its [32-bit procedure](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-V.42-200203-I%21%21PDF-E&lang=e&type=items#page=25)
+uses the same polynomial and initial state but processes protected
+octets least significant bit first and complements the result. For the
+same bytes this yields `741f561b` in reflected notation, or `1b561f74`
+in frame order. An M.2092-2 receiver processing that alternative trailer
+would obtain `8178423f` instead of zero.
+
+[Source question V2E-112](../../../audit/campaign/source-questions.csv)
+keeps the original V.42 citation open. Resolving it requires clarification
+of the intended edition, clause and scope of equivalence. The V2E-097
+verdict makes no claim of equivalence to V.42 framing.
+
+## Which signed bulletins change mobile access?
+
+A ship that rejects a signature must behave as though the message never
+arrived (M.2092-2 §A4-4.15, PDF p. 93, V4A-035). In the
+[reception fixture](../../../../../tests/protocol/vdes/M20922VdeTerTbbReception.test)
+version 1 permits transmission. A higher-priority version 2 would
+disable it. At 64 s the application submits six bytes. A valid update
+prevents the burst, while a failed check leaves the original simplex
+map active and the request succeeds with one Message 93 on the lower band.
+
+| Runs | Update | Receiver observation |
+|---|---|---|
+| 6–8 | No pin, with no update, an unsigned update or an untrusted claim | Only the unsigned update changes the active board. |
+| 9–12 | Pinned simplex, with a valid signature, a changed signature bit, no signature or a changed version | Only run 9 disables transmission. |
+| 13–15 | Sharing simplex, with a valid signature, a changed signature bit or a changed lifetime | Only run 13 selects the sharing map. |
+| 16–18 | Duplex, with a valid signature, a changed signature bit or a changed upper-channel short-data limit | Only run 16 selects the duplex map. |
+| 19–20 | Same pin as runs 13–18, with no update or a changed certificate fingerprint | Both retain version 1 and transmit once. |
+
+For V4A-036 the fixed vectors use ECDSA on P-256 with SHA-256. The
+second certificate covers signed inputs of 60, 63 and 88 bytes for
+simplex, sharing simplex and duplex. The [wrong-curve control](../../../../../tests/protocol/vdes/M20922VdeTerTbbWrongCurve.test)
+supplies a valid secp256k1 certificate with the same key size. The ship
+rejects the configuration before reception with the specific P-256 error.
+Together these tests cover the [pinned terrestrial verifier](../../protocol/vdes/standards.md#terrestrial-bulletin-authentication).
+The model does not sign outgoing boards or validate a certificate chain.
 
 ## Terrestrial access and session checks
 
-The five fixtures below passed 75 runs in each of the debug and release
+The seven fixtures below passed 102 runs in each of the debug and release
 builds. They test how a ship selects a slot, how an assigned exchange
 survives a rate change and when another transfer can use the same lane.
 
@@ -218,6 +391,33 @@ holds the random rank fixed while changing a receive commitment.
 The bulletin comparisons test scheduled protection. They do not require a
 satellite transmitter or demonstrate successful satellite bulletin decoding.
 
+### What changes at a coverage boundary?
+
+In [LiveHandoff](../../../../../tests/protocol/vdes/M20922VdeTerLiveHandoff.test)
+the western station renews a live simplex uplink on lane 1 for frame 35.
+Its bulletin remains valid as the vessel enters the eastern duplex area
+(V4A-021, §A4-4.14). The old request ends with an interruption and the
+ship stops using the renewed lane. The eastern grant and both data bursts
+use the upper band with lane 3 assigned to data. The ship's first return
+transmission uses the lower band at offset 87, and all 300 bytes arrive
+intact. This exercises the modeled band pair and two advertised maps.
+
+### Which signaling slots advance a session?
+
+[SignalingSlots](../../../../../tests/protocol/vdes/M20922VdeTerSignalingSlots.test)
+compares Messages 92 and 93 in a signaling slot and one slot later on
+simplex, duplex and autonomous maps. With free data reuse disabled,
+both copies decode but only the in-slot copy reaches the application.
+Only a valid Message 92 elicits Message 13. The [allocation test](../../../../../tests/protocol/vdes/M20922VdeTerAllocationSlots.test)
+adds 16 runs for V4A-025, four each on controlled simplex, duplex,
+autonomous and sharing simplex maps. Each group starts with a successful
+100-byte transfer. Delaying each request (90) by one slot prevents the
+grant. Delaying each grant (4) prevents the first data burst. Moving the
+acknowledgment (13) to the next lane's data signaling channel allows the
+data burst but prevents success by 35 s. The receiving decoder sees
+each shifted message intact. These controls exclude optional reuse of
+free data slots for random access.
+
 ### Which response changes the session?
 
 For V4A-125, [DschReception](../../../../../tests/protocol/vdes/M20922VdeTerDschReception.test)
@@ -225,7 +425,7 @@ suppresses the first shore response and transmits a replacement. The ship
 decodes each response, but only the assigned data signaling channel (DSCH)
 at frame offset 86 changes the session under §4.23. A final acknowledgment
 completes it, a renewal permits another fragment and termination code 3
-ends it immediately. Identical responses at offsets 83, 84 and 91 leave
+ends it immediately. Identical responses at offsets 83, 84, 85, 87 and 91 leave
 the sender waiting until the acknowledgment history expires. The last
 offset is in the next frame.
 
@@ -536,7 +736,7 @@ all three mobile message types in A4-4.22 (p. 98, V4A-118).
 
 In `M20922VdeSatRetryLimit`, the ship receives the first fragment and
 misses the second on every attempt. For each advertised limit N from
-one to four, the satellite sends exactly N byte-identical retries and
+zero to four, the satellite sends exactly N byte-identical retries and
 reports failure at the next grant’s first data opportunity. The ship
 delivers no partial segment.
 
@@ -547,10 +747,24 @@ two history masks through the last observed grant. Across the sweep,
 the corresponding counts are N + 1 and 2N + 1, counting only occupied
 positions. Type 29 has no separate field for requesting another attempt.
 A5-3.11 requires both accurate loss reporting and a limit on requests
-(p. 149, Tables 72 and 80 on pp. 138 and 143–144). Whether the final
-current loss bit counts as a request remains unresolved. V5S-004 stays
-partial because the satellite’s stopping rule alone cannot establish
-independent enforcement by the ship.
+(p. 149, Tables 72 and 80 on pp. 138 and 143–144). The [independent satellite](../../../../../tests/protocol/vdes/M20922VdeSatRetryIndependent.test)
+continues granting the same session for two more subframes. For N = 1
+and 2 the ship reports a failed final retry as lost, repeats its history
+and acknowledges the following end fragment. Only a successful final
+retry delivers the original 1,200 bytes.
+
+At N = 0 the live satellite sends no retry. The ship still reports the
+loss once in the current mask and once in history. In the independent
+peer runs 4–5, the ship reports the failed or successful original
+transmission and delivers the segment only in the successful case.
+Clearing a missing burst's status to signal exhaustion would tell the
+satellite that the ship had received it.
+
+The model treats a mask bit as reception status. A loss can cause a
+retry only while the satellite has budget for that fragment. This
+interpretation preserves the required status even after exhaustion.
+V5S-004 remains partial because these wire observations cannot establish
+a separate ship-side request limit.
 
 ## Assignment and reuse
 
@@ -743,8 +957,8 @@ Reversing the input bits within each byte changes every reference CRC.
 Carrying the register across the three protected blocks also gives a
 different final trailer. These comparisons support CRC selection,
 protected extent and input bit order (V2E-093, V2E-103 and V2E-104).
-Equivalence with the referenced external procedures and the order of the
-trailer bits at the waveform interface remain open (V2E-097 and V2E-105).
+The [transmitter checks](#what-bits-reach-the-transmitter) extend this
+comparison to trailer order and explain the unresolved V.42 citation.
 
 ### When does an existing grant end?
 
@@ -840,8 +1054,15 @@ expiry. The scheduled-message fixture carries a two-burst Message 1 chain.
 A forced decline shifts the first burst by one slot, and the next burst
 follows the reservation in the transmitted opening message. These are
 independent fixed and random access observations for A3-4.5.2 (V3A-006).
-Further observations would need to distinguish each enabled access profile
-and its eligible slot rules.
+The [16-run access comparison](../../../../../tests/protocol/vdes/M20922AsmAccessBoundaries.test)
+pairs adjacent and overlapping reservations on both ASM channels. A
+two-slot random burst moves from slot 2401 to 2403 when its second slot
+is occupied. A designated one-slot burst moves to 2402. A late conflict
+interrupts the finite chain or prevents the scheduled recurrence, while
+the adjacent controls transmit as announced. Each departure starts on
+the independently rounded UTC boundary and fits its entire slot span.
+This covers the modeled RATDMA, FATDMA and MITDMA profiles with UTC
+available and uncoded bursts.
 [Fixed access fixture](../../../../../tests/protocol/vdes/M20922AsmFatdma.test),
 [Opening RATDMA fixture](../../../../../tests/protocol/vdes/M20922AsmDeliveryRatdma.test)
 

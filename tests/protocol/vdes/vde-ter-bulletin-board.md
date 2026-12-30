@@ -73,6 +73,16 @@ leaves version 1 active and allows one mobile burst, as in the no-update
 control. The probe checks the `bulletinVerification` signal, selected board,
 permission, request outcome and radio transmission.
 
+Runs 13–20 use a second certificate. Independently packed Table 43
+fields were signed with Python `cryptography` using ECDSA and SHA-256,
+then each integer was encoded in 32 bytes, most significant byte first.
+The fixture stores only the public certificate and fixed signatures.
+The last fragment contains one byte for simplex, four for sharing
+simplex and 29 for duplex. Changing the lifetime or the upper-channel
+short-data limit after signing preserves a valid frame checksum but
+causes the ship to retain the old board. The [wrong-curve test](M20922VdeTerTbbWrongCurve.test)
+requires the specific configuration error for a secp256k1 certificate.
+
 | Fixture | Observed behavior in OMNeT++ 6.5 debug |
 |---|---|
 | `M20922VdeTerTbbEncoding.test` | Independent 117-byte vector with a custom selection interval, short-data limit, service area and authentication bytes. An unsupported frame size and logical-channel repeat are rejected. |

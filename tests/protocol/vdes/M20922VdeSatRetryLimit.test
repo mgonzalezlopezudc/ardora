@@ -1,12 +1,12 @@
 %description:
 Exercise ITU-R M.2092-2 (02/2026), A5-3.11 and Tables 72 and 80, on an
-addressed downlink with N = 1, 2, 3 and 4. Withhold every reception of
+addressed downlink with N = 1, 2, 3, 4 and 0. Withhold every reception of
 fragment 1, leaving other downlink and uplink bursts intact. Correlate each
 Type 29 current mask and two history masks with its occupied data positions.
 Measure retries separately from repeated loss reports and check the first
 subframe beyond the sender's retry window.
 
-%extraargs: -r 0..3
+%extraargs: -r 0..4
 
 %file: test.cc
 #include "VdeSatBulletinTestSupport.h"
@@ -240,7 +240,7 @@ ned-path = .;../../fixture
 sim-time-limit = 286s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.limit = ${limit=1..4}
+*.probe.limit = ${limit=1,2,3,4,0}
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true
@@ -249,7 +249,7 @@ seed-set = 0
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 5, successful 5
 %contains: stdout
 Satellite retry limit passed N=1, current NACKs=2, historical copies=3, sender retries=1
 %contains: stdout
@@ -258,3 +258,5 @@ Satellite retry limit passed N=2, current NACKs=3, historical copies=5, sender r
 Satellite retry limit passed N=3, current NACKs=4, historical copies=7, sender retries=3
 %contains: stdout
 Satellite retry limit passed N=4, current NACKs=5, historical copies=9, sender retries=4
+%contains: stdout
+Satellite retry limit passed N=0, current NACKs=1, historical copies=1, sender retries=0

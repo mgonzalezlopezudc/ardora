@@ -41,19 +41,5 @@ TC4-093,Independently remove digitalSignature from KeyUsage and bundleSecurity f
 TC4-099,Complete mutual TLS and omit the advertised node ID. Compare the encrypted termination with the mismatched and matching identity controls.
 TC4-126,"After refusing changed parameters on an existing session, negotiate a new session with the smaller segment limit and observe the next transfer boundaries."
 TC5-065,"Pause a local writer mid-segment, deliver refusal before the final write and verify completion of the current segment without starting the next one."
-V2E-041,Capture the bit sequence entering terrestrial and satellite waveform encoders for asymmetric octets. Compare each byte direction with the logical ASM wire vectors as a control.
-V2E-042,"Capture the protected block entering FEC on one terrestrial and one satellite multisegment transmission. Compare payload, padding and appended applicable CRC independently of serializer output."
-V2E-047,"Generate one byte below the capacity of a terrestrial, Link ID 20 satellite, and longer satellite mode. Compare final padding before FEC against each mode rule."
-V2E-097,Compare packet remainders with independently sourced H.222.0 and V.42 procedure vectors. Check initialization and finalization conventions separately at the pre-FEC boundary for each protected packet.
-V2E-105,"Determine final-CRC bit order after framing and before modulation using asymmetric, non-palindromic remainder values in terrestrial and satellite waveforms."
-V3A-006,"Use the fixed access, RATDMA and MITDMA results as controls. Extend a paired test to each enabled access profile and check exact fractional UTC boundary, reservation overlap and complete burst fit."
-V3W-027,"When a satellite ASM mode is available, demonstrate a permitted satellite transfer and compare Message 0 refusal on the same mode. Retain the terrestrial control and the Link ID prefix comparison."
-V4A-021,"While a ship uses one valid board, move across a coverage boundary and advertise an independent new physical channel and slot map. Compare the first live RF and old allocation retirement."
-V4A-025,"Exercise every modeled signaling type on controlled simplex, duplex and autonomous maps. Place equivalent RF one slot outside assigned RA, ASC or DSCH intervals as negative controls."
-V4A-035,"For each other supported signed message, inject a valid signature and a deliberately invalid sibling, then compare observable service state and response behavior."
-V4A-036,Check any additional modeled signer or verifier with fixed P-256 interoperability vectors and a wrong-curve negative control. Keep the existing bulletin path as a reference.
-V4W-059,Count emitted waveform bits at each modeled terrestrial Link ID. Keep fixed information lengths and the adjacent invalid-size packet controls.
-V5R-026,Use an independently specified antenna pattern and pointing trajectory with live terrestrial coverage. Compare EIRP and per-4 kHz mask across the resulting footprint.
-V5S-004,Resolve whether the final Type 29 current-mask loss bit after N retries is a request under A5-3.11 or mandatory status only. Check the ship against that interpretation with an independent satellite peer that continues granting after exhaustion.
-V5S-020,"Exercise two actual forwarding hops, compare unchanged original endpoints and payload with per-hop next-hop identities, and verify only the final address receives it."
-V5S-036,Identify a receiver observation that distinguishes Type 12 grants when satellites reuse a code or detection is absent or ambiguous. Repeat PeerIsolation runs 2 and 5–6 for LC 7 delivery while preserving the selected channel change in run 7. Keep simulator transmitter identity outside the decision.
+V5S-004,Obtain a normative distinction between required Type 29 reception status and an actionable request after N retries. The independent peer sees the final loss and its history but no separate ship request field.
+V5S-036,Identify a receiver-visible discriminator for competing grants sharing a training code and falling within the moving-path delay tolerance. Preserve legitimate changes and exclude simulator identity.

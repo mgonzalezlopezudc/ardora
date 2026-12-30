@@ -3,6 +3,10 @@ Drive cross-frame fragments through actual radios, including gaps and malformed 
 Runs 6 and 7 compare RF access with and without a higher-priority update.
 Run 8 supplies an unknown fingerprint. Runs 9–12 pin a certificate and check
 a valid update, a damaged signature, an unsigned update and a changed version.
+Runs 13–15 and 16–18 use a second pin for sharing simplex and duplex.
+Each triplet compares a valid update, a damaged signature and a changed
+signed field while keeping the frame checksum valid. Runs 19 and 20
+compare no update and a different certificate fingerprint under that pin.
 
 %file: station.pem
 -----BEGIN CERTIFICATE-----
@@ -13,6 +17,17 @@ YXRpb24wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAAR5GOAEOWe7k4FDx/AyJmNG
 vPdZ/rtTHIcMTeytdbqK8mPC34e+/FoxN47iRDk3z4IMbJjFrjEVUfl7t8/fDV01
 MAoGCCqGSM49BAMCA0cAMEQCIHxMeUw7SD+PXCeHNNnlL9eAK/YR/q7nDQkSeokx
 2R27AiBWjVLoUJ4tf4wu46EYUS+hoIxjM3yddPkkiYiT6OY5Qg==
+-----END CERTIFICATE-----
+
+%file: profiles.pem
+-----BEGIN CERTIFICATE-----
+MIIBQDCB56ADAgECAgEJMAoGCCqGSM49BAMCMCkxJzAlBgNVBAMMHkFSRE9SQSBi
+dWxsZXRpbiB0ZXN0IHNlY3AyNTZyMTAgFw0wMDAxMDEwMDAwMDBaGA8yMDUwMDEw
+MTAwMDAwMFowKTEnMCUGA1UEAwweQVJET1JBIGJ1bGxldGluIHRlc3Qgc2VjcDI1
+NnIxMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEhHiPtrWwmawjRoWi2j+MvIXJ
+fWWzm9Jk36JJ079+6JHIEoRjR2HNTqD4qcVX62fhxQ3JOHOgXtIehMqmdckwODAK
+BggqhkjOPQQDAgNIADBFAiEAkBQShJsC+7UrTMJETlGKQfJHQmxzu3E09bTSP9BM
+yvYCIGC4Za/ozhk2Q2d43e98h3b6R5Cfq4zyAq9aFvxIALvw
 -----END CERTIFICATE-----
 
 %file: test.cc
@@ -26,11 +41,11 @@ ned-path = ../../fixture
 sim-time-limit = 93s
 cmdenv-event-banners = false
 *.probe.scenario = ${variant} >= 6 ? "authentication" : "reception"
-*.ship.terMac.trustedBulletinCertificateFile = ${variant} >= 9 ? "station.pem" : ""
+*.ship.terMac.trustedBulletinCertificateFile = ${variant} >= 13 ? "profiles.pem" : (${variant} >= 9 ? "station.pem" : "")
 *.ship.hasTerApp = ${variant} >= 6
 *.ship.terMac.reuseFreeDataForRac = false
 *.ship.terApp.typename = "VdeTerSocketProbe"
-*.probe.variant = ${variant=0..12} >= 6 ? ${variant} - 6 : ${variant}
+*.probe.variant = ${variant=0..20} >= 6 ? ${variant} - 6 : ${variant}
 **.mobility.initFromDisplayString = false
 **.mobility.initialY = 0m
 **.mobility.initialZ = 0m
@@ -41,8 +56,8 @@ cmdenv-event-banners = false
 *.scriptedMobility.initialY = 0m
 *.scriptedMobility.initialZ = 0m
 
-%extraargs: -r 0..12
+%extraargs: -r 0..20
 %contains: stdout
-Run statistics: total 13, successful 13
+Run statistics: total 21, successful 21
 %contains: stdout
 VDE-TER bulletin observations passed

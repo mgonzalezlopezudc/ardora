@@ -2,6 +2,14 @@
 
 The satellite assigns an association on pair A. The endpoints latch the active board and the configured retry count. They recover the original endpoints from fragment headers and deliver one complete unsigned segment. Link ID 21 allows 73 fragment payload bytes after the 15-byte header and CRC-32. Link ID 25 allows 578 and reserves 90 slots. An application segment includes its four-byte unsigned segment header.
 
+To enable addressed forwarding, set the satellite's `hasSatApp = true`,
+`satApp.typename = "VdeSatSegmentRelay"` and
+`satApp.destinations = "244001002 244001003"`. Each listed MMSI is a
+direct route. The relay submits each reassembled addressed segment once.
+Monitor `unroutedSegment` for missing routes and `downlinkResult` for
+second-hop outcomes, including a busy destination. Short messages and
+broadcasts are outside the relay service.
+
 ```mermaid
 sequenceDiagram
     participant Ship
@@ -18,6 +26,9 @@ sequenceDiagram
 
 | Fixture | Observed behavior |
 |---|---|
+| `M20922VdeSatRelay` | Selects one of two receiving ships, then an address without a route. The uplink succeeds in all three cases. Only a routed destination receives a second transfer. |
+| `M20922VdeSatPeerIsolation` | Compares competing and legitimate grants with distinct or shared codes and equal or unequal propagation delays. |
+| `M20922VdeSatRetryIndependent` | Keeps granting after the last retry and checks the ship’s current and historical loss reports on the peer radio. |
 | `M20922VdeSatAllocation` | Interferes with four advertised #12 bursts. The waiting request fails once and a fresh request uses the fifth #20 and transfers its bytes. |
 | `M20922VdeSatMacAccessClass` | Classes 1 and 2 distinguish actual #20 access from actual short-data access. |
 | `M20922VdeSatAscContention` | Six separate ships solicit grants. A due short ACK occupies the first ASC opportunity, five disjoint grants follow, and the final requester retries. |

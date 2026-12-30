@@ -356,7 +356,7 @@ void AsmMac::receiveFrame(Packet *packet)
             observeFatdma(*management, clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime()));
         return;
     }
-    const auto frame = decodeAsmFrame(*packet);
+    const auto frame = decodeAsmFrame(1, *packet);
     if (!frame || frame->getSourceId() == sourceId)
         return;
     observedPeers[channel][frame->getSourceId()] = clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime());

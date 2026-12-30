@@ -11,6 +11,7 @@ import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
 simple VdeSatBulletinProbe
 {
     parameters:
+        bool pointingTrial = default(false);
         string scenario;
         int variant = default(0);
         bool disrupt = default(false);

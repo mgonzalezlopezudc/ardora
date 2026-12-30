@@ -24,7 +24,7 @@ void AsmMessageSerializer::serializeFields(MemoryOutputStream& stream, const Ptr
     auto message = staticPtrCast<const AsmBroadcastMessage>(chunk);
     const auto type = message->getMessageId();
     const auto applicationBits = (type == 2 ? APPLICATION_ID_BITS : 0) + message->getPayloadBitsArraySize();
-    if ((type != 0 && type != 2) || applicationBits == 0 || applicationBits > MAX_APPLICATION_BITS ||
+    if ((type != 0 && type != 2) || applicationBits == 0 || applicationBits > (type == 2 ? SAT_APPLICATION_BITS : MAX_APPLICATION_BITS) ||
         message->getRepeatIndicator() > 3 || message->getSessionId() > 63 ||
         message->getChunkLength() != b(HEADER_BITS + applicationBits))
         throw cRuntimeError("Invalid ASM broadcast field or length");
@@ -59,7 +59,7 @@ const Ptr<Chunk> AsmMessageSerializer::deserializeFields(MemoryInputStream& stre
     const auto applicationBits = stream.readNBitsToUint64Be(11);
     const auto identifierBits = type == 2 ? APPLICATION_ID_BITS : 0;
     if ((type != 0 && type != 2) || reserved || applicationBits < std::max(1, identifierBits) ||
-        applicationBits > MAX_APPLICATION_BITS || b(applicationBits) > stream.getRemainingLength()) {
+        applicationBits > (type == 2 ? SAT_APPLICATION_BITS : MAX_APPLICATION_BITS) || b(applicationBits) > stream.getRemainingLength()) {
         message->markIncorrect();
         return message;
     }

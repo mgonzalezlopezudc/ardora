@@ -2,8 +2,8 @@
 
 The first set of 63 mandatory decisions covers 11 common link requirements
 and 52 terrestrial VDE requirements from [ITU-R M.2092-2](../../protocol/vdes/standards.md).
-Of these, 46 have verified observations in the stated conditions and 17
-have partial evidence. The [observation ledger](../../../audit/campaign/observations.csv)
+In that initial review, 46 had verified observations in the stated conditions and 17
+had partial evidence. The [observation ledger](../../../audit/campaign/observations.csv)
 records each comparison by decision ID and distinguishes a boundary
 test from an end-to-end exchange.
 
@@ -134,14 +134,15 @@ done
 ## A further 132 conditional requirements
 
 A second set of 25 fixtures covered 533 simulation runs in each build.
-Of 132 mandatory decisions, 33 have verified observations and 29 have
-partial evidence. The other 70 remain conditional. In particular,
+At that stage, 33 of 132 mandatory decisions had verified observations,
+29 had partial evidence and 70 remained conditional. In particular,
 V5S-031 requires acknowledgments, which the uplink and downlink both
 demonstrate. V5S-036 also requires a single ship and satellite per
 session. The [two-satellite comparison](qualification.md#can-another-satellite-change-an-active-transfer)
 distinguishes withdrawals by satellite ID. On a shared frequency the ship
-rejects a conflicting allocation when it detects distinct training codes,
-but accepts it when both satellites use the same code or detection is off.
+can exclude a conflicting grant by training code or by a configured
+delay bound. With indistinguishable observations it still accepts the
+replacement.
 
 The satellite checks cover the access-class distinction and the rolling
 15-minute quota with actual RF, all six default channel plans, independent
@@ -166,14 +167,14 @@ changes the renewal from six subframes of 30 allocated bursts to seven or more,
 then compares retransmission positions and bytes. Neither one tests the
 combination of a missing acknowledgment and a later mask revealing a lost
 fragment, so that part of the provisional-acknowledgment requirement remains
-partial. The addressed satellite checks span the link to the satellite terminal.
-End-to-end routing beyond that terminal and the one-satellite constraint under
-competing assignments still need direct stimuli. The start-only and
-continuation cases are observable. The exact two-fragment boundary is open.
+partial. The later [relay comparison](qualification.md#which-ship-receives-a-forwarded-segment)
+follows a ship-to-ship transfer through two separately acknowledged hops.
+It includes a two-fragment downlink and a missing-route control.
 
-The terrestrial checks contrast an invalid signed bulletin with an independently
-signed board using a P-256 certificate. They observe the mobile transmission
-that follows the retained or changed board. Other fixtures force each rank of a
+The [terrestrial signature checks](qualification.md#which-signed-bulletins-change-mobile-access)
+compare mobile transmissions after valid and invalid updates on all three
+supported bulletin layouts. They also check that the verifier rejects
+a different 256-bit curve. Other fixtures force each rank of a
 candidate set and move a peer's allocation between two lanes. They check the
 actual departure and exclude data opportunities in later frames until those
 frames begin. These comparisons exercise the selected slot maps and occupancy
@@ -182,7 +183,8 @@ function exclusions. The adaptation trials measure the new fragment capacity
 and compare every byte across the Link ID transition. An older missing fragment
 delays the switch until a clear mask. The one-slot observation measures RF
 airtime for the two exercised Link IDs. The fixed length comparison measures
-information-block bytes, leaving the full transmitted waveform count open.
+information-block bytes. The [transmitter checks](qualification.md#what-bits-reach-the-transmitter)
+also count the mapped bits for all three terrestrial VDE Link IDs.
 For A4-4.6 packet contents, the checks interpret the phrase “zero padding” as
 the named padding message, which A4-4.9.13 gives the one-byte type value 81.
 
@@ -193,11 +195,10 @@ center frequencies on ASM 1 and ASM 2. A later check covers the second
 power setting under [ASM access and timing](#asm-access-and-timing).
 The 25 kHz channel spacing remains open.
 
-Remaining conditional requirements include the baseband burst ramps, training
-and Link ID modulation, Reed–Muller and turbo coding, payload symbol mapping,
-scrambler state, filtering, and CDMA spreading. The scalar packet radio and
-information-block encoders do not expose those waveform operations for an
-independent measurement. Other open checks include unused ASM FEC termination
+The optional transmitter exposes coding and scrambling for comparison.
+Independent output vectors still cover only selected modes. Burst ramps,
+symbol modulation, filtering and CDMA spreading require baseband observations.
+Other open checks include unused ASM FEC termination
 bits, terrestrial service-area and bulletin coordination between control stations,
 concurrent segment identifiers, the signed-segment input and wire fields, and
 satellite allocation replacement with a new Link ID and alternate RAC format

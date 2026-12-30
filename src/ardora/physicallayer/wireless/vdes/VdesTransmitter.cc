@@ -3,6 +3,8 @@
 #include "ardora/physicallayer/wireless/vdes/VdesTransmitter.h"
 
 #include <algorithm>
+#include <memory>
+#include "ardora/physicallayer/wireless/vdes/VdesTransmissionBits.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/physicallayer/wireless/generic/GenericTransmission.h"
@@ -41,6 +43,14 @@ const ITransmission *VdesTransmitter::createTransmission(const IRadio *radio, co
     if (packet->getDataLength() != B(mode.informationBytes + (request ? 0 : 1)) || band->getBandwidth() != mode.bandwidth)
         throw cRuntimeError("Packet size or bandwidth does not match VDES Link ID %u", static_cast<unsigned>(id));
 
+    // A3-7.3 also applies to pre-encoded packets supplied by scripted peers.
+    if (id == 4 && (request || packet->peekAtFront<BytesChunk>(B(2))->getByte(1) >> 4 != 2))
+        throw cRuntimeError("Satellite ASM Link ID 4 requires a prefixed Message 2 broadcast");
+
+    std::unique_ptr<VdesTransmissionBits> bits;
+    if (par("encodeBits").boolValue())
+        bits = std::make_unique<VdesTransmissionBits>(mode, packet->peekDataAsBytes()->getBytes(), !request);
+
     const auto duration = mode.getDuration();
     const auto mobility = radio->getAntenna()->getMobility();
     const auto position = mobility->getCurrentPosition();
@@ -49,7 +59,7 @@ const ITransmission *VdesTransmitter::createTransmission(const IRadio *radio, co
         band->getCenterFrequency(), band->getBandwidth(), power->getPower());
     return new GenericTransmission(radio, packet, startTime, startTime + duration,
         SIMTIME_ZERO, SIMTIME_ZERO, duration, position, position, orientation, orientation,
-        nullptr, nullptr, nullptr, nullptr, analog);
+        nullptr, bits.release(), nullptr, nullptr, analog);
 }
 
 } // namespace inet::physicallayer

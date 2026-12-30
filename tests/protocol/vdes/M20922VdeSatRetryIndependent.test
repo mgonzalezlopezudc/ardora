@@ -1,0 +1,249 @@
+%description:
+Exercise ITU-R M.2092-2 (02/2026), A5-3.11 and Tables 72 and 80, with a
+scripted satellite that grants the same addressed downlink after the retry
+window. Advertise N = 1, 2 or 0 and corrupt fragment 1 up to and including
+the last allowed attempt, or let it through as a positive control. For N = 0
+the original transmission is the only attempt.
+Check the ship's current and historical loss bits in each grant, including
+the later grant carrying the end fragment and a grant with no data. Table
+80 has one reception-status bit per burst. The satellite's transmission
+history and remaining retry budget determine whether a loss can cause a
+further retry.
+
+%extraargs: -r 0..5
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+#include "VdeSatTestBlock.h"
+
+namespace inet::vdes::test {
+
+class SatRetryIndependentProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr uint32_t sourceId = 0x10203040;
+    static constexpr std::array<uint8_t, 4> shipBytes{0x0e, 0x8b, 0x28, 0xe9};
+    // Figure 52, pair A, LC 3. Each grant admits one Link ID 25 burst.
+    static constexpr std::array<int, 6> ascSlots{3060, 3780, 4590, 5310, 6030, 6840};
+    static constexpr int fragmentCapacity = 578;
+    std::vector<uint8_t> payload;
+    int limit = 0;
+    bool recover = false;
+    int transmittedAcks = 0;
+    int receivedAcks = 0;
+
+    static simtime_t slotStart(int64_t slot)
+    {
+        return SimTime::fromRaw((slot * 2 * SimTime::getScale() + 37) / 75);
+    }
+
+    void transmit(const char *name, int slot, uint8_t link, const Ptr<const BytesChunk>& block)
+    {
+        auto packet = new Packet(name, block);
+        packet->addTag<PacketProtocolTag>()->setProtocol(&vdeSatProtocol);
+        packet->addTag<VdesModeReq>()->setLinkId(link);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(161912500));
+        band->setBandwidth(Hz(50000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        sendDelayed(packet, slotStart(slot) - SimTime(2, SIMTIME_MS), "out");
+    }
+
+    void transmitFragment(int row, int fragment, const std::vector<uint8_t>& segment, bool corrupt)
+    {
+        const int offset = fragment * fragmentCapacity;
+        const int size = std::min(fragmentCapacity, int(segment.size()) - offset);
+        const int length = 12 + size;
+        // Tables 77–79. The Start field announces two remaining fragments.
+        std::vector<uint8_t> fields{uint8_t(30 + fragment), uint8_t(length >> 8), uint8_t(length),
+            0x10, 0x20, 0x30, 0x40, 1, 7, 0x0e, 0x8b, 0x28, 0xe9, 0,
+            uint8_t(fragment == 0 ? 2 : fragment)};
+        fields.insert(fields.end(), segment.begin() + offset, segment.begin() + offset + size);
+        auto block = paddedBlock(fields, 597);
+        if (corrupt)
+            block.back() ^= 1;
+        transmit("Scripted downlink fragment", ascSlots.at(row) + 120, 25, makeShared<BytesChunk>(block));
+    }
+
+    void initialize() override
+    {
+        limit = par("limit").intValue();
+        recover = par("recover").boolValue();
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        // Only the bulletin uses the shared encoder. All session stimuli
+        // below use literal field octets and an independent block checksum.
+        const auto bulletin = makeBulletin(1, 0, 30).encode();
+        for (size_t i = 0; i < bulletin.size(); ++i)
+            transmit("Scripted bulletin", 2250 + 15 * i, 32, encodeVdeSatFrame(32, bulletin[i]));
+        transmit("Scripted Type 10", 2340, 32, makeShared<BytesChunk>(
+            paddedBlock({10, 0, 11, 1, 2, 3, 0, 0, 3, 0, uint8_t(limit << 4), 0, 1, 0}, 39)));
+
+        std::vector<uint8_t> grant{12, 0, 32, 0x0e, 0x8b, 0x28, 0xe9, 3, 25, 7, 0};
+        for (int i = 0; i < 3; ++i)
+            grant.insert(grant.end(), {0, 0, 0, 0, 255, 0, 0, 0});
+        const auto allocation = makeShared<BytesChunk>(paddedBlock(grant, 39));
+        for (int row = 0; row <= limit + 3; ++row)
+            transmit("Scripted Type 12", ascSlots.at(row), 32, allocation);
+
+        payload.resize(1200);
+        for (size_t i = 0; i < payload.size(); ++i)
+            payload[i] = i % 251;
+        std::vector<uint8_t> segment{0, 0, 0x04, 0xb0};
+        segment.insert(segment.end(), payload.begin(), payload.end());
+
+        transmitFragment(0, 0, segment, false);
+        for (int row = 1; row <= limit + 1; ++row)
+            transmitFragment(row, 1, segment, !recover || row != limit + 1);
+        transmitFragment(limit + 2, 2, segment, false);
+    }
+
+    unsigned maskForRow(int row) const
+    {
+        if (row == 0 || row == limit + 2 || (recover && row == limit + 1))
+            return 0xfe;
+        return 0xff;
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        const auto packet = check_and_cast<Packet *>(message);
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        const int row = receivedAcks;
+        requireBulletin(!packet->hasBitError() && row <= limit + 3 && transmittedAcks == row + 1 &&
+            bytes.size() == 12 && bytes[0] == 29 && bytes[1] == 1 &&
+            std::equal(shipBytes.begin(), shipBytes.end(), bytes.begin() + 2),
+            "Wrong Type 29 on the scripted peer's uplink receiver");
+        for (int age = 0; age < 3; ++age) {
+            const unsigned expected = maskForRow(row - age);
+            if (bytes[9 - age] != expected)
+                throw cRuntimeError("Type 29 row %d mask %d was %02x, expected %02x",
+                    row, 2 - age, unsigned(bytes[9 - age]), expected);
+        }
+        ++receivedAcks;
+        delete message;
+    }
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto tag = packet->findTag<PacketProtocolTag>();
+        if (!tag || tag->getProtocol() != &vdeSatProtocol || packet->peekDataAsBytes()->getBytes().at(0) != 29)
+            return;
+        const int row = transmittedAcks;
+        requireBulletin(row <= limit + 3 && receivedAcks == row &&
+            tx->getStartTime() == slotStart(ascSlots.at(row) + 515),
+            "Extra Type 29 or feedback outside the assigned DSCH slot");
+        ++transmittedAcks;
+    }
+
+    void finish() override
+    {
+        requireBulletin(receivedAcks == limit + 4 && transmittedAcks == receivedAcks,
+            "Missing Type 29 transmission or reception after the retry window");
+        const auto app = check_and_cast<VdeSatSocketProbe *>(getParentModule()->getSubmodule("vessel")->getSubmodule("satApp"));
+        const auto& segments = app->segments;
+        requireBulletin(segments.size() == size_t(recover), "Wrong delivery count for the controlled retry outcome");
+        if (recover)
+            requireBulletin(segments.front() == std::make_tuple(sourceId, shipId, payload),
+                "Final eligible retry did not deliver the original application bytes");
+        EV_INFO << "Independent downlink retry feedback passed N=" << limit
+                << (recover ? " recovery" : " exhaustion") << "\n";
+    }
+};
+
+Define_Module(SatRetryIndependentProbe);
+
+} // namespace inet::vdes::test
+
+%file: SatRetryIndependent.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+import ardora.physicallayer.wireless.vdes.VdeSatRadioPort;
+
+simple SatRetryIndependentProbe
+{
+    parameters:
+        int limit;
+        bool recover;
+        @class(::inet::vdes::test::SatRetryIndependentProbe);
+    gates:
+        input in;
+        output out;
+}
+
+module SatRetryIndependentPeer
+{
+    gates:
+        input transmitIn;
+        output receiveOut;
+    submodules:
+        mobility: StationaryMobility {
+            initialX = 6978137m;
+            initialY = 0m;
+            initialZ = 0m;
+        }
+        radio: VdeSatRadioPort {
+            satellite = true;
+            radioMediumModule = "^.^.^.radioMedium";
+            mobilityModule = "^.^.^.mobility";
+        }
+    connections allowunconnected:
+        transmitIn --> radio.transmitIn;
+        radio.receiveOut --> receiveOut;
+}
+
+network SatRetryIndependentFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        peer: SatRetryIndependentPeer;
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        probe: SatRetryIndependentProbe;
+    connections allowunconnected:
+        probe.out --> peer.transmitIn;
+        peer.receiveOut --> probe.in;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SatRetryIndependentFixture
+ned-path = .;../../fixture
+sim-time-limit = 200s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.limit = ${limit=1,1,2,2,0,0}
+*.probe.recover = ${recover=false,true,false,true,false,true ! limit}
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+**.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 6, successful 6
+%contains: stdout
+Independent downlink retry feedback passed N=1 exhaustion
+%contains: stdout
+Independent downlink retry feedback passed N=1 recovery
+%contains: stdout
+Independent downlink retry feedback passed N=2 exhaustion
+%contains: stdout
+Independent downlink retry feedback passed N=2 recovery
+%contains: stdout
+Independent downlink retry feedback passed N=0 exhaustion
+%contains: stdout
+Independent downlink retry feedback passed N=0 recovery

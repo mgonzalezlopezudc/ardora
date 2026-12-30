@@ -1,0 +1,201 @@
+%description:
+M.2092-2 A5-3.13 addressed ship-to-ship transfer through one satellite.
+Change only the final destination between two reachable vessels and a
+third address with no route. Observe each transfer and both service results.
+
+%extraargs: -r 0..2
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class SatRelayProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t source = 244001001;
+    static constexpr unsigned length = 900;
+    uint32_t destination = 0;
+    cMessage *offer = nullptr;
+    IRadioMedium *medium = nullptr;
+    int requests = 0;
+    int pages = 0;
+    int responses = 0;
+    int uplink = 0;
+    int downlink = 0;
+    int upSession = 0;
+    int downSession = 0;
+    int upAcks = 0;
+    int downAcks = 0;
+    std::vector<intval_t> results;
+    std::vector<intval_t> unrouted;
+
+    VdeSatSocketProbe *app(int index) const
+    {
+        return check_and_cast<VdeSatSocketProbe *>(getParentModule()->getSubmodule("ship", index)->getSubmodule("satApp"));
+    }
+
+    void initialize() override
+    {
+        destination = par("destination");
+        auto network = getParentModule();
+        auto radio = network->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(radio);
+        radio->subscribe(IRadioMedium::signalAddedSignal, this);
+        auto relay = network->getSubmodule("satellite")->getSubmodule("satApp");
+        relay->subscribe("downlinkResult", this);
+        relay->subscribe("unroutedSegment", this);
+        offer = new cMessage("Send through satellite");
+        scheduleAt(SimTime(64), offer);
+    }
+
+    ~SatRelayProbe() override { cancelAndDelete(offer); }
+
+    void handleMessage(cMessage *) override { app(0)->submitSegment(destination, length, 19); }
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void receiveSignal(cComponent *, simsignal_t id, intval_t value, cObject *) override
+    {
+        (id == registerSignal("downlinkResult") ? results : unrouted).push_back(value);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto radio = medium->getRadio(tx->getTransmitterRadioId());
+        const auto node = check_and_cast<const cModule *>(radio)->getParentModule()->getParentModule();
+        const bool satellite = node == getParentModule()->getSubmodule("satellite");
+        const auto packet = tx->getPacket();
+        const auto bytes = packet->getDataLength();
+        const auto mode = satellite ? (bytes == B(597) ? 25 : 32) : (bytes == B(92) ? 21 : 20);
+        const auto frame = decodeVdeSatFrame(mode, *packet);
+        requireBulletin(frame != nullptr, "Invalid pair A transmission");
+        if (const auto request = dynamicPtrCast<const VdeSatResourceRequest>(frame)) {
+            requireBulletin(node == getParentModule()->getSubmodule("ship", 0) &&
+                request->getShipId() == source && request->getSatelliteId() == 1, "Wrong uplink requester");
+            ++requests;
+        }
+        if (const auto page = dynamicPtrCast<const VdeSatPage>(frame)) {
+            requireBulletin(satellite && uplink == 13 && page->getShips(0) == destination,
+                "Page sent before reassembly or addressed to the wrong vessel");
+            ++pages;
+        }
+        if (const auto reply = dynamicPtrCast<const VdeSatPageResponse>(frame)) {
+            requireBulletin(pages == 1 && node == getParentModule()->getSubmodule("ship", destination - source) &&
+                reply->getShipId() == destination, "Unexpected paging response");
+            ++responses;
+        }
+        if (const auto grant = dynamicPtrCast<const VdeSatAllocation>(frame)) {
+            const bool down = grant->getLinkIds(0) == 25;
+            requireBulletin(satellite && (down || grant->getLinkIds(0) == 21) &&
+                grant->getShips(0) == (down ? destination : source) && grant->getSessions(0) &&
+                (down ? responses == 1 : requests == 1), "Wrong transfer order or allocated ship");
+            (down ? downSession : upSession) = grant->getSessions(0);
+        }
+        if (const auto fragment = dynamicPtrCast<const VdeSatFragment>(frame)) {
+            const int session = satellite ? downSession : upSession;
+            requireBulletin((satellite || node == getParentModule()->getSubmodule("ship", 0)) &&
+                session && fragment->getSessionId() == session && fragment->getSatelliteId() == 1 &&
+                fragment->getSourceId() == source && fragment->getDestinationId() == destination,
+                "A fragment lost its endpoints or hop association");
+            ++(satellite ? downlink : uplink);
+        }
+        if (const auto ack = dynamicPtrCast<const VdeSatUplinkAck>(frame)) {
+            requireBulletin(satellite && ack->getShipId() == source && ack->getSessionId() == upSession &&
+                ack->getSatelliteId() == 1, "Wrong uplink acknowledgment");
+            ++upAcks;
+        }
+        if (const auto ack = dynamicPtrCast<const VdeSatDownlinkAck>(frame)) {
+            requireBulletin(node == getParentModule()->getSubmodule("ship", destination - source) &&
+                ack->getShipId() == destination && ack->getSatelliteId() == 1, "Wrong downlink acknowledgment");
+            ++downAcks;
+        }
+    }
+
+    void finish() override
+    {
+        const bool routed = destination == source + 1 || destination == source + 2;
+        requireBulletin(requests == 1 && uplink == 13 && upAcks && app(0)->results.size() == 1 &&
+            std::get<1>(app(0)->results.front()) == VDE_SUCCESS, "Uplink did not complete");
+        requireBulletin(pages == int(routed) && responses == pages, "Missing or unexpected paging exchange");
+        if (routed)
+            requireBulletin(downlink == 2 && downAcks && results == std::vector<intval_t>{VDE_SUCCESS} &&
+                unrouted.empty(), "Missing or duplicate second transfer");
+        else
+            requireBulletin(!downSession && !downlink && !downAcks && results.empty() &&
+                unrouted == std::vector<intval_t>{destination}, "Unknown destination was forwarded");
+        std::vector<uint8_t> expected(length);
+        for (size_t i = 0; i < length; ++i)
+            expected[i] = (i + 19) % 251;
+        for (int i = 0; i < 3; ++i) {
+            const auto& segments = app(i)->segments;
+            requireBulletin(source + i == destination ?
+                (segments.size() == 1 && segments.front() == std::make_tuple(source, destination, expected)) :
+                segments.empty(), "Unexpected delivery, duplicate, or changed payload");
+        }
+        EV_INFO << "Satellite relay passed for " << destination << endl;
+    }
+};
+
+Define_Module(SatRelayProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple SatRelayProbe
+{
+    parameters:
+        int destination;
+        @class(::inet::vdes::test::SatRelayProbe);
+}
+
+network SatRelayFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        ship[3]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = index * 10m;
+            mobility.initialZ = 0m;
+        }
+        probe: SatRelayProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = SatRelayFixture
+ned-path = .;../../fixture
+sim-time-limit = 236s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.destination = ${recipient=244001002,244001003,244001004}
+*.*.hasSatApp = true
+*.ship[*].satApp.typename = "VdeSatSocketProbe"
+*.satellite.satApp.typename = "VdeSatSegmentRelay"
+*.satellite.satApp.destinations = "244001002 244001003"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 3, successful 3
+%contains: stdout
+Satellite relay passed for 244001004

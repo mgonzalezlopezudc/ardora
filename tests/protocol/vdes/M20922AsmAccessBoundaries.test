@@ -1,0 +1,306 @@
+%description:
+Qualify M.2092-2 Annex 3 §4.3 on ASM1 and ASM2 for RATDMA, designated
+FATDMA, finite MITDMA and recurring MITDMA. In each pair a decoded peer
+reservation is adjacent to the expected burst or covers one of its slots.
+Check RF starts at independently calculated UTC slot boundaries on the
+picosecond grid and compare complete burst airtime with the available span.
+
+%extraargs: -r 0..15
+
+%file: test.cc
+#include "AsmSocketTestSupport.h"
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+using namespace units::values;
+
+class FixtureAsmMac : public AsmMac
+{
+  protected:
+    double drawAccessProbability() override { return 0; }
+};
+
+Define_Module(FixtureAsmMac);
+
+class AsmAccessProbe : public cSimpleModule, public cListener
+{
+  private:
+    enum Profile { RATDMA, FATDMA, FINITE_MITDMA, RECURRING_MITDMA };
+
+    static constexpr int firstCandidate = 2401;
+    static constexpr int earlyAdvertisement = 2341;
+    static constexpr int period = 301;
+    static constexpr uint32_t senderId = 244001001;
+    static constexpr uint32_t reservationSource = 244002000;
+    static constexpr uint16_t applicationId = 0x3711;
+
+    Profile profile = RATDMA;
+    bool overlap = false;
+    Hz frequency = Hz(0);
+    int targetSlot = 0;
+    int reservationSlot = 0;
+    int advertisements = 0;
+    int departures = 0;
+    int peerReceptions = 0;
+    uint8_t firstSession = 0;
+    cMessage *advertisement = nullptr;
+    cMessage *submission = nullptr;
+    cMessage *followup = nullptr;
+    cModule *senderPort = nullptr;
+    cModule *peerPort = nullptr;
+    cModule *transmitter = nullptr;
+    AsmEndpoint endpoint;
+    std::vector<uint64_t> requestIds;
+
+    static simtime_t atSlot(int slot)
+    {
+        // Annex 2 uses 2250 slots per UTC minute. Round each absolute
+        // boundary, rather than multiplying a rounded slot duration.
+        return SimTime::fromRaw((2LL * slot * SimTime::getScale() + 37) / 75);
+    }
+
+    void advertiseReservation()
+    {
+        auto frame = makeShared<AsmMitdmaMessage>();
+        frame->setSessionId(1);
+        frame->setSourceId(reservationSource);
+        frame->setApplicationBitsArraySize(16);
+        const int offset = reservationSlot -
+            (profile == FINITE_MITDMA || profile == RECURRING_MITDMA ? firstCandidate + 1 : earlyAdvertisement);
+        AsmMitdmaReservation high;
+        high.increment = offset >> 8;
+        frame->setReservations(0, high);
+        AsmMitdmaReservation low;
+        low.increment = offset & 0xFF;
+        low.slots = 1;
+        frame->setReservations(1, low);
+        auto packet = new Packet("Competing ASM reservation", encodeAsmMitdmaFrame(1, frame));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(frequency);
+        band->setBandwidth(Hz(16000));
+        packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+        send(packet, "scriptedOut");
+    }
+
+    void checkReceived(cComponent *source, const Packet& packet)
+    {
+        if (source->getParentModule() == senderPort && packet.isName("Competing ASM reservation")) {
+            const auto frame = decodeAsmMitdmaFrame(packet);
+            ASM_CHECK(!packet.hasBitError() && frame && frame->getSourceId() == reservationSource);
+            ASM_CHECK(packet.getTag<SignalBandInd>()->getCenterFrequency() == frequency);
+            const int advertised = (frame->getReservations(0).increment << 8) | frame->getReservations(1).increment;
+            const int adSlot = profile == FINITE_MITDMA || profile == RECURRING_MITDMA ? firstCandidate + 1 : earlyAdvertisement;
+            const auto receivedStart = packet.getTag<SignalTimeInd>()->getStartTime();
+            ASM_CHECK(receivedStart >= atSlot(adSlot) && receivedStart < atSlot(adSlot + 1));
+            ASM_CHECK(adSlot + advertised == reservationSlot && frame->getReservations(1).slots == 1);
+            ASM_CHECK(simTime() < atSlot(targetSlot));
+            ++advertisements;
+        }
+        else if (source->getParentModule() == peerPort && !packet.isName("Competing ASM reservation")) {
+            ASM_CHECK(!packet.hasBitError());
+            ASM_CHECK(packet.getTag<SignalBandInd>()->getCenterFrequency() == frequency);
+            ++peerReceptions;
+        }
+    }
+
+    void checkBurst(const ITransmission& tx)
+    {
+        const auto packet = tx.getPacket();
+        const auto analog = check_and_cast<const ScalarTransmissionAnalogModel *>(tx.getAnalogModel());
+        ASM_CHECK(packet && analog->getCenterFrequency() == frequency);
+        int start = firstCandidate;
+        int span = 1;
+        if (profile == RATDMA) {
+            start += overlap ? 2 : 0;
+            span = 2;
+            const auto frame = dynamicPtrCast<const AsmGeographicMessage>(decodeAsmDeliveryFrame(*packet));
+            ASM_CHECK(frame && frame->getSourceId() == senderId);
+            verifyPayload(*frame, applicationId, std::vector<uint8_t>(64, 0xa5));
+        }
+        else if (profile == FATDMA) {
+            start += overlap ? 1 : 0;
+            const auto frame = dynamicPtrCast<const AsmBroadcastMessage>(decodeAsmFrame(*packet));
+            ASM_CHECK(frame && frame->getSourceId() == senderId && frame->getMessageId() == 2);
+            verifyPayload(*frame, applicationId, {0xa5});
+        }
+        else {
+            const auto frame = decodeAsmMitdmaFrame(*packet);
+            ASM_CHECK(frame && frame->getSourceId() == senderId && frame->getMessageId() == 1);
+            if (departures == 0) {
+                firstSession = frame->getSessionId();
+                if (profile == FINITE_MITDMA) {
+                    const auto next = frame->getReservations(0);
+                    ASM_CHECK(frame->getBlockId() == 0 && frame->getBlockCounter() == 2);
+                    ASM_CHECK(next.increment >= 20 && next.slots == 2);
+                    targetSlot = start + next.increment;
+                    reservationSlot = targetSlot + (overlap ? 1 : 2);
+                }
+                else {
+                    ASM_CHECK(frame->getBlockCounter() == 0);
+                    const int advertised = (frame->getReservations(0).increment << 8) | frame->getReservations(1).increment;
+                    ASM_CHECK(advertised == period && frame->getReservations(1).slots == 1);
+                    targetSlot = start + period;
+                    reservationSlot = targetSlot - (overlap ? 0 : 1);
+                }
+                scheduleAt(atSlot(firstCandidate + 1), advertisement);
+            }
+            else {
+                ASM_CHECK(!overlap && departures == 1 && advertisements == 1);
+                start = targetSlot;
+                if (profile == FINITE_MITDMA) {
+                    span = 2;
+                    ASM_CHECK(frame->getBlockId() == 1 && frame->getBlockCounter() == 1);
+                    ASM_CHECK(frame->getSessionId() == firstSession);
+                }
+                else
+                    ASM_CHECK(frame->getBlockCounter() == 0 && frame->getSessionId() != firstSession);
+            }
+        }
+        const int symbols = span == 1 ? 248 : 504;
+        if (tx.getStartTime() != atSlot(start))
+            throw cRuntimeError("ASM profile %d started at %s, expected slot %d",
+                profile, tx.getStartTime().str().c_str(), start);
+        ASM_CHECK(packet->peekDataAsBytes()->getByte(0) == span);
+        ASM_CHECK(tx.getEndTime() - tx.getStartTime() == SimTime(symbols) / 9600);
+        ASM_CHECK(tx.getEndTime() > atSlot(start + span - 1) && tx.getEndTime() <= atSlot(start + span));
+        if (profile == RATDMA || profile == FATDMA || departures != 0)
+            ASM_CHECK(advertisements == 1 && (start >= reservationSlot + 1 || tx.getEndTime() <= atSlot(reservationSlot)));
+        ++departures;
+    }
+
+  protected:
+    using cListener::finish;
+
+    void initialize() override
+    {
+        const int pattern = par("accessPattern").intValue();
+        profile = static_cast<Profile>(pattern / 4);
+        overlap = pattern % 2 != 0;
+        frequency = Hz(pattern % 4 < 2 ? 161950000 : 162000000);
+        senderPort = getParentModule()->getSubmodule("station", 0)->getSubmodule("radioPort");
+        peerPort = getParentModule()->getSubmodule("station", 1)->getSubmodule("radioPort");
+        transmitter = senderPort->getSubmodule("transmitter");
+        senderPort->subscribe("packetSentToUpper", this);
+        peerPort->subscribe("packetSentToUpper", this);
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        endpoint.socket.setOutputGate(gate("appOut", 0));
+        endpoint.socket.setCallback(&endpoint);
+        endpoint.socket.bind();
+        advertisement = new cMessage("advertise peer reservation");
+        submission = new cMessage("submit application request");
+        followup = new cMessage("submit second recurring request");
+        scheduleAt(atSlot(firstCandidate) - SimTime::fromRaw(1), submission);
+        if (profile == RATDMA || profile == FATDMA) {
+            targetSlot = firstCandidate;
+            reservationSlot = firstCandidate + (profile == RATDMA ? (overlap ? 1 : 2) : (overlap ? 0 : -1));
+            scheduleAt(atSlot(earlyAdvertisement), advertisement);
+        }
+        else if (profile == RECURRING_MITDMA)
+            scheduleAt(atSlot(firstCandidate + 3), followup);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message == advertisement)
+            advertiseReservation();
+        else if (message == followup)
+            requestIds.push_back(endpoint.socket.scheduledBroadcast(applicationId, {0x5a}, 0,
+                atSlot(targetSlot) + SimTime::fromRaw(1), false, true));
+        else if (message != submission)
+            endpoint.socket.processMessage(message);
+        else if (profile == RATDMA) {
+            AsmGeographicArea area;
+            area.west = 2640;
+            area.east = 2700;
+            area.south = 31140;
+            area.north = 31260;
+            requestIds.push_back(endpoint.socket.sendGeographic(area, applicationId, std::vector<uint8_t>(64, 0xa5)));
+        }
+        else if (profile == FATDMA)
+            requestIds.push_back(endpoint.socket.broadcast(applicationId, {0xa5}, 0, SIMTIME_ZERO, 2, 8, true));
+        else
+            requestIds.push_back(endpoint.socket.scheduledBroadcast(applicationId,
+                std::vector<uint8_t>(profile == FINITE_MITDMA ? 65 : 1, 0xa5), 0,
+                SIMTIME_ZERO, false, profile == RECURRING_MITDMA));
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *) override
+    {
+        Enter_Method_Silent();
+        if (signal == registerSignal("packetSentToUpper"))
+            checkReceived(source, *check_and_cast<const Packet *>(object));
+        else {
+            const auto tx = check_and_cast<const ITransmission *>(object);
+            if (dynamic_cast<const cModule *>(tx->getTransmitterRadio()) == transmitter)
+                checkBurst(*tx);
+        }
+    }
+
+    void finish() override
+    {
+        const bool scheduled = profile == FINITE_MITDMA || profile == RECURRING_MITDMA;
+        const int expectedDepartures = scheduled && !overlap ? 2 : 1;
+        ASM_CHECK(advertisements == 1 && departures == expectedDepartures && peerReceptions == expectedDepartures);
+        ASM_CHECK(endpoint.outcomes.size() == requestIds.size() &&
+            requestIds.size() == (profile == RECURRING_MITDMA ? 2 : 1));
+        ASM_CHECK(endpoint.outcomes.front() == std::make_pair(requestIds.front(),
+            profile == FINITE_MITDMA && overlap ? ASM_INTERRUPTED : ASM_SUCCESS));
+        if (profile == RECURRING_MITDMA)
+            ASM_CHECK(endpoint.outcomes.back() == std::make_pair(requestIds.back(), overlap ? ASM_EXPIRED : ASM_SUCCESS));
+        EV_INFO << "ASM access boundaries passed. Profile " << profile << ", overlap " << overlap
+                << ", target slot " << targetSlot << ", competing slot " << reservationSlot << ".\n";
+    }
+
+  public:
+    ~AsmAccessProbe() override
+    {
+        cancelAndDelete(advertisement);
+        cancelAndDelete(submission);
+        cancelAndDelete(followup);
+    }
+};
+
+Define_Module(AsmAccessProbe);
+
+} // namespace inet::vdes::test
+
+%inifile: omnetpp.ini
+
+[General]
+network = AsmAccessFixture
+ned-path = ../../fixture
+sim-time-limit = 76s
+simtime-resolution = ps
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "accessBoundaries"
+*.probe.accessPattern = ${pattern=0..15}
+*.station[0].mac.asm1Enabled = ${pattern} % 4 < 2
+*.station[0].mac.asm2Enabled = ${pattern} % 4 >= 2
+*.station[0].mac.periodicIntervalSlots = ${pattern} >= 12 ? 301 : 0
+*.station[0].mac.fixedSchedule = ${pattern} == 4 || ${pattern} == 5 ? xml("<schedule><block channel='1' slot='151' span='2'/></schedule>") : ${pattern} == 6 || ${pattern} == 7 ? xml("<schedule><block channel='2' slot='151' span='2'/></schedule>") : xml("<schedule/>")
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.station[0].mobility.initialX = 0m
+*.station[1].mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+*.radioMedium.backgroundNoise.power = -118.94dBm
+
+%contains: stdout
+ASM access boundaries passed
+
+%contains: stdout
+Run statistics: total 16, successful 16

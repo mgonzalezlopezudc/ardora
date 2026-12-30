@@ -46,6 +46,7 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
         simtime_t expiry;
         std::optional<VdeSatSlotMap> sharedMap;
         std::optional<uint8_t> trainingCode = std::nullopt;
+        simtime_t bulletinDelay = SIMTIME_ZERO;
     };
 
   private:
@@ -190,7 +191,7 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     void transmitBulletin();
     void receivePacket(Packet *packet);
     void processBulletin(const Ptr<const VdeSatMessage>& message, const VdeSatOpportunity& opportunity, int64_t slot,
-        std::optional<uint8_t> trainingCode);
+        std::optional<uint8_t> trainingCode, simtime_t arrivalDelay);
     void updateBoard();
     void scheduleBoardCheck();
     simtime_t utcTime(int64_t secondsSince2000) const;

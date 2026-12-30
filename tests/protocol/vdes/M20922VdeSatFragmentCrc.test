@@ -8,6 +8,7 @@ and final fragments requiring 45, one or no Type 35 padding bytes.
 %file: test.cc
 #include "VdeSatBulletinTestSupport.h"
 #include "VdeSatTestBlock.h"
+#include "VdesEncoderCheck.h"
 
 namespace inet::vdes::test {
 
@@ -46,13 +47,18 @@ class FragmentCrcProbe : public cSimpleModule, public cListener
 
     void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
     {
-        const auto packet = check_and_cast<const ITransmission *>(value)->getPacket();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
         const auto tag = packet->findTag<PacketProtocolTag>();
         if (!tag || tag->getProtocol() != &vdeSatProtocol)
             return;
         const auto bytes = packet->peekDataAsBytes()->getBytes();
-        if (!bytes.empty() && bytes.front() >= 30 && bytes.front() <= 32)
+        if (!bytes.empty() && bytes.front() >= 30 && bytes.front() <= 32) {
+            // The complete RF block is checked against the independently
+            // reconstructed segment and per-packet CRC in finish().
+            checkEncoderInput(tx, 21, bytes);
             blocks.push_back(bytes);
+        }
     }
 
     void finish() override
@@ -148,6 +154,7 @@ sim-time-limit = 236s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.variant = ${case=0..4}
+*.vessel.satRadio.transmitter.transmitter.encodeBits = true
 *.vessel.hasSatApp = true
 *.vessel.satApp.typename = "VdeSatSocketProbe"
 *.satellite.hasSatApp = true

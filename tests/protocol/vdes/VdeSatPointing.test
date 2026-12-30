@@ -1,0 +1,106 @@
+%description:
+A5-2.1.6. Use the actual INET cosine antenna with a stepped pointing
+schedule. Bracket the conservative Link 28 peak EIRP bound at 65 degrees.
+The same conducted power with an isotropic antenna passes both bounds.
+
+%extraargs: -r 0..1
+%postrun-command: python3 compare.py
+
+%file: compare.py
+with open("test.out") as log:
+    reports = [line.split() for line in log if line.startswith("Pointing ")]
+if {int(row[1]) for row in reports} != {0, 1, 2}:
+    raise ValueError("Missing antenna dwell")
+for _, dwell, eirp in reports:
+    if abs(float(eirp) - (50, 42.9272, 26.9052)[int(dwell)]) > 0.001:
+        raise ValueError(f"Unexpected EIRP {eirp} in dwell {dwell}")
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+#include "inet/mobility/static/StationaryMobility.h"
+
+namespace inet::vdes::test {
+
+class SteeredSatellite : public StationaryMobility
+{
+    const Quaternion& getCurrentAngularPosition() override
+    {
+        const double degrees = simTime() < SimTime(160) ? 170 : simTime() < SimTime(220) ? 190 : 210;
+        lastOrientation = Quaternion(Coord::Y_AXIS, degrees * M_PI / 180);
+        return lastOrientation;
+    }
+};
+
+Define_Module(SteeredSatellite);
+}
+
+%file: SteeredSatellite.ned
+import inet.mobility.static.StationaryMobility;
+
+simple SteeredSatellite extends StationaryMobility
+{
+    @class(::inet::vdes::test::SteeredSatellite);
+}
+
+%inifile: omnetpp.ini
+[General]
+network = VdeSatBulletinFixture
+ned-path = .;../../fixture
+sim-time-limit = 300s
+cmdenv-event-banners = false
+**.param-recording = false
+**.statistic-recording = false
+*.probe.cmdenv-log-level = info
+**.cmdenv-log-level = warn
+*.probe.scenario = "uncoordinated"
+# Policy 7 expects exclusive pair A at 12.5 W, policy 1 shared pair C at 12.5 W.
+# These trace labels set the probe expectations only. The RNG stays fixed.
+*.probe.variant = 72 + 9 * ${case=0..1} + (${case} % 2 == 0 ? 7 : 1)
+num-rngs = 2
+seed-set = 0
+seed-1-mt = 702
+*.extra[0].terMac.rng-0 = 1
+*.shoreCount = 0
+*.sharing = true
+*.terrestrial = true
+*.extraVessels = 2
+*.extra[*].enableTer = true
+*.extra[*].hasTerApp = true
+*.extra[*].terApp.typename = "VdeSatSocketProbe"
+*.extra[*].terMac.duplex = false
+*.extra[*].terMac.reuseFreeDataForRac = false
+*.extra[0].mobility.initialY = 10m
+*.extra[1].mobility.initialY = 1010m
+*.extra[1].mobility.initialElevation = 90deg
+*.extra[1].terRadio.receiver[3].antenna.typename = "DipoleAntenna"
+*.extra[1].terRadio.receiver[3].antenna.length = 0.927m
+*.extra[0].terRadio.sensitivity = -85dBm
+*.extra[1].terRadio.sensitivity = -109dBm
+*.extra[0].terMac.transmitPower = 0.000016W
+*.altitude = 1200000m * sin(80 * 0.017453292519943295)
+*.satellite.mobility.initialZ = 1200000m * cos(80 * 0.017453292519943295)
+*.probe.pointingTrial = true
+# Keep the directional feed one metre from the co-located test radios.
+*.satellite.satRadio.transmitter.antenna.mobility.typename = "SteeredSatellite"
+*.satellite.satRadio.transmitter.antenna.mobility.initialX = 6378137m + 1200000m * sin(80 * 0.017453292519943295)
+*.satellite.satRadio.transmitter.antenna.mobility.initialY = 1m
+*.satellite.satRadio.transmitter.antenna.mobility.initialZ = 1200000m * cos(80 * 0.017453292519943295)
+*.satellite.satRadio.transmitter.antenna.typename = "CosineAntenna"
+*.satellite.satRadio.transmitter.antenna.maxGain = 6.020599913279624dB
+*.satellite.satRadio.transmitter.antenna.beamWidth = 60deg
+# Gain four doubles the 575715.22 m isotropic threshold.
+*.satellite.satMac.minimumSlantRange = ${1151430m,1151431m ! case}
+*.satellite.satMac.minimumElevation = 65deg
+*.satellite.satMac.transmitPower = 12.5W
+*.satellite.satMac.preferSharedDownlink = true
+*.satellite.satMac.requireSharedDownlinkPowerLimit = true
+*.satellite.satMac.sharedDownlinkPowerLimit = 12.5W
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 2, successful 2

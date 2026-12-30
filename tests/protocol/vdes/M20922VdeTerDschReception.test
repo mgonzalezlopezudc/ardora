@@ -2,10 +2,11 @@
 M.2092-2 A4-4.23, second paragraph. Replace the first shore data-session
 response with a scripted RF burst carrying ACK, ACK with reassignment, or
 EDN 3. Compare reception on the assigned DSCH with nearby DC and ASC slots
-in the same frame and a DC slot just after it. Observe delivery through
+in the same frame, both adjacent DSCH slots assigned to other lanes,
+and a DC slot just after the frame. Observe delivery through
 the vessel decoder, then check session completion or continued transmission.
 
-%extraargs: -r 0..11
+%extraargs: -r 0..17
 
 %file: test.cc
 #include "VdeTerShortTestSupport.h"
@@ -325,7 +326,7 @@ sim-time-limit = 45s
 cmdenv-event-banners = false
 seed-set = 0
 *.probe.response = ${response=0,1,2}
-*.probe.offset = ${slot=83,84,86,91}
+*.probe.offset = ${slot=83,84,85,86,87,91}
 *.shore.terMac.firstAllocationLane = 2
 *.shore.terMac.uplinkLanes = 2
 *.shore.terMac.allocationDelay = 1
@@ -343,4 +344,4 @@ seed-set = 0
 VDE-TER DSCH reception observations passed
 
 %contains: stdout
-Run statistics: total 12, successful 12
+Run statistics: total 18, successful 18

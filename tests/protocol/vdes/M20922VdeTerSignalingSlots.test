@@ -1,0 +1,229 @@
+%description:
+M.2092-2 A4-4.14 and Figures 27–28. Compare in-slot and adjacent-slot
+RF copies of acknowledged and unacknowledged short data. Observe PHY and
+frame decoding in both runs, then compare delivery and genuine short ACK
+transmissions on the controlled simplex, duplex and autonomous maps.
+
+%extraargs: -r 0..19
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "inet/physicallayer/wireless/common/analogmodel/scalar/ScalarTransmissionAnalogModel.h"
+
+namespace inet::vdes::test {
+
+class VdeTerSignalingSlotProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t controller = 244000001;
+    static constexpr uint32_t ship = 244001001;
+    static constexpr uint32_t peer = 244001002;
+    static constexpr char inputName[] = "Short signaling control";
+    struct Route {
+        uint32_t source;
+        uint32_t destination;
+        int offset;
+        bool upper;
+    };
+    static constexpr std::array<Route, 5> routes{{
+        {ship, controller, 48, false}, // Simplex lower-leg RA.
+        {controller, ship, 54, false}, // Simplex lower-leg ASC.
+        {ship, controller, 48, false}, // Duplex lower-leg RA.
+        {controller, ship, 48, true},  // Duplex upper-leg ASC.
+        {peer, ship, 42, true},        // Autonomous upper-leg RA.
+    }};
+    VdesSlotClock clock;
+    VdeTerSocketProbe *receiver = nullptr;
+    Route route{};
+    int profile = -1;
+    bool valid = false;
+    bool acknowledged = false;
+    int64_t slot = -1;
+    int emitted = 0;
+    int decoded = 0;
+    int replies = 0;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        profile = par("profile");
+        valid = par("valid");
+        acknowledged = par("acknowledged");
+        route = routes.at(profile);
+        slot = 8 * 90 + route.offset + !valid;
+        auto network = getParentModule();
+        auto node = network->getSubmodule(route.destination == controller ? "shore" : "ship");
+        receiver = check_and_cast<VdeTerSocketProbe *>(node->getSubmodule("terApp"));
+        node->getSubmodule("terMac")->gate("decodedOut")->connectTo(gate("decodedIn"));
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        scheduleAt(clock.atSlot(slot), new cMessage("Transmit short signaling control"));
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message->isSelfMessage()) {
+            auto data = makeShared<VdeTerShortData>();
+            data->setMessageType(acknowledged ? 92 : 93);
+            data->setSourceId(route.source);
+            data->setDestinationId(route.destination);
+            data->setPayloadArraySize(1);
+            data->setPayload(0, 0x7d);
+            data->setChunkLength(B(acknowledged ? 14 : 13));
+            auto packet = new Packet(inputName, encodeVdeTerFrame(17, data));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&vdeTerProtocol);
+            const auto band = packet->addTag<SignalBandReq>();
+            band->setCenterFrequency(Hz(route.upper ? 161837500 : 157237500));
+            band->setBandwidth(Hz(100000));
+            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            send(packet, "scriptedOut");
+        }
+        else {
+            const auto packet = check_and_cast<const Packet *>(message);
+            if (packet->isName(inputName)) {
+                const auto data = packet->peekAtFront<VdeTerShortData>();
+                require(!packet->hasBitError() && data->getMessageType() == (acknowledged ? 92 : 93) &&
+                    data->getSourceId() == route.source && data->getDestinationId() == route.destination &&
+                    data->getPayloadArraySize() == 1 && data->getPayload(0) == 0x7d &&
+                    clock.slotAt(packet->getTag<SignalTimeInd>()->getStartTime()) == slot,
+                    "Short signaling control did not reach the receiver's frame decoder intact");
+                ++decoded;
+            }
+        }
+        delete message;
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const int64_t startSlot = clock.slotAt(tx->getStartTime());
+        const auto band = [&] {
+            return check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel())->getCenterFrequency();
+        };
+        if (packet->isName(inputName)) {
+            require(startSlot == slot && tx->getStartTime() == clock.atSlot(slot) &&
+                tx->getEndTime() <= clock.atSlot(slot + 1) &&
+                band() == Hz(route.upper ? 161837500 : 157237500), "Short signaling control used the wrong RF opportunity");
+            ++emitted;
+            return;
+        }
+        for (const auto& frame : decodeVdeTerFrames(*packet)) {
+            const auto ack = dynamicPtrCast<const VdeTerAcknowledgment>(frame);
+            if (!ack || ack->getSourceId() != route.destination || ack->getDestinationId() != route.source)
+                continue;
+            const int position = startSlot % 90 / 6;
+            const bool allowedPosition = profile == 0 ? position >= 9 :
+                profile == 1 ? position >= 3 && position <= 8 :
+                profile == 2 ? position >= 4 && position % 2 == 0 :
+                profile == 3 ? position >= 3 : position >= 3 && position % 2 == 1;
+            require(startSlot > slot && startSlot % 6 == 0 && allowedPosition &&
+                band() == Hz(profile >= 2 && profile != 3 ? 161837500 : 157237500),
+                "Short ACK used the wrong RA or ASC position or physical leg");
+            ++replies;
+        }
+    }
+
+    void finish() override
+    {
+        require(emitted == 1 && decoded == 1, "Expected one RF control and one correctly decoded frame");
+        require(replies == (valid && acknowledged ? 1 : 0), "Wrong number of genuine short ACK transmissions");
+        if (valid)
+            receiver->verifyShortData({{route.source, route.destination, 1}});
+        else
+            receiver->verifyShortData({});
+        EV << "VDE-TER short signaling slots passed\n";
+    }
+};
+
+Define_Module(VdeTerSignalingSlotProbe);
+}
+
+%file: SignalingSlotFixture.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import inet.mobility.static.StationaryMobility;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple VdeTerSignalingSlotProbe
+{
+    parameters:
+        int profile;
+        bool valid;
+        bool acknowledged;
+        @class(::inet::vdes::test::VdeTerSignalingSlotProbe);
+    gates:
+        input decodedIn;
+        output scriptedOut;
+}
+
+network SignalingSlotFixture
+{
+    parameters:
+        int profile;
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation if profile < 4 {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+            terMac.duplex = parent.profile >= 2;
+            terMac.bulletinRacInterval = 15;
+            terMac.bulletinUpperRacInterval = 15;
+            mobility.initialX = 0m;
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            aisProfile = "scripted";
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        scriptedRadio: ScriptedVdeTerRadio;
+        probe: VdeTerSignalingSlotProbe {
+            profile = parent.profile;
+        }
+    connections allowunconnected:
+        probe.scriptedOut --> scriptedRadio.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = SignalingSlotFixture
+ned-path = .;../../fixture
+sim-time-limit = 30s
+cmdenv-event-banners = false
+seed-set = 0
+*.profile = ${profile=0..4}
+*.probe.valid = ${valid=true,false}
+*.probe.acknowledged = ${ack=true,false}
+**.terMac.reuseFreeDataForRac = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 200m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 100m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+VDE-TER short signaling slots passed
+
+%contains: stdout
+Run statistics: total 20, successful 20

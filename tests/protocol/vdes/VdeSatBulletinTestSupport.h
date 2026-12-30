@@ -402,7 +402,17 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             const auto analog = check_and_cast<const ScalarReceptionAnalogModel *>(reception->getAnalogModel());
             const double wavelength = 299792458. / 161837500;
             const double dipole = 1.5 * (1 - std::pow(path.x / range, 2));
-            const double reference = watts * dipole * std::pow(wavelength / (4 * M_PI * range), 2);
+            double eirp = watts;
+            if (par("pointingTrial").boolValue()) {
+                // Three dwells at 0, 20 and 40 degrees off the vessel.
+                // The terrestrial monitor is displaced 1010 m along y.
+                const int dwell = tx.getStartTime() < SimTime(160) ? 0 : tx.getStartTime() < SimTime(220) ? 1 : 2;
+                const double cosine = 1200000 / range * std::cos(dwell * M_PI / 9);
+                const double exponent = -3 / (20 * std::log10(std::cos(M_PI / 12)));
+                eirp *= 4 * std::pow((1 + cosine) / 2, exponent / 2);
+                std::cout << "Pointing " << dwell << " " << eirp << "\n";
+            }
+            const double reference = eirp * dipole * std::pow(wavelength / (4 * M_PI * range), 2);
             const double power = analog->getPower().get();
             requireBulletin(std::abs(range - 1200000) < 1 && std::abs(power / reference - 1) < 1e-4,
                 "Unexpected inclined-path power at the vertical dipole");
@@ -424,6 +434,11 @@ class VdeSatBulletinProbe : public cSimpleModule, public cListener, public Lifec
             requireBulletin(std::abs(total / power - 1) < 1e-12 && std::abs(peak / power - 4.0 / 72) < 1e-12,
                 "Link 28 power not conserved or wrong peak 4 kHz band");
             const double estimate = 10 * std::log10(peak * 4 * M_PI / (wavelength * wavelength));
+            if (par("pointingTrial").boolValue()) {
+                requireBulletin(std::abs(elevation - 80) < 0.001 && estimate <= -132,
+                    "Pointed antenna exceeded the 80 degree mask");
+                return;
+            }
             // At 54.2 and 54.4 degrees the estimated central flux is
             // respectively 0.068 dB above and 0.080 dB below A1-2.1.
             struct MaskPoint { double angle, limit; bool within; };

@@ -1,9 +1,9 @@
 %description:
-A3-7.3 restricts Message 0 to terrestrial ASM. Test the packet profile's
-Link ID 1 encoder, reject the same block labeled with satellite Link ID 4,
-and check the mode lookup used by the transmitter.
+A3-7.3 restricts Message 0 to terrestrial ASM. Compare a permitted Message 2
+with Message 0 at the satellite encoder and decoder, keeping Link 1 controls.
 
 %includes:
+#include "inet/common/checksum/Checksum.h"
 #include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
 
@@ -42,15 +42,7 @@ for (int link : {1, 4, 1}) {
     if (link == 4) {
         if (decoded)
             throw cRuntimeError("Message 0 accepted with satellite Link ID 4");
-        try {
-            getVdesPhyMode(4);
-        }
-        catch (const cRuntimeError& error) {
-            if (std::string(error.what()).find("Unsupported VDES Link ID 4") == std::string::npos)
-                throw;
-            continue;
-        }
-        throw cRuntimeError("Review the Message 0 restriction with the new satellite ASM mode");
+        continue;
     }
     if (!decoded || decoded->getMessageId() != 0 || decoded->getSourceId() != 244001003 ||
         decoded->getPayloadBitsArraySize() != 72)
@@ -59,6 +51,35 @@ for (int link : {1, 4, 1}) {
         if (decoded->getPayloadBits(i) != message->getPayloadBits(i))
             throw cRuntimeError("Encapsulated AIS bit %zu changed", i);
 }
+auto permitted = makeShared<AsmBroadcastMessage>();
+permitted->setMessageId(2);
+permitted->setSourceId(244001003);
+permitted->setApplicationId(0x45ab);
+permitted->setChunkLength(b(72));
+auto satellite = encodeAsmFrame(4, permitted);
+if (satellite->getBytes().size() != 120 ||
+    !decodeAsmFrame(4, Packet("Satellite Message 2", satellite)))
+    throw cRuntimeError("Positive satellite ASM control failed");
+bool refused = false;
+try {
+    encodeAsmFrame(4, message);
+}
+catch (const cRuntimeError& error) {
+    refused = std::string(error.what()).find("Message 0 is terrestrial only") != std::string::npos;
+}
+if (!refused)
+    throw cRuntimeError("Satellite encoder did not reject Message 0 specifically");
+
+// Retain the 56-bit header and 72-bit AIS message. Pad to 920 bits
+// and append the independent A2-1.2.5 remainder for that protected block.
+bytes.front() = 4;
+bytes.resize(17);
+bytes.resize(116, 0);
+bytes.insert(bytes.end(), {0xe5, 0xcc, 0xb8, 0x27});
+if (crc32_mpeg2(bytes.data() + 1, 119) != 0)
+    throw cRuntimeError("Invalid satellite Message 0 control CRC");
+if (decodeAsmFrame(4, Packet("Satellite Message 0", makeShared<BytesChunk>(bytes))))
+    throw cRuntimeError("Full-length satellite Message 0 passed decoding");
 EV << "ASM Message 0 packet profile checked\n";
 
 %contains: stdout

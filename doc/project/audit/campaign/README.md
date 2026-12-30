@@ -7,7 +7,7 @@ of a physical radio. Start with the [observations](observations.csv) to
 find the decision, scenario and comparison behind each verdict.
 
 The [standards inventory](../../evidence/standard/inventory/README.md)
-contains 4,662 draft decisions. All 290 from the
+contains 4,663 draft decisions. All 290 from the
 [original assessment](../direct-requirements/assessment.csv) have now
 been reconciled. The catalog links 280. The other ten cover two BPv7
 clock assumptions, aircraft and repeater roles, a carriage definition,
@@ -17,8 +17,8 @@ check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
 The [observation ledger](observations.csv) covers 850 decisions across
-207 native fixtures and two TLS drivers. Of these decisions, 718 have a verified observation within the stated
-scope and 132 have partial evidence. Other decisions may have evidence in
+216 native fixtures and two TLS drivers. Of these decisions, 732 have a verified observation within the stated
+scope and 118 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
@@ -51,10 +51,24 @@ before fresh access. Five more [terrestrial access and session checks](../../evi
 cover signaling reception, allocation lifetime, frequency stability and
 the eligibility of random access slots.
 The [ASM and satellite comparisons](../../evidence/model/vdes/qualification.md#asm-retries-and-satellite-transfers)
-verified five more decisions. When the ship detects distinct training codes,
-it rejects a competing satellite allocation. The same allocation still
-redirects the ship when both satellites use the same code or detection
-is disabled.
+verified five more decisions. Three further decisions now have verified observations for
+[ship-to-ship forwarding](../../evidence/model/vdes/qualification.md#which-ship-receives-a-forwarded-segment),
+[coverage handoff](../../evidence/model/vdes/qualification.md#what-changes-at-a-coverage-boundary)
+and [ASM slot boundaries](../../evidence/model/vdes/qualification.md#access-rules-that-need-separate-evidence).
+A ship can reject competing allocations using distinct training codes
+or a bounded arrival delay, but indistinguishable grants still redirect it.
+The [signed bulletin comparisons](../../evidence/model/vdes/qualification.md#which-signed-bulletins-change-mobile-access)
+verify two more decisions for the terrestrial receiver with a pinned
+certificate.
+The [transmitter bit comparisons](../../evidence/model/vdes/qualification.md#what-bits-reach-the-transmitter)
+verify six more decisions, including the CRC-32 calculation in V2E-097.
+The [V.42 citation](../../evidence/model/vdes/qualification.md#which-crc-32-procedure-does-ardora-verify)
+remains a separate source question under V2E-112.
+Three further decisions cover [satellite ASM and antenna pointing](../../evidence/model/vdes/qualification.md#which-broadcast-can-use-satellite-asm)
+and [terrestrial allocation slots](../../evidence/model/vdes/qualification.md#which-signaling-slots-advance-a-session).
+The two remaining partial mandatory VDES decisions concern grants from
+indistinguishable transmitters (V5S-036) and the meaning of a final loss
+report (V5S-004).
 The [2026-12-30 qualification report](qualification-2026-12-30.md)
 connects each protocol change to its control cases. For the next test,
 use the [partial evidence checks](partial-checks.csv) alongside the
@@ -63,8 +77,8 @@ specific next check for every mandatory decision in either group.
 The [exclusion review](exclusions.csv) records when each excluded
 decision should return to the test plan.
 
-Of the 746 mandatory decisions, **487 have verified observations** and
-58 have partial evidence. Another 118 fall outside the current profiles.
+Of the 746 mandatory decisions, **501 have verified observations** and
+44 have partial evidence. Another 118 fall outside the current profiles.
 The [remaining checks](mandatory-checks.csv) describe the 82 conditional
 decisions and the one pending review. Each appears in the exported
 register under `next_check`.
@@ -126,7 +140,7 @@ explains the certificate and session checks.
 ## Decisions requiring interpretation
 
 The [source questions](source-questions.csv) list a specific comparison
-or clarification for each of the 19 open cases. For example, RFC 9174
+or clarification for each of the 20 open cases. For example, RFC 9174
 requires reserved bits to be sent as zero and also requires an exact echo
 of received segment flags. An ordinary transfer with no unknown flags
 cannot distinguish those instructions. Keep TC5-048 open for that input.
@@ -175,7 +189,7 @@ evaluating that published version.
 | 6. BPv7 and TCPCLv4 | The [DTN report](../../evidence/model/dtn/campaign.md) covers the original 52 decisions. Later checks cover [BPSec origination](../../evidence/model/dtn/origination.md) and [mutual TLS](../../evidence/model/dtn/mandatory.md#paired-tls-evidence). | Exercise opaque record transfer across a simulated link, then qualify optional transport and security profiles individually. |
 | 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 57 conditional entries and test adaptive background estimation with changing noise. |
 | 8. VDES | [Footprint, allocation and sharing tests](../../evidence/model/vdes/campaign.md) distinguish power-mask compliance from delivery. The [paired sensitivity analysis](../../evidence/model/vdes/sharing-sensitivity.md) explains why V55 remains partial. | Repeat across traffic loads and receiver margins. At 3.125 W the two weakest links each lost 16 of 192 messages. |
-| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 19 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,488 conditional entries by configuration. |
+| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,488 conditional entries by configuration. |
 | 10. Maintain traceability | Public checks validate each observation and CI exports a per-decision register. Private checks verify archive pins, locators and generated mappings. | Repeat native measurements after relevant changes, retain the two build records and review the scope before updating a verdict. |
 
 ## Read a decision

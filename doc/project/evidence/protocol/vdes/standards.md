@@ -8,17 +8,40 @@ Use the edition named by each clause for AIS-derived procedures. Annex 3 §4.3.6
 
 The [ITU Radio Regulations, 2024 edition](https://www.itu.int/pub/R-REG-RR-2024), Appendix 18, assigns ASM1 and ASM2 to 161.950 and 162.000 MHz. [IMO resolution MSC.593(111)](https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/MSCResolutions/MSC.593(111).pdf), annex §2.1 item .3 (PDF p. 4), recommends the order AIS position and safety traffic, ASM, VDE-TER, then VDE-SAT. The [IMO catalog](../../standard/imo-msc-593-111/catalog.md) records that recommendation. The ship profile applies the broader M.2092-2 Annex 1 §2.6 order to all AIS, ASM and VDE transmissions and uses the IMO order within VDE.
 
+For CRC-32, ARDORA follows M.2092-2 §A2-1.2.5 and H.222.0 Annex A.
+The [Link 5 comparison](../../model/vdes/qualification.md#which-crc-32-procedure-does-ardora-verify)
+explains why V2E-097 covers this procedure while V2E-112 retains the
+question about the V.42 reference.
+
 Follow the [feature map](features.md) to the [checks](checks.md) and [fixture map](../../model/vdes/coverage.md#standalone-fixture-map).
+
+## Terrestrial bulletin authentication
+
+The ship's only modeled signature verifier checks terrestrial bulletins
+under M.2092-2 §A4-4.15. A configured certificate directly pins a P-256
+public key. ARDORA signs the test vectors over the network-order source
+ID, controller ID and version followed by the received Table 43 fields
+through the six-byte fingerprint. This byte selection is a simulation
+assumption. The verifier expects a 64-byte IEEE P1363 signature and
+uses SHA-256. The [receiver checks](../../model/vdes/qualification.md#which-signed-bulletins-change-mobile-access)
+cover this profile. Certificate distribution, chain validation, revocation
+and outgoing signing fall outside it. Satellite bulletin fragments
+carry signature bytes without verifying them.
 
 ## Physical-layer profile boundary
 
-The ASM and satellite VDE radios use packet-level reception and represent each supported Link ID by its information capacity, bandwidth, symbol rate and burst duration. They model band, power, interference and successful or failed packet reception. The following waveform requirements and recommendations are explicitly excluded from the simulation conformance claim.
+ASM Link 4 supports [explicit satellite Message 2 broadcasts](../../model/vdes/qualification.md#which-broadcast-can-use-satellite-asm).
+For shared VDE-SAT Link 28, the [footprint check](../../model/vdes/qualification.md#how-does-pointing-affect-the-shared-downlink)
+uses peak transmit antenna gain with the declared minimum range and
+elevation. The separate operator power ceiling applies to conducted power.
+
+The ASM and satellite VDE radios use packet-level reception and represent each supported Link ID by its information capacity, bandwidth, symbol rate and burst duration. They model band, power, interference and successful or failed packet reception. The optional `encodeBits` setting adds [transmitter bit sequences](../../model/vdes/qualification.md#what-bits-reach-the-transmitter) without changing airtime or reception. The following limits apply to waveform conformance.
 
 | Audit finding | Source and excluded behavior | Retained packet-level scope |
 | --- | --- | --- |
-| F19 (V01) | M.2092-2 A2-1.2.4, A3-3.5 and A3-3.7. Forward error correction, interleaving and scrambling for the selected ASM modes, including scrambling without forward error correction. | Logical data and CRC, Link ID capacities and RF burst durations, reception under configured thresholds. |
+| F19 (V01) | M.2092-2 A2-1.2.4, A3-3.5 and A3-3.7. Full qualification of forward error correction, interleaving and scrambling across the ASM modes. | Protected input and channel lengths, the published Link 5 scrambled sequence, RF burst durations and threshold reception. |
 | F20 (V64) | M.2092-2 A5-2.5.2 and A6-5. The recommended ability to detect multiple overlapping satellite bulletin waveforms using direct sequence spreading, with detection capability dependent on the satellite modulation and coding scheme. | Packet receptions under time and power overlap, bulletin identity and resource configuration after successful packet decoding. |
 
-The optional training detector uses the two sequences in §A5-2.5.2, Table 62. The [allocation comparison](../../model/vdes/qualification.md#can-another-satellite-change-an-active-transfer) assumes each satellite keeps one code across its bulletin and grants. A code mismatch can then exclude a grant after packet reception, although a match cannot establish satellite identity. Detection is disabled by default.
+The optional training detector uses the two sequences in §A5-2.5.2, Table 62. The [allocation comparison](../../model/vdes/qualification.md#can-another-satellite-change-an-active-transfer) assumes each satellite keeps one code across its bulletin and grants. A code mismatch can then exclude a grant after packet reception, although a match cannot establish satellite identity. The optional arrival-time check assumes synchronized slots and a known bound on propagation delay changes since the bulletin. Both checks default to off. The delay bound is a scenario choice.
 
 F19 concerns normative transmitter requirements. F20 concerns the recommended receiver detection capability. For F19, acceptance of a future waveform profile requires independent coded, interleaved and scrambled bit vectors for each selected ASM mode, including the scrambling-only case. For F20, it requires independently identified spread bulletin signals with controlled relative powers and offsets, observing each signal's detection before packet decoding and satellite selection. The [coverage ledger](../../model/vdes/coverage.md#physical-layer-exclusions-f19-and-f20) describes the implementation and evidence for the selected abstraction. Neither an encoded logical message nor a decoded bulletin establishes the excluded waveform behavior.

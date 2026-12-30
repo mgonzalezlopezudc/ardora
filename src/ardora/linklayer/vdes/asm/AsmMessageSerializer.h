@@ -18,7 +18,8 @@ class INET_API AsmMessageSerializer : public FieldsChunkSerializer
   public:
     static constexpr int HEADER_BITS = 56;
     static constexpr int APPLICATION_ID_BITS = 16;
-    static constexpr int MAX_APPLICATION_BITS = 296;
+    static constexpr int MAX_APPLICATION_BITS = 296; // Link 1
+    static constexpr int SAT_APPLICATION_BITS = 864; // Table 28, Link 4
 
     virtual void serializeFields(MemoryOutputStream& stream, const Ptr<const Chunk>& chunk) const override;
     virtual const Ptr<Chunk> deserializeFields(MemoryInputStream& stream, const std::type_info& typeInfo) const override;

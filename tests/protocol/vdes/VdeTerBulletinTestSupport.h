@@ -50,6 +50,14 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
     VdeTerSocketProbe *sender = nullptr;
     VdesSlotClock relative;
 
+    static void copySignature(VdeTerBulletin& board, const std::string& hex)
+    {
+        if (hex.size() != 2 * board.authentication.size())
+            throw cRuntimeError("Invalid P1363 test vector length");
+        for (size_t i = 0; i < board.authentication.size(); i++)
+            board.authentication[i] = std::stoul(hex.substr(2 * i, 2), nullptr, 16);
+    }
+
     // Independent P-256/SHA-256 signatures over the network-order board identity and
     // Table 43 fields 1–7. Only the matching public certificate is in the fixture.
     static void setSignature(VdeTerBulletin& board, bool initial)
@@ -58,8 +66,20 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
         const char *hex = initial ?
             "10bc66fecd08deb6d64479be8806abefc592d271289e797c2acb06443290c92cc3261c9e4d6867888c909a9b091262bd984ee672e9b563aa97c0b147287793cb" :
             "cfe51cb8d52f0b6504b6a8942156282934d1aa1b352d063950f89c23f61c1e41ec33e502bf45f2c6da955f0e586eb293afec529606a65e6e94e0c2691a661fc5";
-        for (size_t i = 0; i < board.authentication.size(); i++)
-            board.authentication[i] = std::stoul(std::string(hex + 2 * i, 2), nullptr, 16);
+        copySignature(board, hex);
+    }
+
+    // Independent Python cryptography ECDSA/SHA-256 vectors for profiles.pem.
+    // The signed input is the seven identity bytes and the Table 43 fields
+    // through the fingerprint. P1363 stores r and s as two 32-byte integers.
+    static void setProfileSignature(VdeTerBulletin& board)
+    {
+        board.certificate = {0x16, 0xfc, 0x48, 0x00, 0xbb, 0xf0};
+        const char *hex = board.duplex ?
+            "7c82b6aaaa8de06b2424138aefdbac7e1b75dab2c315e6eb0c5d404c393d3597108849e3fca2bdfad523c5852bcc23aaf20f905f50735d63d687c1c904a59b0b" : board.sharingSimplex ?
+            "5f1c7b191fc64124360753ea1190e2416ccf493f7bc4c7ec7441fba92fa87d50c13af6ac3e20d0b02e63aefb2786f0c2f0b4b30edfd36fdad01a8cec110b1964" :
+            "faf28ae7bc3e63b3dfb3f76c563396d63b005c3c907ca1bdd302e1a3fcbb68a37c01f2f017886612372c8a35c806d1b20d5d03e30e68aeffe9fd11977a47560a";
+        copySignature(board, hex);
     }
 
     void submitFragment(uint16_t version, int index, const std::vector<uint8_t>& bytes, int fault)
@@ -78,7 +98,8 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
             message = first;
         }
         else {
-            const auto size = index == 3 ? 1 : index == 1 && fault == 4 ? 38 : 39;
+            const int offset = 38 + (index - 1) * 39;
+            const auto size = index == 3 ? int(bytes.size()) - offset : index == 1 && fault == 4 ? 38 : 39;
             auto continuation = makeShared<VdeTerTbbContinuation>();
             continuation->setMessageType(index == 3 ? 22 : 21);
             continuation->setSourceId(244000003);
@@ -87,7 +108,7 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
             continuation->setFragmentNumber(index);
             continuation->setPayloadArraySize(size);
             for (int i = 0; i < size; i++)
-                continuation->setPayload(i, bytes[38 + (index - 1) * 39 + i]);
+                continuation->setPayload(i, bytes[offset + i]);
             continuation->setChunkLength(B(11 + size));
             message = continuation;
         }
@@ -235,11 +256,13 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
             VdeTerBulletin board;
             board.lifetimeMinutes = 3;
             board.priority = 2;
-            if (variant >= 3)
+            if (variant >= 7)
+                setProfileSignature(board);
+            else if (variant >= 3)
                 setSignature(board, true);
             addBoard(0, 1, board, 0);
             expect(5, 1, true);
-            if (variant != 0) {
+            if (variant != 0 && variant != 13) {
                 board.startSeconds = 20;
                 board.priority = 1;
                 board.mobileTransmit = false;
@@ -250,6 +273,19 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
                 else if (variant == 5) {
                     board.certificate.fill(0);
                     board.authentication.fill(0);
+                }
+                else if (variant >= 7) {
+                    board.sharingSimplex = variant < 10;
+                    board.duplex = !board.sharingSimplex;
+                    setProfileSignature(board);
+                    if (variant == 8 || variant == 11)
+                        board.authentication.front() ^= 1;
+                    if (variant == 9)
+                        board.lifetimeMinutes++;
+                    if (variant == 12)
+                        board.upperShortDataLimit++;
+                    if (variant == 14)
+                        board.certificate.back() ^= 1;
                 }
                 else if (variant >= 3) {
                     setSignature(board, false);
@@ -263,6 +299,9 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
                 const auto board = ship->getActiveBoard();
                 if (board)
                     observedVersion = std::get<2>(board->identity);
+                if (variant >= 7 && (!board || board->value.duplex != (variant == 10) ||
+                        board->value.sharingSimplex != (variant == 7)))
+                    throw cRuntimeError("Unexpected active channel map after signed bulletin");
                 if ((observedVersion != 1 && observedVersion != 2) ||
                     ship->permitsMobileTransmission() != (observedVersion == 1))
                     throw cRuntimeError("Inconsistent bulletin selection and mobile permission");
@@ -435,13 +474,16 @@ class VdeTerBulletinProbe : public cSimpleModule, public cListener
                 throw cRuntimeError("Bulletin variant %d produced %d mobile transmissions and %zu results",
                         variant, mobileBursts, sender->outcomes.size());
             std::vector<bool> expectedVerdicts;
-            if (variant >= 3)
-                expectedVerdicts = {true, variant == 3};
+            const bool validSignedUpdate = variant == 3 || variant == 7 || variant == 10;
+            if (variant == 13)
+                expectedVerdicts = {true};
+            else if (variant >= 3)
+                expectedVerdicts = {true, validSignedUpdate};
             else if (variant == 2)
                 expectedVerdicts = {false};
             if (verdicts != expectedVerdicts)
                 throw cRuntimeError("Wrong bulletin verification sequence in variant %d", variant);
-            if (observedVersion != (variant == 1 || variant == 3 ? 2 : 1))
+            if (observedVersion != (variant == 1 || validSignedUpdate ? 2 : 1))
                 throw cRuntimeError("Bulletin variant %d selected version %d with %d mobile transmissions",
                         variant, observedVersion, mobileBursts);
         }

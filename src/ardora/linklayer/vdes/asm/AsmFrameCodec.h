@@ -25,6 +25,10 @@ INET_API Ptr<BytesChunk> encodeAsmFrame(const Ptr<const AsmBroadcastMessage>& me
  * Return null if the Link ID, length, CRC, fields or padding fail validation.
  */
 INET_API Ptr<const AsmBroadcastMessage> decodeAsmFrame(const Packet& packet);
+// Explicit Link ID selection for terrestrial (1) and satellite (4) broadcasts.
+INET_API Ptr<BytesChunk> encodeAsmFrame(uint8_t linkId, const Ptr<const AsmBroadcastMessage>& message);
+INET_API Ptr<const AsmBroadcastMessage> decodeAsmFrame(uint8_t linkId, const Packet& packet);
+
 /**
  * @ingroup maritime_vdes
  *

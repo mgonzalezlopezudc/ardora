@@ -6,8 +6,8 @@ other conditions, exceptions or alternatives deserve review. Start with
 a table or figure, or [decisions](decisions/) for the actual interpretation.
 
 **Draft status.** All 920 indexed headings in the five primary editions
-have draft entries. There are 4,616 decisions for those editions and 46
-for selected supporting clauses. Of these, 19 flag unresolved questions.
+have draft entries. There are 4,617 decisions for those editions and 46
+for selected supporting clauses. Of these, 20 flag unresolved questions.
 A heading can group many obligations or contain only a diagram, example
 or bibliography. Each decision records one interpretation, which can
 still group related fields. Independent review of individual requirements,
@@ -127,9 +127,9 @@ between a fixture and complete evidence. BP-C-REGISTRY now exercises
 administrative delivery. BP-C-BPSEC still carries an open item alongside
 the protected CRC and origination checks. The table excludes the `Open` marker from counts.
 
-The [mapping gaps](mapping-gaps.csv) group the remaining 2,590 decisions
+The [mapping gaps](mapping-gaps.csv) group the remaining 2,591 decisions
 by source and clause. The 2,212 entries in `unmapped` have a draft scope assessment below. Another
-359 entries provide background and 19 require source clarification.
+359 entries provide background and 20 require source clarification.
 These counts cover only clauses with draft decisions. Consult
 [sections.csv](sections.csv) for pending material in supporting documents.
 

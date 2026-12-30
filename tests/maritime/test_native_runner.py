@@ -1,10 +1,13 @@
 """Exercise the real native runner with small stand-ins for the OMNeT++ tools."""
 
+from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -133,13 +136,13 @@ fi
         path.write_text("#!/bin/bash\nset -eu\n" + script)
         path.chmod(0o755)
 
-    def invoke(self, *args, mode=None):
+    def invoke(self, *args, mode=None, root=ROOT):
         env = dict(os.environ, PATH=f"{self.directory}:{os.environ['PATH']}",
-                   ARDORA_ROOT=str(ROOT), INET_ROOT=str(self.directory))
+                   ARDORA_ROOT=str(root), INET_ROOT=str(self.directory))
         env.pop("MODE", None)
         if mode:
             env["MODE"] = mode
-        return subprocess.run([ROOT / "tests/run-test", *args], cwd=self.directory, env=env,
+        return subprocess.run([root / "tests/run-test", *args], cwd=self.directory, env=env,
                               text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
 
     def test_serial_work_paths_and_modes(self):
@@ -148,6 +151,15 @@ fi
         self.assertEqual(result.stdout.count("probe.test .ardora-test.debug.probe debug"), 2)
         self.assertIn("plain.test .ardora-test.debug.plain debug", result.stdout)
         self.assertFalse(list(self.directory.glob(".ardora-test.*")))
+
+    def test_serial_invocation_ignores_inherited_batch_probe(self):
+        other = self.directory / "unrelated"
+        other.mkdir()
+        (other / ".complete").touch()
+        with patch.dict(os.environ, ARDORA_VDES_PROBE_DIR=str(other)):
+            result = self.invoke("probe.test")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(list(other.iterdir()), [other / ".complete"])
 
     def test_parallel_duplicate_avoids_existing_directory(self):
         (self.directory / "arrivals").mkdir()
@@ -372,6 +384,122 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
         self.assertCountEqual(calls[1:], ["first.test", "first.test", "a-b.test"])
         self.assertEqual(result.stdout.count("(exit 0)"), len(files))
 
+    @unittest.skipUnless(sys.platform == "linux" and shutil.which("flock"), "requires Linux flock")
+    def test_vdes_probes_require_the_same_suite_and_complete_source(self):
+        group = runpy.run_path(str(ROOT / "tests/parallel-fixtures.py"))["vdes_probes"]
+        suite = self.directory / "vdes"
+        suite.mkdir()
+        (suite / "ExampleTestSupport.h").touch()
+        source = b'#include "ExampleTestSupport.h"\n'
+        inputs = set()
+        for name in ("one", "two", "other", "shadow", "extra", "modified", "modified2", "different"):
+            path = (self.directory if name == "other" else suite) / (name + ".test")
+            path.touch()
+            inputs.add(str(path))
+            case = self.directory / name
+            case.mkdir()
+            (case / "test.cc").write_bytes(source)
+        (self.directory / "one/test.ned").touch()
+        (self.directory / "two/omnetpp.ini").touch()
+        (self.directory / "extra/other.cc").touch()
+        (self.directory / "shadow/ExampleTestSupport.h").touch()
+        for name in ("modified", "modified2"):
+            (self.directory / name / "test.cc").write_bytes(source + b"class Extra {};\n")
+        (self.directory / "different/test.cc").write_bytes(source + b"\n")
+        with patch.dict(os.environ, MODE="debug"), ExitStack() as cleanup:
+            dirs = group(inputs, self.directory, suite, cleanup)
+            self.assertEqual(set(dirs), {str(suite / "one.test"), str(suite / "two.test")})
+            folder, = set(dirs.values())
+            self.assertEqual((Path(folder) / "test.cc").read_bytes(), source)
+            # A second batch must neither consume nor remove the first batch's work.
+            with ExitStack() as second:
+                self.assertEqual(group(inputs, self.directory, suite, second), {})
+            self.assertTrue(Path(folder).exists())
+        self.assertFalse(Path(folder).exists())
+
+    def run_vdes(self, mode, jobs, *names):
+        suite = self.directory / "tests/protocol/vdes"
+        suite.mkdir(parents=True, exist_ok=True)
+        for name in ("run-test", "parallel-fixtures.py"):
+            shutil.copy(ROOT / "tests" / name, self.directory / "tests")
+        (suite / "ExampleTestSupport.h").write_text('#include "Nested.h"\n')
+        (suite / "Nested.h").write_text("original\n")
+        paths = [suite / (name + ".test") for name in names]
+        for path in paths:
+            path.write_text('#include "ExampleTestSupport.h"\n')
+        self.tool("opp_makemake", """cat > Makefile <<'EOF'
+libprobe$(if $(filter debug,$(MODE)),_dbg).so: test.cc ../ExampleTestSupport.h
+\tmkdir -p .build
+\techo '$@: ../Nested.h' > .build/test.o.d
+\tcp ../Nested.h $@
+\tif [ -f ../no-deps ]; then rm .build/test.o.d; fi
+\tif [ -f ../break-build ]; then rm ../break-build; exit 1; fi
+-include .build/test.o.d
+EOF
+""")
+        self.tool("opp_test", """
+if [[ $1 == gen ]]; then
+    work=$3
+    shift 3
+    for path in "$@"; do
+        case_dir="$work/$(basename "$path" .test)"
+        mkdir "$case_dir"
+        cp "$path" "$case_dir/test.cc"
+    done
+    exit 0
+fi
+library=libprobe.so
+if [[ $ARDORA_MODE == debug ]]; then library=libprobe_dbg.so; fi
+cmp "$4/$library" Nested.h
+echo "checked ${!#} $(cat "$4/$library")"
+echo overwritten > "$4/$library"
+case ${!#} in
+    change.test) echo changed > Nested.h ;;
+    fail.test) exit 1 ;;
+esac
+""")
+        stats = self.directory / "stats"
+        stats.mkdir(exist_ok=True)
+        with patch.dict(os.environ, ARDORA_PROBE_STATS=str(stats)):
+            result = self.invoke("--jobs", jobs, "--reuse-vdes-probes", "--keep-going",
+                                 *map(str, paths), mode=mode, root=self.directory)
+        self.assertFalse(list(suite.glob(".ardora-test.*")))
+        builds = sum(log.read_text().count("# build\t") for log in stats.glob("*.log"))
+        return result, builds
+
+    @unittest.skipUnless(sys.platform == "linux" and shutil.which("flock"), "requires Linux flock")
+    def test_vdes_concurrent_workers_build_once_and_keep_individual_verdicts(self):
+        result, builds = self.run_vdes("debug", "3", "one", "fail", "last")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(builds, 1, result.stdout)
+        self.assertEqual(result.stdout.count("Reused VDES probe"), 2)
+        self.assertEqual(result.stdout.count("(exit 0)"), 2)
+        self.assertIn("fail.test (exit 1)", result.stdout)
+
+    @unittest.skipUnless(sys.platform == "linux" and shutil.which("flock"), "requires Linux flock")
+    def test_vdes_missing_dependencies_force_a_rebuild(self):
+        suite = self.directory / "tests/protocol/vdes"
+        suite.mkdir(parents=True)
+        (suite / "no-deps").touch()
+        result, builds = self.run_vdes("release", "1", "one", "two")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(builds, 2, result.stdout)
+        self.assertNotIn("Reused VDES probe", result.stdout)
+
+    @unittest.skipUnless(sys.platform == "linux" and shutil.which("flock"), "requires Linux flock")
+    def test_vdes_retries_failed_build_and_rechecks_transitive_header(self):
+        suite = self.directory / "tests/protocol/vdes"
+        suite.mkdir(parents=True)
+        (suite / "break-build").touch()
+        result, builds = self.run_vdes("release", "1", "broken", "change", "next", "last")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(builds, 2, result.stdout)
+        self.assertNotIn("checked broken.test", result.stdout)
+        self.assertIn("checked change.test original", result.stdout)
+        self.assertIn("checked next.test changed", result.stdout)
+        self.assertIn("checked last.test changed", result.stdout)
+        self.assertEqual(result.stdout.count("Reused VDES probe"), 1)
+
     def test_ambiguous_names_and_failed_generation_use_isolated_extraction(self):
         for files, attempts in [(("first.test", "first.test"), 2), (("a-b.test", "a_b.test"), 2),
                                 (("retry.test", "plain.test"), 3)]:
@@ -395,6 +523,7 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
             self.assertEqual(paths, recorded["selected"])
             self.assertIn("--keep-going", command)
             self.assertTrue(call.kwargs["report_fixture_failures"])
+            self.assertNotIn("--reuse-vdes-probes", command)
             self.assertIn("--limit-ned", command)
             self.assertIn("--reuse-launcher", command)
 
@@ -402,11 +531,13 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
         history = self.directory / "previous.jsonl"
         history.write_text('{"fixture":"removed.test","exit":0,"elapsed_s":100}\n')
         with patch("maritime.run_command") as run, patch("maritime.check_batch"), patch("builtins.print"):
-            Suite(self.directory, "debug", jobs=4).native(False, batch=True, longest_first=history)
+            Suite(self.directory, "debug", jobs=4).native(False, batch=True, longest_first=history,
+                                                         reuse_vdes_probes=True)
         self.assertEqual(run.call_count, 3)
         for call, category in zip(run.call_args_list, ("unit", "module", "protocol")):
             command = call.args[0]
             self.assertEqual(command[command.index("--longest-first") + 1], str(history))
+            self.assertEqual("--reuse-vdes-probes" in command, category == "protocol")
             selected = json.loads((self.directory / f"{category}.json").read_text())["selected"]
             self.assertEqual(command[command.index("--durations") + 2:], selected)
             self.assertNotIn("removed.test", selected)

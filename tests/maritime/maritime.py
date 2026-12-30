@@ -469,7 +469,7 @@ class Suite:
                      "--keep-going", "--durations", str(durations), *files], ROOT, log)
         check_batch(files, durations, log)
 
-    def native(self, select_only, batch=False, longest_first=None, shard=None):
+    def native(self, select_only, batch=False, longest_first=None, shard=None, reuse_vdes_probes=False):
         failures = []
         for category in ("unit", "module", "protocol"):
             path = self.output / f"{category}.json"
@@ -483,6 +483,8 @@ class Suite:
             if not select_only:
                 options = ["--jobs", str(self.jobs)] if batch or self.jobs > 1 else []
                 if batch:
+                    if category == "protocol" and reuse_vdes_probes:
+                        options.append("--reuse-vdes-probes")
                     if longest_first is not None:
                         options += ["--longest-first", str(longest_first)]
                     options += ["--keep-going", "--batch-generate", "--reuse-probe-rules", "--reuse-launcher", "--limit-ned",
@@ -720,6 +722,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suites", nargs="+", choices=["all", "select", "resilience", "ocean", "coastal", "observatoryiii", "observatoryiv", "observatoryv", "observatoryvi", "observatoryvii", "observatoryviii", *SUITES, *STUDIES])
     parser.add_argument("--batch", action="store_true", help="use CI fixture optimizations and finish all native checks")
+    parser.add_argument("--reuse-vdes-probes", action="store_true",
+                        help="reuse identical VDES probes within an immutable native batch")
     parser.add_argument("--shard", type=int, choices=(1, 2), help="run one of two disjoint native batches")
     parser.add_argument("--longest-first", type=Path, metavar="DURATIONS.jsonl",
                         help="start each batch with unmeasured fixtures, then the rest from longest to shortest")
@@ -742,6 +746,8 @@ def main():
     suites = SUITES if args.suites == ["all"] else args.suites
     if args.batch and "native" not in suites:
         parser.error("--batch requires the native suite")
+    if args.reuse_vdes_probes and not args.batch:
+        parser.error("--reuse-vdes-probes requires --batch")
     if args.shard is not None and not args.batch:
         parser.error("--shard requires --batch")
     if args.longest_first is not None:
@@ -772,7 +778,7 @@ def main():
     suite = Suite(output, args.mode, args.jobs)
     for kind in suites:
         if kind in ("native", "select"):
-            suite.native(kind == "select", args.batch, args.longest_first, args.shard)
+            suite.native(kind == "select", args.batch, args.longest_first, args.shard, args.reuse_vdes_probes)
         elif kind in ("python", "live"):
             suite.python(kind == "live")
         elif kind == "benchmark":

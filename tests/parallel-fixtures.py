@@ -3,7 +3,7 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 import json
 import math
 import os
@@ -40,6 +40,48 @@ def generate_batch(files, directory):
     result = subprocess.run(["opp_test", "gen", "-w", directory, *map(os.path.abspath, batch)])
     # Retry individually on errors to retain per-fixture diagnostics and --keep-going.
     return set(batch) if result.returncode == 0 else set()
+
+
+def vdes_probes(generated, directory, suite, cleanup):
+    """Share only identical, include-only probes from this batch and suite."""
+    mode = os.environ.get("MODE") or "debug"
+    if sys.platform != "linux" or mode not in ("debug", "release") or not shutil.which("flock"):
+        return {}
+    groups = {}
+    for path in sorted(generated):
+        fixture = Path(path)
+        if fixture.is_symlink() or fixture.parent.resolve() != suite:
+            continue
+        case = Path(directory) / fixture.stem
+        # A local header could shadow the suite header. Exclude custom build
+        # inputs, scripts and nested files as well as extra translation units.
+        if case.is_symlink() or not (case / "test.cc").is_file():
+            continue
+        if any(f.is_symlink() or not f.is_file() or (f.name != "test.cc" and f.suffix not in (".ini", ".ned"))
+               for f in case.iterdir()):
+            continue
+        source = (case / "test.cc").read_bytes()
+        groups.setdefault(source, []).append(path)
+
+    probes = {}
+    for source, paths in groups.items():
+        match = re.fullmatch(rb'#include "(\w+TestSupport\.h)"\s*', source)
+        if len(paths) < 2 or not match:
+            continue
+        header = match[1].decode("ascii")
+        if not (suite / header).is_file():
+            continue
+        # A stable sibling preserves -I.. and compiler cache paths. Never use
+        # a directory left over from an interrupted or concurrent batch.
+        work = suite / f".ardora-test.{mode}.probe.{header}"
+        try:
+            work.mkdir(mode=0o700)
+        except FileExistsError:
+            continue
+        cleanup.callback(shutil.rmtree, work)
+        (work / "test.cc").write_bytes(source)
+        probes.update(dict.fromkeys(paths, str(work)))
+    return probes
 
 
 def radio_exclusions(inet):
@@ -108,6 +150,8 @@ def main():
     parser.add_argument("--longest-first", type=Path, metavar="DURATIONS.jsonl",
                         help="start unmeasured fixtures first, then the rest from longest to shortest")
     parser.add_argument("--batch-generate", action="store_true", help="extract distinct fixtures together before starting workers")
+    parser.add_argument("--reuse-vdes-probes", action="store_true",
+                        help="extract fixtures together and reuse identical VDES probes within this batch")
     parser.add_argument("--reuse-probe-rules", action="store_true", help="reuse make rules for simple probes")
     parser.add_argument("--reuse-launcher", action="store_true", help="resolve INET launch arguments once per batch")
     parser.add_argument("--limit-ned", action="store_true", help="omit unused network definitions in ARDORA fixtures")
@@ -118,12 +162,13 @@ def main():
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
+    generate = args.batch_generate or args.reuse_vdes_probes
     runner = Path(__file__).with_name("run-test")
     if args.longest_first:
         with args.longest_first.open() as history:
             args.files = longest_first(args.files, history)
     destination = args.profile or args.durations
-    batch = args.batch_generate or args.reuse_probe_rules or args.reuse_launcher
+    batch = generate or args.reuse_probe_rules or args.reuse_launcher
     if not (destination or args.keep_going or batch or args.limit_ned) and (args.jobs == 1 or len(args.files) == 1):
         os.execv(runner, [runner, *args.files])
 
@@ -169,6 +214,9 @@ def main():
                     env["ARDORA_PROBE_RULES"] = str(Path(directory) / templates[suite])
                 if path in generated:
                     env["ARDORA_GENERATED_DIR"] = directory
+                env.pop("ARDORA_VDES_PROBE_DIR", None)
+                if path in probes:
+                    env["ARDORA_VDES_PROBE_DIR"] = probes[path]
                 start = time.monotonic()
                 result = subprocess.run([runner, path], stdout=log, stderr=subprocess.STDOUT, env=env)
                 elapsed = time.monotonic() - start
@@ -192,9 +240,12 @@ def main():
     workers = min(args.jobs, len(args.files))
     stream = destination.open("x") if destination else nullcontext()
     scratch = tempfile.TemporaryDirectory(prefix=".ardora-test.", dir=runner.parent) if batch else nullcontext()
-    with stream as profile, scratch as directory, ThreadPoolExecutor(max_workers=workers) as pool:
+    with stream as profile, scratch as directory, ExitStack() as cleanup, ThreadPoolExecutor(max_workers=workers) as pool:
         arguments = launch_arguments(directory) if args.reuse_launcher else None
-        generated = generate_batch(args.files, directory) if args.batch_generate else set()
+        generated = generate_batch(args.files, directory) if generate else set()
+        probes = {}
+        if args.reuse_vdes_probes:
+            probes = vdes_probes(generated, directory, runner.parent / "protocol/vdes", cleanup)
         futures = [pool.submit(worker) for _ in range(workers)]
         for future in futures:
             future.result()

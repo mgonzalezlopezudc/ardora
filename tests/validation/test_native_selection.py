@@ -37,14 +37,24 @@ class NativeSelectionTest(unittest.TestCase):
 
     def test_manual_only_requires_a_known_nonempty_diff(self):
         self.assertEqual(self.command(SELECT, self.base), "focused")
-        for file in ("doc/src/users-guide/a.rst", "doc/_static/theme.css", "doc/_templates/page.html"):
-            self.commit(file)
+        before = self.base
+        for file in ("doc/src/users-guide/a.rst", "doc/_static/theme.css", "doc/_templates/page.html",
+                     "doc/index.rst", "doc/conf.py"):
+            head = self.commit(file)
+            self.assertEqual(self.command(SELECT, before), "manual", file)
             self.assertEqual(self.command(SELECT, self.base), "manual")
+            before = head
         self.assertEqual(self.command(SELECT, "0" * 40), "full")
         self.commit("doc/project/enforcement/models.py")
         self.assertEqual(self.command(SELECT, self.base), "focused")
         self.commit("tests/protocol/new.test")
         self.assertEqual(self.command(SELECT, self.base), "full")
+
+    def test_manual_entry_points_are_exact_paths(self):
+        for file in ("doc/conf.py.bak", "doc/sub/index.rst", "doc/index.rst/other", "doc/conf.py/other"):
+            before = self.command("git", "rev-parse", "HEAD")
+            self.commit(file)
+            self.assertEqual(self.command(SELECT, before), "focused", file)
 
     def test_shared_files_and_whole_push(self):
         for file in ("src/radio.cc", "tests/protocol/ais/fixture/Peer.ned", "tests/unit/Example.test",
@@ -58,7 +68,8 @@ class NativeSelectionTest(unittest.TestCase):
         self.assertEqual(self.command(SELECT, "HEAD^"), "focused")
 
     def test_removal_even_if_renamed_to_documentation(self):
-        before = self.commit("tests/unit/Old.test")
-        (self.root / "tests/unit/Old.test").unlink()
-        self.commit("doc/src/old.md")
-        self.assertEqual(self.command(SELECT, before), "full")
+        for file in ("doc/src/old.md", "doc/conf.py", "doc/index.rst"):
+            before = self.commit("tests/unit/Old.test")
+            (self.root / "tests/unit/Old.test").unlink()
+            self.commit(file)
+            self.assertEqual(self.command(SELECT, before), "full", file)

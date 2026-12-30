@@ -132,3 +132,43 @@ Reserve PATCH for compatible fixes. Document changes to simulated outcomes
 even when inputs remain compatible. Freeze the public interfaces at 1.0
 and increment MAJOR for subsequent incompatible changes. Give changed
 candidate contents a new identifier and retain the old checksums.
+
+## Upload or resume a reference draft
+
+Use [the draft uploader](_scripts/upload-draft-assets) after the release
+checks have passed and the approved draft exists in
+`mgonzalezlopezudc/ardora`. Keep publication separate. The helper can
+add missing files to a draft, but it never creates a tag, replaces an
+asset or publishes a release.
+
+Prepare the archives and a `SHA256SUMS` file in the same directory.
+Check that the manifest lists every intended archive exactly once, using
+the plain filenames and checksums from `sha256sum`. The helper includes
+the manifest itself. It checksums a private copy before contacting
+GitHub, so choose a local `TMPDIR` with room for one full copy.
+
+Use Python 3.11 or later on Linux, curl and an authenticated GitHub CLI.
+Supply the numeric draft ID, tag, full target commit SHA and asset directory.
+The draft must target that exact commit and have the prerelease option off.
+
+```sh
+_scripts/upload-draft-assets "$draft_id" "$tag" "$commit" "$assets"
+_scripts/upload-draft-assets --check "$draft_id" "$tag" "$commit" "$assets"
+```
+
+The first command sends one file at a time and shows curl's progress.
+Each attempt has a 20-second connection limit and a 900-second overall
+limit. A transfer below 256 KiB/s for 60 seconds also stops. For a known
+slow connection, adjust `--min-rate` in bytes per second and `--max-time`
+in seconds. After a timeout or transient failure, the helper waits for
+curl to exit, checks the draft and retries a missing file once from the
+beginning. A file that GitHub already received passes verification even
+if its upload response was lost.
+
+Keep a single uploader active per draft. After an interruption, confirm
+the previous process has stopped and repeat the first command with the
+same inputs. If a partial, extra or mismatched asset blocks the upload,
+inspect it on GitHub before deciding how to resolve it. The second
+command checks the complete set of names, upload states, byte counts
+and SHA-256 digests without sending files. Repeat that check before
+publication alongside the existing revision, CI, manual and tag checks.

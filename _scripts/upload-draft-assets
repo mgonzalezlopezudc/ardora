@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Upload missing ARDORA assets to an existing GitHub draft and verify the complete set."""
+
+import argparse
+import fcntl
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+
+REPO = "mgonzalezlopezudc/ardora"
+MANIFEST = "SHA256SUMS"
+
+
+def stage(manifest, directory):
+    """Freeze the files that curl will send, including the original manifest bytes."""
+    data = manifest.read()
+    expected = {}
+    for line in data.decode("ascii").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64}) [ *]([A-Za-z0-9][A-Za-z0-9._-]*)", line)
+        if not match:
+            raise ValueError(f"Invalid {MANIFEST} entry {line!r}")
+        digest, name = match.groups()
+        source = Path(manifest.name).parent / name
+        if name == MANIFEST or name in expected or source.is_symlink() or not source.is_file():
+            raise ValueError(f"Invalid or duplicate asset {name}")
+        checksum = hashlib.sha256()
+        with source.open("rb") as src, (directory / name).open("xb") as dst:
+            while chunk := src.read(1024 * 1024):
+                checksum.update(chunk)
+                dst.write(chunk)
+            size = dst.tell()
+        if checksum.hexdigest() != digest:
+            raise ValueError(f"Checksum mismatch for {name}")
+        expected[name] = (size, "sha256:" + digest)
+    if not expected:
+        raise ValueError(f"Empty {MANIFEST}")
+    (directory / MANIFEST).write_bytes(data)
+    expected[MANIFEST] = (len(data), "sha256:" + hashlib.sha256(data).hexdigest())
+    return expected
+
+
+def gh(*args):
+    return subprocess.check_output(["gh", *args, "--hostname", "github.com"], timeout=30)
+
+
+def inspect_draft(args, expected):
+    endpoint = f"repos/{REPO}/releases/{args.release_id}"
+    info = json.loads(gh("api", endpoint))
+    if (info["id"] != args.release_id or info["tag_name"] != args.tag or info["target_commitish"] != args.commit
+            or info["draft"] is not True or info["prerelease"] is not False):
+        raise ValueError("Expected the specified draft, tag and target commit on a non-prerelease")
+    url = f"https://uploads.github.com/{endpoint}/assets"
+    if info["upload_url"] != url + "{?name,label}":
+        raise ValueError("Unexpected draft upload URL")
+    present = set()
+    for asset in info["assets"]:
+        name = asset["name"]
+        if name not in expected or name in present:
+            raise ValueError(f"Unexpected or duplicate remote asset {name!r}")
+        if asset["state"] != "uploaded" or (asset["size"], asset.get("digest")) != expected[name]:
+            raise ValueError(f"Inspect {name} on the draft. State, size or digest does not match")
+        present.add(name)
+    return url, present
+
+
+def upload(path, url, args, lock):
+    # Keep the token out of argv and the progress meter on stderr. Never follow
+    # redirects or let a local curl configuration retry a POST on its own.
+    token = gh("auth", "token").strip()
+    if not token or len(token.splitlines()) != 1:
+        raise ValueError("Expected one GitHub token")
+    command = [
+        "curl", "--disable", "--request", "POST", "--header", "@-",
+        "--header", "Content-Type: application/octet-stream", "--upload-file", str(path),
+        "--connect-timeout", "20", "--max-time", str(args.max_time),
+        "--speed-limit", str(args.min_rate), "--speed-time", "60",
+        "--output", "/dev/null", "--write-out", "%{http_code}", f"{url}?name={path.name}",
+    ]
+    # Keep the manifest lock alive if the parent is interrupted during transfer.
+    result = subprocess.run(command, input=b"Authorization: Bearer " + token + b"\n",
+                            stdout=subprocess.PIPE, pass_fds=(lock.fileno(),))
+    status = result.stdout.decode().strip()
+    print(f"{path.name} returned curl {result.returncode}, HTTP {status}", flush=True)
+    # A connection can fail after HTTP 100 Continue but before a final response.
+    if status in {"000", ""} or status.startswith("1"):
+        return result.returncode in {6, 7, 18, 28, 52, 55, 56, 92}
+    return status in {"408", "500", "502", "503", "504"}
+
+
+def run(args):
+    path = args.directory / MANIFEST
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Expected a regular file at {path}")
+    with path.open("rb") as manifest, tempfile.TemporaryDirectory(prefix="ardora-assets-") as work:
+        try:
+            fcntl.flock(manifest, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError(f"An upload already holds {path}") from None
+        directory = Path(work)
+        expected = stage(manifest, directory)
+        url, present = inspect_draft(args, expected)
+        for name, (size, digest) in expected.items():
+            if name in present:
+                print(f"Verified existing {name} ({size} bytes) {digest}", flush=True)
+                continue
+            if args.check:
+                raise ValueError(f"Missing draft assets: {', '.join(sorted(expected.keys() - present))}")
+            for attempt in (1, 2):
+                print(f"Uploading {name} ({size} bytes), attempt {attempt}/2", flush=True)
+                retryable = upload(directory / name, url, args, manifest)
+                # The server may have accepted the entire file before a lost reply.
+                # Reconcile only after curl exits, even on a timeout or HTTP error.
+                url, current = inspect_draft(args, expected)
+                if not present <= current:
+                    raise ValueError("A verified draft asset disappeared during upload")
+                present = current
+                if name in present:
+                    print(f"Verified {name} {digest}", flush=True)
+                    break
+                if not retryable or attempt == 2:
+                    raise ValueError(f"Upload of {name} is unconfirmed. Inspect the draft before rerunning")
+        print(f"Verified all {len(expected)} assets on draft {args.release_id} ({args.tag} at {args.commit})")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("release_id", type=int, help="numeric GitHub release ID")
+    parser.add_argument("tag")
+    parser.add_argument("commit", help="full target commit SHA")
+    parser.add_argument("directory", type=Path, help="prepared assets and SHA256SUMS")
+    parser.add_argument("--check", action="store_true", help="verify the complete draft without uploading")
+    parser.add_argument("--min-rate", type=int, default=262144, help="minimum bytes/s over 60 seconds (default 262144)")
+    parser.add_argument("--max-time", type=int, default=900, help="seconds allowed per attempt (default 900)")
+    args = parser.parse_args()
+    if args.release_id <= 0 or not re.fullmatch(r"[a-f0-9]{40}", args.commit):
+        parser.error("provide a positive release ID and a full lowercase commit SHA")
+    if args.min_rate <= 0 or args.max_time <= 0:
+        parser.error("upload limits must be positive")
+    try:
+        run(args)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"Draft verification failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -6,12 +6,16 @@ about another station class, a different access method or the performance
 of a physical radio. Start with the [observations](observations.csv) to
 find the decision, scenario and comparison behind each verdict.
 
-The [full paired assessment](qualification-3dd5a24c.md) covers 221 native
-fixtures and two TLS drivers. Each build passed 3,850 native runs and
-52 TLS cases. The [selection](qualification-3dd5a24c.csv) identifies the
-fixtures, decisions and build hashes. The results include an unresolved
-satellite grant ambiguity and a status-report burst that exceeds the
-shorter return contact.
+The [focused assessment](qualification-717ea396.md) adds five verified
+mandatory decisions across AIS, VDE-SAT and BPv7. Satellite isolation
+requires coordinated training codes. Status reports remain disabled by
+default. The opt-in simulation measures how many return opportunities
+each burst needs.
+
+The [previous full paired replay](qualification-3dd5a24c.md) covered 221
+native fixtures and two TLS drivers. Each build passed 3,850 native runs
+and 52 TLS cases. Its [selection](qualification-3dd5a24c.csv) identifies
+the earlier fixtures, decisions and build hashes.
 
 The earlier [31 December profile assessment](qualification-2026-12-31.md) replayed
 the evidence for all 44 partial mandatory decisions. Each build passed
@@ -30,8 +34,8 @@ check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
 The [observation ledger](observations.csv) covers 911 decisions across
-221 native fixtures and two TLS drivers. Of these decisions, 793 have a verified observation within the stated
-scope and 118 have partial evidence. Other decisions may have evidence in
+221 native fixtures and two TLS drivers. Of these decisions, 798 have a verified observation within the stated
+scope and 113 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
@@ -87,9 +91,9 @@ The [V.42 citation](../../evidence/model/vdes/qualification.md#which-crc-32-proc
 remains a separate source question under V2E-112.
 Three further decisions cover [satellite ASM and antenna pointing](../../evidence/model/vdes/qualification.md#which-broadcast-can-use-satellite-asm)
 and [terrestrial allocation slots](../../evidence/model/vdes/qualification.md#which-signaling-slots-advance-a-session).
-The two remaining partial mandatory VDES decisions concern grants from
-indistinguishable transmitters (V5S-036) and the meaning of a final loss
-report (V5S-004).
+The [coordinated grant tests](../../evidence/model/vdes/qualification.md#coordinated-satellite-grants)
+verify V5S-036 for two distinct fixed codes. The remaining partial
+mandatory VDES decision concerns the final loss report (V5S-004).
 The [bitstream comparisons](../../evidence/model/vdes/qualification.md#how-is-each-encoder-stage-checked)
 verify twelve previously conditional decisions for the optional transmitter
 bit model.
@@ -101,18 +105,17 @@ specific next check for every mandatory decision in either group.
 The [exclusion review](exclusions.csv) records when each excluded
 decision should return to the test plan.
 
-Of the 746 mandatory decisions, **525 have verified observations** and
-33 have partial evidence. Another 118 fall outside the current profiles.
+Of the 746 mandatory decisions, **530 have verified observations** and
+28 have partial evidence. Another 118 fall outside the current profiles.
 The [remaining checks](mandatory-checks.csv) describe the 70 conditional
 decisions. Each appears in the exported
 register under `next_check`.
 
-The partial decision BP5-006 asks whether the deployment has assessed
-the traffic risk of enabling status reports. The [BPv7 tests](../../evidence/model/dtn/origination.md)
-measure 261 submitted bundle bytes for three reports. Only 174 bytes
-fit the shorter return window. Establishing
-acceptable risk also requires the deployment's traffic assumptions and
-authorization decision.
+The [BPv7 return contact tests](../../evidence/model/dtn/origination.md#reserved-return-capacity)
+deliver three reports in three reserved opportunities and four in four.
+Shortening either window by one opportunity excludes the deletion
+report. BP5-006 remains partial because deployment traffic risk requires
+an operator decision.
 
 Of the 29 decisions left pending by the initial catalog review, 15 gained
 verified evidence and two gained partial evidence. Eight concern

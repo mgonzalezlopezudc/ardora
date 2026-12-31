@@ -25,8 +25,23 @@ CONTROLS = (
      'bool(observation->priorities.count(slot)) == (scenario() != 0)'),
     ('dtn/BundleReassembly', 'beforeExpiry = holdSnapshots < 3', 'beforeExpiry = holdSnapshots < 2',
      'Wrong identity-specific reassembly holds at snapshot 2'),
-    ('dtn/BundleReportDefaults', '0 1 1.2"', '0 1 1.200001"', 'Unexpected totals: 1 delivered, 1 forwarded, 3 reports'),
+    ('dtn/BundleReportDefaults', '0 1 1.2"', '0 1 1.200001"', 'Wrong set or size of reports at the return peer in case 2'),
     ('vdes/M20922VdeSatPeerIsolation', '>= 18 ? 250ns', '>= 18 ? 2us', 'Wrong number of ship fragment departures'),
+)
+
+# Run these in a separate directory because several fixtures also have
+# an independent control in the original campaign.
+PROFILE_CONTROLS = (
+    ('ais/M13716AisBinary8MultiSlotRatdma', 'lastLegalBefore = 4952 - span', 'lastLegalBefore = 4953 - span',
+     'candidates.count(lastLegalBefore)'),
+    ('ais/M13716AisRatdmaAccess', 'double(rejected + 1) / count', 'double(rejected + 1) / (count + 1)',
+     'cycle.getProbability() - double'),
+    ('dtn/BundleReassembly', '4142434445', '41425a4445', 'Wrong byte-zero carrier payload in case 40'),
+    ('dtn/BundleLifecycle', '!agent->hasPendingReception() || bytes <= 0',
+     '!agent->hasPendingReception() || bytes <= 2', 'Missing pending reception before decoding'),
+    ('vdes/M20922VdeSatPeerIsolation', '10 || ${case} == 21 || ${case} == 22 ? 1 : 0',
+     '10 || ${case} == 22 ? 1 : 0', 'Unexpected allocation training observation'),
+    ('dtn/BundleReportDefaults', '0 1 1.4"', '0 1 1.3"', 'Wrong set or size of reports at the return peer in case 5'),
 )
 
 
@@ -63,4 +78,6 @@ def run(directory, controls=CONTROLS):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path, help='new directory for negative control logs')
-    run(parser.parse_args().directory)
+    directory = parser.parse_args().directory
+    run(directory)
+    run(directory / 'profiles', PROFILE_CONTROLS)

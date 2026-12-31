@@ -95,14 +95,30 @@ cases cover BP5-005 across the four modeled report types.
 [BundleReportDefaults.test](../../../../../tests/protocol/dtn/BundleReportDefaults.test),
 [BundleTcpReconnect.test](../../../../../tests/protocol/dtn/BundleTcpReconnect.test)
 
-BP5-006 has partial evidence. In run 1 the reverse contact from 1 to 4 s
-carries 261 bundle bytes in three submissions spaced 100 ms apart. Run 2
-ends the contact at 1.2 s, excluding the opportunity at exactly 1.2 s.
-The same three reports are generated. Only reception and delivery are
-submitted, at 1 and 1.1 s, totaling 174 bytes. The deletion report has
-no opportunity in this window. These byte totals exclude lower-layer
-headers. A two-opportunity contact cannot carry this burst even without
-competing traffic. Keep generation off by default.
+### Reserved return capacity
+
+BP5-006 remains partial. In this opt-in simulation the relay reserves
+one UDP submission every 100 ms from 1 s up to the exclusive end of the
+return contact. The 1 Mbit/s link has 1 ms propagation delay and no
+competing traffic. The return peer checks each report's subject and
+assertion and receives it before the next pacing opportunity. Each
+report occupies 87 bundle bytes, excluding lower-layer headers.
+
+| Run | Contact end | Generated | Received | Bundle bytes received |
+|---|---:|---:|---:|---:|
+| 0, defaults | 4 s | 0 | 0 | 0 |
+| 1 | 4 s | 3 | 3 | 261 |
+| 2 | 1.2 s | 3 | 2 | 174 |
+| 3 | 1.3 s | 3 | 3 | 261 |
+| 4 | 1.3 s | 4 | 3 | 261 |
+| 5 | 1.4 s | 4 | 4 | 348 |
+
+Run 2 excludes the deletion report scheduled for 1.2 s. Run 3 restores
+that opportunity. Runs 4 and 5 also request reception reporting for
+the forwarded subject. The deletion report again needs one more
+opportunity. Reserve three opportunities for this three-report burst
+and four for the larger burst. These measurements give no deployment
+approval. All report types remain off by default.
 
 RFC 9171 permits enablement only after the risk
 of excessive traffic has been deemed acceptable and leaves the assessment
@@ -117,17 +133,16 @@ request volume and reverse-contact capacity.
 
 | Decisions | Implementation boundary |
 | --- | --- |
-| BP5-055 | The [lifecycle checks](lifecycle.md) verify Dispatch pending at origination and the transition to Forward pending before a contact opens (BP5-012, BP5-020 and BP5-021). On reception, the first observation requires a decoded identity. An undecodable envelope still needs a separate check. |
 | BP5-017, BP5-018, BP5-047 | An exact local endpoint match takes delivery or deferral. Exercising disavowal of membership and exclusion of self during subsequent forwarding requires a model that can forward after a local delivery procedure. Final forwarding failure while still a destination member is also unevaluated. |
 | BP5-098 | The bundle producer interface has no application cancellation request for a retained bundle. The deletion procedure for reason 3 is therefore unexercised. |
 | BP5-058, BP5-060 | A malformed canonical block is refused, but the explicit reason-8 branch requires a CRC mismatch and a trustworthy primary. The refusal alone establishes neither a reason-8 deletion for a structurally malformed block with a valid primary nor that each intervening reception step is skipped. |
-| BP5-069, BP5-092, BP5-093 | The [reassembly cases](lifecycle.md#local-fragment-reassembly) verify the named hold on each contributing fragment while coverage is incomplete and its release on completion, delivery or expiry. BP5-092 remains partial because delivery alone cannot reveal which internal record carries the reconstructed payload. |
+
+See the [lifecycle checks](lifecycle.md) for reception, deletion and reassembly.
 
 ## Reproduce the paired run
 
 From the repository root with OMNeT++ 6.5.0 and INET 4.8.0 built in
-both modes, run the four selected fixtures. The batch completed 17
-runs per mode.
+both modes, run the four selected fixtures.
 
 ```bash
 export OMNETPP_ROOT="$HOME/omnetpp-6.5.0"

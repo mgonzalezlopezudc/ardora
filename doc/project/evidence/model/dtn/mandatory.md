@@ -16,9 +16,9 @@ The [origination and endpoint checks](origination.md) extend the initial review 
 ## Remaining decisions
 
 - The [endpoint review](profile-review.md#wire-format-and-endpoint-identity) identifies the registered specifications for the two supported schemes. BP4-052 remains conditional on scheme selection. For BP4-077, three distinct configured administrative EIDs reached their intended nodes. A deployment must still ensure unique allocation.
-- The [lifecycle checks](lifecycle.md) observe Dispatch pending at creation and the transition to Forward pending (BP5-012, BP5-020 and BP5-021). BP5-055 remains partial for an undecodable incoming envelope. BP5-017 and BP5-018 need a post-local-delivery forwarding path that can detect loss of membership and exclusion of self.
+- The [lifecycle checks](lifecycle.md) observe Dispatch pending at creation and the transition to Forward pending (BP5-012, BP5-020 and BP5-021). They also observe pending reception before decoding (BP5-055), the byte-zero carrier (BP5-092) and release of the modeled holds (BP5-096). BP5-017 and BP5-018 need a post-local-delivery forwarding path that can detect loss of membership and exclusion of self.
 - BP5-047 needs a failure that occurs while the agent remains a member of the destination. BP5-098 needs a cancellation request and a retained originating bundle.
-- Partial observations leave uncovered limit selection at Hop Count origination, suitable-adapter selection between alternatives, final failure without retry, all retention classes, per-registration abandonment, full TCPCL and BPSec capabilities, and the reason and intermediate reception steps for malformed input.
+- Partial observations leave uncovered limit selection at Hop Count origination, suitable-adapter selection between alternatives, final failure without retry, per-registration abandonment, full TCPCL and BPSec capabilities, and the reason and intermediate reception steps for malformed input.
 
 ## TCPCLv4
 

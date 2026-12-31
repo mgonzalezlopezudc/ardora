@@ -15,6 +15,13 @@ The U9-C1 codec implements a restricted wire profile for INET research. The foll
 | [§4.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4) | The bounded profile advances a CRC-32C Bundle Age block at convergence-layer handoff. Opt-in static forwarding advances Hop Count. Static forwarding removes an incoming Previous Node block and may attach the current relay's ID. On reception of ordinary whole data bundles, the reader validates canonical fields and CRCs before applying [§5.6 step 4](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.6). An unknown block is retained, removed or causes deletion with reason 11. Deletion takes precedence over removal. The agent can return a requested deletion report. The optional block-specific reception report is outside this profile. |
 | [§§5–8](https://www.rfc-editor.org/rfc/rfc9171.html#section-5) | Registration, forwarding and retention require later work. Full BPv7 processing, fragmentation, BPSec, interoperability and administrative records remain outside C1. [RFC 9713](https://www.rfc-editor.org/rfc/rfc9713.html) updates administrative record registry usage. Verified errata 8525 and 7337 address status reports and Appendix B presentation. |
 
+## Status report generation
+
+Reports are disabled by default. The [opt-in simulation](../../model/dtn/origination.md#reserved-return-capacity)
+reserves one return opportunity per report at 100 ms intervals on a
+dedicated UDP path. BP5-006 still requires a deployment assessment of
+the risk of excessive traffic under RFC 9171 §5.1.
+
 ## Administrative reception
 
 [RFC 9713 §§2 and 4.1](https://www.rfc-editor.org/rfc/rfc9713.html#section-2)

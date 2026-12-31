@@ -15,6 +15,14 @@ question about the V.42 reference.
 
 Follow the [feature map](features.md) to the [checks](checks.md) and [fixture map](../../model/vdes/coverage.md#standalone-fixture-map).
 
+## Satellite grant coordination
+
+For V5S-036 the [two-satellite profile](../../model/vdes/qualification.md#coordinated-satellite-grants)
+requires the network to prevent indistinguishable competing grants.
+Visible satellites have distinct SS0 and SS1 assignments for bulletins
+and allocations. This assumption limits the assessment of addressed
+sessions under Annex 5 §3.13.
+
 ## Terrestrial bulletin authentication
 
 The ship's only modeled signature verifier checks terrestrial bulletins

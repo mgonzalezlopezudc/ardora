@@ -27,8 +27,11 @@ pending when reception identifies it, before the relay creates a queued
 record. A separate direct BPA admission compares two incoming local
 bundles with valid primary blocks. The one with a corrupted payload CRC
 is rejected and the intact control delivers. Neither leaves a pending
-record. Reception observation starts when the envelope supplies the
-identity, so it only partially covers BP5-055.
+record. For BP5-055 the probe also samples Dispatch pending at
+`bundleReceptionStarted`, before decoding can identify the subject.
+At 4.2 s it offers just the first two bytes of a queued bundle. This
+starts a pending reception without an identity. Refusal clears that
+reception and leaves the queued bundle's bytes and holds unchanged.
 
 The TCPCL segmentation hold remains independent of Forward pending.
 A TCPCL transfer can finish submitting segments while awaiting
@@ -61,13 +64,19 @@ holds. This follows the distinction between incomplete local delivery and
 reassembly completion in [RFC 9171 §§5.7 and 5.9](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.7).
 
 [BundleReassembly.test](../../../../../tests/protocol/dtn/BundleReassembly.test)
-runs 40 and 41 keep a second identity incomplete while completing the first.
-Run 40 observes three pending extents, release of the two noncarriers,
-deferred delivery of the byte-zero carrier and expiry of the unrelated
-fragment. Run 41 supplies byte zero last and checks that no reassembly hold
-is added to the completing fragment. Both check the exact delivered ADU and
-its source, creation timestamp, sequence and destination. The delivery
-interface does not expose a fragment extent, so the carrier extent is
-inferred from the hold observations and the order of the supplied material.
-The fixture does not independently observe reception before an undecodable
-envelope has an identity.
+runs 40 and 41 complete one identity while leaving a gap in another.
+Only the original fragment that supplied byte zero exposes the complete
+payload `ABCDE` before registration (BP5-092). The probe varies the
+extent length, fragment offset and bundle identity independently and
+checks the unfragmented identity too. It finds no complete payload
+before reassembly or after delivery. In run 41 the prefix `ABZ` arrives
+last. The overlapping `C` from the earlier `CDE` survives, and the
+completing prefix never acquires a reassembly hold.
+
+In run 40 the incomplete assembly expires first. One nanosecond on
+either side of 1.201 s the accounted payload falls from ten bytes to
+five. The completed carrier keeps its hold and bytes until delivery
+at 1.5 s. Run 41 reverses the order, preserving the incomplete
+assembly through delivery. Together with CRC rejection and TCPCL
+expiry, these cases check release of all four modeled retention
+constraints on deletion (BP5-096).

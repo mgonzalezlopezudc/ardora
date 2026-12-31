@@ -58,7 +58,7 @@ needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#
 The seven fixtures in this section passed in debug and release. Some
 runs deliberately reproduce a conflicting
 satellite allocation or check rejection of an unsupported radio mode.
-Those observations explain why the corresponding requirements remain open.
+These controls identify the limits of each assessed configuration.
 
 ### Can another satellite change an active transfer?
 
@@ -124,9 +124,31 @@ Runs 18 and 19 change only the transmitting radio. The probe verifies
 the departure separately, then checks the same 35 allocation bytes,
 valid checksum, SS0 observation and exact arrival time at the ship.
 No timing threshold can accept one of those grants and reject the other.
-V5S-036 therefore remains partial. Where the downlinks overlap in both
-code and delay, isolation requires the network to prevent conflicting
-allocations or provide another observable distinction.
+
+### Coordinated satellite grants
+
+V5S-036 is verified for a coordinated pair of visible satellites.
+The network assigns distinct fixed training codes to overlapping
+downlinks and each satellite uses its assigned code for both bulletin
+and grants. This is a configuration assumption. The simulation does
+not negotiate assignments or guarantee that a network will enforce them.
+
+In runs 21–24 both paths coincide and move at 1 m/s. The ship uses
+`bulletinCorrelation = 0.9` and `allocationDelayTolerance = 250ns`.
+The selected satellite uses SS0 in 21–22 and SS1 in 23–24. The rival
+uses the other code. In each pair the channel 6 replacement has the
+same allocation bytes and arrival time regardless of sender.
+
+- In 21 and 23 the rival sends the replacement. The ship keeps
+  channel 7. Only the selected satellite delivers the 3,000 bytes,
+  exactly once.
+- In 22 and 24 the selected satellite sends it. All 42 fragments
+  depart on channel 6 in slots 5700–5741. These runs end before
+  feedback and establish acceptance of the change only.
+
+The shared-code cases 18–19 remain counterexamples outside this
+profile. A network that allows indistinguishable conflicting grants
+cannot rely on the receiver to enforce this isolation.
 
 Both thresholds default to zero, which disables the corresponding check.
 The timing comparison assumes synchronized transmissions and bounded

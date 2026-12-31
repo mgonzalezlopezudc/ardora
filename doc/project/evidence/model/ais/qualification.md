@@ -71,20 +71,30 @@ exact equality on this meridian. The expiry comparison examines the
 next recurring block after timeout, leaving the precise transition
 instant open. Class B carrier sensing has a separate rule under A6-149.
 
+## Switching between channels
+
+For I2C-019, a shore station has advertised slot 4953 on the opposite
+channel. A burst occupying L slots must leave a free slot for switching.
+The last legal start before the reservation is 4952 − L, and the first
+after it is 4955. For example, a three-slot burst can occupy 4949–4951
+but a start at 4950 would consume the switching slot.
+
+[The RATDMA broadcast test](../../../../../tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test)
+checks both legal starts and every intervening exclusion on each channel
+for one, two and three slots (runs 22–23, 10 and 16, 24–25 respectively).
+It also checks radio timing and peer reception. Run 22 exposed an
+exception for one-slot candidates. The shore reservation check now
+applies the same switching interval to all three spans.
+[Class A entry](../../../../../tests/protocol/ais/M13716AisClassAEntry.test)
+separately checks an hour of transmissions for opposite-channel conflicts.
+
 ## Remaining partial evidence
 
-- **I2C-019.** An hour-long
-  [Class A entry test](../../../../../tests/protocol/ais/M13716AisClassAEntry.test)
-  excludes same-slot and adjacent-slot starts on opposite channels.
-  [The multi-slot RATDMA test](../../../../../tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test)
-  checks both ends of a two-slot burst against an actual scheduled
-  opposite-band reservation, with legal starts on either side. Candidate
-  exclusion for other spans remains untested.
-- **I2C-073.** A2-3.3.4.2.2 Table 14 gives the mandatory expression
-  for the RATDMA increment and a minimum of one percentage point.
-  With 150 starting candidates the expression can give a smaller
-  increment. [The RATDMA fixture](../../../../../tests/protocol/ais/M13716AisRatdmaAccess.test)
-  exercises the expression. The table range remains discrepant.
+- **I2C-073.** [The RATDMA access test](../../../../../tests/protocol/ais/M13716AisRatdmaAccess.test)
+  checks every initial count from 4 to 150, repeating rejections until
+  the threshold reaches 100%. For counts above 100 the
+  increment given by A2-3.3.4.2.2 Table 14 falls below its printed
+  minimum of one percentage point. ARDORA follows the expression.
 - **I2N-158 and A7E-278.** [The service-frame fixture](../../../../../tests/protocol/ais/AisServiceFrames.test)
   verifies VHF link acknowledgments for Message 6 and Message 12,
   including a Message 13 that succeeds without application delivery.
@@ -111,8 +121,10 @@ clarifies them. See the table for questions that remain open.
 
 ## Replay
 
-Run the fixtures in each build mode from the repository root with the
-corresponding simulation environment loaded.
+The [focused selection](../../../audit/campaign/qualification-717ea396.md)
+includes the switching and access tests. For the other comparisons,
+run the following in each build mode from the repository root with
+the corresponding simulation environment loaded.
 
 ```bash
 MODE=release tests/run-test tests/protocol/ais/M13716AisSynchronizationHopLimit.test tests/protocol/ais/M13716AisClassBCsAutonomousSlot.test tests/protocol/ais/M13716AisDailyManufacturerReport.test

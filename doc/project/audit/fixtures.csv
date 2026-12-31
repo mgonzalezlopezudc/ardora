@@ -176,7 +176,7 @@ tests/protocol/ais/M13716AisBinary8Fatdma.test,0,46,exception+stdout
 tests/protocol/ais/M13716AisBinary8Itdma.test,0,57,exception+stdout
 tests/protocol/ais/M13716AisBinary8Lifecycle.test,0,44,exception+stdout
 tests/protocol/ais/M13716AisBinary8MobileAllowance.test,0,21,exception+stdout
-tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0,66,exception+stdout
+tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0,68,exception+stdout
 tests/protocol/ais/M13716AisBinary8Payload.test,0,5,exception+stdout
 tests/protocol/ais/M13716AisBinary8Restart.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisBinary8ShortFrame.test,0,16,exception+stdout
@@ -235,7 +235,7 @@ tests/protocol/ais/M13716AisPendingShoreReservation.test,0,15,exception+stdout
 tests/protocol/ais/M13716AisPollCollision.test,0,11,exception+stdout
 tests/protocol/ais/M13716AisPositionBoundaries.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisPostAssignmentCadence.test,0,6,exception+stdout
-tests/protocol/ais/M13716AisRatdmaAccess.test,0,12,exception+stdout
+tests/protocol/ais/M13716AisRatdmaAccess.test,0,13,exception+stdout
 tests/protocol/ais/M13716AisRatdmaCandidateMaintenance.test,0,32,exception+stdout
 tests/protocol/ais/M13716AisRatdmaState.test,0,8,exception+stdout
 tests/protocol/ais/M13716AisReceivedStationCount.test,0,4,exception+stdout
@@ -270,14 +270,14 @@ tests/protocol/dtn/BundleFlagAdmission.test,0,4,exception+file
 tests/protocol/dtn/BundleFormat.test,0,20,exception+file+stdout
 tests/protocol/dtn/BundleHopLimitReport.test,0,15,exception+file+stdout
 tests/protocol/dtn/BundleIpnEndpointMatching.test,0,8,exception+file+stdout
-tests/protocol/dtn/BundleLifecycle.test,0,13,exception+stdout
+tests/protocol/dtn/BundleLifecycle.test,0,18,exception+stdout
 tests/protocol/dtn/BundleLtpContact.test,0,12,exception+file+diagnostic+postrun+stdout
 tests/protocol/dtn/BundleNoRouteReport.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleNoTimelyContactReport.test,0,8,exception+file+stdout
 tests/protocol/dtn/BundlePrivateFragmentRelay.test,0,7,exception+file+stdout
 tests/protocol/dtn/BundleProtectedCrc.test,0,2,exception+file+stdout
-tests/protocol/dtn/BundleReassembly.test,0,9,exception+file+stdout
-tests/protocol/dtn/BundleReportDefaults.test,0,11,exception+file+stdout
+tests/protocol/dtn/BundleReassembly.test,0,14,exception+file+stdout
+tests/protocol/dtn/BundleReportDefaults.test,0,13,exception+file+stdout
 tests/protocol/dtn/BundleScheduledRetention.test,0,0,file+stdout
 tests/protocol/dtn/BundleScheduledRouting.test,0,0,file+diagnostic+stdout
 tests/protocol/dtn/BundleScheduledTcpConflict.test,0,0,diagnostic+stdout

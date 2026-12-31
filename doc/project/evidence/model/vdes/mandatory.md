@@ -142,7 +142,8 @@ session. The [two-satellite comparison](qualification.md#can-another-satellite-c
 distinguishes withdrawals by satellite ID. On a shared frequency the ship
 can exclude a conflicting grant by training code or by a configured
 delay bound. With indistinguishable observations it still accepts the
-replacement.
+replacement. The [coordinated profile](qualification.md#coordinated-satellite-grants)
+qualifies distinct fixed codes in both assignments.
 
 The satellite checks cover the access-class distinction and the rolling
 15-minute quota with actual RF, all six default channel plans, independent

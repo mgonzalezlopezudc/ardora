@@ -215,8 +215,8 @@ rejection, the candidate set admitted 4953 while retaining 4955 and 4956.
 A separate command at frame index 2200 included slot 6850, index 100
 of the next frame, in its candidate set and excluded 6851.
 
-The full 150-candidate sequence used the production state object directly.
-After 149 rejections it had one candidate left and a threshold of 100%.
+The production state object reached a final threshold of 100% for every
+starting count from 4 to 150. At 150 this took 149 rejections.
 The increment of 100/150 percentage points agrees with the formula in
 M.1371-6 Table 14 but falls below the printed minimum of one (I2C-073).
 The deficit and threshold expose the effects of a restart and early

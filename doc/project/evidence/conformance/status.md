@@ -8,7 +8,7 @@ The [campaign](../../audit/campaign/README.md) contains **4,663 decisions**. Eac
 | Sources | pinned 4,663 |
 | Evidence | none 2,579 · observation 911 · related 1,173 |
 | Execution | recorded 911 · unlinked 3,752 |
-| Verdict | partial 118 · unassessed 3,752 · verified 793 |
+| Verdict | partial 113 · unassessed 3,752 · verified 798 |
 
 A recorded execution means the campaign links the decision to an observation. A mapped decision can still await review. Related checks alone supply no verdict.
 
@@ -21,9 +21,9 @@ Selected means the register addresses that behavior within its stated scope. A p
 | [AIS](depth.md#ais) | Class A synchronization and shore slot reservations | dynamics | survey |
 | [VDES ASM](depth.md#vdes-asm) | Ship broadcast access under load | dynamics | survey |
 | [VDE-TER](depth.md#vde-ter) | Ship and shore simplex access and renewal | dynamics | survey |
-| [VDE-SAT](depth.md#vde-sat) | Addressed transfers under loss and competing grants | edge | survey |
+| [VDE-SAT](depth.md#vde-sat) | Addressed transfers under loss and coordinated grants | edge | survey |
 | [JANUS](depth.md#janus) | Band A version 4 baseline coding and contention | dynamics | survey |
-| [BPv7](depth.md#bpv7) | Whole bundles and fragment delivery with status reports | edge | survey |
+| [BPv7](depth.md#bpv7) | Whole bundles and fragment delivery with optional reserved report capacity | edge | survey |
 | [TCPCLv4](depth.md#tcpclv4) | Fixed peer sessions with and without mutual TLS | edge | survey |
 
 Each [declaration](depth.csv) applies only to its [documented scope](depth.md). Record the target before a pass. An achieved level requires catalog coverage and the observations specified for that level. A failing run can contribute to depth. A passing example alone cannot establish it.
@@ -42,8 +42,8 @@ The group follows the local register. Run links count rows with at least one mat
 
 | Group | Rows | Selected | Run links | Local status |
 | --- | ---: | ---: | ---: | --- |
-| ais | 2012 | 839 | 245 | conditional / conditional 541 · informative / informative 115 · mapped / partial 64 · mapped / pending review 594 · mapped / verified 181 · outside / outside profile 509 · review / pending review 1 · unresolved / source question 7 |
-| bpv7 | 355 | 210 | 193 | conditional / conditional 91 · informative / informative 23 · mapped / partial 30 · mapped / pending review 17 · mapped / verified 163 · outside / outside profile 31 |
+| ais | 2012 | 839 | 245 | conditional / conditional 541 · informative / informative 115 · mapped / partial 63 · mapped / pending review 594 · mapped / verified 182 · outside / outside profile 509 · review / pending review 1 · unresolved / source question 7 |
+| bpv7 | 355 | 210 | 193 | conditional / conditional 91 · informative / informative 23 · mapped / partial 27 · mapped / pending review 17 · mapped / verified 166 · outside / outside profile 31 |
 | janus | 271 | 205 | 78 | conditional / conditional 53 · informative / informative 7 · mapped / partial 5 · mapped / pending review 127 · mapped / verified 73 · outside / outside profile 3 · unresolved / source question 3 |
 | msc593 | 2 | 2 | 2 | mapped / partial 2 |
 | rfc9172 | 15 | 10 | 10 | mapped / verified 10 · outside / outside profile 5 |
@@ -52,7 +52,7 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc9758 | 13 | 10 | 7 | conditional / conditional 3 · mapped / pending review 3 · mapped / verified 7 |
 | rr18 | 2 | 2 | 2 | mapped / verified 2 |
 | tcpcl | 301 | 137 | 108 | conditional / conditional 101 · informative / informative 33 · mapped / partial 3 · mapped / pending review 29 · mapped / verified 105 · outside / outside profile 29 · unresolved / source question 1 |
-| vdes | 1678 | 655 | 257 | conditional / conditional 687 · informative / informative 181 · mapped / partial 9 · mapped / pending review 398 · mapped / verified 248 · outside / outside profile 145 · review / pending review 1 · unresolved / source question 9 |
+| vdes | 1678 | 655 | 257 | conditional / conditional 687 · informative / informative 181 · mapped / partial 8 · mapped / pending review 398 · mapped / verified 249 · outside / outside profile 145 · review / pending review 1 · unresolved / source question 9 |
 
 ## Reproduce
 

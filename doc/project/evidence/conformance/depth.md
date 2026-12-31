@@ -24,6 +24,8 @@ random access with authorized fixed access to the same reserved slots
 bracket the limit at adjacent encoded latitudes and compare one- and
 two-minute reservations in the next frame. Exact equality, the expiry
 instant and the full clock transition matrix remain open.
+The [switching checks](../model/ais/qualification.md#switching-between-channels)
+cover one to three slots on both channels.
 Use M.1371-6 for this profile. Earlier editions cited by VDES do not
 replace the Class A rules here.
 
@@ -57,9 +59,9 @@ recipient of the completed transfer (V5S-036). For downlink loss, distinguish
 current status from history and bound actual retries independently of the
 interpretation of a final loss report (V5S-004). See the
 [paired controls](../model/vdes/qualification.md#asm-retries-and-satellite-transfers).
-The current Annex 5 receiver can separate some grants by delay, but
-matched SS0 grants from different radios can have identical observations.
-Earlier single-satellite successes cannot resolve this case.
+The [coordinated profile](../model/vdes/qualification.md#coordinated-satellite-grants)
+assigns distinct training codes to the two downlinks. When both use SS0
+and their paths coincide the ship can still accept a rival grant.
 
 ## JANUS
 
@@ -79,7 +81,8 @@ For the [RFC 9171 profile](../protocol/bpv7/standards.md), follow each
 bundle identity through dispatch, forwarding, reassembly and expiry.
 Leave a gap for one identity while completing another. Check each retention
 constraint and the delivered bytes (BP5-069, BP5-092 and BP5-093). Compare
-report generation with the defaults and explicit enablement. BP5-006 also
+default suppression with [opt-in reporting](../model/dtn/origination.md#reserved-return-capacity)
+for three and four reserved opportunities and shorten each contact by one tick. BP5-006 also
 requires a deployment decision about traffic risk and return capacity. The
 [profile review](../model/dtn/profile-review.md) identifies missing
 origination and disposition cases. Use the RFC 9713 administrative

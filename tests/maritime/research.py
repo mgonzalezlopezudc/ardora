@@ -256,8 +256,8 @@ def environment(mode):
     return dict(schema=1, mode=mode, binary=str(library), binary_sha256=digest(library),
                 inet_binary=str(framework), inet_binary_sha256=digest(framework),
                 revision=revision, working_tree=status,
-                python=os.sys.version, packages=sorted({d.metadata["Name"] + "==" + d.version
-                                                        for d in metadata.distributions() if d.metadata["Name"]}),
+                python=os.sys.version, packages=sorted({name + "==" + d.version
+                                                        for d in metadata.distributions() if (name := d.metadata.get("Name"))}),
                 feature_state_sha256=digest(features) if features.exists() else None)
 
 

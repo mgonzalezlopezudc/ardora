@@ -394,17 +394,26 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
         self.assertEqual(exclusions(suite, fixture + "import ardora.examples.vdes.VdesHarbor;", "radio"), "")
         self.assertTrue(exclusions(suite, fixture + "import ardora.node.vdes.VdesVessel;", "radio").endswith(";radio"))
 
+    def copy_runner(self):
+        # Batch scratch directories live beside the runner. Other batches
+        # can start and finish in the checkout while this test is running.
+        target = self.directory / "tests"
+        target.mkdir(exist_ok=True)
+        for name in ("run-test", "parallel-fixtures.py", "ardora_jobs.py"):
+            shutil.copy(ROOT / "tests" / name, target)
+        return target
+
     def test_batch_isolates_case_directories_and_reuses_simple_rules(self):
-        before = set((ROOT / "tests").glob(".ardora-test.*"))
+        runner_directory = self.copy_runner()
         result = self.invoke("--jobs", "1", "--batch-generate", "--reuse-probe-rules", "--keep-going",
-                             "first.test", "plain.test", "extra.test", "fail.test", "last.test")
+                             "first.test", "plain.test", "extra.test", "fail.test", "last.test", root=self.directory)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("diagnostic for fail.test", result.stdout)
         self.assertIn("--- last.test (exit 0)", result.stdout)
         self.assertEqual(len((self.directory / "generations").read_text().splitlines()), 1)
         makes = (self.directory / "makes").read_text().splitlines()
         self.assertEqual([Path(path).name for path in makes], [".ardora-test.debug.first", ".ardora-test.debug.extra"])
-        self.assertEqual(set((ROOT / "tests").glob(".ardora-test.*")), before)
+        self.assertFalse(list(runner_directory.glob(".ardora-test.*")))
         self.assertFalse(list(self.directory.glob(".ardora-test.*")))
 
     def test_collisions_leave_unrelated_cases_in_the_batch(self):
@@ -450,10 +459,8 @@ if [[ $1 == gen ]]; then mkdir "$3/${4%.test}"; exit 0; fi
         self.assertFalse(Path(folder).exists())
 
     def run_vdes(self, mode, jobs, *names):
-        suite = self.directory / "tests/protocol/vdes"
+        suite = self.copy_runner() / "protocol/vdes"
         suite.mkdir(parents=True, exist_ok=True)
-        for name in ("run-test", "parallel-fixtures.py", "ardora_jobs.py"):
-            shutil.copy(ROOT / "tests" / name, self.directory / "tests")
         (suite / "ExampleTestSupport.h").write_text('#include "Nested.h"\n')
         (suite / "Nested.h").write_text("original\n")
         (suite / "External.msg").touch()

@@ -16,7 +16,7 @@ separate from both.
 
 | Qualification | Scope still to implement or prove |
 |---|---|
-| [RFC 9174 §§4–7](https://www.rfc-editor.org/rfc/rfc9174.html) | The [production campaign](mandatory.md#tcpclv4) exercises contact and session negotiation, directional receive limits, keepalives, transfer extensions, segmentation, cumulative acknowledgments, refusals, session termination and mutual TLS. Remaining boundaries include BPA failure indications on transport loss, parameter changes across sessions and certificate-profile controls. |
+| [RFC 9174 §§4–7](https://www.rfc-editor.org/rfc/rfc9174.html) | The [production campaign](mandatory.md#tcpclv4) exercises contact and session negotiation, directional receive limits, keepalives, transfer extensions, segmentation, cumulative acknowledgments, refusals, session termination and mutual TLS. Remaining boundaries include BPA failure indications on transport loss, partial writes and the remaining certificate-profile controls. |
 | [RFC 9171 §§4.2.7, 4.4.2, 5 and 6](https://www.rfc-editor.org/rfc/rfc9171.html) | Bounded profiles cover [Bundle Age](../../protocol/bpv7/standards.md#bundle-age-profile), [fragmentation and reassembly](../../protocol/bpv7/fragment-reassembly.md), and [delivery reports](../../protocol/bpv7/delivery-status-reports.md). Wider forwarding and retention constraints and other administrative records remain open. |
 | [RFC 9758 §§5 and 6](https://www.rfc-editor.org/rfc/rfc9758.html) | Native [routable IPN endpoint support](../../protocol/bpv7/standards.md#ipn-endpoint-profile) covers two wire forms and normalized addressing. |
 | [RFC 9172](https://www.rfc-editor.org/rfc/rfc9172.html) and [RFC 9173](https://www.rfc-editor.org/rfc/rfc9173.html) | Treat security blocks, context processing and their interaction with bundle forwarding and CRC in a separate series. |
@@ -223,7 +223,7 @@ The bridge does not interpret contact headers, TLS records, or bundles.
 The Python peer validates the CA chain during the handshake and reads the
 certificate's BundleEID SAN independently from the TCPCL node ID.
 
-The campaign runs seven cases in each role, for 14 per build mode. The
+The independent driver runs 21 cases per role and two active reconnect cases per build. The
 matched certificate case and the case with an equivalent explicit-allocator
 IPN identity each complete a three-segment transfer over mutual TLS
 1.3, followed by SESS_TERM and TLS closure alerts. Both roles reject a
@@ -231,15 +231,34 @@ trusted certificate for another BP node and a certificate whose sole
 BundleEID entry is an HTTPS URI. A leaf with the same HTTPS entry
 followed by a valid IPN node ID completes the transfer in both roles. Both roles
 also terminate with Contact Failure when the trusted peer advertises a
-different SESS_INIT node ID. When the peer declines TLS, the first
+different or empty SESS_INIT node ID. When the peer declines TLS, the first
 message after contact is plaintext SESS_TERM Contact Failure
 (`05 00 04`). The driver checks production session counters, transport
 closure in each negative case, and the delivered application bytes in the
 passive positive cases.
 [RFC 9174 §§4.4.3–4.4.4 and 6.1](https://www.rfc-editor.org/rfc/rfc9174.html#section-4.4.3).
 
-Run the driver on a Linux host with Python `cryptography`, the OpenSSL
-command-line tool, and compatible ARDORA and INET libraries.
+The two restart cases stop the active adapter at 1.2 s, restart it at
+1.5 s and reconnect to the original address. The bundle agent still
+owns the same 76-byte bundle. The independent peer verifies the bytes
+and each acknowledgment boundary. At a 32-byte maximum the segments
+are 32, 32 and 12 bytes. A new 16-byte maximum produces four 16-byte
+segments and a 12-byte tail. Both transfers start with ID zero. A
+different trusted identity on the second connection instead yields
+`bad_certificate`, one successful session and one failure. These
+observations cover adapter restart, without asserting automatic
+reconnection after an established session fails.
+
+The first certificate-policy run showed that a leaf restricted to key
+agreement could reach SESS_INIT. With the new signature usage check it
+fails during TLS in both roles. The callback also maps policy and path
+failures to the alert required by RFC 9174 §4.4.4.1. Previously the peer
+observed different alerts for a missing issuer, expiry and a wrong node.
+The [control matrix](mandatory.md#paired-tls-evidence) records the limits.
+
+The paired run uses Python 3.14 with `cryptography`, OpenSSL 3.5.5 and
+compatible ARDORA and INET libraries. The driver uses Python's
+`get_unverified_chain` and the OpenSSL `x509` validity-date options.
 It generates temporary test credentials and builds the loopback fixture
 for the selected build mode.
 

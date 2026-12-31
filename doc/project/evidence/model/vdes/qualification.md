@@ -55,8 +55,8 @@ needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#
 
 ## ASM retries and satellite transfers
 
-The seven fixtures in this section passed their 30 selected runs in both
-debug and release. Some runs deliberately reproduce a conflicting
+The seven fixtures in this section passed in debug and release. Some
+runs deliberately reproduce a conflicting
 satellite allocation or check rejection of an unsupported radio mode.
 Those observations explain why the corresponding requirements remain open.
 
@@ -66,7 +66,11 @@ In [PeerIsolation](../../../../../tests/protocol/vdes/M20922VdeSatPeerIsolation.
 the ship hears two bulletins on the same frequency, selects satellite 2
 and requests a 3,000-byte uplink on pair A. Satellite 2 grants logical
 channel 7. Both satellites can address the same ship and session, so
-the receiver needs a way to distinguish their control messages (V5S-036).
+the receiver needs a way to distinguish their control messages. Section
+A5-3.13 item 6 (p. 152, V5S-036) limits each addressed session to one
+ship and one satellite. Simply freezing the first grant would prevent
+the selected satellite from reallocating resources under §A5-3.2
+(pp. 125–126).
 
 A Type 13 withdrawal carries a satellite identifier (Table 82). A Type 12
 allocation omits it (Table 76), but the ship can sometimes rule out a
@@ -88,8 +92,10 @@ ignores a Type 12 whose detected code differs from that record.
 | 14 | The selected satellite recedes at 1 m/s and changes the allocation. | The ship uses channel 6 for all 42 fragments before feedback. |
 | 15, 17 | A rival moves with the selected satellite (15) or stays 20 km off the original vertical (17). | Both competing grants redirect all three attempts to channel 6. |
 | 16 | The rival remains 30 km off the original vertical. | The ship retains channel 7 and the selected satellite delivers 3,000 bytes once. |
+| 18–19 | Two co-located satellites recede at 1 m/s. Satellite 2 (18) or satellite 1 (19) sends the same replacement with a 250 ns receiver tolerance. | Both move all 42 fragments to slots 5700–5741 before feedback. |
+| 20 | The static rival from run 17 sends the same replacement at the tighter tolerance. | The ship retains channel 7 and satellite 2 delivers all 3,000 bytes once. |
 
-Runs 3–5, 7, 9 and 14–17 use a normalized correlation threshold of 0.9. A
+Runs 3–5, 7, 9 and 14–20 use a normalized correlation threshold of 0.9. A
 second optional check compares the grant's arrival offset from its
 nominal transmit time with the offset measured on the last fragment
 of the selected bulletin. The selected satellite is 600 km above the
@@ -103,9 +109,24 @@ radial speed is a sensitivity input. At the first grant the selected
 path has lengthened by about 142 m since time zero. The static 20 km
 offset now falls inside the tolerance relative to the selected bulletin.
 At 30 km the excess delay still exceeds it. The probe checks each
-grant's measured delay against its path at departure. V5S-036 remains
-partial because the ship cannot separate two otherwise identical
-grants within that tolerance.
+grant's measured delay against its path at departure.
+
+A delay check can isolate the selected satellite only if the tolerance
+covers its own delay drift and excludes every otherwise matching rival.
+In runs 18–20 the last bulletin fragment leaves at slot 4575 and the
+replacement at slot 5325, 20 s apart. The selected path lengthens by
+20 m, well within the roughly 75 m allowed by 250 ns. The static rival's
+path exceeds the bulletin path by about 211 m. This explains why the
+tighter tolerance rejects the rival in run 20 while preserving the
+legitimate change in run 18.
+
+Runs 18 and 19 change only the transmitting radio. The probe verifies
+the departure separately, then checks the same 35 allocation bytes,
+valid checksum, SS0 observation and exact arrival time at the ship.
+No timing threshold can accept one of those grants and reject the other.
+V5S-036 therefore remains partial. Where the downlinks overlap in both
+code and delay, isolation requires the network to prevent conflicting
+allocations or provide another observable distinction.
 
 Both thresholds default to zero, which disables the corresponding check.
 The timing comparison assumes synchronized transmissions and bounded
@@ -795,8 +816,11 @@ At N = 0 the live satellite sends no retry. The ship still reports the
 loss once in the current mask and once in history. In the independent
 peer runs 4–5, the ship reports the failed or successful original
 transmission and delivers the segment only in the successful case.
-Clearing a missing burst's status to signal exhaustion would tell the
-satellite that the ship had received it.
+This zero-budget case exposes the ambiguity. Counting even the first
+loss bit as a request would exceed the limit before any retry, while
+clearing it would report a reception that never occurred. Table 80
+fields 5–7 identify the three subframes and burst positions without
+indicating whether the sender should act on a reported loss.
 
 The model treats a mask bit as reception status. A loss can cause a
 retry only while the satellite has budget for that fragment. This

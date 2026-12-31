@@ -29,20 +29,27 @@ def create_ca(name, work):
             "-out", f"{name}.pem", work=work)
 
 
-def issue(name, node, work, bundle_security=True):
+def issue(name, node, work, bundle_security=True, *, issuer="test-ca", key_usage="digitalSignature",
+          encoding="IA5", expired=False, extra_dns=None):
     openssl("req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
             "-noenc", "-subj", f"/CN={name}", "-keyout", f"{name}.key", "-out", f"{name}.csr", work=work)
     purposes = f"serverAuth,clientAuth,{OID}.3.35" if bundle_security else "serverAuth,clientAuth"
     identities = (node,) if isinstance(node, str) else node
-    names = ",".join(f"otherName:{OID}.8.11;IA5:{identity}" for identity in identities)
+    names = ",".join(f"otherName:{OID}.8.11;{encoding}:{identity}" for identity in identities)
+    if extra_dns:
+        names += f",DNS:{extra_dns}"
     extensions = work / f"{name}.ext"
-    extensions.write_text(
-        "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
-        f"extendedKeyUsage={purposes}\nsubjectAltName={names}\n",
-        encoding="utf-8",
-    )
-    openssl("x509", "-req", "-days", "1", "-in", f"{name}.csr", "-CA", "test-ca.pem",
-            "-CAkey", "test-ca.key", "-CAcreateserial", "-extfile", extensions.name,
+    fields = ["basicConstraints=critical,CA:FALSE"]
+    if key_usage:
+        fields.append(f"keyUsage=critical,{key_usage}")
+    if bundle_security is not None:
+        fields.append(f"extendedKeyUsage={purposes}")
+    if names:
+        fields.append(f"subjectAltName={names}")
+    extensions.write_text("\n".join(fields) + "\n", encoding="utf-8")
+    validity = ("-not_before", "200101000000Z", "-not_after", "200102000000Z") if expired else ("-days", "1")
+    openssl("x509", "-req", *validity, "-in", f"{name}.csr", "-CA", f"{issuer}.pem",
+            "-CAkey", f"{issuer}.key", "-CAcreateserial", "-extfile", extensions.name,
             "-out", f"{name}.pem", work=work)
 
 

@@ -58,11 +58,12 @@ each run.
   increment. [The RATDMA fixture](../../../../../tests/protocol/ais/M13716AisRatdmaAccess.test)
   exercises the expression. The table range remains discrepant.
 - **I2C-085.** [The fixed-access fixture](../../../../../tests/protocol/ais/M13716AisBinary8Fatdma.test)
-  verifies that a shore station excludes both slots in its own advertised
-  allocation from its random access candidates. In the production
-  receive path only mobile stations add the foreign Message 20 blocks
-  to the AIS candidate slot map. Protection against a different shore
-  station's reservation within 120 nautical miles remains open.
+  checks random-access exclusion for a nearby foreign base's five-slot
+  Message 20 reservation, with absent, mismatched and distant Message 4
+  controls. It also checks a shore station's fixed-access transmission
+  in an overlapping foreign reservation. The fixture checks its own
+  advertised reservations and their expiry separately. Foreign reservation
+  expiry and the 120 nautical mile boundary remain untested for shore stations.
 - **I2N-158 and A7E-278.** [The service-frame fixture](../../../../../tests/protocol/ais/AisServiceFrames.test)
   verifies VHF link acknowledgments for Message 6 and Message 12,
   including a Message 13 that succeeds without application delivery.

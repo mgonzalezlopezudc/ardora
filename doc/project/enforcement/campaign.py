@@ -27,7 +27,11 @@ TLS_CASES = {
     TLS_PAIR: ('mutual-tls', 'wrong-server-node', 'wrong-client-node', 'untrusted-server',
                'wrong-extended-purpose', 'cleartext-passive', 'cleartext-active', 'wrong-session-node'),
     TLS_PEER: tuple(f'{role}-{case}' for role in ('active', 'passive')
-                    for case in ('matched', 'wrong-certificate', 'wrong-session', 'no-tls', 'non-node-uri', 'normalized-ipn', 'mixed')),
+                    for case in ('matched', 'normalized-ipn', 'mixed', 'chain', 'no-usage', 'other-dns',
+                                 'wrong-session', 'missing-session', 'no-tls', 'wrong-certificate', 'non-node-uri',
+                                 'missing-name', 'wrong-string', 'bad-uri', 'service', 'missing-intermediate',
+                                 'expired', 'wrong-purpose', 'wrong-usage', 'both-incorrect', 'invalid-signature'))
+              + ('active-smaller-mru', 'active-changed-credential'),
 }
 TLS_INPUTS = {
     TLS_PAIR: ('tests/protocol/dtn/BundleTcpSession.test',),
@@ -48,7 +52,7 @@ def selected_runs(text):
     if len(args) == 1:
         if args[0].strip() == '-r 0':
             return '0'
-        match = re.fullmatch(r'-r 0\.\.([1-9][0-9]*)', args[0].strip())
+        match = re.fullmatch(r'-r 0\.\.([1-9][0-9]*)(?: --check-signals=true)?', args[0].strip())
         if match:
             return '0–' + match[1]
     raise ValueError(f'Unsupported campaign selection {args}')

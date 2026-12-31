@@ -51,6 +51,12 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual(selected_runs('%extraargs: -r 0'), '0')
         self.assertEqual(selected_runs('%extraargs: -r 0..2\n*.app.variant = ${case=0..2}'), '0–2')
 
+    def test_checked_signal_sweeps(self):
+        self.assertEqual(selected_runs('%extraargs: -r 0..4 --check-signals=true'), '0–4')
+        for option in ('--check-signals=false', '--check-signals=true -r 1', '--unknown'):
+            with self.subTest(option=option), self.assertRaises(ValueError):
+                selected_runs('%extraargs: -r 0..4 ' + option)
+
     def test_source_questions(self):
         questions = records(CAMPAIGN / 'source-questions.csv')
         self.assertCountEqual([row['decision'] for row in questions],

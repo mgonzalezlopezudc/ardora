@@ -152,3 +152,25 @@ of the injected shift. Silence failed acquisition. These synthetic trials
 do not establish robustness to changing Doppler, clock drift or multipath.
 External version 4 qualification still requires an independent recording
 and its expected bytes or a modem endpoint.
+
+## Time-varying Band A replay
+
+Run `python3 -B audit/janus/channel_check.py` from the checkout. The
+[receiver check](channel_check.py) reads the first three
+[frozen vectors](../../tests/unit/JanusExternalVectors.h), two baselines
+and one frame with cargo. It generates rectangular 300-sample chips at
+48 kHz from the stored tone indices. The receiver gets only the expected
+length. Both members of each pair use the same noise realization, with
+seed 9174 for the sequence of three pairs.
+
+The control has constant noise standard deviation 0.12. The second member
+ramps the frequency offset from −12 to +12 Hz, adds a half-chip echo
+at one quarter amplitude and raises the noise standard deviation to 0.42
+after the preamble. All six decoded byte strings matched. Estimated onset
+was sample 1739 in five cases and 1740 in the impaired cargo case, within
+the existing ten-sample tolerance of sample 1739. Truncating that frame
+at the end of the baseline produced the expected data-length failure.
+
+Varying three factors together tests a combined condition. It cannot
+attribute any error to a single factor, estimate a loss rate, or qualify
+a field modem or the MAC's adaptive noise estimator.

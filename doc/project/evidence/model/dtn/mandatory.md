@@ -26,7 +26,7 @@ The active endpoint sends its contact header at TCP establishment. The passive e
 
 [BundleTcpSession](../../../../../tests/protocol/dtn/BundleTcpSession.test) exercises 56 cases. The active role receives a lower-version contact prefix in run 50. Both builds initially reset TCP. After the closure correction, both sent FIN without SESS_INIT or SESS_TERM. Run 30 separately observes the passive role's v4 contact header and immediate SESS_TERM Version mismatch, followed by FIN after the peer reply. Runs 24 and 51 set all seven reserved contact bits with CAN_TLS clear in each receiving role.
 
-Run 51 proposes a smaller Segment MRU on an established session. Message Unexpected is followed by the remaining segment at the original negotiated limit. This exercises the live change restriction in TC4-126. Applying a changed value on a new session remains untested. TC4-114, TC4-122 and TC4-125 remain conditional. The profile always supplies a local node ID, accepts only the configured peer ID, and has no separate keepalive acceptance policy.
+Run 51 proposes a smaller Segment MRU on an established session. Message Unexpected is followed by the remaining segment at the original negotiated limit. This exercises the live change restriction in TC4-126. The independent peer reduces the limit on a subsequent connection, as described below. TC4-114, TC4-122 and TC4-125 remain conditional. The profile always supplies a local node ID, accepts only the configured peer ID, and has no separate keepalive acceptance policy.
 
 The transfer cases differentiate whole-bundle and segmented transfers, early refusal, and acceptance of a later queued transfer. Run 52 pipelines two complete transfers and requires the first transfer's ACK before refusal of the second. Run 49 queues an eligible outbound bundle after the original SESS_TERM and checks that no START appears before TCP closes. It also checks refusal of a new inbound START and its continuation during Ending.
 
@@ -58,17 +58,40 @@ between a retained copy and a pending transfer.
 
 ## Paired TLS evidence
 
-The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 14 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
+The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 44 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
 
 | Decisions | Observed result and boundary |
 |---|---|
 | TC4-039, TC4-051 | The independent peer requires exact `dtn! 04 01` contact bytes in both TLS-configured roles. When that peer advertises CAN_TLS clear, both production roles return plaintext `05 00 04`, accept `05 01 04` and close simulated TCP without further data. |
-| TC4-058, TC4-079, TC4-080, TC4-087 | With CAN_TLS set on both sides, the independent peer negotiates TLS 1.3 immediately after the contact headers. The active role initiates an encrypted SESS_INIT with the expected node and MRUs. The matched transfer and SESS_TERM exchange ends with TLS close alerts on that connection. A separate TCP restart with TLS reestablishment and a broader BCP 195 parameter matrix remain untested. |
+| TC4-058, TC4-079, TC4-080, TC4-087 | With CAN_TLS set on both sides, the independent peer negotiates TLS 1.3 immediately after the contact headers. The active role initiates an encrypted SESS_INIT with the expected node and MRUs. The matched transfer and SESS_TERM exchange ends with TLS close alerts on that connection. Restarting the active adapter establishes fresh TLS. Replacing the server certificate with a different node prevents a second session. The broader BCP 195 parameter matrix remains open. |
 | TC4-061, TC4-062 | A trusted certificate with only an HTTPS URI in its BundleEID SAN fails in each role. Both roles complete the transfer when that same URI precedes a matching IPN node in a second BundleEID entry. An uppercase, three-component IPN SAN with explicit default allocator zero matches the corresponding two-component TCPCL node ID and completes the transfer in both roles. TCPCL uses the same endpoint normalization for the certificate identity and the node advertised in SESS_INIT. |
-| TC4-063, TC4-070, TC4-078 | The two roles present v3 leaves with the expected BundleEID SAN. The independent peer checks its OID and exact ASN.1 IA5String encoding. Leaf profile variations, an alternative CA policy and a wrong ASN.1 string form remain untested. |
-| TC4-083, TC4-085, TC4-086 | The independent TLS peer requires a certificate signed by its configured CA. Both roles present leaves with the expected BundleEID, and the passive role rejects an otherwise trusted client certificate with a different NODE-ID. Intermediate-chain presentation remains untested. |
-| TC4-088, TC4-090, TC4-092, TC4-093 | The loopback peer tests a certificate for a different BP node in both roles and independently observes production TCP closure. The two-node controls also reject an untrusted server and a server certificate missing the configured extended purpose. Exact `bad_certificate` alerts, intermediate chain validation and isolated KeyUsage failures remain untested. |
-| TC4-098, TC4-099 | A trusted, correctly named TLS handshake with a conflicting SESS_INIT node ID produces encrypted `05 00 04` and closure in both production roles. An absent SESS_INIT NODE-ID remains untested. |
+| TC4-063, TC4-070, TC4-078 | The two roles present v3 leaves with the expected BundleEID SAN. The independent peer checks its OID and exact ASN.1 IA5String encoding. Both reject a missing name, a UTF8String carrying the correct address, a malformed URI and a service endpoint. The fixture does not test the full PKIX constraint set or a CA policy that prohibits NODE-ID. |
+| TC4-083, TC4-085, TC4-086 | The independent TLS peer requires a certificate signed by its configured CA. Both roles present leaves with the expected BundleEID, and the passive role rejects an otherwise trusted client certificate with a different NODE-ID. The peer checks the presented leaf and issuing intermediate in order against a root-only trust store. |
+| TC4-088, TC4-090, TC4-092, TC4-093 | The loopback peer tests a certificate for a different BP node in both roles and independently observes production TCP closure. The two-node controls also reject an untrusted server and a server certificate missing the configured extended purpose. The independent peer requires `bad_certificate` in both roles for an omitted intermediate, expired leaf, invalid signature, invalid KeyUsage or missing bundleSecurity purpose. Omitting both usage extensions succeeds. |
+| TC4-098, TC4-099 | A trusted, correctly named TLS handshake with a conflicting SESS_INIT node ID produces encrypted `05 00 04` and closure in both production roles. Omitting the node ID yields the same protected failure. |
 | TC7-012 | Both production roles complete a mutually authenticated TLS 1.3 bundle exchange with an independent peer. |
 
 See the [qualification report](tcpclv4-qualification.md#independent-tcpclv4-wire-peer) for reproduction commands and the distinction between certificate and session identity.
+
+## Which TLS checks remain open?
+
+For TC4-063, both endpoints exercise a two-certificate chain. Path length,
+name constraints, unknown critical extensions and invalid intermediate
+authorities still need their own controls. TC4-066 and TC4-067 depend on
+selecting older certificate versions or other subject and SAN profiles.
+
+For TC4-080 the [RFC Editor’s BCP 195 index](https://www.rfc-editor.org/info/bcp195/)
+lists RFCs 8996, 9325 and 9852. [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325.html)
+replaces the RFC 7525 text cited in RFC 9174. [RFC 9852](https://www.rfc-editor.org/rfc/rfc9852.html)
+addresses new protocols. Here the endpoint sets TLS 1.3 as its minimum
+and the peer checks the negotiated version. A successful exchange does
+not inventory permitted cipher suites and key exchange settings.
+
+TC4-114, TC4-122 and TC4-125 depend on optional negotiation policies.
+The fixed-peer configuration requires the expected node and accepts a
+negotiated keepalive of zero. TC4-127 and TC4-129 require transmission of
+session extensions, while TC5-024 requires transfer ID exhaustion. The
+bounded fixture cannot reach that counter value. TC5-065, TC5-103 and
+TC5-104 require control of a partially submitted message. Here one TCP
+request submits the entire segment. Splitting a read at the peer gives
+no evidence of an interrupted write at the sender.

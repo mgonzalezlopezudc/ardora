@@ -1,21 +1,17 @@
 # ARDORA verification targets
 
-The first pass prioritizes loss of delivery, incorrect use of a reserved
-slot and premature release of a stored bundle. It replays the observations
-behind every [partial mandatory decision](../../audit/campaign/partial-checks.csv)
-alongside controls for clock selection, channel access, reporting and
-JANUS coding. Run each selection in release and debug with the same inputs.
-The [campaign](../../audit/campaign/README.md) records the limits of each comparison.
+All seven profiles meet **survey** depth. The review identifies the
+governing editions, maps the selected claims to [source decisions](../standard/inventory/README.md)
+and separates legacy behavior below. The [campaign](../../audit/campaign/README.md)
+has stronger evidence for individual paths. None of the seven inventories
+yet establishes a complete set of mandatory normal cases and boundaries
+with a verdict on each. A count of passing scenarios alone cannot justify
+**core** depth.
 
-The [depth scale](status.md#verification-depth) applies separately to each
-role and configuration below. An **edge** assessment needs the normal paths,
-boundaries, prohibitions and faults for every mandatory rule in scope.
-**Dynamics** also requires measurements of timing or feedback against
-independently derived tolerances. The targets in [depth.csv](depth.csv) are
-prospective. Leave achievement undeclared until a clause-by-clause review
-shows that the catalog and executed comparisons meet the chosen level.
-A reproduced limitation can count as an observation while its decision
-remains partial.
+For **edge**, cover the prohibitions and faults as well. **Dynamics**
+also requires timer and feedback measurements with independently derived
+tolerances. The targets in [depth.csv](depth.csv) apply only to the named
+role and configuration. An observed failure can contribute to depth.
 
 ## AIS
 
@@ -24,8 +20,11 @@ and transmission phase through source loss and recovery. Vary onboard UTC
 independently of the shore source. At a shore receiver, pair Messages 4
 and 20 from the same foreign base and bracket 120 nautical miles. Compare
 random access with authorized fixed access to the same reserved slots
-(I2C-085). The [existing checks](../model/ais/qualification.md) distinguish
-locally advertised reservations from this foreign-base case.
+(I2C-085). The [shore controls](../model/ais/qualification.md) now distinguish
+local and foreign reservations. Coverage at exactly 120 nautical miles,
+foreign expiry and the full clock transition matrix is incomplete.
+Use M.1371-6 for this profile. Earlier editions cited by VDES do not
+replace the Class A rules here.
 
 ## VDES ASM
 
@@ -33,7 +32,10 @@ Under [M.2092-2 Annex 3](../protocol/vdes/standards.md), measure the first
 eligible broadcast after the preceding transmission ends. Bracket each
 load threshold and check the occupied-slot count, access draws and actual
 departure. Keep the fractional probability profile separate from the open
-interpretation of Table 19 (V3A-061).
+interpretation of Table 19 (V3A-061). Annex 3 cites M.1371-5 for
+optional carrier sensing. The [source review](../model/vdes/source-review.md)
+identifies unresolved access and mask boundaries that prevent a broader
+claim.
 
 ## VDE-TER
 
@@ -41,7 +43,10 @@ For M.2092-2 Annex 4 simplex service, follow the ship's request through the
 shore grant, renewal and release. Measure the first and last eligible slots,
 vary renewal timing and keep retry exhaustion distinct from fresh access.
 The [terrestrial evidence](../model/vdes/qualification.md) describes the
-configured slot grid and recovery controls.
+configured slot grid and recovery controls. Use the edition-specific
+M.1371-5 byte-order reference identified in the VDES profile. The
+packet and optional bit encoder checks leave signaling and block
+boundaries open for the full selected mode set.
 
 ## VDE-SAT
 
@@ -51,6 +56,9 @@ recipient of the completed transfer (V5S-036). For downlink loss, distinguish
 current status from history and bound actual retries independently of the
 interpretation of a final loss report (V5S-004). See the
 [paired controls](../model/vdes/qualification.md#asm-retries-and-satellite-transfers).
+The current Annex 5 receiver can separate some grants by delay, but
+matched SS0 grants from different radios can have identical observations.
+Earlier single-satellite successes cannot resolve this case.
 
 ## JANUS
 
@@ -59,7 +67,10 @@ Compare the baseline bytes and tone sequence with independent vectors,
 then vary busy windows through the contention limit. Check detection,
 backoff and the time of transmission or drop. The
 [Band B comparison](../model/janus/campaign.md) controls for chip rate.
-Legacy reception, cargo and physical modem performance have separate scope.
+The [edition comparison](../model/janus/edition-comparison.md) separates
+the superseded A v1 schedule from A v2 Annex E legacy reception. The
+full access and detector boundary matrix has yet to be reconciled.
+Cargo and physical modem performance have separate scope.
 
 ## BPv7
 
@@ -68,7 +79,11 @@ bundle identity through dispatch, forwarding, reassembly and expiry.
 Leave a gap for one identity while completing another. Check each retention
 constraint and the delivered bytes (BP5-069, BP5-092 and BP5-093). Compare
 report generation with the defaults and explicit enablement. BP5-006 also
-requires a deployment decision about traffic risk and return capacity.
+requires a deployment decision about traffic risk and return capacity. The
+[profile review](../model/dtn/profile-review.md) identifies missing
+origination and disposition cases. Use the RFC 9713 administrative
+record update and the RFC 9758 IPN rules where applicable. Earlier
+codec-only exclusions in the C1 record describe that historical stage.
 
 ## TCPCLv4
 
@@ -78,3 +93,6 @@ interrupted transfers and reconnection. Repeat with mutual TLS and verify
 the peer identity on each new connection (TC4-058). The
 [qualification report](../model/dtn/tcpclv4-qualification.md) distinguishes
 independent wire observations from tests using two ARDORA endpoints.
+The restart comparison now covers a new active connection. PKIX
+constraints and partial writes remain open. RFC 9174 governs this
+profile and distinguishes it from the version 3 protocol in RFC 7242.

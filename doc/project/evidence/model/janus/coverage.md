@@ -34,7 +34,7 @@ The [receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusRecei
 |---|---:|---|---|
 | [JanusBaselineFormat_1](../../../../../tests/unit/JanusBaselineFormat_1.test) | 1 | J4-BASELINE | Class 1 wire bytes and CRC, damaged CRC preservation, field boundaries. |
 | [JanusContentionScaling](../../../../../tests/protocol/janus/JanusContentionScaling.test) | 2 | J4-ACCESS | Check every observation through congestion at 9 s in Band A and 18 s in Band B. |
-| [JanusApplicationBits_1](../../../../../tests/unit/JanusApplicationBits_1.test) | 1 | J4-BASELINE | Compare 35 inputs with independent byte and tone sequences. Check strict decoding and correction with altered flush bits. |
+| [JanusApplicationBits_1](../../../../../tests/unit/JanusApplicationBits_1.test) | 1 | J4-BASELINE, J4-TIMING | Compare 35 inputs with independent byte and tone sequences. Check strict decoding and correction with altered flush bits. |
 | [JanusIntervals_1](../../../../../tests/unit/JanusIntervals_1.test) | 1 | J4-SCHEDULE | All version nibbles, both tables, exact tick overlap and overflow by one tick. |
 | [JanusBackgroundEstimation_1](../../../../../tests/unit/JanusBackgroundEstimation_1.test) | 1 | J4-SENSE | Synthetic observation sequences and estimator reset. |
 | [JanusContentionProbability_1](../../../../../tests/unit/JanusContentionProbability_1.test) | 1 | J4-ACCESS | Seven probabilities, one increment per busy slot and immediate abandonment at count 8. |
@@ -50,7 +50,7 @@ The [receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusRecei
 | [JanusAdaptiveAccess](../../../../../tests/protocol/janus/JanusAdaptiveAccess.test) | 10 | J4-SENSE | Fixed and adaptive controls, interruption and reservation survival until release. Run 9 interrupts sensing one nanosecond before completion. |
 | [JanusImportedChannel](../../../../../tests/protocol/janus/JanusImportedChannel.test) | 4 | J4-SENSE | Acoustic propagation and observation using imported inputs. |
 | [JanusPerReception](../../../../../tests/protocol/janus/JanusPerReception.test) | 7 | J4-TIMING, J4-SCHEDULE | Synthetic packet loss prevents reservation installation. This short run cannot establish expiry. |
-| [JanusWakeTones](../../../../../tests/protocol/janus/JanusWakeTones.test) | 3 | J4-WAKE | Three four-chip tone bursts, Band A frequency order, preamble gap and contiguous 32-chip preamble and 144-chip data intervals. Disabled and ordinary controls. |
+| [JanusWakeTones](../../../../../tests/protocol/janus/JanusWakeTones.test) | 3 | J4-WAKE, J4-TIMING | Three four-chip tone bursts, Band A frequency order, preamble gap and contiguous 32-chip preamble and 144-chip data intervals. Disabled and ordinary controls. |
 | [JanusWakeExchange](../../../../../tests/protocol/janus/JanusWakeExchange.test) | 9 | Private experiment | Emitted packet version and CRC, wake detection and delivery across three separate baselines. |
 | [JanusInterruptedWake](../../../../../tests/protocol/janus/JanusInterruptedWake.test) | 3 | Private experiment | Interrupt each stage and complete a subsequent exchange after receiver recovery. |
 | [MarineJanusGateway](../../../../../tests/protocol/maritime/MarineJanusGateway.test) | 6 | J4-VERSION, J4-BASELINE | Whole observation bytes, CRC and version rejection, subsequent valid input, event selection, timestamp precision and wired loss. |

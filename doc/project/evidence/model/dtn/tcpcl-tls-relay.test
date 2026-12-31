@@ -27,6 +27,7 @@ class LoopbackRelay : public cSimpleModule, public TcpSocket::ICallback
     int fd = -1;
     bool externalActive = false;
     bool established = false;
+    int peerClosures = 0;
     int port = 0;
 
     virtual void initialize() override
@@ -132,11 +133,22 @@ class LoopbackRelay : public cSimpleModule, public TcpSocket::ICallback
     }
     void socketPeerClosed(TcpSocket *) override
     {
-        recordScalar("peerClosed", 1);
+        ++peerClosures;
         if (fd >= 0)
             ::shutdown(fd, SHUT_WR);
     }
-    void socketClosed(TcpSocket *) override { established = false; }
+    void socketClosed(TcpSocket *) override
+    {
+        established = false;
+        if (par("reopen").boolValue() && peerClosures == 1) {
+            ::close(fd);
+            fd = -1;
+            socket.renewSocket();
+            socket.bind(4556);
+            socket.listenOnce();
+        }
+    }
+    void finish() override { recordScalar("peerClosed", peerClosures); }
     void socketFailure(TcpSocket *, int code) override { throw cRuntimeError("Relay TCP failed with %d", code); }
     void socketStatusArrived(TcpSocket *, TcpStatusInfo *) override {}
     void socketDeleted(TcpSocket *) override {}
@@ -215,12 +227,14 @@ Define_Module(InteropEndpoint);
 import inet.applications.contract.IApp;
 import ardora.applications.dtn.BundleProtocolAgent;
 import ardora.applications.dtn.tcpcl.BundleTcpCla;
+import inet.common.scenario.ScenarioManager;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.node.inet.StandardHost;
 
 simple LoopbackRelay like IApp
 {
     parameters:
+        bool reopen = default(false);
         bool externalActive;
         int port;
         @class(::LoopbackRelay);
@@ -275,6 +289,7 @@ module InteropApp like IApp
 network InteropFixture
 {
     submodules:
+        scenarioManager: ScenarioManager;
         configurator: Ipv4NetworkConfigurator;
         node: StandardHost;
         relay: StandardHost;
@@ -305,3 +320,8 @@ simtime-resolution = ns
 *.node.app[0].source = false
 *.relay.app[0].externalActive = true
 *.relay.app[0].port = 0
+
+[Config Reconnect]
+extends = Active
+*.relay.app[0].reopen = true
+*.scenarioManager.script = xml("<scenario><shutdown t='1.2s' module='node.app[0].cla'/><startup t='1.5s' module='node.app[0].cla'/></scenario>")

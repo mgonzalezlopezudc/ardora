@@ -10,6 +10,7 @@ BP4-117,"Originate a CRC-16 canonical block and check the exact serialized value
 BP4E-014,Originate with an inaccurate-clock setting that writes creation time zero. Independently decode the output and require exactly one Bundle Age block with the initial age.
 BP4E-016,Compare zero and nonzero creation timestamps on production output when Bundle Age construction or relay rewriting is enabled. Count type 7 blocks after repeated forwarding through two nodes.
 BP4E-018,Exercise a configured Hop Count originator with limits 0/1/255/256. Require independent wire output at both inclusive bounds and no production output at either invalid setting.
+BP5-006,"Obtain the deployment decision for each enabled report type using expected bursts, contact capacity, overhead and competing traffic. Check any configured rate limit separately."
 BP5-025,Give a selected next hop two production CLA choices with only one eligible for the bundle. Reverse eligibility and then make neither eligible. Observe actual submission or the contraindicated disposition.
 BP5-026,Qualify production TCPCLv4 over TCP with an independent implementation against the remaining applicable RFC 9174 wire and lifecycle requirements. Correlate a successful BP transfer and acceptance at the receiving BPA.
 BP5-033,Originate a bundle with Bundle Age and independently advance simulation time before its contact. Compare the emitted Age with exact elapsed time since creation and verify no extra residence is applied.
@@ -18,28 +19,16 @@ BP5-051,Receive a nonzero timestamp from a source marked inaccurate and give the
 BP5-055,Inject an envelope that cannot be decoded and sample the pre-identification reception hold independently of any stored bundle with the same primary fields.
 BP5-058,Send a structurally malformed canonical block with valid primary and requested deletion reporting. Decode the returned reason-8 report and require no forwarding or delivery for that subject.
 BP5-060,"Place a reporting, removable or deleting unprocessable block after an independently malformed block. Observe rejection and suppression of the later block action, forwarding and delivery for the same subject."
-BP5-069,Observe Reassembly pending by full fragment identity after the first extent leaves a gap. Close the gap and distinguish the named hold from the aggregate byte count and expiry.
 BP5-074,Offer a passive registration configured to abandon and a second configured to defer. Reactivate both and require delivery only for the deferred subject under the expected queue order.
-BP5-092,Deliver a later extent before the fragment supplying byte zero. Observe replacement of the byte-zero fragment's payload with the exact full ADU without changing the reconstructed subject's identity.
-BP5-093,Complete one reassembly with at least three stored extents while another identity still has a gap. Inspect removal of Reassembly pending on every matching noncarrier fragment and preservation on the unrelated one.
+BP5-092,Expose the byte-zero carrier extent and its replaced payload before registration. Compare against the complete delivered ADU and unrelated pending identity.
 BP5-096,Delete or expire subjects with dispatch-only and reassembly-only holds alongside a live unrelated subject. Compare the named holds and disposed bytes with the existing forwarding and segmentation cases.
 BP6-009,Send a status record with independently encoded fourth and additional registered status items. Compare recognized indications and field order with the four-item baseline and malformed-short control.
 BP6-048,Qualify each additional BPSec target and policy claimed by the supported profile. Use independently encoded protected vectors and paired acceptance and refusal controls for the selected roles and target combinations.
 I2C-019,"Observe candidate sets on both bands for each supported burst span with a scheduled opposite-band occupation. Move its slot through the full candidate span and its one-slot guard, with adjacent legal starts as controls."
 I2C-073,Obtain clarification on the Table 14 minimum or document the formula as the selected profile. Compare the increment at four and 150 initial candidates and preserve terminal 100 percent access.
-I2C-085,Deliver matched Message 4 and Message 20 from a different base to the production shore station at reported distances on both sides of 120 NM. Compare exclusion in the RATDMA candidate set with an authorized FATDMA use of the reserved block.
 I2N-158,"Select an application service with its own processing receipt. Delay or suppress that receipt while preserving the link acknowledgment, then check that the sender distinguishes transport success from application processing."
-TC4-058,"End one connection after mutual authentication. Reconnect with the same peer address and changed credentials, and check that authentication state does not carry over."
 TC4-063,"Exercise path constraints, invalid intermediate authorities, validity bounds, name constraints and critical extensions against the applicable PKIX profile."
-TC4-070,Compare a leaf without a BundleEID to one with several names including the correct node. Record which identity authenticated each session.
-TC4-078,"Send the same URI in an IA5String and a different ASN.1 string type. Check a registered scheme, a malformed URI and a valid non-node endpoint separately."
-TC4-080,"Pin the applicable BCP 195 revision, then compare the permitted TLS versions, cipher suites and key exchange settings with accepted handshakes."
-TC4-086,Request a client chain containing an intermediate and vary its order and end certificate independently. Capture the presented chain at the server.
-TC4-090,"Use a trusted root and an intermediate. Compare a complete path against a missing intermediate, an invalid signature and an expired leaf in each role."
-TC4-092,Capture the peer alert on path validation failure. Distinguish an authentication alert from a bare transport close and verify no session was started.
-TC4-093,Independently remove digitalSignature from KeyUsage and bundleSecurity from ExtendedKeyUsage for clients and servers. Check the combined case and absent extensions.
-TC4-099,Complete mutual TLS and omit the advertised node ID. Compare the encrypted termination with the mismatched and matching identity controls.
-TC4-126,"After refusing changed parameters on an existing session, negotiate a new session with the smaller segment limit and observe the next transfer boundaries."
+TC4-080,"Use the BCP 195 review in model/dtn/mandatory.md. Compare permitted TLS versions, cipher suites and key exchange settings against accepted handshakes."
 TC5-065,"Pause a local writer mid-segment, deliver refusal before the final write and verify completion of the current segment without starting the next one."
 V5S-004,Obtain a normative distinction between required Type 29 reception status and an actionable request after N retries. The independent peer sees the final loss and its history but no separate ship request field.
-V5S-036,Identify a receiver-visible discriminator for competing grants sharing a training code and falling within the moving-path delay tolerance. Preserve legitimate changes and exclude simulator identity.
+V5S-036,Obtain a receiver-visible origin binding or a deployment guarantee excluding coincident grants. Retain the identical-input pair and legitimate grant changes.

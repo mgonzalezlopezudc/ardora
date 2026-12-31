@@ -112,3 +112,69 @@ padding of short text. For channel access, the adaptive radio completes
 22 consecutive 100 ms observations before the first busy decision at
 the reference chip rate. This checks the 352-chip duration. It leaves
 the frequency edges of the sensing band open for J2-087.
+
+## What the additional observations establish
+
+The 35 walking-bit headers check ANEP-87 A v2 Table I (p. 17) at
+version 4 and class 1. The application block varies across all 34 bit
+positions. Zero-initialized division by `0x107` over the first seven
+octets gives the last octet. The independent tone comparison covers
+the 32-hop preamble, two coded bits per input, eight flush inputs,
+144 baseline outputs and interleaver stride 13 (§§2.1.3–4 and 2.1.8).
+It does not measure continuous-time tone spacing.
+
+The [interval comparison](../../../../../tests/unit/JanusIntervals_1.test)
+checks all 128 selectors of each v4 table. In Annex C use seconds for
+code 10 (33 s) and the formula for code 127 (240 days). The alternative
+printed day value for code 10 and the introductory description of the
+maximum do not reproduce the table. The contention comparison checks
+the actual 16-chip observation cadence through the drop. The drop time
+alone cannot reveal each internal counter transition.
+
+### Three source questions
+
+* **J2-114.** At Annex B index 8 (PDF p. 35), 1.6 s at 160 Hz gives
+  120 bits for multiplier one. Dividing the tabulated bit count by two
+  gives 60 bits. Scaling the available symbols before subtracting the
+  eight flush bits gives 56. Both agree at multiplier one. Keep the
+  extended-chip cargo limit open pending clarification.
+* **JD-048.** Table XVIII, D.000.06 (p. 60), names a password without
+  a complete interoperable encoding. An application profile needs the
+  field length, character encoding and padding rules.
+* **JD-118.** Table XXXIX, D.012.51 (p. 96), places an eight-bit CRC
+  link in positions 27–34. The example includes a 16-bit neighbour
+  field. Require a corrected layout or an authoritative decoded vector
+  before assigning those bits.
+
+The [passband comparison](../../../../../audit/janus/README.md#time-varying-band-a-replay)
+uses fixed symbols and controlled propagation. The [field screen](../../../../../audit/ocean/calibration/field-availability.md)
+documents why those samples cannot establish a measured packet error rate.
+
+## Wake, access and application controls
+
+[WakeTones](../../../../../tests/protocol/janus/JanusWakeTones.test)
+run 0 measures contiguous 25 ms transmissions at 9,440, 11,520 and
+13,600 Hz, followed 400 ms later by a reservation baseline. Runs 1
+and 2 omit the tones with the option off or an ordinary packet.
+[PhysicalWake](../../../../../tests/protocol/janus/JanusPhysicalWake.test)
+separates tone detection from decoder readiness. A 500 ms startup in
+run 4 permits detection but misses the announcement. The three-tone
+support claim applies to this configured Band A source.
+
+[IdleAccess](../../../../../tests/protocol/janus/JanusIdleAccess.test)
+runs 4 and 15 check emergency departures. In runs 58 and 59, transmission
+at 4.5 s follows the last busy sample at 2.7 and 3.4 s respectively.
+The shorter guard equals 176 chips. These trials use synthetic energy,
+without the voice waveform. [LegacyAccess](../../../../../tests/protocol/janus/JanusLegacyAccess.test)
+run 1 observes the v3 reservation for selector 84 at 100 ms resolution.
+It gives no positive result for intermediate values or v3 repetition.
+
+[EnvironmentalRequest](../../../../../tests/protocol/janus/JanusEnvironmentalRequest.test)
+compares actual packet bytes for version 4, class 8, type 50. Codes 3
+and 4 for the physical layer and 420 and 1023 for time survive delivery.
+The CRC control reaches the receiver without application delivery.
+The selector identifies the request. The check cannot establish a
+response, physical unit conversion or use of the requested modulation.
+The decoder's rejection of a version 12 API input is a local restriction.
+It cannot establish general acceptance across the versions shown in the
+D.008.50 example.

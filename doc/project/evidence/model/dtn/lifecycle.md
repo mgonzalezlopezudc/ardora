@@ -1,4 +1,4 @@
-# Bundle dispatch and forwarding retention
+# Bundle retention through dispatch, forwarding and reassembly
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [BPv7 profile](../../protocol/bpv7/standards.md), [observation ledger](../../../audit/campaign/observations.csv)
 
@@ -39,6 +39,35 @@ check both states together. Expiry and terminal routing deletion clear all holds
 The existing [TCPCL residence fixture](../../../../../tests/protocol/dtn/BundleTcpResidenceExpiry.test)
 checks a waiting fragment retains Forward pending throughout a distinct
 fragment's transfer and expiry, without acquiring the segmentation hold.
-This review covers entry into forwarding. The timing of final disposition
-across multiple adapters and the separate named reassembly hold require
-their own evidence.
+The timing of final disposition across multiple adapters requires separate
+evidence.
+
+## Local fragment reassembly
+
+A fragment that contributes new material but leaves a gap acquires
+**Reassembly pending**, identified by source, creation time, sequence,
+offset and payload length. The agent stores the reconstructed bytes and
+fragment identities within the assembly. It discards the original
+fragment wire images. The number of pending identities is bounded by the ADU length
+because each contributes at least one previously absent byte. This metadata is not
+included in the `maxReassemblyBytes` payload and private-block accounting.
+
+When the last gap closes, the agent removes the hold from all other
+fragments. If the fragment supplying byte zero was already pending, its
+hold remains until delivery. If it closes the last gap itself, it never
+acquires the hold. A deferred delivery retains the assembled bytes. Delivery
+releases the carrier hold and payload. Expiry removes the assembly and its
+holds. This follows the distinction between incomplete local delivery and
+reassembly completion in [RFC 9171 §§5.7 and 5.9](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.7).
+
+[BundleReassembly.test](../../../../../tests/protocol/dtn/BundleReassembly.test)
+runs 40 and 41 keep a second identity incomplete while completing the first.
+Run 40 observes three pending extents, release of the two noncarriers,
+deferred delivery of the byte-zero carrier and expiry of the unrelated
+fragment. Run 41 supplies byte zero last and checks that no reassembly hold
+is added to the completing fragment. Both check the exact delivered ADU and
+its source, creation timestamp, sequence and destination. The delivery
+interface does not expose a fragment extent, so the carrier extent is
+inferred from the hold observations and the order of the supplied material.
+The fixture does not independently observe reception before an undecodable
+envelope has an identity.

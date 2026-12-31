@@ -38,7 +38,7 @@ ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisClassASpeedCadence.test,0–5
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisClassBSoCongestionThreshold.test,0–3
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisClassBSoReporting.test,0–1
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisBinary8ClassBSoAccess.test,0–28
-ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisBinary8Fatdma.test,0–21
+ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisBinary8Fatdma.test,0–27
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisBinary8Itdma.test,0–21
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisBinary8Itdma.test,23
 ais,AIS-C-SYNC,tests/protocol/ais/M13716AisSynchronizationSourceSelection.test,0–28
@@ -146,6 +146,7 @@ vdes,VDES-C-SHARING,tests/protocol/vdes/M20922VdesUncoordinatedSharing.test,0–
 vdes,VDES-C-SHARING,tests/protocol/vdes/VdeSatAdaptiveSharing.test,0–242
 janus,J4-BASELINE,tests/unit/JanusBaselineFormat_1.test,1
 janus,J4-BASELINE,tests/unit/JanusApplicationBits_1.test,1
+janus,J4-TIMING,tests/unit/JanusApplicationBits_1.test,1
 janus,J4-SCHEDULE,tests/unit/JanusIntervals_1.test,1
 janus,J4-SENSE,tests/unit/JanusBackgroundEstimation_1.test,1
 janus,J4-ACCESS,tests/unit/JanusContentionProbability_1.test,1
@@ -200,10 +201,11 @@ bpv7,BP-C-FORWARD,tests/module/BundleAgent_1.test,0–4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleTcpHopCount.test,0–3
 bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundleReassembly.test,0–29
 bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundleReassembly.test,30–39
+bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundleReassembly.test,40–41
 bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundlePrivateFragmentRelay.test,0–5
 bpv7,BP-C-REPORT,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleDeliveryReport.test,0–22
-bpv7,BP-C-REPORT,tests/protocol/dtn/BundleReportDefaults.test,0–1
+bpv7,BP-C-REPORT,tests/protocol/dtn/BundleReportDefaults.test,0–2
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleTcpReconnect.test,0–7
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleHopLimitReport.test,0–33
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleNoTimelyContactReport.test,0–13
@@ -224,7 +226,7 @@ ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisClassACourseRecovery.test,0–3
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisRatdmaState.test,0
 ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisRatdmaAccess.test,0
 ais,AIS-C-SHORE,tests/protocol/ais/M13716AisFatdmaAccess.test,0–1
-ais,AIS-C-SHORE,tests/protocol/ais/M13716AisBinary8Fatdma.test,0–21
+ais,AIS-C-SHORE,tests/protocol/ais/M13716AisBinary8Fatdma.test,0–27
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisClassAEntry.test,0–19
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisBinary8MultiSlotRatdma.test,0–21
 ais,AIS-C-WIRE,tests/protocol/ais/M13716AisFatdmaAccess.test,0–1
@@ -301,7 +303,7 @@ vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPriority.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRac.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,0–4
 bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpSession.test,0–52
-bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–13
+bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–43
 bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls.py,0–7
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–5
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–3
@@ -334,6 +336,7 @@ vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmIntervalCodes.test,0–13
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerGrantDelay.test,0–2
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatAccessWire.test,0–8
 vdes,VDES-C-PRIORITY,tests/protocol/vdes/M20922VdesArbitration.test,0–4
+vdes,VDES-C-SHIP,tests/protocol/vdes/M20922VdesArbitration.test,0–4
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922VdeSatFragmentCrc.test,0–4
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatWithdrawal.test,0–1
 vdes,VDES-C-ACCESS,tests/protocol/vdes/M20922AsmAccessProbability.test,0–479
@@ -378,7 +381,7 @@ vdes,VDES-C-FRAME,tests/protocol/vdes/M20922VdeTerLiveHandoff.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatBoardVectors.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatStructure.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatMixedGuards.test,0–1
-vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPeerIsolation.test,0–17
+vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPeerIsolation.test,0–20
 vdes,VDES-C-ACCESS,tests/protocol/vdes/M20922AsmAccessBoundaries.test,0–15
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerLiveHandoff.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerSignalingSlots.test,0–19
@@ -386,3 +389,4 @@ vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesTransmissionBits.test,0–1
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerAllocationSlots.test,0–15
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRetryIndependent.test,0–5
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRelay.test,0–2
+janus,J4-TIMING,tests/protocol/janus/JanusWakeTones.test,3

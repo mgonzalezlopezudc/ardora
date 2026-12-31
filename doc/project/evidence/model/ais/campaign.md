@@ -172,6 +172,28 @@ tolerances check this deterministic calculation. They do not specify
 equipment tolerances. Receiver filtering, analog ramps and RF spectral
 masks require separate observations.
 
+#### Receiver calibration filter
+
+The [offline filter check](../../../../../audit/standards/check_ais_filters.py)
+measures the taps used to build the packet receiver's calibration data.
+Run `python3 -B audit/standards/check_ais_filters.py` with NumPy and SciPy.
+For each filter, find the first positive frequency where squared gain
+falls to one half of its DC value. Normalizing frequency by the bit rate
+gives the bandwidth–time product directly. At 16 and 32 samples per bit
+the transmit crossing lay between 0.399902 and 0.400147 and the receive
+crossing between 0.500000 and 0.500245. The check allows two frequency
+bins of 1/4096 each for sampling and truncation. These are numerical
+bounds for the reference filters in M.1371-6 Table 3, not RF tolerances.
+
+For each of three held-out payloads the software receiver ran 128 trials
+at each of two signal-to-noise ratios in a 25 kHz channel. The seeds were
+5930, 5931 and 5932 for Messages 1, 5 and 18 respectively. At 10 dB all
+384 trials recovered the wanted frame. At 0 dB the training lock counts
+were 114, 112 and 113 but exact recoveries were only 7, 0 and 4.
+No noise-only trial acquired training. The simulation uses fitted packet
+probabilities. The offline result leaves I2P-030 partial because there is
+no independent filter measurement on a live receiver.
+
 ### Phases 4 and 5. Control effects and radio boundaries
 
 At 497 s the vessel receives a base report. Four seconds later the same

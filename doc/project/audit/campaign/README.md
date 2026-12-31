@@ -22,12 +22,20 @@ The [AIS follow-up](ais-follow-up.csv) records a scope and a proposed
 check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
-The [observation ledger](observations.csv) covers 862 decisions across
-216 native fixtures and two TLS drivers. Of these decisions, 744 have a verified observation within the stated
-scope and 118 have partial evidence. Other decisions may have evidence in
+The [observation ledger](observations.csv) covers 906 decisions across
+221 native fixtures and two TLS drivers. Of these decisions, 790 have a verified observation within the stated
+scope and 116 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
+
+The [AIS](../../evidence/model/ais/source-review.md),
+[VDES](../../evidence/model/vdes/source-review.md),
+[JANUS](../../evidence/model/janus/campaign.md#three-source-questions)
+and [DTN](../../evidence/model/dtn/profile-review.md) reviews distinguish
+selected interpretations from open source questions. The
+[depth declarations](../../evidence/conformance/depth.md) apply to the
+seven named profiles.
 
 ## Mandatory decisions
 
@@ -86,15 +94,16 @@ specific next check for every mandatory decision in either group.
 The [exclusion review](exclusions.csv) records when each excluded
 decision should return to the test plan.
 
-Of the 746 mandatory decisions, **513 have verified observations** and
-44 have partial evidence. Another 118 fall outside the current profiles.
+Of the 746 mandatory decisions, **525 have verified observations** and
+33 have partial evidence. Another 118 fall outside the current profiles.
 The [remaining checks](mandatory-checks.csv) describe the 70 conditional
-decisions and the one pending review. Each appears in the exported
+decisions. Each appears in the exported
 register under `next_check`.
 
-The pending decision, BP5-006, asks whether the deployment has assessed
+The partial decision BP5-006 asks whether the deployment has assessed
 the traffic risk of enabling status reports. The [BPv7 tests](../../evidence/model/dtn/origination.md)
-show what happens when reports are disabled or enabled. Establishing
+measure 261 submitted bundle bytes for three reports. Only 174 bytes
+fit the shorter return window. Establishing
 acceptable risk also requires the deployment's traffic assumptions and
 authorization decision.
 

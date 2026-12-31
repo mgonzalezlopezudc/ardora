@@ -95,7 +95,16 @@ cases cover BP5-005 across the four modeled report types.
 [BundleReportDefaults.test](../../../../../tests/protocol/dtn/BundleReportDefaults.test),
 [BundleTcpReconnect.test](../../../../../tests/protocol/dtn/BundleTcpReconnect.test)
 
-BP5-006 remains pending. RFC 9171 permits enablement only after the risk
+BP5-006 has partial evidence. In run 1 the reverse contact from 1 to 4 s
+carries 261 bundle bytes in three submissions spaced 100 ms apart. Run 2
+ends the contact at 1.2 s, excluding the opportunity at exactly 1.2 s.
+The same three reports are generated. Only reception and delivery are
+submitted, at 1 and 1.1 s, totaling 174 bytes. The deletion report has
+no opportunity in this window. These byte totals exclude lower-layer
+headers. A two-opportunity contact cannot carry this burst even without
+competing traffic. Keep generation off by default.
+
+RFC 9171 permits enablement only after the risk
 of excessive traffic has been deemed acceptable and leaves the assessment
 mechanism to the deployment. ARDORA provides separate flags to enable
 each report type. The probes exercise the flags and their effects on the

@@ -2,6 +2,10 @@
 
 22 December 2026 · ARDORA `52eea6cc747d` · Shared processor `6ceb9a2`
 
+The archive has expanded since this review. Check the
+[current edition index](../../doc/project/evidence/standard/index.md)
+before requesting any of the sources listed as missing below.
+
 **Use ANEP-87 Edition A Version 2 as the sole active JANUS document.** The most important missing sources for the current checks are the IPN and CBOR specifications, the propagation references and the IMO ship priority profile. The eight installed ARDORA indexes reproduce from the archived PDFs. Their coverage and extraction limitations differ.
 
 This review compared the [364-test inventory](tests.csv), test fixtures and notes, project evidence, manuals and plans with the local archives. It did not inspect ARDORA implementation source, run simulations or regrade each test. “Missing” refers to the project archives and shared RFC collection. It says nothing about availability from a publisher. Pages below count physical PDF pages unless labeled printed.
@@ -17,17 +21,17 @@ The NATO promulgation letter of 27 February 2024 on PDF page 3 supersedes Editio
 | What does the old publication add? | The [historical reproduction procedure](../../tests/protocol/janus/baseline-format.md) checks the 2017 file hash and 256 printed values on pp. 33 and 35. The current document cannot reproduce that particular comparison. Its Annex E gives formulas. |
 | Does the distinction affect the audit? | Yes. Evaluate the historical version 3 tests against their declared profile. Classify missing version 4 evidence separately. The [digest comparison](check_intervals.py) still yields `4645026e` via nanoseconds and `d9f85b83` with direct 10 ns rounding, versus `ea698cb7` in the fixture. The mismatch alone cannot identify an incorrect entry. Compare per-index values and rounding before changing expectations. |
 
-The [JANUS source record](../../doc/project/evidence/protocol/janus/standards.md) now points to the [2024 catalog](../../doc/project/evidence/standard/anep87-av2/catalog.md). The [edition review](../../doc/project/evidence/model/janus/edition-comparison.md) distinguishes those requirements from the [2017 record](../../doc/project/evidence/standard/anep87-av1/catalog.md). The [independent interval check](check_janus_v4.py) matches all 256 version 4 seconds values. Annex E only establishes the stated compatibility rules.
+The [JANUS source record](../../doc/project/evidence/protocol/janus/standards.md) now points to the [2024 catalog](../../doc/project/evidence/standard/nato/anep-87-a-v2/catalog.md). The [edition review](../../doc/project/evidence/model/janus/edition-comparison.md) distinguishes those requirements from the [2017 record](../../doc/project/evidence/standard/nato/anep-87-a-v1/catalog.md). The [independent interval check](check_janus_v4.py) matches all 256 version 4 seconds values. Annex E only establishes the stated compatibility rules.
 
 ## What the archive can answer
 
 | Lookup | Source | Indexed PDF pages | Verified coverage |
 |---|---|---:|---|
-| ais | ITU-R M.1371-6 | 156 | All clause and table identifiers in the [AIS catalog](../../doc/project/evidence/standard/itu-r-m1371-6/catalog.md) resolve. 369 clause, 89 table and 42 figure records. |
+| ais | ITU-R M.1371-6 | 156 | All clause and table identifiers in the [AIS catalog](../../doc/project/evidence/standard/itu/r-m1371-6/catalog.md) resolve. 369 clause, 89 table and 42 figure records. |
 | ais5 | ITU-R M.1371-5 | 148 | A2-4.4.1 on pp. 57–60 covers intentional reuse. Use dated references and record profile choices. |
 | channels | ITU-R M.1084-5 | 14 | Annex 4 on pp. 11–14 covers channel designators. |
 | rr18 | Radio Regulations 2024, Volume 2 | 332–337 | All six pages of Appendix 18. The partial status is intentional. The remaining 805 pages are outside the index. |
-| vdes | ITU-R M.2092-2 | 159 | All six annexes. The [VDES catalog](../../doc/project/evidence/standard/itu-r-m2092-2/catalog.md) clause locators resolve. Tables 7, 8, 18, 20, 21 and 27–33 and Figures 27–28 start within the cited printed page ranges. |
+| vdes | ITU-R M.2092-2 | 159 | All six annexes. The [VDES catalog](../../doc/project/evidence/standard/itu/r-m2092-2/catalog.md) clause locators resolve. Tables 7, 8, 18, 20, 21 and 27–33 and Figures 27–28 start within the cited printed page ranges. |
 | janus | NATO ANEP-87 A v2 | 108 | 59 clause, 44 table and 3 figure records. All 124 extracted links resolve. |
 | bpv7 | RFC 9171 | 53 | All 26 distinct section or appendix URL anchors found in test notes, evidence and plans resolve. |
 | tcpcl | RFC 9174 | 62 | All 12 distinct anchors checked by the same method resolve. |
@@ -49,7 +53,7 @@ The [VDES source record](../../doc/project/evidence/protocol/vdes/standards.md) 
 | Current tests · ITU-R P.526-16 | Missing. The [diffraction fixture](../../tests/unit/SphericalEarthDiffractionPathLoss_1.test) refers to Annex 1 §§3.1.1 and 3.2. The independent Python calculation is available. |
 | Model validation · ITU-R P.525-5, P.527-6, P.834-9 and 1996 Earth-Space Propagation Handbook §8.2.1.1 | Missing. The [validation plan](../../plan/done/ais-maritime-validation.md#L54) identifies free-space loss, surface properties, effective radius and reflection. |
 | Ship equipment priority · IMO MSC.593(111) annex §2.1.3 | Missing. Needed for the selected TER versus SAT ordering in the VDES profile. |
-| AIS framing · RFC 1662 Appendix C and ISO/IEC 13239:2002 | RFC 1662 is available as `ardora-standards/rfc1662.txt` only. ISO/IEC text is missing. The RFC supplies an independent FCS method. It cannot establish full HDLC coverage. |
+| AIS framing · RFC 1662 Appendix C and ISO/IEC 13239:2002 | RFC 1662 is available as `ardora-standards/source/ietf/rfc1662.txt` only. ISO/IEC text is missing. The RFC supplies an independent FCS method. It cannot establish full HDLC coverage. |
 | Network tests · RFC 791 §3.2 and RFC 768 | Missing. The [acoustic fragmentation notes](../../tests/protocol/acoustic/aloha.md) explicitly use RFC 791. Prioritize UDP rules where the tests make transport-level claims. |
 | DTN reporting and security · RFC 9713, 9172 and 9173 | Missing. Include the administrative registry update and the project’s separate BPSec qualification evidence. Keep these separate from what the 364 tests exercise. RFC 9171 errata 7337, 8043 and 8525 are cited in the project records and need a separate check against publisher dispositions. |
 | Interface claims · NMEA 0183, IEC 61162 and IEEE 754 | No edition-specific primary texts found. Keep sentence and numeric fixture claims limited to the tested representation. |

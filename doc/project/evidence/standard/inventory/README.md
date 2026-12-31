@@ -3,43 +3,43 @@
 Use this inventory to find a rule in a source document and see which
 other conditions, exceptions or alternatives deserve review. Start with
 [sections.csv](sections.csv) for a clause, [objects.csv](objects.csv) for
-a table or figure, or [decisions](decisions/) for the actual interpretation.
+a table or figure, or the [edition index](../index.md) for requirement decisions.
 
-**Draft status.** All 920 indexed headings in the five primary editions
+**Inventory scope.** All 920 indexed headings in the five primary editions
 have draft entries. There are 4,617 decisions for those editions and 46
 for selected supporting clauses. Of these, 20 flag unresolved questions.
 A heading can group many obligations or contain only a diagram, example
 or bibliography. Each decision records one interpretation, which can
-still group related fields. Independent review of individual requirements,
-applicability to ARDORA and verification against code and tests remain open.
+still group related fields. See the [campaign](../../../audit/campaign/README.md) for subsequent
+review, applicability decisions and observations against code and tests.
 Do not use the row count as a conformance percentage.
 
 | Primary source | Indexed headings | Tables | Figures | Selected ARDORA statements |
 |---|---:|---:|---:|---|
-| AIS, ITU-R M.1371-6 | 369 | 89 | 42 | [AIS catalog](../itu-r-m1371-6/catalog.md) |
-| VDES, ITU-R M.2092-2 | 344 | 91 | 65 | [VDES catalog](../itu-r-m2092-2/catalog.md) |
-| BPv7, RFC 9171 | 67 | 7 | 2 | [BPv7 catalog](../rfc9171/catalog.md) |
-| TCPCLv4, RFC 9174 | 81 | 20 | 28 | [TCPCL catalog](../rfc9174/catalog.md) |
-| JANUS, ANEP-87 Edition A Version 2 | 59 | 44 | 3 | [JANUS catalog](../anep87-av2/catalog.md) |
+| AIS, ITU-R M.1371-6 | 369 | 89 | 42 | [AIS catalog](../itu/r-m1371-6/catalog.md) |
+| VDES, ITU-R M.2092-2 | 344 | 91 | 65 | [VDES catalog](../itu/r-m2092-2/catalog.md) |
+| BPv7, RFC 9171 | 67 | 7 | 2 | [BPv7 catalog](../rfc/rfc9171/catalog.md) |
+| TCPCLv4, RFC 9174 | 81 | 20 | 28 | [TCPCL catalog](../rfc/rfc9174/catalog.md) |
+| JANUS, ANEP-87 Edition A Version 2 | 59 | 44 | 3 | [JANUS catalog](../nato/anep-87-a-v2/catalog.md) |
 
 Six supporting documents have targeted entries. The
-[shipboard priority rules](decisions/msc593-priority.csv) distinguish
-terrestrial and satellite VDE, while [Appendix 18](decisions/rr18-channels.csv)
+[shipboard priority rules](../imo/msc-593-111/requirements/msc593-priority.csv) distinguish
+terrestrial and satellite VDE, while [Appendix 18](../itu/radio-regulations-2024-volume-2/requirements/rr18-channels.csv)
 identifies the radio channels. For BPv7, read the
-[security block rules](decisions/rfc9172-blocks.csv) alongside the
-[default contexts](decisions/rfc9173-context.csv). The latter includes
+[security block rules](../rfc/rfc9172/requirements/rfc9172-blocks.csv) alongside the
+[default contexts](../rfc/rfc9173/requirements/rfc9173-context.csv). The latter includes
 three informative examples. The
-[security reason codes](decisions/rfc9172-reasons.csv) account for the
+[security reason codes](../rfc/rfc9172/requirements/rfc9172-reasons.csv) account for the
 gap between 11 and 17 in RFC 9171 Table 1. The
-[administrative record update](decisions/rfc9713-records.csv) changes
+[administrative record update](../rfc/rfc9713/requirements/rfc9713-records.csv) changes
 how the receiver identifies valid record types, and the
-[ipn update](decisions/rfc9758-encoding.csv) adds an alternative endpoint
+[ipn update](../rfc/rfc9758/requirements/rfc9758-encoding.csv) adds an alternative endpoint
 encoding. Consult both the original and the applicable update.
 
 ## Follow one AIS rule into the evidence
 
 When a ship lacks direct and indirect UTC, how should it choose between
-base stations? [I2D-011](decisions/ais-a2-mac-dls.csv) records the
+base stations? [I2D-011](../itu/r-m1371-6/requirements/ais-a2-mac-dls.csv) records the
 recommendation in A2-3.1.1.3, PDF page 20. Consider stations heard at
 least twice in the last 40 seconds and prefer the one reporting the most
 received stations. The next row, I2D-012, records a mandatory action when
@@ -47,7 +47,7 @@ the selected base falls below that threshold. Keeping these cases separate
 makes it possible to review selection and loss independently.
 
 1. [Catalog links](catalog-links.csv) associate both decisions with
-   [M13716-SYNC](../itu-r-m1371-6/catalog.md). That statement summarizes
+   [M13716-SYNC](../itu/r-m1371-6/catalog.md). That statement summarizes
    several source rules, including both recommendations and obligations.
 2. The [AIS feature map](../../protocol/ais/features.md) assigns
    M13716-SYNC to AIS-F-AUTONOMOUS and AIS-F-SHORE. The
@@ -104,7 +104,7 @@ handling of TCPCL refusals, the conditions for BPv7 expiration reasons
 and the interpretation of JANUS reservation timing. In particular,
 all 256 JANUS version 4 interval entries agree with their formulas in
 seconds, even though Annex C prints an inconsistent day conversion for
-code 10. See [J2-123](decisions/janus-baseline.csv).
+code 10. See [J2-123](../nato/anep-87-a-v2/requirements/janus-baseline.csv).
 
 ## What the mappings cover
 
@@ -196,8 +196,9 @@ and archive checks require each remaining candidate exactly once.
   separately follows RFC 9171 §10.1 and RFC 9174 §9.1. Four of their 27
   entries point to indexed documents. “Unindexed” means outside this
   archive index. It says nothing about availability elsewhere.
-- The [archive](../archive.md) also pins supporting material. Its Radio
-  Regulations index covers Appendix 18 alone. Check edition-specific
+- The [archive](../archive.md) also pins supporting material. The campaign
+  uses the Appendix 18 index. A separate [full-volume index](../itu/radio-regulations-2024-volume-2/sources.csv)
+  supports broader searches. Check edition-specific
   dependencies before applying a newer text. The [AIS profile](../../protocol/ais/standards.md)
   records the gaps for ISO/IEC 13239 and NMEA 0183. Review of external
   requirements and transitive references remains open.

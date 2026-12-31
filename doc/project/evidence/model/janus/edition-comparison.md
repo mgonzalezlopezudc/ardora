@@ -2,7 +2,7 @@
 
 > **Kind:** report · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS source record](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
 
-**Edition A Version 2 governs new checks.** The earlier investigation could identify the release but could not inspect its text. The [source record](../../protocol/janus/standards.md) now identifies the complete 108-page publication. The 2024 promulgation letter on page 3 supersedes the 2017 publication. The comparison below uses the [historical statements](../../standard/anep87-av1/catalog.md), the archived 2024 text and existing fixtures. It does not claim a line-by-line comparison with a second PDF.
+**Edition A Version 2 governs new checks.** The earlier investigation could identify the release but could not inspect its text. The [source record](../../protocol/janus/standards.md) now identifies the complete 108-page publication. The 2024 promulgation letter on page 3 supersedes the 2017 publication. The comparison below uses the [historical statements](../../standard/nato/anep-87-a-v1/catalog.md), the archived 2024 text and existing fixtures. It does not claim a line-by-line comparison with a second PDF.
 
 | Area | Finding | Effect on evidence |
 | --- | --- | --- |

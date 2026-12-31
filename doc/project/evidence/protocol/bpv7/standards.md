@@ -205,9 +205,9 @@ The C1 table above describes the initial codec. Later fixtures also exercise for
 
 | Source | Role |
 | --- | --- |
-| [RFC 9171](../../standard/rfc9171/catalog.md) | Bundle format and processing |
-| [RFC 9172](../../standard/rfc9172/catalog.md) | BPSec block semantics |
-| [RFC 9173](../../standard/rfc9173/catalog.md) | Default contexts and example vectors |
-| [RFC 9174](../../standard/rfc9174/catalog.md) | TCPCLv4 session and transfer |
-| [RFC 9713](../../standard/rfc9713/catalog.md) | Update to RFC 9171 administrative record handling |
-| [RFC 9758](../../standard/rfc9758/catalog.md) | Updated IPN endpoint syntax and comparison |
+| [RFC 9171](../../standard/rfc/rfc9171/catalog.md) | Bundle format and processing |
+| [RFC 9172](../../standard/rfc/rfc9172/catalog.md) | BPSec block semantics |
+| [RFC 9173](../../standard/rfc/rfc9173/catalog.md) | Default contexts and example vectors |
+| [RFC 9174](../../standard/rfc/rfc9174/catalog.md) | TCPCLv4 session and transfer |
+| [RFC 9713](../../standard/rfc/rfc9713/catalog.md) | Update to RFC 9171 administrative record handling |
+| [RFC 9758](../../standard/rfc/rfc9758/catalog.md) | Updated IPN endpoint syntax and comparison |

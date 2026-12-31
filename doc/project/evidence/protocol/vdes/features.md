@@ -1,6 +1,6 @@
 # VDES feature map
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** VDES-F-* · **Stands on:** [M.2092-2 catalog](../../standard/itu-r-m2092-2/catalog.md), [IMO MSC.593(111) catalog](../../standard/imo-msc-593-111/catalog.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** VDES-F-* · **Stands on:** [M.2092-2 catalog](../../standard/itu/r-m2092-2/catalog.md), [IMO MSC.593(111) catalog](../../standard/imo/msc-593-111/catalog.md)
 
 | Feature | Statements | Scope |
 | --- | --- | --- |

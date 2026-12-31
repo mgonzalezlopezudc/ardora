@@ -1,6 +1,6 @@
 # AIS feature map
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** AIS-F-* · **Stands on:** [M.1371-6 catalog](../../standard/itu-r-m1371-6/catalog.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** AIS-F-* · **Stands on:** [M.1371-6 catalog](../../standard/itu/r-m1371-6/catalog.md)
 
 | Feature | Checkable statements |
 | --- | --- |

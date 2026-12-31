@@ -1,6 +1,6 @@
 # JANUS feature map
 
-> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** JANUS-F-* · **Stands on:** [ANEP-87 catalog](../../standard/anep87-av2/catalog.md)
+> **Kind:** what · **Status:** current · **Seal:** none · **Owns:** JANUS-F-* · **Stands on:** [ANEP-87 catalog](../../standard/nato/anep-87-a-v2/catalog.md)
 
 | Feature | Level | Core statements |
 | --- | --- | --- |

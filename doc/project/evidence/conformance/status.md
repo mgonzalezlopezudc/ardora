@@ -1,0 +1,63 @@
+# ARDORA conformance by profile
+
+The [campaign](../../audit/campaign/README.md) contains **4,663 decisions**. Each appears once, including entries that cite several [editions](../standard/index.md). Counts describe the selected register. Different projects use different units, so these totals cannot measure relative compliance.
+
+| Dimension | Register counts |
+| --- | --- |
+| Applicability | conditional 1,476 · informative 359 · outside 722 · selected 2,084 · undetermined 22 |
+| Sources | pinned 4,663 |
+| Evidence | none 2,579 · observation 862 · related 1,222 |
+| Execution | recorded 862 · unlinked 3,801 |
+| Verdict | partial 118 · unassessed 3,801 · verified 744 |
+
+A recorded execution means the campaign links the decision to an observation. A mapped decision can still await review. Related checks alone supply no verdict.
+
+Selected means the register addresses that behavior within its stated scope. A pin identifies the archived edition. Unlinked means this report has no matching run record. Missing denotes an absent or unexposed capability. Unassessed preserves an open verdict, including rows outside the selected profile.
+
+## Verification depth
+
+| Profile | Scope | Target | Achieved |
+| --- | --- | --- | --- |
+| [AIS](depth.md#ais) | Class A synchronization and shore slot reservations | dynamics | undeclared |
+| [VDES ASM](depth.md#vdes-asm) | Ship broadcast access under load | dynamics | undeclared |
+| [VDE-TER](depth.md#vde-ter) | Ship and shore simplex access and renewal | dynamics | undeclared |
+| [VDE-SAT](depth.md#vde-sat) | Addressed transfers under loss and competing grants | edge | undeclared |
+| [JANUS](depth.md#janus) | Band A version 4 baseline coding and contention | dynamics | undeclared |
+| [BPv7](depth.md#bpv7) | Whole bundles and fragment delivery with status reports | edge | undeclared |
+| [TCPCLv4](depth.md#tcpclv4) | Fixed peer sessions with and without mutual TLS | edge | undeclared |
+
+Each [declaration](depth.csv) applies only to its [documented scope](depth.md). Record the target before a pass. An achieved level requires catalog coverage and the observations specified for that level. A failing run can contribute to depth. A passing example alone cannot establish it.
+
+| Level | Evidence needed within the declared scope |
+| --- | --- |
+| 1 Survey | Identify editions and map the model claims, including obsolete claims. |
+| 2 Core | Catalog all mandatory normal paths and boundaries. Run each check and record a verdict. |
+| 3 Edge | Cover all mandatory statements, including prohibitions, with fault and negative checks. |
+| 4 Dynamics | Cover timers and control loops with explicit tolerances and appropriate measurements. |
+| 5 Complete | Cover all options and states, with no unverified behavior left in scope. |
+
+## Register breakdown
+
+The group follows the local register. Run links count rows with at least one matching record. The last column preserves local classifications.
+
+| Group | Rows | Selected | Run links | Local status |
+| --- | ---: | ---: | ---: | --- |
+| ais | 2012 | 839 | 243 | conditional / conditional 541 · informative / informative 115 · mapped / partial 64 · mapped / pending review 596 · mapped / verified 179 · outside / outside profile 509 · review / pending review 1 · unresolved / source question 7 |
+| bpv7 | 355 | 210 | 190 | conditional / conditional 91 · informative / informative 23 · mapped / partial 31 · mapped / pending review 20 · mapped / verified 159 · outside / outside profile 31 |
+| janus | 271 | 205 | 43 | conditional / conditional 53 · informative / informative 7 · mapped / pending review 162 · mapped / verified 43 · outside / outside profile 3 · unresolved / source question 3 |
+| msc593 | 2 | 2 | 0 | mapped / pending review 2 |
+| rfc9172 | 15 | 10 | 10 | mapped / verified 10 · outside / outside profile 5 |
+| rfc9173 | 10 | 10 | 0 | mapped / pending review 10 |
+| rfc9713 | 4 | 4 | 4 | mapped / verified 4 |
+| rfc9758 | 13 | 10 | 7 | conditional / conditional 3 · mapped / pending review 3 · mapped / verified 7 |
+| rr18 | 2 | 2 | 0 | mapped / pending review 2 |
+| tcpcl | 301 | 137 | 108 | conditional / conditional 101 · informative / informative 33 · mapped / partial 14 · mapped / pending review 29 · mapped / verified 94 · outside / outside profile 29 · unresolved / source question 1 |
+| vdes | 1678 | 655 | 257 | conditional / conditional 687 · informative / informative 181 · mapped / partial 9 · mapped / pending review 398 · mapped / verified 248 · outside / outside profile 145 · review / pending review 1 · unresolved / source question 9 |
+
+## Reproduce
+
+From the project checkout, use the shared tool to check this summary and export one row per register entry into a new CSV. The command uses local evidence without starting a simulation. Refresh this page with `--write` after reviewing changes.
+
+```sh
+../standards-tools/bin/standards-conformance . --export out/conformance-register.csv
+```

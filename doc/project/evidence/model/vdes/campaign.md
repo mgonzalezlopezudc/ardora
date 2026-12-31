@@ -176,7 +176,7 @@ The distinction between bursts and fragments matters here. After the
 first 30 fragments, 176 originals remain. In the seven-subframe case,
 24 unused opportunities complete the history window before the ten
 retries. Counting 200 *transmitted fragments* would give a different
-result. [V5S-018](../../standard/inventory/decisions/vdes-a5-session.csv)
+result. [V5S-018](../../standard/itu/r-m2092-2/requirements/vdes-a5-session.csv)
 records both units in A5-3.12. This result identifies the model's
 counting rule while leaving the wording open to clarification.
 
@@ -201,8 +201,8 @@ These remainders agree with the 16-symbol field in the corresponding
 table entries. Table 9 separately specifies zero for Link ID 20 and
 marks Link ID 23 as optional, exempting it from testing.
 Use the individual mode tables when constructing waveform tests and
-retain [V2E-040](../../standard/inventory/decisions/vdes-a2-encoding.csv)
-and [V2M-018](../../standard/inventory/decisions/vdes-a2-modes.csv)
+retain [V2E-040](../../standard/itu/r-m2092-2/requirements/vdes-a2-encoding.csv)
+and [V2M-018](../../standard/itu/r-m2092-2/requirements/vdes-a2-modes.csv)
 as the record of the conflicting general statement.
 
 ## Scope of the outstanding decisions

@@ -132,7 +132,7 @@ conditional packet-error comparison must establish exact frame identity,
 receiver eligibility from listening state and signal power, and the same
 whole-frame mean SNIR for missed detections as well as decoded frames.
 Acquisition timing separately needs a common clock or a verified clock
-correction for independently known acoustic arrival. [ANEP-87 A v2 Band A profile](../../../doc/project/evidence/standard/anep87-av2/catalog.md) ·
+correction for independently known acoustic arrival. [ANEP-87 A v2 Band A profile](../../../doc/project/evidence/standard/nato/anep-87-a-v2/catalog.md) ·
 [ARDORA acquisition gate](../calibration/janus-field.md).
 
 | Evidence checked | Disposition for a v4 timing and PER comparison |

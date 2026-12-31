@@ -38,7 +38,7 @@ vectors also check that the target list is nonempty, its numbers are
 distinct and present, and the context identifier is an unsigned CBOR
 integer. Together these observations address R9172-006 through
 R9172-015 for the configured modes.
-[RFC 9172 §§3–4](../../standard/rfc9172/catalog.md),
+[RFC 9172 §§3–4](../../standard/rfc/rfc9172/catalog.md),
 [RFC 9173 §§3.7 and 4.7](https://www.rfc-editor.org/rfc/rfc9173.html#section-3.7)
 
 The producer uses one preconfigured peer and fixed whole-bundle targets.
@@ -68,7 +68,7 @@ BP4-077 has partial evidence from the three distinct, administratively
 assigned identities. Assignment remains a deployment responsibility
 and the fixture does not test duplicate configuration.
 [RFC 9171 §4.2.5.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.5.2),
-[RFC 9758 §6.4](../../standard/rfc9758/catalog.md)
+[RFC 9758 §6.4](../../standard/rfc/rfc9758/catalog.md)
 
 The reference requirement in BP4-052 applies to scheme registry
 entries. The IANA registry gives code 1 to `dtn` and code 2 to `ipn`,
@@ -108,7 +108,7 @@ request volume and reverse-contact capacity.
 
 | Decisions | Implementation boundary |
 | --- | --- |
-| BP5-012, BP5-020, BP5-021, BP5-055 | Outbound creation and incoming admission retain bytes without setting the named Dispatch pending constraint. Forward pending tracks an active TCP transfer and clears with transfer progress. A retained bundle can wait for a contact before that constraint is set. |
+| BP5-055 | The [lifecycle checks](lifecycle.md) verify Dispatch pending at origination and the transition to Forward pending before a contact opens (BP5-012, BP5-020 and BP5-021). On reception, the first observation requires a decoded identity. An undecodable envelope still needs a separate check. |
 | BP5-017, BP5-018, BP5-047 | An exact local endpoint match takes delivery or deferral. Exercising disavowal of membership and exclusion of self during subsequent forwarding requires a model that can forward after a local delivery procedure. Final forwarding failure while still a destination member is also unevaluated. |
 | BP5-098 | The bundle producer interface has no application cancellation request for a retained bundle. The deletion procedure for reason 3 is therefore unexercised. |
 | BP5-058, BP5-060 | A malformed canonical block is refused, but the explicit reason-8 branch requires a CRC mismatch and a trustworthy primary. The refusal alone establishes neither a reason-8 deletion for a structurally malformed block with a valid primary nor that each intervening reception step is skipped. |

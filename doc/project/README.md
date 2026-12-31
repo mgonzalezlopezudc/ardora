@@ -31,9 +31,12 @@ older INET scenario.
 
 ## Find the evidence
 
-Use the [standards inventory](evidence/standard/inventory/README.md) to
+Browse [standards by edition](evidence/standard/README.md) or use the
+[standards inventory](evidence/standard/inventory/README.md) to
 trace a source rule through the selected statements, protocol features,
-checks and model results. The [conformance campaign](audit/campaign/README.md)
+checks and model results. The [profile summary](evidence/conformance/status.md)
+separates verification targets from recorded verdicts.
+The [conformance campaign](audit/campaign/README.md)
 tracks current observations, remaining work and how to reproduce the checks.
 The [v0.1.0 conformance assessment](audit/conformance-v0.1.0/README.md)
 records the findings for that release.

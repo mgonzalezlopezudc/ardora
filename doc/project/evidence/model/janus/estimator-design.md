@@ -2,7 +2,7 @@
 
 > **Kind:** decision · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [JANUS source](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
 
-ANEP-87 Edition A Version 2 §2.2.1 (PDF pp. 26–27) requires full-band observation immediately before a planned ordinary transmission for at least 352 chips, followed by a busy decision on a 16-chip observation exceeding the estimated background by more than 3 dB. The estimation method is open. The source recommends faster tracking during silence than during busy periods and states that very different false-alarm or missed-detection rates can affect compliance. The initial band uses a 6.25 ms chip, a 100 ms observation and a 2.2 s minimum acquisition. [Estimation requirement](../../standard/anep87-av2/catalog.md#anep87-av2-estimate)
+ANEP-87 Edition A Version 2 §2.2.1 (PDF pp. 26–27) requires full-band observation immediately before a planned ordinary transmission for at least 352 chips, followed by a busy decision on a 16-chip observation exceeding the estimated background by more than 3 dB. The estimation method is open. The source recommends faster tracking during silence than during busy periods and states that very different false-alarm or missed-detection rates can affect compliance. The initial band uses a 6.25 ms chip, a 100 ms observation and a 2.2 s minimum acquisition. [Estimation requirement](../../standard/nato/anep-87-a-v2/catalog.md#anep87-av2-estimate)
 
 ## Proposed calculation
 

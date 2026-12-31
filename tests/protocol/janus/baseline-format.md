@@ -3,7 +3,7 @@
 [ANEP-87 Edition A Version 2](../../../doc/project/evidence/protocol/janus/standards.md) gives the fields in Table I and the durations in Annexes B and C. Regenerate the [fixture constants](JanusReference.h) from the pinned PDF with Python 3 and pdftotext. From the project root run
 
 ```bash
-python3 tests/protocol/janus/generate-reference.py '../ardora-standards/ANEP-87 EDA V2 E.pdf' > /tmp/JanusReference.h
+python3 tests/protocol/janus/generate-reference.py '../ardora-standards/source/nato/ANEP-87 EDA V2 E.pdf' > /tmp/JanusReference.h
 diff -u tests/protocol/janus/JanusReference.h /tmp/JanusReference.h
 ```
 

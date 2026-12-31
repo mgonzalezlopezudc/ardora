@@ -39,7 +39,7 @@ screens additional SuM sea and tank measurements.
    the permitted timing measurement error before deployment. Use an
    independently captured reference to verify both phase lengths and
    the band, hopping, coding, frame version and CRC.
-   [ANEP-87 A v2 catalog, §2.1, Tables I and III](../../../doc/project/evidence/standard/anep87-av2/catalog.md) ·
+   [ANEP-87 A v2 catalog, §2.1, Tables I and III](../../../doc/project/evidence/standard/nato/anep-87-a-v2/catalog.md) ·
    [JANUS radio binding](../../../src/ardora/physicallayer/wireless/janusper/JanusPerRadio.ned) ·
    [Phased profile](../../../src/ardora/physicallayer/wireless/janusper/JanusPerProfile.h).
 

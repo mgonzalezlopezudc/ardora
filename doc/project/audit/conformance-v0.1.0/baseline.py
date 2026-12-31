@@ -13,8 +13,8 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 REV = "507128a052604237db6014096a8735d7fa98b3e6"
-SOURCES = {"V": ("vdes", "itu-r-m2092-2"), "A": ("ais", "itu-r-m1371-6"),
-           "B": ("bpv7", "rfc9171"), "T": ("tcpcl", "rfc9174"), "J": ("janus", "janus")}
+SOURCES = {"V": ("vdes", "itu/itu-r-m2092-2"), "A": ("ais", "itu/itu-r-m1371-6"),
+           "B": ("bpv7", "ietf/rfc9171"), "T": ("tcpcl", "ietf/rfc9174"), "J": ("janus", "nato/janus")}
 
 
 def git(*args):

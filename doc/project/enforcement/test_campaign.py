@@ -5,6 +5,7 @@ import unittest
 
 from campaign import (CAMPAIGN, HERE, TLS_CASES, TLS_PAIR, TLS_PEER, check_tls_results, conditional_profiles,
                       fingerprints, records, register, replay, selected_runs, validate)
+from check_inventory import decision_files
 
 
 class CampaignTest(unittest.TestCase):
@@ -99,7 +100,7 @@ class CampaignTest(unittest.TestCase):
         validate(self.observations)
         rows = list(register(self.observations))
         self.assertCountEqual([row['id'] for row in rows],
-                              [d['id'] for p in (HERE / 'decisions').glob('*.csv') for d in records(p)])
+                              [d['id'] for p in decision_files(HERE.parent) for d in records(p)])
         tested = {k for r in self.observations for k in r['decisions'].split()}
         self.assertEqual(tested, {r['id'] for r in rows if r['observations']})
         self.assertTrue(all(r['features'] and r['related_checks'] for r in rows if r['observations']))

@@ -58,9 +58,9 @@ The base station can acknowledge it independently of the UDP outcome.
 
 | Area | Records |
 |---|---|
-| AIS | [M.1371-6](standard/itu-r-m1371-6/catalog.md), [sources](protocol/ais/standards.md), [coverage](model/ais/coverage.md) |
-| VDES | [M.2092-2](standard/itu-r-m2092-2/catalog.md), [coverage](model/vdes/coverage.md) |
-| JANUS | [ANEP-87 A v2](standard/anep87-av2/catalog.md), [checks](protocol/janus/checks.md), [coverage](model/janus/coverage.md) |
+| AIS | [M.1371-6](standard/itu/r-m1371-6/catalog.md), [sources](protocol/ais/standards.md), [coverage](model/ais/coverage.md) |
+| VDES | [M.2092-2](standard/itu/r-m2092-2/catalog.md), [coverage](model/vdes/coverage.md) |
+| JANUS | [ANEP-87 A v2](standard/nato/anep-87-a-v2/catalog.md), [checks](protocol/janus/checks.md), [coverage](model/janus/coverage.md) |
 | Acoustic and optical links | [Link budget](model/acoustic/link-budget.md), [modem qualification](model/acoustic/modem-profile-qualification.md), [optical geometry](model/optical/optical-link-design.md) |
 | Bundle delivery | [Fragment reassembly](protocol/bpv7/fragment-reassembly.md), [coverage](model/dtn/coverage.md) |
 | Missions and gateways | [Vehicle mobility](model/acoustic/auv-mission-design.md), [gateway design](model/acoustic/heterogeneous-gateway-design.md) |

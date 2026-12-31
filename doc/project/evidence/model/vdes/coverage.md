@@ -15,7 +15,7 @@ The implementation starts at AIS commit `2705edf7e4f538768eee063ea39a81a6db77aa1
 | Co-located equipment | AIS, ASM and TER use local RF admission. Already active RF completes even when a higher-priority commitment arises late. Track such conflicts and missed opportunities in experiments. |
 | AIS regression | All 57 protocol tests passed against a fresh debug library at the pinned AIS base on the checkout's OMNeT++ 6.5.0 toolchain. |
 
-The [standards catalog](../../standard/itu-r-m2092-2/catalog.md) defines the clauses and initial wire limits. The plan lists the reachability conditions, independent fixtures and tests for each implementation step.
+The [standards catalog](../../standard/itu/r-m2092-2/catalog.md) defines the clauses and initial wire limits. The plan lists the reachability conditions, independent fixtures and tests for each implementation step.
 
 ## Physical-layer exclusions F19 and F20
 

@@ -2,7 +2,7 @@
 
 > **Kind:** what · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [Standards test procedure](https://github.com/mgonzalezlopezudc/inet/blob/ef94929e863362c38c09483343cd15b94ec61b4e/doc/project/guide/derive-tests-from-a-standard.md)
 
-**ANEP-87 Edition A Version 2, 27 February 2024, is the sole governing publication.** NATO promulgated it under STANAG 4748. The letter on physical PDF page 3 supersedes Edition A Version 1. Use the [2024 statement catalog](../../standard/anep87-av2/catalog.md) for new claims.
+**ANEP-87 Edition A Version 2, 27 February 2024, is the sole governing publication.** NATO promulgated it under STANAG 4748. The letter on physical PDF page 3 supersedes Edition A Version 1. Use the [2024 statement catalog](../../standard/nato/anep-87-a-v2/catalog.md) for new claims.
 
 ARDORA transmits version 4 and defaults to Band A. The default receiver rejects other versions. With `mac.acceptLegacy`, the MAC also accepts a CRC-valid version 3 baseline and interprets its schedule using Annex E. This option covers neither legacy cargo nor version 3 transmission. See the [edition decision](../../model/janus/edition-comparison.md).
 
@@ -18,7 +18,7 @@ With `enableChatCargo`, Band A also accepts unencrypted 8-bit 011-02 cargo as sp
 
 ## Source identity
 
-Use the local file `ardora-standards/ANEP-87 EDA V2 E.pdf`, SHA-256 `dc198a479157a891abe87987180ed2969647b24ed7644f2091b7790d84111549`. All 108 pages are indexed as `anep-87-a-v2`. Page numbers in the catalog include front matter. From the project root run
+Use the local file `ardora-standards/source/nato/ANEP-87 EDA V2 E.pdf`, SHA-256 `dc198a479157a891abe87987180ed2969647b24ed7644f2091b7790d84111549`. All 108 pages are indexed as `anep-87-a-v2`. Page numbers in the catalog include front matter. From the project root run
 
 ```bash
 lookup=.agents/skills/ardora-standards/scripts/lookup

@@ -267,7 +267,7 @@ C3–C9 update applicable `doc/project/evidence/model/janus/{coverage,results,co
 Create `plan/pending/janus.md` and the following evidence structure under `doc/project/evidence/` (use applicable metadata and exact existing conventions):
 
 ```text
-standard/anep87-av1/catalog.md
+standard/nato/anep-87-a-v1/catalog.md
 protocol/janus/standards.md
 protocol/janus/features.md
 protocol/janus/checks.md

@@ -2,7 +2,7 @@
 
 > **Kind:** report · **Status:** partial · **Seal:** none · **Owns:** — · **Stands on:** [JANUS source](../../protocol/janus/standards.md), [U1 plan](../../../../../plan/pending/u1-janus.md)
 
-The [current cargo requirement](../../standard/anep87-av2/catalog.md#anep87-av2-cargo) uses Edition A Version 2 §2.1.10. Annex D lists no class 16 application 0 format. A class assignment and a toolkit plugin alone cannot establish that format. For packet version 4, use the Annex B durations and verify sufficient time directly. The older shortest-duration interpretation below remains a research choice.
+The [current cargo requirement](../../standard/nato/anep-87-a-v2/catalog.md#anep87-av2-cargo) uses Edition A Version 2 §2.1.10. Annex D lists no class 16 application 0 format. A class assignment and a toolkit plugin alone cannot establish that format. For packet version 4, use the Annex B durations and verify sufficient time directly. The older shortest-duration interpretation below remains a research choice.
 
 The implemented profile uses [011-02 Generic Text Chat](../../protocol/janus/standards.md#optional-generic-text-chat). The [receiver checks](results.md#chip-reception-observation-replies-and-repeat-chains) separate the reservation decision from delivery of the text. The investigation below concerns an earlier candidate application.
 

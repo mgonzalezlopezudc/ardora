@@ -55,7 +55,7 @@ def emit(name, columns, rows, write):
 
 def source_spans(archive, key, filename, digest):
     folder = 'janus' if key == 'janus' else Path(filename).stem
-    directory = archive / 'processed' / folder
+    directory = check_standards.index_directory(archive, key, filename)
     doc = 'anep-87-a-v2' if key == 'janus' else folder
     text = (directory / 'documents' / doc / 'text.txt').read_text()
     db = sqlite3.connect((directory / 'index.sqlite').as_uri() + '?mode=ro', uri=True)
@@ -149,9 +149,14 @@ def collect(archive, export):
     return sources, headings, references, hits, bibliography, locations
 
 
-def decisions(headings, directory):
+def decision_files(root):
+    # Preserve the original flat-file ordering in generated inventories and exports.
+    return sorted(root.glob('*/*/requirements/*.csv'), key=lambda path: (path.name, str(path)))
+
+
+def decisions(headings, paths):
     ids, links, by_page = {}, defaultdict(list), defaultdict(list)
-    for path in sorted(directory.glob('*.csv')):
+    for path in paths:
         key = path.stem.split('-')[0]
         with path.open(newline='') as stream:
             rows = csv.DictReader(stream)
@@ -283,7 +288,7 @@ def run():
             sources, headings, refs, hits, bibliography, locations = collect(archive, writer)
     else:
         sources, headings, refs, hits, bibliography, locations = collect(archive, None)
-    links, by_page, metadata = decisions(headings, HERE / 'decisions')
+    links, by_page, metadata = decisions(headings, decision_files(HERE.parent))
     mapping_reports(links, metadata, args.write)
     output = []
     for node, (first, last, spans, cues, captions) in headings.items():

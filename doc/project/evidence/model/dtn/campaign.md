@@ -11,7 +11,7 @@ reject a damaged envelope.
 
 ## Administrative reception
 
-[RFC 9713 §§2 and 4.1](../../standard/rfc9713/catalog.md) distinguish
+[RFC 9713 §§2 and 4.1](../../standard/rfc/rfc9713/catalog.md) distinguish
 two decisions. A bundle agent validates the envelope, including its
 checksums and lifetime. A local administrative element then decides
 whether it can process the record. The registry identifies type 1 as a
@@ -124,7 +124,7 @@ for cleartext TCPCLv4.
 | [BundleTcpReconnect](../../../../../tests/protocol/dtn/BundleTcpReconnect.test) 0–7 | Single attempt, configured retries, backoff and recovery. |
 | [BundleTcpResidenceExpiry](../../../../../tests/protocol/dtn/BundleTcpResidenceExpiry.test) 0–7 | Storage expiry during a segmented transfer, old-session acknowledgements and fragment isolation. |
 
-The [TCPCLv4 catalog](../../standard/rfc9174/catalog.md) groups the
+The [TCPCLv4 catalog](../../standard/rfc/rfc9174/catalog.md) groups the
 following decisions by the behavior observed on the cleartext connection.
 Runs refer to BundleTcpSession unless indicated otherwise.
 

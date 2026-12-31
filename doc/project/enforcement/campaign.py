@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 
-from check_inventory import HERE, ROOT, records
+from check_inventory import HERE, ROOT, decision_files, records
 from check_standards import table
 
 sys.path.insert(0, str(ROOT / "tests"))
@@ -149,7 +149,7 @@ def register(observations):
     for r in observations:
         for key in r['decisions'].split():
             tests[key].append(r)
-    for path in sorted((HERE / 'decisions').glob('*.csv')):
+    for path in decision_files(HERE.parent):
         for r in records(path):
             key = r['id']
             status, basis = scope.get(key, ('mapped' if statements[key] else r['force'], ''))

@@ -190,18 +190,20 @@ evaluating that published version.
 | 4. Reporting and messages | The AIS report lists Messages 1–27. Speed tests cover Class A, Class B SO and Class B CS. | Separate transmission from reception for each role. Cross polling, assigned operation and silence with queued reports. |
 | 5. Packet radio | Tests cover stuffed payload limits, failed checksums, power commands, channel changes and sampled GMSK modulation. | Check the remaining packet timing and switching combinations. Keep waveform, antenna and equipment tests separate. |
 | 6. BPv7 and TCPCLv4 | The [DTN report](../../evidence/model/dtn/campaign.md) covers the original 52 decisions. Later checks cover [BPSec origination](../../evidence/model/dtn/origination.md) and [mutual TLS](../../evidence/model/dtn/mandatory.md#paired-tls-evidence). | Exercise opaque record transfer across a simulated link, then qualify optional transport and security profiles individually. |
-| 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 57 conditional entries and test adaptive background estimation with changing noise. |
+| 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 53 conditional entries and test adaptive background estimation with changing noise. |
 | 8. VDES | [Footprint, allocation and sharing tests](../../evidence/model/vdes/campaign.md) distinguish power-mask compliance from delivery. The [paired sensitivity analysis](../../evidence/model/vdes/sharing-sensitivity.md) explains why V55 remains partial. | Repeat across traffic loads and receiver margins. At 3.125 W the two weakest links each lost 16 of 192 messages. |
 | 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,476 conditional entries by configuration. |
 | 10. Maintain traceability | Public checks validate each observation and CI exports a per-decision register. Private checks verify archive pins, locators and generated mappings. | Repeat native measurements after relevant changes, retain the two build records and review the scope before updating a verdict. |
 
 ## Read a decision
 
-For example, find I2D-024 in the exported register. A connection to
-M13716-SYNC leads to the synchronization procedure. The measured case
-withdraws a shore clock and restores it while the onboard UTC configuration
-stays fixed. This is partial evidence for clock loss. A test that disabled
-the onboard source itself would distinguish an additional failure mode.
+For example, follow I2D-024 through M13716-SYNC to the
+[Class A source selection test](../../../../tests/protocol/ais/M13716AisSynchronizationSourceSelection.test).
+In case 18 the ship has no direct UTC. Its transmitted reports follow a
+shore clock, switch to an indirect UTC source and return to the shore
+clock. The reported state and the slot phase verify fallback in that
+configuration. Losing an onboard UTC source during operation would
+exercise a different transition.
 
 A row marked `verified` records the comparison in its scope. A `partial`
 row identifies limited evidence or an observed shortfall. A `failed`

@@ -12,7 +12,7 @@ the promised time.
 
 U1-C0S specifies an opt-in research service for awake, stationary nodes using the packet version 4 baseline on Band A. An application supplies an announcement and its follow-ups, and the sender attempts each follow-up at its exact departure time. The number of repeats, sender time origin, application fields, and expiration policy below are simulation service choices. See the [C4 reviewer document](../../../../../tests/protocol/janus/scheduled-service.md) for the sender fixture.
 
-The [schedule table](../../standard/anep87-av2/catalog.md#anep87-av2-schedule) gives 9 s for repeat index 2. This choice leaves room for a separate 2.2 s listening period after the initial transmission.
+The [schedule table](../../standard/nato/anep-87-a-v2/catalog.md#anep87-av2-schedule) gives 9 s for repeat index 2. This choice leaves room for a separate 2.2 s listening period after the initial transmission.
 
 ## Source requirements and service choices
 

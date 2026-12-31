@@ -8,7 +8,7 @@ bands, timing and interference conditions with one encoder input.
 
 ## What the comparison establishes
 
-The [source decisions](../../standard/inventory/decisions/janus-baseline.csv)
+The [source decisions](../../standard/nato/anep-87-a-v2/requirements/janus-baseline.csv)
 refer to ANEP-87 Edition A Version 2. The [transmitter](../../../../../src/ardora/physicallayer/wireless/janus/JanusTransmitter.cc)
 passes the serialized frame to [encodeJanusTones](../../../../../src/ardora/physicallayer/wireless/janus/JanusCargo.cc).
 The observer reads the resulting symbol model at transmission start,

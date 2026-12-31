@@ -59,7 +59,7 @@ class StandardsTest(unittest.TestCase):
         digests = {key: digest for key, _, _, _, digest in pins()}
         janus = (EVIDENCE / "protocol/janus/standards.md").read_text()
         self.assertIn(digests["janus"], janus)
-        catalog = EVIDENCE / "standard/itu-r-m2092-2/catalog.md"
+        catalog = EVIDENCE / "standard/itu/r-m2092-2/catalog.md"
         expected = {"M.2092-2 recommendation PDF": "vdes", "M.1371-5 recommendation PDF": "ais5",
                     "M.1371-6 recommendation PDF": "ais", "2024 Radio Regulations Volume 2 PDF": "rr18"}
         self.assertEqual(dict(table(catalog, "Pinned source")),
@@ -67,10 +67,10 @@ class StandardsTest(unittest.TestCase):
 
     def test_evidence(self):
         profiles = [
-            ("ais", "ais", ["itu-r-m1371-6"]),
-            ("vdes", "vdes", ["itu-r-m2092-2", "imo-msc-593-111"]),
-            ("janus", "janus", ["anep87-av2"]),
-            ("bpv7", "dtn", ["rfc9171", "rfc9172", "rfc9173", "rfc9174", "rfc9713", "rfc9758"]),
+            ("ais", "ais", ["itu/r-m1371-6"]),
+            ("vdes", "vdes", ["itu/r-m2092-2", "imo/msc-593-111"]),
+            ("janus", "janus", ["nato/anep-87-a-v2"]),
+            ("bpv7", "dtn", ["rfc/rfc9171", "rfc/rfc9172", "rfc/rfc9173", "rfc/rfc9174", "rfc/rfc9713", "rfc/rfc9758"]),
         ]
         statement_links = []
         fixture_links = []

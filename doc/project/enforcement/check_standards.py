@@ -56,12 +56,30 @@ def lookup_clauses(archive, requests):
     return nodes
 
 
+def organization(name):
+    """Return the archive organization for a pinned source filename."""
+    if name.startswith("rfc"):
+        return "ietf"
+    if name.startswith("itu-"):
+        return "itu"
+    if name.startswith("imo-"):
+        return "imo"
+    if name.startswith("ANEP-"):
+        return "nato"
+    raise ValueError(f"unknown archive source: {name}")
+
+
+def index_directory(archive, key, name):
+    folder = "janus" if key == "janus" else Path(name).stem
+    return archive / "processed" / organization(name) / folder
+
+
 def check_index(archive, key, name, pages, clause, digest, node):
     # Check the returned edition, clause, coverage and database independently.
     identifier = "anep-87-a-v2" if key == "janus" else Path(name).stem
     if node != f"{identifier}:clause:{clause}":
         raise ValueError(f"{key}: wrong document or clause")
-    index = archive / "processed" / ("janus" if key == "janus" else identifier)
+    index = index_directory(archive, key, name)
     document, = json.loads((index / "corpus.json").read_text())["documents"]
     selection = list(range(332, 338)) if key == "rr18" else None
     if (document["document_id"] != identifier or document["source_sha256"] != digest
@@ -80,7 +98,7 @@ def check_archive(archive):
         raise ValueError(f"Install the live ardora-standards skill at {LOOKUP.parent.parent}")
     sources = list(pins())
     for _, name, _, _, digest in sources:
-        if hashlib.sha256((archive / name).read_bytes()).hexdigest() != digest:
+        if hashlib.sha256((archive / "source" / organization(name) / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"{name}: SHA-256 differs from archive.md")
     indexed = [pin for pin in sources if pin[0] != "—"]
     nodes = lookup_clauses(archive, [(key, clause) for key, _, _, clause, _ in indexed])

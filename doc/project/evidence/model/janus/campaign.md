@@ -68,7 +68,8 @@ applicable decisions at the sampled inputs. The suite also exercises
 cargo across hopping periods, optional legacy reception, schedules, the
 five frequency presets, Annex D exchanges, wake tones and decoder startup.
 See the [fixture ledger](coverage.md) for the controls and individual
-scenarios. The 57 conditional decisions require service-specific review.
+scenarios. The [current register](../../conformance/status.md#register-breakdown)
+lists 53 conditional decisions that require service-specific review.
 Three envelope-shaping decisions remain outside the rectangular symbol
 model. Field calibration, underwater channel representativeness and
 physical modem interoperability remain open.

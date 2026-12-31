@@ -10,7 +10,7 @@ adapter. The model sends Message 92 on a ship RAC opportunity, waits for the
 shore's Message 13 on ASC, and returns a request completion through
 `VdeSocket::Callback::sendCompleted`. See the mapped requirements for
 [ITU-R M.2092-2](../../protocol/vdes/standards.md) and its
-[Annex 4 catalog](../../standard/itu-r-m2092-2/catalog.md).
+[Annex 4 catalog](../../standard/itu/r-m2092-2/catalog.md).
 
 Annex 4 §4.9.5 Table 40 identifies Message 92 and its retransmission field.
 Its notes assign ship transmissions to RAC and shore acknowledgments to ASC.

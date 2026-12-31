@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 from check_inventory import (EXPECTED_OBJECTS, FIELDS, HERE, PRIMARY, catalog_index,
-                             check_applicability, decisions, mapping_reports)
+                             check_applicability, decision_files, decisions, mapping_reports)
+from check_standards import pins
 
 
 def records(name):
@@ -15,12 +16,22 @@ def records(name):
 
 
 class InventoryTest(unittest.TestCase):
+    def test_decision_editions(self):
+        # ARDORA identifies the source by the file prefix. The shared register
+        # identifies it by the enclosing edition. A move must preserve both.
+        digests = {key: digest for key, _, _, _, digest in pins() if key != '—'}
+        for path in decision_files(HERE.parent):
+            with self.subTest(path=path):
+                source = path.stem.split('-')[0]
+                with (path.parents[1] / 'sources.csv').open(newline='') as stream:
+                    self.assertIn(digests[source], {r['source_sha256'] for r in csv.DictReader(stream)})
+
     def test_decision_links(self):
         sections = records('sections.csv')
         spans = {(r['source'], r['kind'], r['label']): (int(r['first_page']), int(r['last_page']))
                  for r in sections}
         self.assertEqual(len(sections), len(spans))
-        links, by_page, metadata = decisions(spans, HERE / 'decisions')
+        links, by_page, metadata = decisions(spans, decision_files(HERE.parent))
         mapping_reports(links, metadata, False)
         for r in sections:
             key = r['source'], r['kind'], r['label']
@@ -100,4 +111,4 @@ class InventoryTest(unittest.TestCase):
                         writer.writerow(good)
                         writer.writerow(good | {'id': 'I1-002'} | change if change else good)
                     with self.assertRaises(ValueError):
-                        decisions(spans, directory)
+                        decisions(spans, sorted(directory.glob('*.csv')))

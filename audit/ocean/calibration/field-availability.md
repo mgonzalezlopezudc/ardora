@@ -21,7 +21,7 @@ wake tones or cargo. That fixes the frame for the comparison. The input
 statistic is the mean of the linear ratio of signal power to noise and
 interference over both the receive window and the band. Eligible failed
 attempts include offers the detector missed. [ANEP-87 A v2 §§2.1.1 and
-2.1.7–8, Tables I and III](../../../doc/project/evidence/standard/anep87-av2/catalog.md) ·
+2.1.7–8, Tables I and III](../../../doc/project/evidence/standard/nato/anep-87-a-v2/catalog.md) ·
 [Receiver profile](../../../src/ardora/physicallayer/wireless/janusper/JanusPerProfile.h).
 
 | Candidate | Verified evidence and disposition |

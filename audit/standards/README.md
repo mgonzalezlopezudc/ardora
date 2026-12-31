@@ -1,5 +1,9 @@
 # ARDORA standards coverage at 52eea6cc747d
 
+This historical review covers the 364 fixtures at the named revision.
+For current verdicts and remaining work, use the
+[conformance campaign](../../doc/project/audit/campaign/README.md).
+
 **Resolve the JANUS version and BPv7 encoding expectations first.** Some checks would penalize behavior permitted by the cited standards. The strongest existing tests compare independent wire bytes, exact transmission times or selected slots. The largest missing exchanges are addressed AIS traffic, authenticated VDES bulletin handling, and TCPCL negotiation and error handling.
 
 [Per-test review](tests.csv) covers all 364 tracked OMNeT++ `.test` files under `tests/` at `52eea6cc747d0002574298273bf851459be44718`. Each row identifies the asserted outcome, test or helper lines, a limitation or next check, and a reference area where applicable. A suggested extension applies to that row. Another test may already cover it.
@@ -33,7 +37,7 @@ This was a static review of test stimuli, fixtures, observer code, assertions, e
 
 The [2024 evidence ledger](../../doc/project/evidence/model/janus/coverage.md) reviews all 17 relevant fixtures against the primary packet version 4 profile and version 3 compatibility. Earlier CSV ratings describe the original checks. They do not imply version 4 coverage.
 
-From the project root, run `python3 audit/standards/check_janus_v4.py "../ardora-standards/ANEP-87 EDA V2 E.pdf"` to compare the Annex B and C equations with all 256 printed seconds values. All entries agreed. This checks the source tables independently of the simulator.
+From the project root, run `python3 audit/standards/check_janus_v4.py "../ardora-standards/source/nato/ANEP-87 EDA V2 E.pdf"` to compare the Annex B and C equations with all 256 printed seconds values. All entries agreed. This checks the source tables independently of the simulator.
 
 `JanusIdleAccess.test` runs cases 0–39. Case 27 sets version 4, computes a matching CRC, checks for a clean radio reception, then expects one invalid drop, zero delivery and no busy indication (lines 29–37, 193–203, 336–339, 520–523, 645). This is a useful version-3-only policy test if labeled accordingly. It is the opposite of positive version 4 reception evidence.
 
@@ -44,7 +48,7 @@ NATO ANEP-87 Edition A Version 2, Table I and notes (PDF pp. 16–17), specifies
 | Reservation index 84 | 10 s | 100.16 s |
 | Repeat index 35 | 10 s | 720 s |
 
-**The interval reference needs reconciliation.** `JanusIntervals_1.test` lines 15–30 compare all 256 entries against toolkit digest `0xea698cb7`. [Independent calculation](check_intervals.py) uses the printed Annex E recurrences and exact rational arithmetic. Rounding first to nanoseconds, then to the 10 ns units used in the test gives `0x4645026e`. Rounding directly to 10 ns gives `0xd9f85b83`. Both use unsigned 64-bit big-endian values, reservation first, then repeat, and CRC-32/ISO-HDLC. The [historical procedure](../../tests/protocol/janus/baseline-format.md) identifies toolkit 3.0.5. The [2017 record](../../doc/project/evidence/standard/anep87-av1/catalog.md#anep87-av1-schedule) reports 10.95620604 s for reservation index 85. Annex E gives 11 s. Compare actual per-index outputs, starting with 85, before attributing the difference to rounding or changing the digest. Run `python3 audit/standards/check_intervals.py` to reproduce the comparison.
+**The interval reference needs reconciliation.** `JanusIntervals_1.test` lines 15–30 compare all 256 entries against toolkit digest `0xea698cb7`. [Independent calculation](check_intervals.py) uses the printed Annex E recurrences and exact rational arithmetic. Rounding first to nanoseconds, then to the 10 ns units used in the test gives `0x4645026e`. Rounding directly to 10 ns gives `0xd9f85b83`. Both use unsigned 64-bit big-endian values, reservation first, then repeat, and CRC-32/ISO-HDLC. The [historical procedure](../../tests/protocol/janus/baseline-format.md) identifies toolkit 3.0.5. The [2017 record](../../doc/project/evidence/standard/nato/anep-87-a-v1/catalog.md#anep87-av1-schedule) reports 10.95620604 s for reservation index 85. Annex E gives 11 s. Compare actual per-index outputs, starting with 85, before attributing the difference to rounding or changing the digest. Run `python3 audit/standards/check_intervals.py` to reproduce the comparison.
 
 ### BPv7 accepts more than the tested profile
 
@@ -91,8 +95,8 @@ The inventory still matches all 364 test paths at the reviewed revision. This fo
 
 | Source | Verification and scope |
 |---|---|
-| [ITU-R M.1371-6, February 2026](https://www.itu.int/rec/R-REC-M.1371-6-202602-I/en) | Local `ardora-standards/itu-r-m1371-6.pdf`. `process-standards` reports a fresh 156-page index. PDF SHA-256 prefix `126025db40f5` matched the ITU download. Used indexed clauses and Tables 1–2. |
-| NATO ANEP-87 Edition A Version 2, February 2024, STANAG 4748 | Local `ardora-standards/ANEP-87 EDA V2 E.pdf`, indexed as `anep-87-a-v2`. Fresh extractor and 108 fresh pages, SHA-256 prefix `dc198a479157`. Used §§2.1–2.2 and Annexes A–E, including visual verification of the Annex E formulas. |
+| [ITU-R M.1371-6, February 2026](https://www.itu.int/rec/R-REC-M.1371-6-202602-I/en) | Local `ardora-standards/source/itu/itu-r-m1371-6.pdf`. `process-standards` reports a fresh 156-page index. PDF SHA-256 prefix `126025db40f5` matched the ITU download. Used indexed clauses and Tables 1–2. |
+| NATO ANEP-87 Edition A Version 2, February 2024, STANAG 4748 | Local `ardora-standards/source/nato/ANEP-87 EDA V2 E.pdf`, indexed as `anep-87-a-v2`. Fresh extractor and 108 fresh pages, SHA-256 prefix `dc198a479157`. Used §§2.1–2.2 and Annexes A–E, including visual verification of the Annex E formulas. |
 | [ITU Radio Regulations 2024, Vol. 2, Appendix 18](https://search.itu.int/history/HistoryDigitalCollectionDocLibrary/1.49.48.en.102.pdf#page=332) | Indexed PDF pages 332–337 only. Checked AIS 1/2 at 161.975/162.025 MHz and ASM 1/2 at 161.950/162.000 MHz against `M13716AisBinary8ApplicationReception.test` and `AsmAccessTestSupport.h`. |
 | [ITU-R M.2092-2, February 2026](https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.2092-2-202602-I%21%21PDF-E.pdf) | Indexed all 159 PDF pages, focusing on Annexes 3–6. |
 | [ITU-R M.1371-5](https://www.itu.int/rec/R-REC-M.1371-5-201402-S/en) and [M.1084-5](https://www.itu.int/rec/R-REC-M.1084-5-201203-I/en) | Indexed 148 and 14 pages respectively. Use the former for dated references and the latter for Annex 4 channel designators. |

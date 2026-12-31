@@ -9,7 +9,9 @@
 | [ISO/IEC 13239:2002](https://www.iso.org/standard/37010.html) | HDLC framing reference cited by M.1371-6. |
 | [RFC 1662 Appendix C](https://www.rfc-editor.org/rfc/rfc1662.html#appendix-C) | Independent reflected HDLC CRC calculation. |
 
-The pinned sources and corpus are in `~/workspace/ardora-standards`.
+The [local standards archive](../../standard/archive.md) holds the pinned sources
+and corpus in `../ardora-standards` relative to the ARDORA checkout, unless
+`ARDORA_STANDARDS_ROOT` selects another directory.
 The licensed ISO/IEC text is unavailable in that archive.
 
 ## AIS sentence export

@@ -25,6 +25,11 @@ permissions:
   contents: read
 
 jobs:
+  standards:
+    permissions:
+      contents: read
+    uses: mgonzalezlopezudc/standards-tools/.github/workflows/validate-project.yml@bc7df386279140d975f961ad8df1c8a27d6c7645
+
   selection:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

@@ -25,12 +25,15 @@ have two indexes of the same original. The campaign uses Appendix 18 on
 PDF pages 332–337. The full-volume index supports broader searches.
 The historical ANEP-87 A v1 catalog has no original in the current archive.
 
-Run these commands from the checkout root. The first checks public evidence
-without private documents. The other two require the project archive.
-Use a new output directory for each local export.
+Run these commands from the checkout root. The first two check the public
+evidence. The [verification workflow](../../../../.github/workflows/verification.yml)
+calls the shared validator at a pinned revision on GitHub. To reproduce
+that job locally, use the same revision of `standards-tools`. The last two
+commands require the project archive. Use a new directory for each export.
 
 ```sh
 make check-project
+../standards-tools/bin/standards-conformance .
 make check-standards
 ../standards-tools/bin/standards-inventory . --archive ../ardora-standards --locations out/standard-locations
 ```

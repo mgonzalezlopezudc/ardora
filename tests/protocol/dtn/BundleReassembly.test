@@ -13,6 +13,7 @@ suppression, conflicts in both kinds of block, opaque CRC and discard
 policy, byte accounting, expiry and delayed registration. Cases 40–41
 check individual holds across concurrent assemblies, completion, delivery and
 expiry, with the byte-zero fragment arriving before or after other extents.
+Only its original extent can expose the reconstructed payload before delivery.
 
 %file: probe.cc
 #include "../TestBytes.h"
@@ -51,6 +52,9 @@ class BundleReassemblyProbe : public cSimpleModule
         "9f8b07050282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d00005445af49c3286010100024341425a44109e2e7cff";
     static inline constexpr std::string_view competing =
         "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8011907d000054472298fc686010100024341425a44109e2e7cff";
+    // Same second identity, but 1,200 ms lifetime and recomputed CRC-32C.
+    static inline constexpr std::string_view shortLived =
+        "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8011904b00005447c862d4486010100024341425a44109e2e7cff";
     static inline constexpr std::string_view oversized =
         "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8021907d00009441ca4ce1c860101000243414243445fa46d44ff";
 
@@ -95,16 +99,34 @@ class BundleReassemblyProbe : public cSimpleModule
                 const BundleIdentity zeroId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{0, 1}};
                 const BundleIdentity gapId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{1, 1}};
                 const BundleIdentity otherId{"dtn://sensor/", 1000, 1, BundleFragmentExtent{0, 3}};
-                const BundleIdentity wrongId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{0, 3}};
+                const BundleIdentity prefixId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{0, 3}};
                 auto pending = [&](const BundleIdentity& id) {
                     return agent->hasRetentionConstraint(id, Constraint::REASSEMBLY_PENDING);
                 };
                 const bool beforeCompletion = holdSnapshots == 0;
-                const bool beforeDelivery = holdSnapshots < 2;
+                const bool beforeDelivery = simTime() < SimTime(1500, SIMTIME_MS);
                 const bool beforeExpiry = holdSnapshots < 3;
                 if (pending(suffixId) != beforeCompletion || pending(tailId) != (beforeCompletion && testCase == 40) ||
-                    pending(zeroId) != (beforeDelivery && testCase == 40) || pending(gapId) || pending(otherId) != beforeExpiry || pending(wrongId))
+                    pending(zeroId) != (beforeDelivery && testCase == 40) || pending(gapId) || pending(otherId) != beforeExpiry || pending(prefixId))
                     throw cRuntimeError("Wrong identity-specific reassembly holds at snapshot %d", holdSnapshots);
+                for (auto hold : {Constraint::DISPATCH_PENDING, Constraint::FORWARD_PENDING, Constraint::TCP_SEGMENTS_PENDING})
+                    if (agent->hasRetentionConstraint(otherId, hold))
+                        throw cRuntimeError("Unexpected second identity constraint at snapshot %d", holdSnapshots);
+                if (agent->getReassemblyBytes() != (beforeDelivery ? 5u : 0u) + (beforeExpiry ? 5u : 0u))
+                    throw cRuntimeError("Wrong retained reassembly bytes at snapshot %d", holdSnapshots);
+                // Case 41 supplies ABZ last. C from the earlier suffix owns the overlap.
+                const auto& carrier = testCase == 40 ? zeroId : prefixId;
+                const auto& differentLength = testCase == 40 ? prefixId : zeroId;
+                const auto payload = agent->getReassembledPayload(carrier);
+                if (!beforeCompletion && beforeDelivery) {
+                    if (!payload || *payload != fromHex("4142434445"))
+                        throw cRuntimeError("Wrong byte-zero carrier payload in case %d", testCase);
+                }
+                else if (payload)
+                    throw cRuntimeError("Unexpected reconstructed payload at snapshot %d", holdSnapshots);
+                if (agent->getReassembledPayload(differentLength) || agent->getReassembledPayload(suffixId) ||
+                    agent->getReassembledPayload(otherId) || agent->getReassembledPayload({"dtn://sensor/", 1000, 0}))
+                    throw cRuntimeError("Reconstructed payload exposed under another identity");
                 ++holdSnapshots;
                 return;
             }
@@ -141,13 +163,20 @@ class BundleReassemblyProbe : public cSimpleModule
                 }
                 else
                     submit(suffix, SimTime(10, SIMTIME_MS));
-                submit(competing, SimTime(15, SIMTIME_MS));
+                submit(testCase == 40 ? shortLived : competing, SimTime(15, SIMTIME_MS));
                 if (testCase == 40) {
                     submit(firstByte, SimTime(20, SIMTIME_MS));
                     submit(gapByte, SimTime(30, SIMTIME_MS));
                 }
                 else
                     submit(prefix, SimTime(30, SIMTIME_MS));
+                // In 40 the incomplete identity expires while the complete
+                // carrier still awaits registration. In 41 it outlives delivery.
+                // Lifetime equality is valid. Sample one tick either side of
+                // the first millisecond past it, avoiding same-time event order.
+                if (testCase == 40)
+                    for (int tick : {-1, 1})
+                        scheduleAfter(SimTime(201, SIMTIME_MS) + SimTime::fromRaw(tick), new cMessage("check holds"));
                 for (int ms : {25, 40, 501, 1002})
                     scheduleAfter(SimTime(ms, SIMTIME_MS), new cMessage("check holds"));
                 return;
@@ -256,6 +285,7 @@ class BundleReassemblyProbe : public cSimpleModule
                 testCase >= 22 ? SimTime(2004, SIMTIME_MS) : testCase == 21 ? SimTime(1200, SIMTIME_MS) : testCase == 1 ? SimTime(1500, SIMTIME_MS) :
                 SimTime(testCase == 13 ? 1020 : testCase >= 16 ? 1999 + (testCase - 16) % 2 : 1100, SIMTIME_MS);
             if (simTime() != time || delivery->getAduArraySize() != 5 || delivery->getCreationMs() != (later ? 1900 : 1000) ||
+                (testCase >= 40 && delivery->getSequence() != 0) ||
                 std::string_view(delivery->getSource()) != "dtn://sensor/" ||
                 std::string_view(delivery->getDestination()) != "dtn://sink/app")
                 throw cRuntimeError("Wrong reassembly delivery metadata");
@@ -278,7 +308,7 @@ class BundleReassemblyProbe : public cSimpleModule
 
     virtual void finish() override
     {
-        if ((testCase >= 40 && holdSnapshots != 4) || registrations != (testCase == 21 ? 3 : 1) || disconnectedOutput)
+        if ((testCase >= 40 && holdSnapshots != (testCase == 40 ? 6 : 4)) || registrations != (testCase == 21 ? 3 : 1) || disconnectedOutput)
             throw cRuntimeError("Missing or repeated registration reply or incomplete recovery");
         const bool blocked = testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 || testCase == 22 || testCase == 37;
         const bool both = testCase == 26 || testCase == 28 || testCase == 29;

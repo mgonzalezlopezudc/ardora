@@ -167,7 +167,7 @@ bool AisMac::hasShoreReservation(int channel, int64_t slot, int span) const
     for (const auto& block : advertisedBlocks) {
         if (block.frequency == frequencies[channel] && block.overlaps(slot, slot + span))
             return true;
-        if (span > 1 && block.frequency == frequencies[1 - channel] && block.overlaps(slot - 1, slot + span + 1))
+        if (block.frequency == frequencies[1 - channel] && block.overlaps(slot - 1, slot + span + 1))
             return true;
     }
     for (const auto& block : shoreReservations[channel]) {

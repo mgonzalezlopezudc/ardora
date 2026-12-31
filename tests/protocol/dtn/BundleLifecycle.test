@@ -2,12 +2,14 @@
 RFC 9171 sections 5.2, 5.4 and 5.6. Observe pending dispatch before
 origination or reception hands a bundle to the local delivery or forwarding
 path. Follow the same whole and fragmented identities through contact wait.
+Repeat with a truncated primary while a matching wire prefix is in storage.
 
 %file: BundleLifecycleProbe.cc
 #include <set>
 
 #include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
 
 using namespace inet;
 using namespace inet::dtn;
@@ -24,6 +26,7 @@ class BundleLifecycleProbe : public cSimpleModule, public cListener
     int replies = 0;
     int deliveries = 0;
     int snapshots = 0;
+    size_t receptions = 0;
     std::set<BundleIdentity> remote;
     std::set<BundleIdentity> dispatched;
     std::set<BundleIdentity> submitted;
@@ -54,6 +57,8 @@ class BundleLifecycleProbe : public cSimpleModule, public cListener
     {
         if (agent->hasRetentionConstraint(identity, Constraint::DISPATCH_PENDING) ||
             agent->hasRetentionConstraint(identity, Constraint::FORWARD_PENDING) ||
+            agent->hasRetentionConstraint(identity, Constraint::REASSEMBLY_PENDING) ||
+            agent->hasRetentionConstraint(identity, Constraint::TCP_SEGMENTS_PENDING) ||
             agent->getForwardingExpiry(identity))
             throw cRuntimeError("Local delivery or deletion left pending state");
     }
@@ -71,12 +76,33 @@ class BundleLifecycleProbe : public cSimpleModule, public cListener
             if (outcome != (sequence == 0 ? BundleStore::Admission::INVALID : BundleStore::Admission::ACCEPTED))
                 throw cRuntimeError("Wrong admission result for CRC comparison");
             checkReleased({primary.source, primary.creationMs, sequence});
+            if (agent->hasPendingReception())
+                throw cRuntimeError("Receive procedure survived local disposition");
         }
+    }
+
+    void checkTruncatedPrimary()
+    {
+        const auto& id = *remote.begin();
+        const auto stored = agent->prepareForwardingData(id);
+        if (!stored || stored->getBytes().size() < 3)
+            throw cRuntimeError("Missing forwarding control for truncated primary");
+        const auto before = stored->getBytes();
+        const auto observed = receptions;
+        if (agent->admitTcpBundle({before[0], before[1]}) != BundleStore::Admission::INVALID ||
+            agent->hasPendingReception() || receptions != observed + 1)
+            throw cRuntimeError("Truncated primary did not release its receive hold");
+        const auto after = agent->prepareForwardingData(id);
+        if (!after || after->getBytes() != before)
+            throw cRuntimeError("Truncated primary changed the stored control");
+        checkQueued(id);
     }
 
     void sample(bool afterContact)
     {
         const bool available = scenario != 2;
+        if (!origin && afterContact && available)
+            checkTruncatedPrimary();
         if (submitted.size() != (origin && afterContact && available ? remote.size() : 0))
             throw cRuntimeError("Unexpected submission while the contact is unavailable");
         for (const auto& identity : remote) {
@@ -100,6 +126,7 @@ class BundleLifecycleProbe : public cSimpleModule, public cListener
         agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
         cla = getParentModule()->getSubmodule("cla");
         agent->subscribe("bundleDispatchPending", this);
+        agent->subscribe("bundleReceptionStarted", this);
         cla->subscribe("bundleSubmitted", this);
 
         if (scenario == 1) {
@@ -160,6 +187,17 @@ class BundleLifecycleProbe : public cSimpleModule, public cListener
         }
     }
 
+    void receiveSignal(cComponent *source, simsignal_t signal, intval_t bytes, cObject *) override
+    {
+        if (source != agent || signal != registerSignal("bundleReceptionStarted") ||
+            !agent->hasPendingReception() || bytes <= 0 ||
+            (bytes == 2) != (simTime() == SimTime(4200, SIMTIME_MS)))
+            throw cRuntimeError("Missing pending reception before decoding");
+        if (bytes == 2)
+            checkQueued(*remote.begin());
+        ++receptions;
+    }
+
     void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
     {
         if (source == agent && signal == registerSignal("bundleDispatchPending")) {
@@ -203,7 +241,8 @@ class BundleLifecycleProbe : public cSimpleModule, public cListener
     {
         const auto expectedDispatches = origin ? remote.size() + 1 : (scenario != 2 ? remote.size() : 0) + 2;
         if (!registered || snapshots != 2 || deliveries != 1 || replies != (origin ? 3 : 0) ||
-            dispatched.size() != expectedDispatches)
+            dispatched.size() != expectedDispatches || agent->hasPendingReception() ||
+            receptions != (origin ? 0u : expectedDispatches + (scenario != 2)))
             throw cRuntimeError("Missing or repeated lifecycle observations");
         if (origin)
             EV_INFO << "Bundle lifecycle checks passed for " << scenario << "\n";

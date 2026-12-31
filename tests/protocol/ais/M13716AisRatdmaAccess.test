@@ -1,5 +1,5 @@
 %description:
-Follow a shore command across frame rollover and exercise Table 14 at full capacity.
+Follow a shore command across frame rollover and exercise Table 14 from four candidates to full capacity.
 
 %includes:
 #include "AisCheck.h"
@@ -49,17 +49,20 @@ class Observer : public inet::aistest::ObservationProbe
         // Independently exercise every rejection even if fixed traffic occupies
         // part of the simulated interval. With no losses, p grows linearly.
         AisRatdmaState cycle;
-        std::vector<int64_t> slots;
-        for (int i = 6701; i <= 6850; ++i)
-            slots.push_back(i);
-        cycle.start(slots, 6850);
-        for (unsigned rejected = 0; rejected < 150; ++rejected) {
-            AIS_CHECK(cycle.getCandidates().size() == 150 - rejected);
-            AIS_CHECK(cycle.getCandidates().front() == 6701 + rejected);
-            AIS_CHECK(std::abs(cycle.getProbability() - (rejected + 1) / 150.0) < 1e-12);
-            AIS_CHECK(cycle.getDeficit() == 0);
-            if (rejected < 149)
-                cycle.rejectFirst();
+        for (unsigned count = 4; count <= 150; ++count) {
+            std::vector<int64_t> slots;
+            for (unsigned i = 0; i < count; ++i)
+                slots.push_back(6701 + i);
+            cycle.start(slots, 6850);
+            for (unsigned rejected = 0; rejected < count; ++rejected) {
+                AIS_CHECK(cycle.getCandidates().size() == count - rejected);
+                AIS_CHECK(cycle.getCandidates().front() == 6701 + rejected);
+                AIS_CHECK(std::abs(cycle.getProbability() - double(rejected + 1) / count) < 1e-12);
+                AIS_CHECK(cycle.getDeficit() == 0);
+                if (rejected + 1 < count)
+                    cycle.rejectFirst();
+            }
+            AIS_CHECK(cycle.getProbability() == 1.0);
         }
         cycle.start({1, 2, 3, 4, 5}, 150);
         AIS_CHECK(cycle.getProbability() == 0.2);

@@ -39,6 +39,7 @@ simple BundleProtocolAgent extends SimpleModule
         @signal[tcpTransmissionFailed](type=unsigned long); // Unacknowledged transfer ID at session closure. Details identify the adapter.
         @signal[tcpReceptionFailed](type=unsigned long); // Unfinished incoming transfer ID at session closure. Details identify the adapter.
         @signal[deliveredBundle](type=inet::Packet); // Borrowed payload emitted after retirement and forwarding-state updates.
+        @signal[bundleReceptionStarted](type=long); // Input bytes held pending dispatch before decoding the envelope.
         @signal[bundleDispatchPending]; // Borrowed DispatchPendingEvent for the identified subject awaiting dispatch.
         bool enableReceptionReports = default(false); // Report accepted bundles and fragments, and requested unsupported-block receptions.
         bool enableForwardingReports = default(false); // Report the first confirmed TCPCL transfer.

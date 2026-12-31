@@ -277,6 +277,11 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     void recordUdpDisposition(bool submitted);
     void recordLtpSubmission();
     bool hasRetentionConstraint(const BundleIdentity& identity, BundleStore::Constraint constraint) const;
+    /** A receive procedure is active even when the primary block cannot identify its subject. */
+    bool hasPendingReception() const { return reception != nullptr; }
+    size_t getReassemblyBytes() const { return reassemblyBytes; }
+    /** Snapshot the complete payload held for delivery under its original byte-zero fragment identity. */
+    std::optional<std::vector<uint8_t>> getReassembledPayload(BundleIdentity carrier) const;
     enum class TcpProgress { STARTED, END_SENT, COMPLETED, ABORTED_BEFORE_END };
     void recordTcpProgress(const BundleIdentity& identity, TcpProgress progress);
     enum class TcpDirection { TRANSMIT, RECEIVE };

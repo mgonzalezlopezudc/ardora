@@ -22,6 +22,8 @@ namespace inet::dtn {
 
 Define_Module(BundleProtocolAgent);
 
+static const simsignal_t receptionStartedSignal = cComponent::registerSignal("bundleReceptionStarted");
+
 BundleProtocolAgent::Reception::Reception(BundleProtocolAgent& agent) :
     agent(agent), previous(agent.reception)
 {
@@ -779,6 +781,7 @@ void BundleProtocolAgent::handleIncoming(Packet& packet, uint64_t nowMs)
 void BundleProtocolAgent::admitWaypointBundle(std::vector<uint8_t>&& wire, uint64_t nowMs)
 {
     Reception pending(*this);
+    emit(receptionStartedSignal, intval_t(wire.size()));
     const auto decoded = BundleEncoding::decodeProtectedWaypoint(wire, nowMs);
     pending.identify(decoded);
     if (decoded.status != BundleDecodeStatus::ACCEPTED || !decoded.hopCountBlock ||
@@ -807,6 +810,7 @@ void BundleProtocolAgent::admitWaypointBundle(std::vector<uint8_t>&& wire, uint6
 BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_t>&& wire, uint64_t nowMs, bool allowFragments)
 {
     Reception pending(*this);
+    emit(receptionStartedSignal, intval_t(wire.size()));
     auto incoming = security ? BundleEncoding::openProtected(wire, nowMs, *security, acceptBpsecWaypointHopCount)
                              : std::optional(std::move(wire));
     if (!incoming) {
@@ -967,6 +971,22 @@ bool BundleProtocolAgent::hasRetentionConstraint(const BundleIdentity& identity,
         }
     }
     return store && store->hasConstraint(identity, constraint);
+}
+
+std::optional<std::vector<uint8_t>> BundleProtocolAgent::getReassembledPayload(BundleIdentity carrier) const
+{
+    Enter_Method_Silent();
+    const auto extent = carrier.fragmentExtent;
+    if (!extent)
+        return std::nullopt;
+    carrier.fragmentExtent.reset();
+    const auto it = reassemblies.find(carrier);
+    if (it == reassemblies.end())
+        return std::nullopt;
+    const auto& assembly = it->second;
+    if (assembly.delivered || assembly.filled != assembly.totalLength || assembly.zeroFragment != extent)
+        return std::nullopt;
+    return assembly.adu;
 }
 
 void BundleProtocolAgent::recordTcpProgress(const BundleIdentity& identity, TcpProgress progress)

@@ -15,6 +15,9 @@ a real channel change with a co-moving rival and two static rivals.
 Runs 18–19 differ only in which of two co-located moving radios sends
 the same replacement. Run 20 moves the rival back to the static 20 km
 offset. All three use a 250 ns tolerance.
+Runs 21–24 coordinate SS0 and SS1 across the same two co-moving radios.
+For each assignment the rival tries to replace the grant, then the
+selected transmitter makes the same change in a separate run.
 
 %file: test.cc
 #include "VdeSatBulletinTestSupport.h"
@@ -57,7 +60,7 @@ class VdeSatPeerIsolationProbe : public cSimpleModule, public cListener
     int replayedReplies = 0;
     int lastFragment = 0;
     int run = -1;
-    bool selectedReplacement() const { return run == 7 || run == 11 || run == 14 || run == 18; }
+    bool selectedReplacement() const { return run == 7 || run == 11 || run == 14 || run == 18 || run == 22 || run == 24; }
     simtime_t firstDelay;
     simtime_t withdrawalAt;
     simtime_t finalReplyAt;
@@ -148,15 +151,15 @@ class VdeSatPeerIsolationProbe : public cSimpleModule, public cListener
             const auto nominal = controlStart(grantSlot + (replacement ? 15 : 0));
             const auto delay = packet.getTag<SignalTimeInd>()->getStartTime() - nominal;
             if (run >= 14) {
-                // Both grants use SS0. Check the actual propagation time
+                // Check the actual propagation time
                 // against the scripted trajectory at each RF departure.
-                const bool moving = !replacement || selectedReplacement() || run == 15 || run == 19;
+                const bool moving = !replacement || selectedReplacement() || run == 15 || run == 19 || run >= 21;
                 const double range = moving ? 600000 + nominal.dbl() :
                     std::hypot(600000., run == 16 ? 30000. : 20000.);
                 requireBulletin(std::abs(delay.dbl() - range / 299792458.) < 1e-10,
                     "Unexpected grant delay on moving path");
                 if (run >= 18 && replacement) {
-                    // Same Table 76 block in all three runs. Successful
+                    // Identical Table 76 blocks irrespective of training code. Successful
                     // decoding above also checks the remaining four CRC bytes.
                     const std::vector<uint8_t> expected = {
                         12, 0, 32, 0x0e, 0x8b, 0x28, 0xe9, 6, 21, 1, 0,
@@ -178,8 +181,8 @@ class VdeSatPeerIsolationProbe : public cSimpleModule, public cListener
                     difference > SimTime(1100, SIMTIME_NS) && difference < SimTime(1120, SIMTIME_NS),
                     "Unexpected measured allocation delay difference");
             }
-            const int selectedCode = run == 4 ? 1 : 0;
-            const int expected = replacement && (run == 3 || run == 4) ? 1 - selectedCode : selectedCode;
+            const int selectedCode = run == 4 || run == 23 || run == 24 ? 1 : 0;
+            const int expected = replacement && (run == 3 || run == 4 || run == 21 || run == 23) ? 1 - selectedCode : selectedCode;
             requireBulletin(enabled ? (code && code->getCode() == expected) : !code,
                 "Unexpected allocation training observation");
             ++grantsReceived;
@@ -411,28 +414,28 @@ network VdeSatPeerIsolationFixture
 [General]
 network = VdeSatPeerIsolationFixture
 ned-path = ../../fixture
-sim-time-limit = (${case} == 7 || ${case} == 11 || ${case} == 14 || ${case} == 18 || ${case} == 19) ? 155s : 198s
+sim-time-limit = (${case} == 7 || ${case} == 11 || ${case} == 14 || ${case} == 18 || ${case} == 19 || ${case} == 22 || ${case} == 24) ? 155s : 198s
 cmdenv-event-banners = false
 seed-set = 0
-*.probe.variant = ${case=0..20}
+*.probe.variant = ${case=0..24}
 *.ship.satRadio.receiver.bulletinCorrelation = ((${case} >= 3 && ${case} <= 7 && ${case} != 6) || ${case} == 9 || ${case} >= 14) ? 0.9 : 0
 *.ship.satMac.allocationDelayTolerance = ${case} >= 18 ? 250ns : ${case} == 13 ? 2us : (${case} >= 8 ? 1us : 0s)
 *.selected.mobility.typename = "LinearMobility"
 *.rival.mobility.typename = "LinearMobility"
 *.selected.mobility.speed = ${case} >= 14 ? 1mps : 0mps
-*.rival.mobility.speed = (${case} == 15 || ${case} == 18 || ${case} == 19) ? 1mps : 0mps
+*.rival.mobility.speed = (${case} == 15 || ${case} == 18 || ${case} == 19 || ${case} >= 21) ? 1mps : 0mps
 *.*.mobility.initialMovementHeading = 0deg
-*.rival.mobility.initialY = (${case} == 12 || ${case} == 15 || ${case} == 18 || ${case} == 19) ? 0m : (${case} == 16 ? 30000m : 20000m)
-*.selected.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${case} == 4 ? 1 : 0
-*.rival.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${case} == 3 || ${case} == 6 || ${case} == 7 || ${case} == 10 ? 1 : 0
+*.rival.mobility.initialY = (${case} == 12 || ${case} == 15 || ${case} == 18 || ${case} == 19 || ${case} >= 21) ? 0m : (${case} == 16 ? 30000m : 20000m)
+*.selected.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${case} == 4 || ${case} == 23 || ${case} == 24 ? 1 : 0
+*.rival.satRadio.transmitter.transmitter.satelliteSpreadingCode = ${case} == 3 || ${case} == 6 || ${case} == 7 || ${case} == 10 || ${case} == 21 || ${case} == 22 ? 1 : 0
 *.rival.satMac.satelliteId = 1
 *.selected.satMac.satelliteId = 2
 *.selected.satMac.bulletins = xml("<bulletins><board version='1' start='120' lifetime='2' advertiseAt='100'/></bulletins>")
 *.selected.satMac.accessControls = xml("<controls><control version='1' due='122' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
 **.mobility.initFromDisplayString = false
 
-%extraargs: -r 0..20
+%extraargs: -r 0..24
 %contains: stdout
 Selected satellite isolated through the addressed uplink
 %contains: stdout
-Run statistics: total 21, successful 21
+Run statistics: total 25, successful 25

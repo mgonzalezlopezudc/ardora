@@ -563,7 +563,7 @@ class BundleReader
 
     void decode(BundleDecodeResult& result, uint64_t nowMs, bool supportFragments, const IBundleSecurity *security = nullptr,
                               std::vector<uint8_t> *plaintext = nullptr, DecodeMode mode = DecodeMode::STANDARD,
-                              bool allowWaypointHopCount = false)
+                              bool allowWaypointHopCount = false, BundleClock clock = BundleClock::ACCURATE)
     {
         if (readByte() != INDEFINITE_ARRAY)
             throw BundleDecodeStatus::MALFORMED;
@@ -809,7 +809,7 @@ class BundleReader
             const std::vector<uint8_t> payload(start, start + result.payloadLength);
             result.statusReport = BundleReader(payload).readStatusReport();
         }
-        if (primary.creationMs != 0) {
+        if (primary.creationMs != 0 && clock == BundleClock::ACCURATE) {
             if (!validExpiry(primary.creationMs, primary.lifetimeMs) || primary.creationMs > nowMs)
                 throw BundleDecodeStatus::INVALID_TIME;
             result.expiryMs = primary.creationMs + primary.lifetimeMs + 1;
@@ -817,6 +817,10 @@ class BundleReader
                 throw BundleDecodeStatus::EXPIRED;
         }
         else {
+            // A nonzero timestamp may legally arrive without Age. An
+            // uncertain local clock cannot establish its remaining lifetime.
+            if (!result.ageBlock)
+                throw BundleDecodeStatus::INVALID_TIME;
             if (result.ageBlock->valueMs > primary.lifetimeMs)
                 throw BundleDecodeStatus::EXPIRED;
             const auto remaining = primary.lifetimeMs - result.ageBlock->valueMs;
@@ -1139,7 +1143,8 @@ std::optional<std::vector<uint8_t>> BundleEncoding::advanceForwardingExtensions(
 }
 
 static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments,
-                                     std::vector<std::pair<size_t, size_t>> *discard = nullptr, DecodeMode mode = DecodeMode::STANDARD)
+                                     std::vector<std::pair<size_t, size_t>> *discard = nullptr, DecodeMode mode = DecodeMode::STANDARD,
+                                     BundleClock clock = BundleClock::ACCURATE)
 {
     BundleDecodeResult result;
     if (wire.size() > std::min(maxBytes, BundleEncoding::MAX_BUNDLE_BYTES))
@@ -1147,7 +1152,7 @@ static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t 
     else {
         BundleReader reader(wire, discard);
         try {
-            reader.decode(result, nowMs, supportFragments, nullptr, nullptr, mode);
+            reader.decode(result, nowMs, supportFragments, nullptr, nullptr, mode, false, clock);
         }
         catch (BundleDecodeStatus error) {
             // RFC 9171 §5.6 step 3 precedes any actions on unprocessable
@@ -1164,9 +1169,10 @@ static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t 
     return result;
 }
 
-BundleDecodeResult BundleEncoding::decode(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments)
+BundleDecodeResult BundleEncoding::decode(const std::vector<uint8_t>& wire, uint64_t nowMs, size_t maxBytes, bool supportFragments,
+                                          BundleClock clock)
 {
-    return decodeWire(wire, nowMs, maxBytes, supportFragments);
+    return decodeWire(wire, nowMs, maxBytes, supportFragments, nullptr, DecodeMode::STANDARD, clock);
 }
 
 BundleDecodeResult BundleEncoding::decodeWithOptionalPayloadCrc(const std::vector<uint8_t>& wire, uint64_t nowMs)
@@ -1179,10 +1185,11 @@ BundleDecodeResult BundleEncoding::decodeEnvelope(const std::vector<uint8_t>& wi
     return decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments, nullptr, DecodeMode::ENVELOPE);
 }
 
-BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments)
+BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments,
+                                                  BundleClock clock)
 {
     std::vector<std::pair<size_t, size_t>> discard;
-    auto result = decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments, &discard, DecodeMode::ENVELOPE);
+    auto result = decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments, &discard, DecodeMode::ENVELOPE, clock);
     // A bad CRC anywhere or a delete flag takes precedence over every removal.
     if (result.status != BundleDecodeStatus::ACCEPTED || discard.empty())
         return result;
@@ -1196,7 +1203,7 @@ BundleDecodeResult BundleEncoding::decodeReceived(std::vector<uint8_t>& wire, ui
         wire[write++] = wire[read++];
     wire.resize(write);
     // Refresh canonical block ranges and the next free block number after compaction.
-    auto updated = decodeEnvelope(wire, nowMs, supportFragments);
+    auto updated = decodeWire(wire, nowMs, MAX_BUNDLE_BYTES, supportFragments, nullptr, DecodeMode::ENVELOPE, clock);
     updated.unsupportedBlockReportRequests = result.unsupportedBlockReportRequests;
     return updated;
 }

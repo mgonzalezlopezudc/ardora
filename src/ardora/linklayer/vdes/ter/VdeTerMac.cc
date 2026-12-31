@@ -19,6 +19,7 @@
 #include "ardora/linklayer/vdes/ter/VdeTerMessageSerializer.h"
 #include "ardora/linklayer/vdes/ter/VdeTerResourceMessage_m.h"
 #include "ardora/linklayer/vdes/ter/VdeTerSlotMap.h"
+#include "ardora/linklayer/vdes/ter/VdeTerUnsignedSegment.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
@@ -146,6 +147,10 @@ void VdeTerMac::initialize(int stage)
     if (stage == INITSTAGE_LOCAL) {
         const auto configuredRole = par("role").stdstringValue();
         role = configuredRole == "shore" ? Role::SHORE : configuredRole == "ship" ? Role::SHIP : Role::FIXTURE;
+        const auto initialSequence = par("initialSegmentSequence").intValue();
+        if (initialSequence < 0 || initialSequence >= VdeTerUnsignedSegment::SEQUENCE_SPACE)
+            throw cRuntimeError("Initial VDE-TER segment sequence must fit in 14 bits");
+        nextSegmentSequence = initialSequence;
         epochSeconds = par("utcEpochSeconds").intValue();
         clock = VdesSlotClock(epochSeconds);
         arrivalMargin = par("maximumArrivalMargin");

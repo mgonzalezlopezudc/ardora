@@ -120,7 +120,8 @@ void BundleProtocolAgent::initialize(int stage)
             if (initialCredits && (fragmentPayloadBytes || forwardFragments || statusReportsEnabled()))
                 throw cRuntimeError("Spray-and-Wait requires whole bundles without status reports");
         }
-        zeroCreationTime = par("zeroCreationTime");
+        localClock = par("accurateClock").boolValue() ? BundleClock::ACCURATE : BundleClock::UNCERTAIN;
+        zeroCreationTime = localClock == BundleClock::UNCERTAIN || par("zeroCreationTime").boolValue();
         if (zeroCreationTime && (security || fragmentPayloadBytes || statusReportsEnabled() || exporting || importing ||
                                  initialCredits || (udpCla && (udpCla->isBlindReplicationConfigured() || udpCla->isScheduledRoutingConfigured()))))
             throw cRuntimeError("Zero creation time requires plain whole data without reports, queue transfers or replication");
@@ -150,6 +151,8 @@ void BundleProtocolAgent::initialize(int stage)
             (!udpCla || gate("bundleIn")->getPathStartGate() != udpCla->gate("bundleOut") ||
              initialCredits || udpCla->isBlindReplicationConfigured()))
             throw cRuntimeError("The BPSec waypoint profile requires the owning static UDP convergence layer");
+        if (localClock == BundleClock::UNCERTAIN && (bpsecWaypoint || acceptBpsecWaypointHopCount))
+            throw cRuntimeError("The protected waypoint profile requires an accurate local clock");
         if (bpsecWaypoint) {
             const auto source = BundleEncoding::normalizeAdministrativeEndpoint(par("bpsecWaypointSource").stringValue());
             const auto destination = BundleEncoding::normalizeEndpoint(par("bpsecWaypointDestination").stringValue(), false);
@@ -181,6 +184,13 @@ void BundleProtocolAgent::initialize(int stage)
             if (!eid || !BundleEncoding::isSameNode(*eid, sourceEid) ||
                 !services.emplace(*eid, Service{static_cast<int>(i)}).second)
                 throw cRuntimeError("Invalid or duplicate local service EID: %s", serviceEids[i].c_str());
+        }
+        for (const auto& name : cStringTokenizer(par("abandonOnFailureEids").stringValue()).asVector()) {
+            const auto eid = BundleEncoding::normalizeEndpoint(name, false);
+            auto service = eid ? services.find(*eid) : services.end();
+            if (service == services.end() || service->second.abandonOnFailure)
+                throw cRuntimeError("Unknown or duplicate abandonment service EID: %s", name.c_str());
+            service->second.abandonOnFailure = true;
         }
     }
 }
@@ -286,6 +296,7 @@ void BundleProtocolAgent::purgeExpired(uint64_t nowMs, bool reportDeletions)
             ++entry;
     }
     std::vector<BundleStore::ExpiredReportSubject> reportSubjects;
+    bool pruned = false;
     for (auto entry = reassemblies.begin(); entry != reassemblies.end();) {
         if (entry->second.expiry <= nowMs) {
             reassemblyBytes -= entry->second.retainedBytes();
@@ -294,6 +305,7 @@ void BundleProtocolAgent::purgeExpired(uint64_t nowMs, bool reportDeletions)
                 for (auto& subject : entry->second.expiryReports)
                     reportSubjects.push_back(std::move(subject));
             entry = reassemblies.erase(entry);
+            pruned = true;
         }
         else
             ++entry;
@@ -302,12 +314,7 @@ void BundleProtocolAgent::purgeExpired(uint64_t nowMs, bool reportDeletions)
         const auto bytesBefore = store->getByteCount();
         expired += store->expire(nowMs, enableDeletionReports && reportDeletions ? &reportSubjects : nullptr);
         expiredBytes += bytesBefore - store->getByteCount();
-        for (auto entry = pendingLocalDelivery.begin(); entry != pendingLocalDelivery.end();) {
-            if (!store->containsRecord(entry->first))
-                entry = pendingLocalDelivery.erase(entry);
-            else
-                ++entry;
-        }
+        pruned = true;
         for (auto entry = forwardingRecords.begin(); entry != forwardingRecords.end();) {
             if (!store->containsRecord(entry->first))
                 entry = forwardingRecords.erase(entry);
@@ -315,6 +322,11 @@ void BundleProtocolAgent::purgeExpired(uint64_t nowMs, bool reportDeletions)
                 ++entry;
         }
     }
+    if (pruned)
+        for (auto& [eid, service] : services)
+            service.pending.remove_if([this](const PendingDelivery& entry) {
+                return entry.reassembled ? !reassemblies.count(entry.identity) : !store->containsRecord(entry.identity);
+            });
     for (const auto& subject : reportSubjects)
         generateStatusReport(subject.primary, BundleStatusAssertion::DELETION, nowMs, subject.fragmentExtent, subject.reason);
 }
@@ -429,7 +441,8 @@ void BundleProtocolAgent::clearVolatileState()
     else {
         stoppedDiscards += store->getRecordCount();
         store->clear();
-        pendingLocalDelivery.clear();
+        for (auto& [eid, service] : services)
+            service.pending.clear();
         forwardingRecords.clear();
         reassemblies.clear();
         hopLimitReportSubjects.clear();
@@ -755,19 +768,8 @@ void BundleProtocolAgent::handleRegistration(const BundleRegistration& registrat
     if (!ok)
         return;
     service->second.active = registration.getActive();
-    if (service->second.active) {
-        for (auto entry = pendingLocalDelivery.begin(); entry != pendingLocalDelivery.end();) {
-            if (entry->second == service->first) {
-                deliver(entry->first, index, nowMs);
-                entry = pendingLocalDelivery.erase(entry);
-            }
-            else
-                ++entry;
-        }
-        for (auto& [identity, assembly] : reassemblies)
-            if (assembly.destination == service->first && !assembly.delivered && assembly.filled == assembly.totalLength)
-                deliverReassembly(identity, assembly, index);
-    }
+    if (service->second.active)
+        dispatchLocal(service->second, nowMs);
 }
 
 void BundleProtocolAgent::handleIncoming(Packet& packet, uint64_t nowMs)
@@ -832,7 +834,7 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
         return BundleStore::Admission::INVALID;
     }
     const bool supportFragments = allowFragments && (maxReassemblyBytes || forwardFragments);
-    const auto decoded = BundleEncoding::decodeReceived(*incoming, nowMs, supportFragments);
+    const auto decoded = BundleEncoding::decodeReceived(*incoming, nowMs, supportFragments, localClock);
     pending.identify(decoded);
     const auto extent = decoded.fragment ?
         std::optional(BundleFragmentExtent{decoded.fragment->offset, decoded.payloadLength}) : std::nullopt;
@@ -999,7 +1001,7 @@ std::optional<std::vector<uint8_t>> BundleProtocolAgent::getReassembledPayload(B
     if (it == reassemblies.end())
         return std::nullopt;
     const auto& assembly = it->second;
-    if (assembly.delivered || assembly.filled != assembly.totalLength || assembly.zeroFragment != extent)
+    if (assembly.retired || assembly.filled != assembly.totalLength || assembly.zeroFragment != extent)
         return std::nullopt;
     return assembly.adu;
 }
@@ -1154,7 +1156,7 @@ BundleStore::Admission BundleProtocolAgent::mergeMaterial(const BundleIdentity& 
                                                           const std::vector<uint8_t>& wire, const BundleDecodeResult& decoded,
                                                           const BundlePrimaryBlock *reportSubject)
 {
-    if (assembly.delivered) {
+    if (assembly.retired) {
         ++duplicates;
         return BundleStore::Admission::DUPLICATE;
     }
@@ -1207,11 +1209,16 @@ BundleStore::Admission BundleProtocolAgent::mergeMaterial(const BundleIdentity& 
         ++duplicates;
         return BundleStore::Admission::DUPLICATE;
     }
-    if (ownsZero && decoded.fragment)
-        assembly.zeroFragment = BundleFragmentExtent{offset, length};
+    if (ownsZero) {
+        // Section 5.9 retains the byte-zero carrier. Reserve its receipt
+        // order now, even when a later fragment will complete the ADU.
+        services.at(assembly.destination).pending.push_back({identity, true});
+        if (decoded.fragment)
+            assembly.zeroFragment = BundleFragmentExtent{offset, length};
+    }
     if (assembly.filled == assembly.totalLength) {
         // Section 5.9 releases every other fragment. The byte-zero carrier
-        // remains held until its reconstructed payload is delivered.
+        // remains held until delivery or abandonment.
         const auto carrier = assembly.zeroFragment;
         const bool carrierPending = carrier && std::find(assembly.pendingFragments.begin(),
             assembly.pendingFragments.end(), *carrier) != assembly.pendingFragments.end();
@@ -1221,9 +1228,7 @@ BundleStore::Admission BundleProtocolAgent::mergeMaterial(const BundleIdentity& 
         assembly.pendingFragments.swap(pending);
         reassemblyReportSubjects -= assembly.expiryReports.size();
         std::vector<BundleStore::ExpiredReportSubject>().swap(assembly.expiryReports);
-        const auto& service = services.at(assembly.destination);
-        if (service.active && gate("consumerOut", service.gateIndex)->isConnected())
-            deliverReassembly(identity, assembly, service.gateIndex);
+        dispatchLocal(services.at(assembly.destination), getCurrentDtnTime());
     }
     else {
         if (decoded.fragment)
@@ -1240,12 +1245,10 @@ BundleStore::Admission BundleProtocolAgent::mergeMaterial(const BundleIdentity& 
     return BundleStore::Admission::ACCEPTED;
 }
 
-void BundleProtocolAgent::deliverReassembly(const BundleIdentity& identity, Reassembly& assembly, int gateIndex)
+void BundleProtocolAgent::retireReassembly(Reassembly& assembly)
 {
-    sendDelivery(identity, assembly.destination, assembly.adu.data(), assembly.adu.size(), gateIndex);
-    ++reassembledDelivered;
     reassemblyBytes -= assembly.retainedBytes();
-    assembly.delivered = true;
+    assembly.retired = true;
     std::vector<BundleFragmentExtent>().swap(assembly.pendingFragments);
     assembly.zeroFragment.reset();
     std::vector<uint8_t>().swap(assembly.adu);
@@ -1309,23 +1312,56 @@ void BundleProtocolAgent::handleAccepted(const BundleIdentity& identity, const s
                                                               std::move(previousNodeRewrite), false, routingDeletionExpiry});
         return;
     }
-    // A disconnected consumer may still be registered. Keep the bundle
-    // in the store until reactivation or expiry (RFC 9171 section 5.7).
-    if (service->second.active && gate("consumerOut", service->second.gateIndex)->isConnected())
-        deliver(identity, service->second.gateIndex, nowMs);
-    else
-        pendingLocalDelivery.emplace(identity, destination);
+    service->second.pending.push_back({identity, false});
+    dispatchLocal(service->second, nowMs);
 }
 
-void BundleProtocolAgent::deliver(const BundleIdentity& identity, int gateIndex, uint64_t nowMs)
+void BundleProtocolAgent::dispatchLocal(Service& service, uint64_t nowMs)
 {
+    const bool ready = service.active && gate("consumerOut", service.gateIndex)->isConnected();
+    if (!ready && !service.abandonOnFailure)
+        return;
+    for (auto it = service.pending.begin(); it != service.pending.end();) {
+        if (it->reassembled) {
+            const auto& assembly = reassemblies.at(it->identity);
+            if (assembly.filled != assembly.totalLength) {
+                ++it;
+                continue;
+            }
+        }
+        finishLocalDelivery(*it, ready ? std::optional(service.gateIndex) : std::nullopt, nowMs);
+        it = service.pending.erase(it);
+    }
+}
+
+void BundleProtocolAgent::finishLocalDelivery(const PendingDelivery& delivery, std::optional<int> gateIndex, uint64_t nowMs)
+{
+    // Abandonment ends deliverability for this registration (§3.1). Retain
+    // the same duplicate marker as on delivery, without a delivery report.
+    const auto& identity = delivery.identity;
+    if (delivery.reassembled) {
+        auto& assembly = reassemblies.at(identity);
+        if (gateIndex) {
+            sendDelivery(identity, assembly.destination, assembly.adu.data(), assembly.adu.size(), *gateIndex);
+            ++reassembledDelivered;
+        }
+        else
+            ++abandonedReassembled;
+        retireReassembly(assembly);
+        return;
+    }
     store->setConstraint(identity, BundleStore::Constraint::DISPATCH_PENDING, false);
     const auto wire = store->release(identity, nowMs);
     if (!wire)
         throw cRuntimeError("Pending bundle is no longer in storage");
-    const auto decoded = BundleEncoding::decode(*wire, nowMs);
-    ASSERT(decoded.status == BundleDecodeStatus::ACCEPTED);
-    sendDelivery(identity, decoded.primary.destination, wire->data() + decoded.payloadOffset, decoded.payloadLength, gateIndex);
+    if (!gateIndex) {
+        ++abandonedStored;
+        return;
+    }
+    const auto decoded = BundleEncoding::decode(*wire, nowMs, BundleEncoding::MAX_BUNDLE_BYTES, false, localClock);
+    if (decoded.status != BundleDecodeStatus::ACCEPTED)
+        throw cRuntimeError("Pending bundle is no longer decodable");
+    sendDelivery(identity, decoded.primary.destination, wire->data() + decoded.payloadOffset, decoded.payloadLength, *gateIndex);
     if (enableDeliveryReports && decoded.primary.requestDeliveryReport)
         generateStatusReport(decoded.primary, BundleStatusAssertion::DELIVERY, nowMs);
 }
@@ -1401,7 +1437,7 @@ void BundleProtocolAgent::receiveAdministrativeRecord(const BundleIdentity& iden
     ++administrativeBundlesDelivered;
     // RFC 9713 §2. The envelope was delivered, including duplicate handling.
     // Only a supported local record can now trigger status indications.
-    const auto decoded = BundleEncoding::decode(*wire, nowMs);
+    const auto decoded = BundleEncoding::decode(*wire, nowMs, BundleEncoding::MAX_BUNDLE_BYTES, false, localClock);
     if (!decoded.statusReport || !reportEnabled(decoded.statusReport->assertion) ||
         !BundleEncoding::isSameNode(decoded.statusReport->subjectSource, sourceEid) ||
         !std::all_of(decoded.statusReport->earlierAssertions.begin(), decoded.statusReport->earlierAssertions.end(),
@@ -1610,6 +1646,7 @@ void BundleProtocolAgent::finish()
     recordScalar("duplicates", duplicates);
     recordScalar("conflicts", conflicts);
     recordScalar("delivered", delivered);
+    recordScalar("abandoned", abandonedStored + abandonedReassembled);
     recordScalar("expired", expired);
     recordScalar("expiredBytes", expiredBytes);
     if (deleteOnNoKnownRoute)
@@ -1657,7 +1694,7 @@ void BundleProtocolAgent::finish()
         recordScalar("deletionReportsRefused", deletionReportsRefused);
     }
     recordScalar("administrativeBundlesDelivered", administrativeBundlesDelivered);
-    ASSERT(accepted + reassembledDelivered == delivered + administrativeBundlesDelivered +
+    ASSERT(accepted + reassembledDelivered == delivered + abandonedStored + administrativeBundlesDelivered +
            expired + deletedNoKnownRoute + deletedNoTimelyContact + retiredDeliveredBundles + stoppedDiscards + store->getRecordCount());
 }
 

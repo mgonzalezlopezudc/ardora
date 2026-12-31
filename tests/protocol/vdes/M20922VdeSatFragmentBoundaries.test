@@ -1,0 +1,214 @@
+%description:
+Exercise ITU-R M.2092-2 (02/2026) A5-3.10.7 b) with one satellite and
+one addressed vessel on pair A. Runs 0–3 use downlink 25 and runs 4–7
+use uplink 21. In each direction, send an unsigned segment at the start
+capacity, one byte over it, at the sum of the start and end capacities,
+and one byte over that sum. Read the actual radio bytes for the selected
+grant and check exact delivery to the recipient.
+
+%extraargs: -r 0..7
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class SatFragmentBoundaryProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t vesselId = 244001001;
+    static constexpr uint32_t satelliteId = 1;
+    static constexpr size_t fragmentHeaderBytes = 15; // Tables 77–79.
+    std::vector<uint8_t> payload;
+    std::vector<uint8_t> segmentOnAir;
+    std::vector<std::tuple<int, int, size_t>> expectedFragments;
+    size_t fragments = 0;
+    int session = 0;
+    bool uplink = false;
+    bool offered = false;
+    int link = 0;
+    size_t blockBytes = 0;
+    cMessage *offer = nullptr;
+    cModule *satellite = nullptr;
+    cModule *vessel = nullptr;
+    IRadioMedium *medium = nullptr;
+    VdeSatSocketProbe *sender = nullptr;
+    VdeSatSocketProbe *recipient = nullptr;
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    uint32_t source() const { return uplink ? vesselId : satelliteId; }
+    uint32_t destination() const { return uplink ? satelliteId : vesselId; }
+
+    static uint32_t readId(const std::vector<uint8_t>& bytes, size_t offset)
+    {
+        return (uint32_t(bytes[offset]) << 24) | (uint32_t(bytes[offset + 1]) << 16) |
+            (uint32_t(bytes[offset + 2]) << 8) | uint32_t(bytes[offset + 3]);
+    }
+
+    void initialize() override
+    {
+        const auto network = getParentModule();
+        satellite = network->getSubmodule("satellite");
+        vessel = network->getSubmodule("vessel");
+        const auto radio = network->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(radio);
+        radio->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        const int run = par("variant").intValue();
+        uplink = run >= 4;
+        link = uplink ? 21 : 25;
+        sender = check_and_cast<VdeSatSocketProbe *>((uplink ? vessel : satellite)->getSubmodule("satApp"));
+        recipient = check_and_cast<VdeSatSocketProbe *>((uplink ? satellite : vessel)->getSubmodule("satApp"));
+
+        // Tables 9 and 10 give the FEC output size. A2-1.2.5 reserves
+        // four bytes for CRC-32. The unsigned segment header uses four
+        // bytes of the space available for fragment payload.
+        blockBytes = uplink ? 92 : 597;
+        const size_t capacity = blockBytes - fragmentHeaderBytes - 4;
+        const std::array<size_t, 4> segmentSizes{capacity, capacity + 1, 2 * capacity, 2 * capacity + 1};
+        const std::array<decltype(expectedFragments), 4> layouts{{
+            {{30, 0, capacity}},
+            {{30, 1, capacity}, {32, 1, 1}},
+            {{30, 1, capacity}, {32, 1, capacity}},
+            {{30, 2, capacity}, {31, 1, capacity}, {32, 2, 1}},
+        }};
+        expectedFragments = layouts.at(run % 4);
+        payload.resize(segmentSizes.at(run % 4) - 4);
+        for (size_t i = 0; i < payload.size(); ++i)
+            payload[i] = (i * 37 + i / 256 + run) % 251;
+
+        offer = new cMessage("Send boundary segment");
+        scheduleAt(SimTime(64), offer);
+    }
+
+    ~SatFragmentBoundaryProbe() override { cancelAndDelete(offer); }
+
+    void handleMessage(cMessage *) override
+    {
+        offered = true;
+        sender->submitSegment(destination(), payload, SIMTIME_ZERO);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto tag = packet->findTag<PacketProtocolTag>();
+        if (!tag || tag->getProtocol() != &vdeSatProtocol)
+            return;
+
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        const int type = bytes.at(0);
+        if (type != 12 && (type < 30 || type > 32))
+            return;
+
+        const auto radio = medium->getRadio(tx->getTransmitterRadioId());
+        const auto node = check_and_cast<const cModule *>(radio)->getParentModule()->getParentModule();
+        requireBulletin(offered, "VDE-SAT allocation or fragment preceded the segment offer");
+        if (type == 12) {
+            // Table 76. The first grant entry identifies the vessel,
+            // data Link ID and nonzero session.
+            requireBulletin(node == satellite && bytes.size() == 39 && readId(bytes, 3) == vesselId &&
+                bytes[8] == link && bytes[9] != 0 && (!session || bytes[9] == session),
+                "Unexpected allocation for boundary segment");
+            session = bytes[9];
+            return;
+        }
+
+        requireBulletin(fragments < expectedFragments.size(), "Extra VDE-SAT boundary fragment");
+        const auto [expectedType, expectedIndex, expectedBytes] = expectedFragments[fragments];
+        if (type != expectedType)
+            throw cRuntimeError("Link ID %d, %zu segment bytes: fragment %zu has Type %d, expected Type %d",
+                link, payload.size() + 4, fragments, type, expectedType);
+        requireBulletin(node == (uplink ? vessel : satellite) && session != 0 && bytes.size() == blockBytes &&
+            readId(bytes, 3) == source() && bytes[7] == satelliteId && bytes[8] == session &&
+            readId(bytes, 9) == destination(), "Boundary fragment does not match the granted session and endpoints");
+        const size_t length = 256 * bytes[1] + bytes[2];
+        const int index = 256 * bytes[13] + bytes[14];
+        requireBulletin(index == expectedIndex && length == fragmentHeaderBytes - 3 + expectedBytes,
+            "Incorrect boundary fragment ordinal or payload size");
+        segmentOnAir.insert(segmentOnAir.end(), bytes.begin() + fragmentHeaderBytes, bytes.begin() + length + 3);
+        ++fragments;
+    }
+
+    void finish() override
+    {
+        requireBulletin(offered && fragments == expectedFragments.size(), "Missing VDE-SAT boundary fragments");
+        requireBulletin(segmentOnAir.size() == 4 + payload.size() &&
+            size_t(256 * segmentOnAir[2] + segmentOnAir[3]) == payload.size() &&
+            std::equal(payload.begin(), payload.end(), segmentOnAir.begin() + 4),
+            "Transmitted fragment payloads do not reconstruct the offered segment");
+        requireBulletin(recipient->segments.size() == 1 &&
+            recipient->segments.front() == std::make_tuple(source(), destination(), payload),
+            "Recipient did not deliver the offered segment exactly once");
+        requireBulletin(sender->results.size() == 1 && std::get<1>(sender->results.front()) == VDE_SUCCESS,
+            "Sender did not complete the fragment boundary transfer");
+        EV_INFO << "Satellite fragment boundary passed on Link ID " << link << " for "
+                << segmentOnAir.size() << " segment bytes\n";
+    }
+};
+
+Define_Module(SatFragmentBoundaryProbe);
+
+} // namespace inet::vdes::test
+
+%file: SatFragmentBoundary.ned
+import inet.common.geometry.common.Wgs84EcefGeographicCoordinateSystem;
+import ardora.node.vdes.VdesSatellite;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesSatelliteRadioMedium;
+
+simple SatFragmentBoundaryProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::SatFragmentBoundaryProbe);
+}
+
+network SatFragmentBoundaryFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84EcefGeographicCoordinateSystem;
+        radioMedium: VdesSatelliteRadioMedium;
+        satellite: VdesSatellite {
+            enableBulletin = true;
+            mobility.initialX = 6978137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        vessel: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableSat = true;
+            aisProfile = "scripted";
+            mobility.initialX = 6378137m;
+            mobility.initialY = 0m;
+            mobility.initialZ = 0m;
+        }
+        probe: SatFragmentBoundaryProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SatFragmentBoundaryFixture
+ned-path = .;../../fixture
+sim-time-limit = 236s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.variant = ${case=0..7}
+*.*.hasSatApp = true
+*.*.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='3'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 8, successful 8
+%contains: stdout
+Satellite fragment boundary passed on Link ID 25 for 579 segment bytes
+%contains: stdout
+Satellite fragment boundary passed on Link ID 25 for 1156 segment bytes
+%contains: stdout
+Satellite fragment boundary passed on Link ID 21 for 74 segment bytes
+%contains: stdout
+Satellite fragment boundary passed on Link ID 21 for 146 segment bytes

@@ -5,6 +5,8 @@
 #ifndef __INET_BUNDLEPROTOCOLAGENT_H
 #define __INET_BUNDLEPROTOCOLAGENT_H
 
+#include <list>
+
 #include "inet/applications/base/ApplicationBase.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "ardora/applications/dtn/BundleStore.h"
@@ -83,10 +85,18 @@ class INET_API BundleProtocolAgent : public ApplicationBase
         bool matches(const BundleIdentity& subject) const;
     };
 
+    struct PendingDelivery
+    {
+        BundleIdentity identity;
+        bool reassembled;
+    };
+
     struct Service
     {
         int gateIndex;
         bool active = false;
+        bool abandonOnFailure = false;
+        std::list<PendingDelivery> pending;
     };
 
     struct Reassembly
@@ -95,7 +105,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
         uint64_t expiry;
         size_t totalLength;
         size_t filled = 0;
-        bool delivered = false;
+        bool retired = false;
         std::vector<uint8_t> adu;
         std::vector<bool> present;
         std::vector<BundleStore::ExpiredReportSubject> expiryReports;
@@ -123,7 +133,6 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     size_t recoveredRecords = 0;
     size_t recoveredRetiredIdentities = 0;
     size_t expiredOffline = 0;
-    std::map<BundleIdentity, std::string> pendingLocalDelivery;
     std::map<BundleIdentity, ForwardingRecord> forwardingRecords;
     std::map<BundleIdentity, Reassembly> reassemblies;
     std::map<BundleIdentity, uint64_t> hopLimitReportSubjects;
@@ -139,6 +148,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     size_t refragmentPayloadBytes = 0;
     bool forwardFragments = false;
     bool forwardHopCount = false;
+    BundleClock localClock = BundleClock::ACCURATE;
     bool zeroCreationTime = false;
     bool attachPreviousNode = false;
     bool bpsecWaypoint = false;
@@ -179,6 +189,8 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     size_t duplicates = 0;
     size_t conflicts = 0;
     size_t delivered = 0;
+    size_t abandonedStored = 0;
+    size_t abandonedReassembled = 0;
     size_t expired = 0;
     size_t expiredBytes = 0;
     size_t deletedNoKnownRoute = 0;
@@ -223,14 +235,15 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     BundleStore::Admission acceptSplitBundle(const std::vector<uint8_t>& wire, const BundleDecodeResult& parent, uint64_t nowMs);
     BundleStore::Admission mergeMaterial(const BundleIdentity& identity, Reassembly& assembly, const std::vector<uint8_t>& wire,
                                          const BundleDecodeResult& decoded, const BundlePrimaryBlock *reportSubject = nullptr);
-    void deliverReassembly(const BundleIdentity& identity, Reassembly& assembly, int gateIndex);
+    void retireReassembly(Reassembly& assembly);
     void handleAccepted(const BundleIdentity& identity, const std::string& destination, uint64_t nowMs,
                         std::optional<BundleDecodeResult::AgeBlock> age = std::nullopt,
                         uint16_t credits = 0, simtime_t creditExpiry = SIMTIME_ZERO,
                         std::optional<BundleDecodeResult::HopCountBlock> hopCount = std::nullopt,
                         std::optional<BundleDecodeResult::PreviousNodeBlock> previousNodeRewrite = std::nullopt,
                         bool administrative = false);
-    void deliver(const BundleIdentity& identity, int gateIndex, uint64_t nowMs);
+    void dispatchLocal(Service& service, uint64_t nowMs);
+    void finishLocalDelivery(const PendingDelivery& delivery, std::optional<int> gateIndex, uint64_t nowMs);
     void reportHopLimitExceeded(const BundleDecodeResult& subject, uint64_t nowMs);
     void generateStatusReport(const BundlePrimaryBlock& subject, BundleStatusAssertion assertion, uint64_t nowMs,
                               std::optional<BundleFragmentExtent> fragmentExtent = std::nullopt,

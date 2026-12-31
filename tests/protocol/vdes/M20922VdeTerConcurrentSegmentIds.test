@@ -1,0 +1,205 @@
+%description:
+M.2092-2 A4-4.29 second paragraph (V4A-181). Start two addressed
+downlinks from one shore transmitter to different vessels. Verify that
+the bursts interleave, that the first segment headers carry distinct
+14-bit IDs, and that each vessel receives its own complete payload.
+Run 0 starts at zero. Run 1 starts at 16383 and crosses the rollover.
+
+%extraargs: -r 0..1
+
+%file: test.cc
+#include <algorithm>
+#include <array>
+
+#include "VdeTerShortTestSupport.h"
+
+namespace inet::vdes::test {
+
+namespace {
+
+constexpr uint32_t controller = 244000001;
+constexpr uint32_t firstVessel = 244001001;
+// Link 17 carries 215 segment bytes per fragment. A 500-byte segment
+// payload and four-byte header occupy three fragments in one frame.
+constexpr size_t payloadBytes = 500;
+constexpr size_t fragmentCount = 3;
+
+std::vector<uint8_t> makePayload(size_t vessel)
+{
+    std::vector<uint8_t> bytes(payloadBytes);
+    for (size_t i = 0; i < bytes.size(); ++i)
+        bytes[i] = (i * 193 + 41 * vessel) % 256;
+    return bytes;
+}
+
+} // namespace
+
+class VdeTerConcurrentSegmentIdsProbe : public cSimpleModule, public cListener
+{
+  private:
+    struct Transfer
+    {
+        VdeTerSocketProbe *recipient = nullptr;
+        uint64_t requestId = 0;
+        int sequence = -1;
+        size_t bursts = 0;
+        simtime_t first;
+        simtime_t last;
+    };
+
+    VdeTerSocketProbe *shore = nullptr;
+    std::array<Transfer, 2> transfers;
+    cMessage *submit = nullptr;
+
+  protected:
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    virtual void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        shore = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("shore")->getSubmodule("terApp"));
+        for (size_t i = 0; i < transfers.size(); ++i)
+            transfers[i].recipient = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship", i)->getSubmodule("terApp"));
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+
+        submit = new cMessage("Submit two downlink segments");
+        scheduleAt(SimTime(5), submit);
+    }
+
+    virtual void handleMessage(cMessage *) override
+    {
+        for (size_t i = 0; i < transfers.size(); ++i)
+            transfers[i].requestId = shore->submitSegment(firstVessel + i, makePayload(i));
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        Enter_Method_Silent();
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto packet = tx->getPacket();
+        const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(decodeVdeTerFrame(*packet));
+        if (!fragment)
+            return;
+
+        require(fragment->getSourceId() == controller && fragment->getDestinationId() >= firstVessel &&
+            fragment->getDestinationId() < firstVessel + transfers.size(),
+            "Concurrent VDE-TER burst had an unexpected source or destination");
+        auto& transfer = transfers[fragment->getDestinationId() - firstVessel];
+        require(transfer.bursts < fragmentCount && fragment->getFragmentNumber() == transfer.bursts &&
+            fragment->getFragmentCount() == fragmentCount && fragment->getFramePosition() == transfer.bursts + 1,
+            "Concurrent VDE-TER fragments were missing, repeated or out of order");
+        if (transfer.bursts == 0) {
+            transfer.first = tx->getStartTime();
+            const auto bytes = packet->peekDataAsBytes()->getBytes();
+            require(bytes.size() == 235 && bytes[0] == 17 && (bytes[16] >> 6) == 0,
+                "Concurrent VDE-TER start burst lacked its unsigned segment header");
+            // Table 54. The first header starts after the Link ID and
+            // 15-byte Message 74 envelope. Read its ID from radio bytes.
+            transfer.sequence = ((bytes[16] & 0x3f) << 8) | bytes[17];
+        }
+        ++transfer.bursts;
+        transfer.last = tx->getStartTime();
+    }
+
+    virtual void finish() override
+    {
+        require(transfers[0].bursts == fragmentCount && transfers[1].bursts == fragmentCount &&
+            std::max(transfers[0].first, transfers[1].first) < std::min(transfers[0].last, transfers[1].last),
+            "Fixture did not interleave the two sets of VDE-TER fragments");
+        require(transfers[0].sequence != transfers[1].sequence,
+            "Concurrent VDE-TER segments reused a sequential ID");
+        const int other = par("rollover").boolValue() ? 16383 : 1;
+        require(std::min(transfers[0].sequence, transfers[1].sequence) == 0 &&
+            std::max(transfers[0].sequence, transfers[1].sequence) == other,
+            "Unexpected VDE-TER transaction ID pair");
+        require(shore->outcomes.size() == transfers.size() && shore->segments.empty(),
+            "Expected one send completion per downlink and no segment loopback");
+        for (size_t i = 0; i < transfers.size(); ++i) {
+            const auto& transfer = transfers[i];
+            require(shore->outcomes.at(transfer.requestId).first == VDE_SUCCESS &&
+                transfer.recipient->segments.size() == 1 && transfer.recipient->received.empty(),
+                "Concurrent VDE-TER transfer did not complete and deliver exactly once");
+            const auto& received = transfer.recipient->segments.front();
+            require(received->getSourceId() == controller && received->getDestinationId() == firstVessel + i &&
+                received->getTransactionSequence() == transfer.sequence && received->getPayloadArraySize() == payloadBytes,
+                "Reassembled VDE-TER segment has the wrong address, ID or length");
+            const auto expected = makePayload(i);
+            for (size_t j = 0; j < expected.size(); ++j)
+                require(received->getPayload(j) == expected[j], "Concurrent VDE-TER payload changed during reassembly");
+        }
+        EV << "VDE-TER concurrent segment ID observations passed\n";
+    }
+
+  public:
+    virtual ~VdeTerConcurrentSegmentIdsProbe() { cancelAndDelete(submit); }
+};
+
+Define_Module(VdeTerConcurrentSegmentIdsProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple VdeTerConcurrentSegmentIdsProbe
+{
+    parameters:
+        bool rollover;
+        @class(::inet::vdes::test::VdeTerConcurrentSegmentIdsProbe);
+}
+
+network VdeTerConcurrentSegmentIdsFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship[2]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: VdeTerConcurrentSegmentIdsProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerConcurrentSegmentIdsFixture
+ned-path = ../../fixture
+sim-time-limit = 40s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.rollover = ${case=0..1} == 1
+*.shore.terMac.initialSegmentSequence = ${case} == 0 ? 0 : 16383
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship[0].mobility.initialX = 200m
+*.ship[1].mobility.initialX = -200m
+
+%contains: stdout
+VDE-TER concurrent segment ID observations passed
+
+%contains: stdout
+Run statistics: total 2, successful 2

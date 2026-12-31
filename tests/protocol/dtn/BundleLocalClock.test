@@ -1,0 +1,164 @@
+%description:
+RFC 9171 sections 4.4.2 and 5.5. Give two receiving clock profiles the same
+nonzero timestamps and conflicting ages. Check admission, residence, forwarding
+and deferred delivery, plus the creation timestamp of a local request.
+
+%file: LocalClockProbe.cc
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+class LocalClockProbe : public cSimpleModule
+{
+    using Admission = BundleStore::Admission;
+    bool complete = false;
+
+    std::vector<uint8_t> sample(uint64_t creation, uint64_t sequence, int age, bool local = false)
+    {
+        BundlePrimaryBlock primary{local ? "dtn://node/app" : "dtn://sink/app", "dtn://peer/", creation, sequence, 10};
+        auto wire = BundleEncoding::encode(primary, {0xab}, std::nullopt, {false, age >= 0});
+        if (age < 0)
+            return wire;
+        auto initial = BundleEncoding::decode(wire, creation);
+        return BundleEncoding::advanceAge(wire, initial.ageBlock.value(), age).value();
+    }
+
+    void activity() override
+    {
+        wait(SimTime(1, SIMTIME_MS));
+        auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+        const bool accurate = par("scenario").intValue() == 0;
+        // DTN time 1001. Subtraction gives 101, 0 and -1 ms for the
+        // first three subjects. Their Age blocks say 8, 11 and 10 ms.
+        auto offer = [&](uint64_t creation, uint64_t sequence, int age, bool accept, bool local = false) {
+            auto result = agent->admitTcpBundle(sample(creation, sequence, age, local));
+            if (result != (accept ? Admission::ACCEPTED : Admission::INVALID))
+                throw cRuntimeError("Wrong admission for clock subject %d", int(sequence));
+        };
+        offer(900, 1, 8, !accurate);
+        offer(1001, 2, 11, accurate);
+        offer(1002, 3, 10, !accurate);
+        offer(1001, 4, -1, accurate);
+        offer(900, 5, 8, !accurate, true);
+        const BundleIdentity old{"dtn://peer/", 900, 1};
+        const BundleIdentity recent{"dtn://peer/", 1001, 2};
+        const BundleIdentity future{"dtn://peer/", 1002, 3};
+        if (agent->getForwardingRecords().size() != 2 ||
+            (accurate && agent->getForwardingExpiry(recent) != SimTime(12, SIMTIME_MS)) ||
+            (!accurate && (agent->getForwardingExpiry(old) != SimTime(4, SIMTIME_MS) ||
+                           agent->getForwardingExpiry(future) != SimTime(2, SIMTIME_MS))))
+            throw cRuntimeError("Wrong first expired millisecond");
+
+        auto originate = [&](uint64_t creation, uint64_t sequence) {
+            auto request = new BundleRequest("originate");
+            request->setProducerId("probe");
+            request->setDestination("dtn://sink/app");
+            request->setLifetimeMs(10);
+            request->setAduArraySize(1);
+            request->setAdu(0, 0xcd);
+            send(request, "out");
+            std::unique_ptr<BundleRequestResult> response(check_and_cast<BundleRequestResult *>(receive()));
+            const BundleIdentity origin{"dtn://node/", creation, sequence};
+            if (response->getOutcome() != BUNDLE_ACCEPTED || response->getCreationMs() != creation ||
+                response->getSequence() != sequence)
+                throw cRuntimeError("Wrong local clock origination");
+            const auto bytes = agent->prepareForwardingData(origin)->getBytes();
+            const auto decoded = BundleEncoding::decode(bytes, 1000 + simTime().inUnit(SIMTIME_MS));
+            if (decoded.status != BundleDecodeStatus::ACCEPTED || decoded.primary.creationMs != creation ||
+                decoded.primary.sequence != sequence || decoded.ageBlock.has_value() == accurate ||
+                (decoded.ageBlock && decoded.ageBlock->valueMs != 0))
+                throw cRuntimeError("Wrong creation pair or initial Age on wire");
+        };
+        originate(accurate ? 1001 : 0, 0);
+
+        wait(SimTime(2, SIMTIME_MS));
+        if (agent->getForwardingExpiry(future))
+            throw cRuntimeError("Lifetime equality gained an extra millisecond");
+        if (!accurate) {
+            if (agent->admitTcpBundle(sample(900, 1, 8)) != Admission::DUPLICATE ||
+                agent->getForwardingExpiry(old) != SimTime(4, SIMTIME_MS) ||
+                agent->prepareForwardingData(old)->getBytes() != sample(900, 1, 10))
+                throw cRuntimeError("Retry changed residence or expiry at lifetime equality");
+        }
+        auto registration = new BundleRegistration("activate");
+        registration->setEndpoint("dtn://node/app");
+        registration->setActive(true);
+        send(registration, "activate");
+        std::unique_ptr<BundleRegistrationResult> result(check_and_cast<BundleRegistrationResult *>(receive()));
+        if (!result->getAccepted())
+            throw cRuntimeError("Registration failed");
+        if (!accurate) {
+            std::unique_ptr<BundleDelivery> delivery(check_and_cast<BundleDelivery *>(receive()));
+            if (delivery->getCreationMs() != 900 || delivery->getSequence() != 5 ||
+                delivery->getAduArraySize() != 1 || delivery->getAdu(0) != 0xab || simTime() != SimTime(3, SIMTIME_MS))
+                throw cRuntimeError("Wrong deferred delivery at lifetime equality");
+        }
+        wait(SimTime(2, SIMTIME_MS));
+        if (agent->getForwardingExpiry(old) || agent->getForwardingRecords().size() != (accurate ? 3 : 1))
+            throw cRuntimeError("Stale subject survived its deadline");
+        wait(SimTime(8, SIMTIME_MS));
+        if (!agent->getForwardingRecords().empty())
+            throw cRuntimeError("Unexpired clock control");
+        // Advance beyond every previous expiry, then repeat within one tick.
+        originate(accurate ? 1013 : 0, accurate ? 0 : 1);
+        originate(accurate ? 1013 : 0, accurate ? 1 : 2);
+        complete = true;
+    }
+
+    void finish() override
+    {
+        if (!complete)
+            throw cRuntimeError("Incomplete clock checks");
+    }
+
+  public:
+    LocalClockProbe() : cSimpleModule(128 * 1024) {}
+};
+
+Define_Module(LocalClockProbe);
+
+%file: fixture.ned
+import ardora.applications.dtn.BundleProtocolAgent;
+
+simple LocalClockProbe
+{
+    parameters:
+        int scenario;
+        @class(::LocalClockProbe);
+    gates:
+        output out;
+        input result;
+        output activate;
+        input consumer;
+}
+
+network LocalClockTest
+{
+    submodules:
+        agent: BundleProtocolAgent {
+            sourceEid = "dtn://node/";
+            epochOffsetMs = 1000;
+            producerIds = "probe";
+            localServiceEids = "dtn://node/app";
+        }
+        probe: LocalClockProbe;
+    connections:
+        probe.out --> agent.producerIn++;
+        agent.producerOut++ --> probe.result;
+        probe.activate --> agent.registrationIn++;
+        agent.consumerOut++ --> probe.consumer;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = LocalClockTest
+sim-time-limit = 15ms
+simtime-resolution = ns
+*.probe.scenario = ${case=0..1}
+*.agent.accurateClock = ${case} == 0
+output-scalar-file = "case-${case}.sca"
+
+%extraargs: -r 0..1
+%contains: stdout
+Run statistics: total 2, successful 2

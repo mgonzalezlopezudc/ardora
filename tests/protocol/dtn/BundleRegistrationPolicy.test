@@ -1,0 +1,201 @@
+%description:
+RFC 9171 sections 3.1, 5.7 and 5.9. Compare two registrations on the same
+agent when passive or disconnected. Interleave whole bundles with fragment
+completion and use decreasing sequence numbers to distinguish FIFO from key order.
+
+%file: RegistrationPolicyProbe.cc
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+class RegistrationPolicyProbe : public cSimpleModule
+{
+    using Admission = BundleStore::Admission;
+    BundleProtocolAgent *agent = nullptr;
+    const char *services[2] = {"dtn://node/keep", "dtn://node/drop"};
+    bool complete = false;
+
+    void activate(int index, bool active)
+    {
+        auto registration = new BundleRegistration("change registration");
+        registration->setEndpoint(services[index]);
+        registration->setActive(active);
+        send(registration, "registration", index);
+        std::unique_ptr<BundleRegistrationResult> result(check_and_cast<BundleRegistrationResult *>(receive()));
+        if (!result->arrivedOn("consumer", index) || !result->getAccepted())
+            throw cRuntimeError("Registration change failed");
+    }
+
+    void offer(int index, uint8_t sequence, int offset = -1, Admission expected = Admission::ACCEPTED, uint64_t lifetime = 100)
+    {
+        BundlePrimaryBlock primary{services[index], "dtn://peer/", 1000, sequence, lifetime};
+        std::optional<BundleDecodeResult::Fragment> fragment;
+        if (offset >= 0)
+            fragment = BundleDecodeResult::Fragment{uint64_t(offset), 2};
+        const uint8_t value = offset == 1 ? 0xee : sequence;
+        auto wire = BundleEncoding::encode(primary, {value}, fragment);
+        if (agent->admitTcpBundle(std::move(wire), true) != expected)
+            throw cRuntimeError("Unexpected disposition for subject %d", int(sequence));
+    }
+
+    void expect(int index, uint8_t sequence, bool reassembled = false)
+    {
+        std::unique_ptr<BundleDelivery> delivery(check_and_cast<BundleDelivery *>(receive()));
+        if (!delivery->arrivedOn("consumer", index) || std::string(delivery->getDestination()) != services[index] ||
+            std::string(delivery->getSource()) != "dtn://peer/" || delivery->getCreationMs() != 1000 ||
+            delivery->getSequence() != sequence || delivery->getAduArraySize() != (reassembled ? 2 : 1) ||
+            delivery->getAdu(0) != sequence || (reassembled && delivery->getAdu(1) != 0xee))
+            throw cRuntimeError("Wrong service, order or payload for subject %d", int(sequence));
+    }
+
+    void checkPayloadOwner()
+    {
+        // A looped-back fragment can share the next local identity. Its
+        // incomplete reassembly must never supply the local request's bytes.
+        const BundlePrimaryBlock primary{services[0], "dtn://node/", 1003, 0, 10};
+        auto fragment = BundleEncoding::encode(primary, {0xff}, BundleDecodeResult::Fragment{0, 2});
+        if (agent->admitTcpBundle(std::move(fragment), true) != Admission::ACCEPTED)
+            throw cRuntimeError("Carrier control was not admitted");
+        auto request = new BundleRequest("local");
+        request->setProducerId("probe");
+        request->setDestination(services[0]);
+        request->setLifetimeMs(10);
+        request->setAduArraySize(1);
+        request->setAdu(0, 0x42);
+        send(request, "out");
+        std::unique_ptr<BundleRequestResult> result(check_and_cast<BundleRequestResult *>(receive()));
+        if (result->getOutcome() != BUNDLE_ACCEPTED || result->getCreationMs() != 1003 || result->getSequence())
+            throw cRuntimeError("Wrong local identity");
+        std::unique_ptr<BundleDelivery> delivery(check_and_cast<BundleDelivery *>(receive()));
+        if (delivery->getAduArraySize() != 1 || delivery->getAdu(0) != 0x42 || agent->getReassemblyBytes() != 2)
+            throw cRuntimeError("Local request used the fragment carrier");
+    }
+
+    void activity() override
+    {
+        agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+        wait(SimTime(1, SIMTIME_MS));
+        const bool disconnected = par("scenario").intValue() == 1;
+        if (disconnected) {
+            for (int i : {0, 1}) {
+                activate(i, true);
+                agent->gate("consumerOut", i)->disconnect();
+            }
+        }
+        offer(0, 10, 0); // Keep the carrier's place ahead of subject 9.
+        offer(0, 7, 1); // Not deliverable until the byte-zero fragment arrives.
+        offer(0, 9);
+        offer(1, 8);
+        offer(1, 6, 0);
+        offer(1, 6, 1);
+        offer(0, 7, 0);
+        offer(0, 5);
+        offer(0, 10, 1);
+        offer(0, 4, -1, Admission::ACCEPTED, 1);
+        offer(0, 3, 0, Admission::ACCEPTED, 1);
+        offer(0, 3, 1, Admission::ACCEPTED, 1);
+        wait(SimTime(2, SIMTIME_MS));
+        if (agent->getReassemblyBytes() != 4 ||
+            !agent->hasRetentionConstraint({"dtn://peer/", 1000, 9}, BundleStore::Constraint::DISPATCH_PENDING) ||
+            agent->hasRetentionConstraint({"dtn://peer/", 1000, 8}, BundleStore::Constraint::DISPATCH_PENDING))
+            throw cRuntimeError("Wrong passive retention after expiry");
+
+        if (disconnected) {
+            for (int i : {0, 1}) {
+                agent->gate("consumerOut", i)->connectTo(gate("consumer", i));
+                if (i == 1)
+                    activate(i, false);
+            }
+        }
+        activate(1, true);
+        offer(1, 8, -1, Admission::DUPLICATE);
+        offer(1, 6, 0, Admission::DUPLICATE);
+        offer(1, 2);
+        expect(1, 2);
+        if (disconnected)
+            offer(0, 13); // A new arrival on the restored path must not overtake older work.
+        else
+            activate(0, true);
+        expect(0, 10, true);
+        expect(0, 9);
+        expect(0, 7, true);
+        expect(0, 5);
+        if (disconnected)
+            expect(0, 13);
+        // An older but incomplete carrier cannot block a deliverable subject.
+        offer(0, 11, 0);
+        offer(0, 12);
+        expect(0, 12);
+        offer(0, 11, 1);
+        expect(0, 11, true);
+        offer(0, 9, -1, Admission::DUPLICATE);
+        offer(0, 7, 1, Admission::DUPLICATE);
+        if (agent->getReassemblyBytes() != 0)
+            throw cRuntimeError("Completed ADU retained after delivery");
+        checkPayloadOwner();
+        wait(SimTime(100, SIMTIME_MS)); // Any late or duplicate delivery fails wait().
+        if (agent->getReassemblyBytes())
+            throw cRuntimeError("Incomplete carrier survived expiry");
+        complete = true;
+    }
+
+    void finish() override
+    {
+        if (!complete)
+            throw cRuntimeError("Incomplete registration checks");
+    }
+
+  public:
+    RegistrationPolicyProbe() : cSimpleModule(128 * 1024) {}
+};
+
+Define_Module(RegistrationPolicyProbe);
+
+%file: fixture.ned
+import ardora.applications.dtn.BundleProtocolAgent;
+
+simple RegistrationPolicyProbe
+{
+    parameters:
+        int scenario;
+        @class(::RegistrationPolicyProbe);
+    gates:
+        output out;
+        input result;
+        output registration[2];
+        input consumer[2];
+}
+
+network RegistrationPolicyTest
+{
+    submodules:
+        agent: BundleProtocolAgent {
+            sourceEid = "dtn://node/";
+            epochOffsetMs = 1000;
+            producerIds = "probe";
+            localServiceEids = "dtn://node/keep dtn://node/drop";
+            abandonOnFailureEids = "dtn://node/drop";
+            maxReassemblyBytes = 8B;
+        }
+        probe: RegistrationPolicyProbe;
+    connections:
+        probe.out --> agent.producerIn++;
+        agent.producerOut++ --> probe.result;
+        for i=0..1 {
+            probe.registration[i] --> agent.registrationIn++;
+            agent.consumerOut++ --> probe.consumer[i];
+        }
+}
+
+%inifile: omnetpp.ini
+[General]
+network = RegistrationPolicyTest
+sim-time-limit = 105ms
+simtime-resolution = ns
+*.probe.scenario = ${case=0..1}
+output-scalar-file = "case-${case}.sca"
+
+%extraargs: -r 0..1
+%contains: stdout
+Run statistics: total 2, successful 2

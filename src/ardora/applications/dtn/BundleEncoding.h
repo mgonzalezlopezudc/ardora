@@ -17,6 +17,9 @@ namespace inet::dtn {
 
 class IBundleSecurity;
 
+/// RFC 9171 §5.5 refers to the clock at the node processing the bundle.
+enum class BundleClock { ACCURATE, UNCERTAIN };
+
 /// Optional wire fields for unprotected whole data bundles. Mutable
 /// extension blocks always use CRC-32C, including after a relay rewrite.
 struct BundleOriginOptions
@@ -234,14 +237,16 @@ class INET_API BundleEncoding
         const std::optional<BundleDecodeResult::PreviousNodeBlock>& previousNode = std::nullopt);
     /// On success the payload offsets refer to wire. The caller retains those bytes unchanged for relaying.
     static BundleDecodeResult decode(const std::vector<uint8_t>& wire, uint64_t nowMs,
-                                     size_t maxBytes = MAX_BUNDLE_BYTES, bool supportFragments = false);
+                                     size_t maxBytes = MAX_BUNDLE_BYTES, bool supportFragments = false,
+                                     BundleClock clock = BundleClock::ACCURATE);
     /// Permit a five-field payload on plain whole data only. The primary CRC is still required.
     static BundleDecodeResult decodeWithOptionalPayloadCrc(const std::vector<uint8_t>& wire, uint64_t nowMs);
     /// Inspect a retained bundle for routing without interpreting its administrative ADU.
     static BundleDecodeResult decodeEnvelope(const std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments = false);
     /// Validate before applying RFC 9171 §5.6 step 4. Returned offsets refer to the resulting wire image.
     /// Administrative ADUs stay opaque here. Use decode() at the destination to interpret them.
-    static BundleDecodeResult decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments = false);
+    static BundleDecodeResult decodeReceived(std::vector<uint8_t>& wire, uint64_t nowMs, bool supportFragments = false,
+                                             BundleClock clock = BundleClock::ACCURATE);
     /// Checks the bounded BIB and Hop Count shape without verifying either integrity result.
     static BundleDecodeResult decodeProtectedWaypoint(const std::vector<uint8_t>& wire, uint64_t nowMs);
     /// The local security acceptor verifies protection before reconstructing a plain bundle for delivery.

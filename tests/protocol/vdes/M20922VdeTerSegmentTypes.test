@@ -1,0 +1,211 @@
+%description:
+M.2092-2 A4-4.29.1 Tables 54 and 55, field 1 (V4A-193). Compare a
+native unsigned broadcast with the same fragment carrying type bits 01,
+10 or 11 inside a valid radio frame. Verify the sender's original type,
+the vessel's decoded input and delivery only for type 00. Type 01 is the
+signed discriminator. The model has no signed data segment service.
+
+%extraargs: -r 0..3
+
+%file: test.cc
+#include <memory>
+
+#include "VdeTerShortTestSupport.h"
+
+namespace inet::vdes::test {
+
+namespace {
+
+constexpr uint32_t controller = 244000001;
+const std::vector<uint8_t> payload{0x6a, 0x00, 0xa5};
+
+} // namespace
+
+class VdeTerSegmentTypeChannel : public cIdealChannel
+{
+  public:
+    int segmentType = 0;
+    int seen = 0;
+
+    virtual Result processMessage(cMessage *message, const SendOptions&, simtime_t) override
+    {
+        auto packet = check_and_cast<Packet *>(message);
+        const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(decodeVdeTerFrame(*packet));
+        if (!fragment)
+            return {};
+
+        // Table 54 starts with a two-bit type followed by a 14-bit ID.
+        // The Link ID and Message 74 envelope occupy the first 16 bytes.
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        require(bytes.size() == 235 && bytes[0] == 17 && (bytes[16] >> 6) == 0,
+            "Native VDE-TER segment did not use unsigned type 0");
+        require(++seen == 1 && fragment->getSourceId() == controller && fragment->getDestinationId() == 0 &&
+            fragment->getFragmentNumber() == 0 && fragment->getFragmentCount() == 1 &&
+            fragment->getPayloadArraySize() == 4 + payload.size(),
+            "Expected one complete native broadcast fragment");
+
+        if (segmentType != 0) {
+            // Change only the discriminator inside the segment and refresh
+            // the enclosing frame's CRC so the vessel can decode the burst.
+            auto changed = staticPtrCast<VdeTerDataFragment>(fragment->dupShared());
+            changed->setPayload(0, (bytes[16] & 0x3f) | (segmentType << 6));
+            packet->eraseAtFront(packet->getDataLength());
+            packet->insertAtFront(encodeVdeTerFrame(17, changed));
+        }
+        return {};
+    }
+};
+
+Define_Channel(VdeTerSegmentTypeChannel);
+
+class VdeTerSegmentTypeProbe : public cSimpleModule
+{
+  private:
+    VdeTerSocketProbe *shore = nullptr;
+    VdeTerSocketProbe *ship = nullptr;
+    VdeTerSegmentTypeChannel *typeChannel = nullptr;
+    cMessage *submit = nullptr;
+    uint64_t requestId = 0;
+    int segmentType = 0;
+    int decoded = 0;
+
+  protected:
+    virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    virtual void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        segmentType = par("segmentType");
+        auto network = getParentModule();
+        auto shoreNode = network->getSubmodule("shore");
+        auto shipNode = network->getSubmodule("ship");
+        shore = check_and_cast<VdeTerSocketProbe *>(shoreNode->getSubmodule("terApp"));
+        ship = check_and_cast<VdeTerSocketProbe *>(shipNode->getSubmodule("terApp"));
+        shipNode->getSubmodule("terMac")->gate("decodedOut")->connectTo(gate("decodedIn"));
+
+        auto macOut = shoreNode->getSubmodule("terMac")->gate("radioOut");
+        auto radioIn = macOut->getNextGate();
+        macOut->disconnect();
+        typeChannel = check_and_cast<VdeTerSegmentTypeChannel *>(
+            cChannelType::get("VdeTerSegmentTypeChannel")->create("segmentTypeChannel"));
+        typeChannel->segmentType = segmentType;
+        macOut->connectTo(radioIn, typeChannel);
+
+        submit = new cMessage("Submit one broadcast segment");
+        scheduleAt(SimTime(5), submit);
+    }
+
+    virtual void handleMessage(cMessage *message) override
+    {
+        if (message == submit) {
+            requestId = shore->submitSegment(0, payload);
+            return;
+        }
+        const std::unique_ptr<Packet> packet(check_and_cast<Packet *>(message));
+        const auto fragment = dynamicPtrCast<const VdeTerDataFragment>(packet->peekAtFront<VdeTerMessage>());
+        if (!fragment)
+            return;
+        require(++decoded == 1 && fragment->getSourceId() == controller && fragment->getDestinationId() == 0 &&
+            fragment->getFragmentCount() == 1 && fragment->getFragmentNumber() == 0 &&
+            fragment->getPayloadArraySize() == 4 + payload.size() &&
+            (fragment->getPayload(0) >> 6) == segmentType,
+            "Vessel did not decode the intended VDE-TER segment discriminator");
+    }
+
+    virtual void finish() override
+    {
+        require(typeChannel->seen == 1 && decoded == 1 && shore->outcomes.size() == 1 &&
+            shore->outcomes.at(requestId).first == VDE_SUCCESS,
+            "Missing native broadcast completion or vessel frame decode");
+        require(shore->segments.empty() && ship->received.empty(), "Unexpected segment loopback or short data delivery");
+        if (segmentType == 0) {
+            require(ship->segments.size() == 1, "Unsigned VDE-TER control was not delivered exactly once");
+            const auto& segment = ship->segments.front();
+            require(segment->getSourceId() == controller && segment->getDestinationId() == 0 &&
+                segment->getTransactionSequence() == 0 && segment->getPayloadArraySize() == payload.size(),
+                "Wrong delivered unsigned VDE-TER control");
+            for (size_t i = 0; i < payload.size(); ++i)
+                require(segment->getPayload(i) == payload[i], "Unsigned VDE-TER control payload changed");
+        }
+        else if (segmentType == 1)
+            require(ship->segments.empty(), "Signed-type discriminator passed the unsigned segment path");
+        else if (!ship->segments.empty())
+            throw cRuntimeError("Reserved VDE-TER segment type %d reached the application", segmentType);
+        EV << "VDE-TER segment type observations passed\n";
+    }
+
+  public:
+    virtual ~VdeTerSegmentTypeProbe() { cancelAndDelete(submit); }
+};
+
+Define_Module(VdeTerSegmentTypeProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesShoreStation;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+channel VdeTerSegmentTypeChannel extends ned.IdealChannel
+{
+    @class(::inet::vdes::test::VdeTerSegmentTypeChannel);
+}
+
+simple VdeTerSegmentTypeProbe
+{
+    parameters:
+        int segmentType;
+        @class(::inet::vdes::test::VdeTerSegmentTypeProbe);
+    gates:
+        input decodedIn;
+}
+
+network VdeTerSegmentTypeFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        shore: VdesShoreStation {
+            mmsi = 244000001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        ship: VdesVessel {
+            mmsi = 244001001;
+            utcEpochSeconds = 946684800;
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: VdeTerSegmentTypeProbe;
+    connections allowunconnected:
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeTerSegmentTypeFixture
+ned-path = ../../fixture
+sim-time-limit = 40s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.segmentType = ${type=0,1,2,3}
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.shore.mobility.initialX = 0m
+*.ship.mobility.initialX = 200m
+
+%contains: stdout
+VDE-TER segment type observations passed
+
+%contains: stdout
+Run statistics: total 4, successful 4

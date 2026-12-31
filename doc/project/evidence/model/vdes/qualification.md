@@ -526,6 +526,28 @@ exercise the copy operation directly. They do not establish that a
 radio mode uses the pattern. The following comparison tests the choice
 to omit a tail.
 
+### Incomplete puncturing periods
+
+Link 4 ends four clocks into a six-clock period. M.2092-2 Annex 2
+§1.2.4.5 (PDF pp. 21–22) counts the bits retained at those clocks.
+Table 4 assigns 952 information bits and pattern 8. The six columns of
+Table 5 retain 2, 1, 1, 1, 1 and 2 bits in order. The first 158 periods
+therefore supply 1,264 bits and the last four clocks supply five more.
+Table 6 pattern 8a appends 11 termination bits, bringing the total to
+1,280. Link 5 provides a complete-period control with 288 input bits,
+384 retained bits and ten termination bits.
+
+The [departure fixture](../../../../../tests/protocol/vdes/M20922VdesTransmissionBits.test)
+and [independent reference](../../../../../tests/protocol/vdes/vdes_bits.py)
+compare the entire sequence for both links before and after changing
+information bit 100. An extra full period would put the Link 4 tail three
+bits late. Checking only the length could miss a substitution at the same
+position. The [paired replay](../../../audit/campaign/qualification-vdes-period.csv)
+of runs 0 and 1 checks the coded output with bit modeling enabled and
+preserves the packet and airtime controls with it disabled. V2E-089,
+V2E-090 and V2E-091 cover this transmitter profile. Receiver handling of
+incomplete periods (V2E-088) remains separate.
+
 ### Why does Link 34 end with data?
 
 Table 4 note (2) specifies that Link 34 emits no tail bits (V2E-068).

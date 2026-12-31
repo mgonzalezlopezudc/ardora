@@ -110,8 +110,8 @@ The reservation test also covers emergency location, a single underwater
 AIS contact and four chat layouts. The interval comparison includes the
 padding of short text. For channel access, the adaptive radio completes
 22 consecutive 100 ms observations before the first busy decision at
-the reference chip rate. This checks the 352-chip duration. It leaves
-the frequency edges of the sensing band open for J2-087.
+the reference chip rate. This checks the 352-chip duration. Later [Band A checks](core-review.md) bracket both frequency edges for
+J2-087. Partial overlap and gaps between discrete probes remain open.
 
 ## What the additional observations establish
 

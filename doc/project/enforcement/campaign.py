@@ -11,6 +11,7 @@ import sys
 
 from check_inventory import HERE, ROOT, decision_files, records
 from check_standards import table
+from support import reports
 
 sys.path.insert(0, str(ROOT / "tests"))
 from ardora_jobs import add_jobs
@@ -280,6 +281,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fingerprints', action='store_true', help='print current fixture and local helper hashes')
     parser.add_argument('--export', type=Path, help='write the current decision register')
+    parser.add_argument('--support', type=Path, help='export implementation, evidence and action tables here')
     parser.add_argument('--conditional', type=Path, help='group conditional decisions by source and profile selection')
     parser.add_argument('--replay', type=Path, help='run both native modes and store logs and fingerprints here')
     add_jobs(parser)
@@ -289,7 +291,7 @@ def main():
     if args.fingerprints:
         print(fingerprints(observations), end='')
         return
-    if (args.export or args.conditional) and fingerprints(observations) != (CAMPAIGN / 'inputs.sha256').read_text():
+    if (args.export or args.conditional or args.support) and fingerprints(observations) != (CAMPAIGN / 'inputs.sha256').read_text():
         raise ValueError('Campaign fixtures changed. Review measurements before exporting.')
     rows = list(register(observations))
     paths = sorted({r['fixture'] for r in observations})
@@ -299,6 +301,11 @@ def main():
         export(args.export, rows)
     if args.conditional:
         export(args.conditional, conditional_profiles(rows))
+    if args.support:
+        tables = reports(rows, observations)
+        args.support.mkdir(parents=True, exist_ok=True)
+        for name, items in tables.items():
+            export(args.support / name, items)
     if args.replay:
         replay(paths, args.replay, args.jobs)
 

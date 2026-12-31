@@ -1,20 +1,20 @@
 # Mandatory decisions awaiting stronger evidence
 
-Next, check how the encoder counts retained bits when a block ends partway through a Table 5 pattern. The remaining work includes enabling new profiles, instrumenting internal stages and resolving source questions. The [partial](partial-checks.csv) and [conditional](mandatory-checks.csv) plans give the next check for each decision.
+The [Link 4 comparison](../../evidence/model/vdes/qualification.md#incomplete-puncturing-periods) covers the incomplete Table 5 pattern at the transmitter. The remaining work includes enabling new profiles, instrumenting internal stages and resolving source questions. The [partial](partial-checks.csv) and [conditional](mandatory-checks.csv) plans give the next check for each decision.
 
 ## Decisions without a campaign observation
 
-The campaign register after the Link 34 boundary check contains 4,679 decisions. Of these, 884 are verified within scope and 95 are partial. The 3,700 below have no observation in this ledger. Other audits may have evidence. The 1,173 mapped and two review entries together account for 1,175 pending reviews.
+The campaign register after the Link 4 and JANUS checks contains 4,679 decisions. Of these, 889 are verified within scope and 95 are partial. The 3,695 below have no observation in this ledger. Other audits may have evidence. The 1,171 mapped and two review entries together account for 1,173 pending reviews.
 
 | Force | Mapped | Review | Conditional | Outside | Informative | Unresolved | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | mandatory | 0 | 0 | 39 | 118 | 0 | 0 | 157 |
-| recommended | 439 | 2 | 455 | 255 | 0 | 0 | 1151 |
+| recommended | 438 | 2 | 454 | 255 | 0 | 0 | 1149 |
 | permitted | 71 | 0 | 126 | 37 | 0 | 0 | 234 |
-| definition | 628 | 0 | 807 | 309 | 0 | 0 | 1744 |
+| definition | 627 | 0 | 805 | 309 | 0 | 0 | 1741 |
 | informative | 35 | 0 | 0 | 0 | 359 | 0 | 394 |
 | unresolved | 0 | 0 | 0 | 0 | 0 | 20 | 20 |
-| Total | 1173 | 2 | 1427 | 719 | 359 | 20 | 3700 |
+| Total | 1171 | 2 | 1424 | 719 | 359 | 20 | 3695 |
 
 ## Next checks and dependencies
 

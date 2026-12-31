@@ -416,7 +416,7 @@ struct Motion {
     int period = 0;
     double amplitude = 0;
 
-    double time(int index, int chip, double& scale) const
+    double chipStart(int index, int chip, double& scale) const
     {
         const double target = (index + .5) * chip;
         const double omega = 2 * M_PI / (period * double(chip));
@@ -499,7 +499,7 @@ Motion findMotion(const Samples& x, double& onset, JanusSampleGrid grid, int kno
             double score = 0;
             for (int i = n; i < frame; ++i) {
                 double scale;
-                const double midpoint = motion.time(i, chip, scale) + .5 * chip / scale;
+                const double midpoint = motion.chipStart(i, chip, scale) + .5 * chip / scale;
                 const double shift = midpoint - (i + .5) * chip;
                 const int j = std::clamp(int(std::round(4 * shift / chip)), -radius, radius);
                 const auto& pair = bank[i][radius + j];
@@ -569,7 +569,7 @@ struct Clock {
                 Complex reference = 0;
                 for (int i = 0; i < size; ++i) {
                     double rate = scale;
-                    const double time = motion.period ? origin + motion.time(index, chip, rate) : cursor + i * chip / scale;
+                    const double time = motion.period ? origin + motion.chipStart(index, chip, rate) : cursor + i * chip / scale;
                     if (motion.period && (time < 0 || time + (chip - 1) / rate >= x.size()))
                         return {};
                     const int bin = 2 * janus::janusTonePair(index++);

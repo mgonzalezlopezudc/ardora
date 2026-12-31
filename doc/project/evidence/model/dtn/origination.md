@@ -121,7 +121,7 @@ request volume and reverse-contact capacity.
 | BP5-017, BP5-018, BP5-047 | An exact local endpoint match takes delivery or deferral. Exercising disavowal of membership and exclusion of self during subsequent forwarding requires a model that can forward after a local delivery procedure. Final forwarding failure while still a destination member is also unevaluated. |
 | BP5-098 | The bundle producer interface has no application cancellation request for a retained bundle. The deletion procedure for reason 3 is therefore unexercised. |
 | BP5-058, BP5-060 | A malformed canonical block is refused, but the explicit reason-8 branch requires a CRC mismatch and a trustworthy primary. The refusal alone establishes neither a reason-8 deletion for a structurally malformed block with a valid primary nor that each intervening reception step is skipped. |
-| BP5-069, BP5-092, BP5-093 | The local reassembly map retains fragment material and releases it after completion or expiry. The individual fragment records do not carry the named Reassembly pending constraint. |
+| BP5-069, BP5-092, BP5-093 | The [reassembly cases](lifecycle.md#local-fragment-reassembly) verify the named hold on each contributing fragment while coverage is incomplete and its release on completion, delivery or expiry. BP5-092 remains partial because delivery alone cannot reveal which internal record carries the reconstructed payload. |
 
 ## Reproduce the paired run
 

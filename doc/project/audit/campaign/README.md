@@ -22,9 +22,9 @@ The [AIS follow-up](ais-follow-up.csv) records a scope and a proposed
 check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
-The [observation ledger](observations.csv) covers 906 decisions across
-221 native fixtures and two TLS drivers. Of these decisions, 790 have a verified observation within the stated
-scope and 116 have partial evidence. Other decisions may have evidence in
+The [observation ledger](observations.csv) covers 911 decisions across
+221 native fixtures and two TLS drivers. Of these decisions, 793 have a verified observation within the stated
+scope and 118 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.

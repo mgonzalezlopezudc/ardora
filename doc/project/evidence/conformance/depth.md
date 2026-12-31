@@ -20,9 +20,10 @@ and transmission phase through source loss and recovery. Vary onboard UTC
 independently of the shore source. At a shore receiver, pair Messages 4
 and 20 from the same foreign base and bracket 120 nautical miles. Compare
 random access with authorized fixed access to the same reserved slots
-(I2C-085). The [shore controls](../model/ais/qualification.md) now distinguish
-local and foreign reservations. Coverage at exactly 120 nautical miles,
-foreign expiry and the full clock transition matrix is incomplete.
+(I2C-085). The [shore controls](../model/ais/qualification.md#range-and-expiry-at-a-shore-station)
+bracket the limit at adjacent encoded latitudes and compare one- and
+two-minute reservations in the next frame. Exact equality, the expiry
+instant and the full clock transition matrix remain open.
 Use M.1371-6 for this profile. Earlier editions cited by VDES do not
 replace the Class A rules here.
 

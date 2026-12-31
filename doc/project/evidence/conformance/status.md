@@ -6,9 +6,9 @@ The [campaign](../../audit/campaign/README.md) contains **4,663 decisions**. Eac
 | --- | --- |
 | Applicability | conditional 1,476 · informative 359 · outside 722 · selected 2,084 · undetermined 22 |
 | Sources | pinned 4,663 |
-| Evidence | none 2,579 · observation 906 · related 1,178 |
-| Execution | recorded 906 · unlinked 3,757 |
-| Verdict | partial 116 · unassessed 3,757 · verified 790 |
+| Evidence | none 2,579 · observation 911 · related 1,173 |
+| Execution | recorded 911 · unlinked 3,752 |
+| Verdict | partial 118 · unassessed 3,752 · verified 793 |
 
 A recorded execution means the campaign links the decision to an observation. A mapped decision can still await review. Related checks alone supply no verdict.
 
@@ -42,9 +42,9 @@ The group follows the local register. Run links count rows with at least one mat
 
 | Group | Rows | Selected | Run links | Local status |
 | --- | ---: | ---: | ---: | --- |
-| ais | 2012 | 839 | 243 | conditional / conditional 541 · informative / informative 115 · mapped / partial 63 · mapped / pending review 596 · mapped / verified 180 · outside / outside profile 509 · review / pending review 1 · unresolved / source question 7 |
-| bpv7 | 355 | 210 | 191 | conditional / conditional 91 · informative / informative 23 · mapped / partial 30 · mapped / pending review 19 · mapped / verified 161 · outside / outside profile 31 |
-| janus | 271 | 205 | 77 | conditional / conditional 53 · informative / informative 7 · mapped / partial 4 · mapped / pending review 128 · mapped / verified 73 · outside / outside profile 3 · unresolved / source question 3 |
+| ais | 2012 | 839 | 245 | conditional / conditional 541 · informative / informative 115 · mapped / partial 64 · mapped / pending review 594 · mapped / verified 181 · outside / outside profile 509 · review / pending review 1 · unresolved / source question 7 |
+| bpv7 | 355 | 210 | 193 | conditional / conditional 91 · informative / informative 23 · mapped / partial 30 · mapped / pending review 17 · mapped / verified 163 · outside / outside profile 31 |
+| janus | 271 | 205 | 78 | conditional / conditional 53 · informative / informative 7 · mapped / partial 5 · mapped / pending review 127 · mapped / verified 73 · outside / outside profile 3 · unresolved / source question 3 |
 | msc593 | 2 | 2 | 2 | mapped / partial 2 |
 | rfc9172 | 15 | 10 | 10 | mapped / verified 10 · outside / outside profile 5 |
 | rfc9173 | 10 | 10 | 5 | mapped / partial 5 · mapped / pending review 5 |

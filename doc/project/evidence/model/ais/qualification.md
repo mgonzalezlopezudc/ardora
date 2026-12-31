@@ -43,6 +43,34 @@ each run.
 | A7L-194 | [M13716AisDailyManufacturerReport.test](../../../../../tests/protocol/ais/M13716AisDailyManufacturerReport.test) observes startup and the next three Message 24B transmissions in an unblocked run. Each daily interval is 24 hours plus up to four seconds of access delay. All four broadcasts reach shore with the reported manufacturer ID and on the sending frequency. The test allows accumulated access delay of up to twelve seconds over the three days. [M13716AisClassAStaticReport.test](../../../../../tests/protocol/ais/M13716AisClassAStaticReport.test) covers a blocked daily transmission in a separate run. |
 | I1-064 and I1-067 | The static-report fixture also changes ship type and destination in separate runs. Each change triggers a Message 5 update at shore within 20 seconds, followed by another report in 360–365 seconds. The Class A request-triggered case remains open. |
 
+## Range and expiry at a shore station
+
+For I2C-085 the [fixed-access fixture](../../../../../tests/protocol/ais/M13716AisBinary8Fatdma.test)
+checks whether a shore station excludes a foreign base's five reserved
+slots from random access. Runs 22–25 require matching Messages 4 and 20
+within range. Runs 26–27 preserve authorized fixed access to the block.
+
+Two additional comparisons used separate copies of runs 22–25 at revision
+`3dd5a24c`. Both release and debug passed all eight runs. Keep seed 1,
+the stock missing and mismatched identity controls, and the original
+two-slot request. In each copy select `-r 22..25` and require four
+successful runs. In the transmission callback for scenario 0, also
+check that the two-slot burst ends before the protected block or starts
+after it. The original delivery and candidate membership checks still apply.
+
+| Comparison | Changes from the fixture | Observed candidate starts |
+| --- | --- | --- |
+| Range | Set the Message 4 latitude to 32,399,189 units in the matched case and 32,399,190 in scenario 3. Keep the longitude at 4.5° E. | Slots 5032–5036 were excluded only for the matching inner report. |
+| Expiry | Use latitude 31,200,000 throughout. Set the timeout to two minutes for scenario 0 and one minute otherwise. Submit at 192 s instead of 132 s and move only the candidate and burst comparisons ahead by one frame, 2,250 slots. | Slots 7282–7286 were excluded for the two-minute reservation and available after one minute. |
+
+The modeled shore latitude is 52° N, or 31,200,000 units. Along this
+meridian one latitude unit spans π × 6,371,008.8 / (180 × 600,000 × 1,852)
+nautical miles on the model sphere. The two distances are therefore
+119.999925 and 120.000025 nautical miles. The encoding cannot express
+exact equality on this meridian. The expiry comparison examines the
+next recurring block after timeout, leaving the precise transition
+instant open. Class B carrier sensing has a separate rule under A6-149.
+
 ## Remaining partial evidence
 
 - **I2C-019.** An hour-long
@@ -57,13 +85,6 @@ each run.
   With 150 starting candidates the expression can give a smaller
   increment. [The RATDMA fixture](../../../../../tests/protocol/ais/M13716AisRatdmaAccess.test)
   exercises the expression. The table range remains discrepant.
-- **I2C-085.** [The fixed-access fixture](../../../../../tests/protocol/ais/M13716AisBinary8Fatdma.test)
-  checks random-access exclusion for a nearby foreign base's five-slot
-  Message 20 reservation, with absent, mismatched and distant Message 4
-  controls. It also checks a shore station's fixed-access transmission
-  in an overlapping foreign reservation. The fixture checks its own
-  advertised reservations and their expiry separately. Foreign reservation
-  expiry and the 120 nautical mile boundary remain untested for shore stations.
 - **I2N-158 and A7E-278.** [The service-frame fixture](../../../../../tests/protocol/ais/AisServiceFrames.test)
   verifies VHF link acknowledgments for Message 6 and Message 12,
   including a Message 13 that succeeds without application delivery.

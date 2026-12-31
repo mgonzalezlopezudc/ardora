@@ -35,12 +35,17 @@ struct JanusSampleResult {
     double scale = 1;
     double finalScale = 1;
     int hits = 0;
+    double quality = 0;
 };
 
 // Real passband. Amplitudes are peak values per emitted chip. Rate variation
 // is the peak fractional deviation of one sinusoidal cycle over the frame.
 INET_API void addJanusSamples(std::vector<double>& samples, const JanusSymbols& symbols,
         const std::vector<double>& amplitudes, double onset, double scale, double variation, JanusSampleGrid grid = {});
+
+INET_API JanusSampleResult searchJanusPreamble(const std::vector<double>& samples, const JanusSampleOptions& options);
+INET_API JanusSampleResult demodulateJanusSamples(const std::vector<double>& samples,
+        int chips, const JanusSampleOptions& options, JanusSampleResult lock);
 
 // Blind mode scans the recording. With chips=0, infer generic chat length
 // from the baseline and return only the baseline for other applications.

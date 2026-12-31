@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include "ardora/physicallayer/wireless/janus/JanusChannelObservation.h"
+#include "ardora/physicallayer/wireless/janus/JanusStream.h"
 
 #include "inet/common/math/Functions.h"
 #include "inet/mobility/contract/IMobility.h"
@@ -16,6 +17,9 @@ W measureJanusChannelPower(const IRadio& radio, simtime_t start, simtime_t end)
 {
     if (start >= end)
         throw cRuntimeError("JANUS channel observation requires a positive duration");
+    auto source = dynamic_cast<JanusSampleSource *>(const_cast<IReceiver *>(radio.getReceiver()));
+    if (source && source->autonomous())
+        return W(source->observedPower(start, end));
     const auto position = radio.getAntenna()->getMobility()->getCurrentPosition();
     const auto medium = radio.getMedium();
     auto listening = std::unique_ptr<const IListening>(radio.getReceiver()->createListening(&radio, start, end, position, position));

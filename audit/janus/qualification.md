@@ -96,12 +96,31 @@ These two smoke tests exercise the converter, arrival timing and receiver.
 They cannot estimate an error rate. The [external qualification procedure](external-qualification.md)
 records the independent inputs still needed.
 
-The two build modes passed the five sample fixtures. The release suite
+Before autonomous sampling was added, both build modes passed the five sample fixtures. The release suite
 passed all 55 JANUS unit, module and protocol fixtures. Eight targeted
 debug fixtures and six project receiver validation cases also passed.
 The [example](../../examples/janus/README.md#schedule-delayed-samples)
 describes the boundary between the continuous waveform buffer and
 event-triggered detection.
+
+## Autonomous receiver
+
+The [radio clock](../../examples/janus/README.md#detect-frames-on-the-radio-clock)
+runs without an INET reception attempt. The [native control](../../tests/protocol/janus/JanusAutonomous.test)
+sets packet sensitivity to 30 dBm and receives a baseline from a 1 µW source.
+It checks three [arrival paths](rays.md), an intentional miss with zero
+receiver gain and an idle interval. The [stream fixture](../../tests/unit/JanusStream_1.test)
+checks [front-end state](front-end.md), a preamble followed by a bad CRC
+and [overlap recovery](cancellation.md). The last two
+[carrier-sense runs](../../tests/protocol/janus/JanusCarrierSenseInterior.test)
+check adaptive access with in-band and out-of-band interference.
+
+In the 30 s release example, the buoy completed 154 searches, started 12
+candidates, rejected six and delivered six baselines. It attempted six
+subtractions. The sensor started no candidates in 106 searches. The
+[synthetic matrix](matrix.md) compares bounded acquisition with autonomous
+scanning on the same recordings. These tests describe simulation behavior.
+They do not certify a modem or demonstrate field sensitivity.
 
 ## Measured channels and standards evidence
 

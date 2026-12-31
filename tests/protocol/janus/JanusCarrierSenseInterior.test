@@ -1,8 +1,9 @@
 %description:
 ANEP-87 A v2 §2.2.1. Probe eight narrow interferers across the interior
-of JANUS band A at the end of the minimum acquisition interval.
+of JANUS band A at the end of the minimum acquisition interval. Repeat with autonomous
+sensing for an in-band and an out-of-band interferer.
 
-%extraargs: -r 0..7
+%extraargs: -r 0..9
 
 %file: observer.cc
 #include "JanusCheck.h"
@@ -113,8 +114,11 @@ network = JanusBandFixture
 simtime-resolution = ns
 sim-time-limit = 10s
 seed-set = 0
-*.interferer.transmitter.analogModel.centerFrequency = ${frequency=9600Hz,10100Hz,10600Hz,11100Hz,11600Hz,12100Hz,12600Hz,13100Hz}
-*.observer.inside = ${inside=true,true,true,true,true,true,true,true ! frequency}
+*.interferer.transmitter.analogModel.centerFrequency = ${frequency=9600Hz,10100Hz,10600Hz,11100Hz,11600Hz,12100Hz,12600Hz,13100Hz,11100Hz,15000Hz}
+*.observer.inside = ${inside=true,true,true,true,true,true,true,true,true,false ! frequency}
+*.local.radio.receiver.sampleAutonomous = ${auto=false,false,false,false,false,false,false,false,true,true ! frequency}
+*.radioMedium.propagation.typename = ${ConstantSpeedPropagationType="ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","JanusSamplePropagation","JanusSamplePropagation" ! frequency}
+*.radioMedium.analogModel.typename = ${DimensionalMediumAnalogModelType="DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel" ! frequency}
 *.local.mac.backgroundEstimationMode = "adaptive"
 *.local.app.startTime = 0s
 *.local.app.sendInterval = 30s
@@ -140,4 +144,4 @@ seed-set = 0
 *.interferer.receiver.analogModel.defaultSensitivity = -90dBm
 
 %contains: stdout
-Run statistics: total 8, successful 8
+Run statistics: total 10, successful 10

@@ -1,0 +1,33 @@
+%description:
+JANUS direct and surface image rays use path-specific radial velocity. Checks
+remain active in release builds.
+
+%includes:
+#include <cmath>
+#include "ardora/physicallayer/wireless/janus/JanusSampleRays.h"
+#include "../protocol/janus/JanusCheck.h"
+
+%activity:
+using namespace inet;
+using namespace inet::physicallayer;
+const Coord source(0, 0, -3), receiver(4, 0, -3), zero(0, 0, 0);
+const auto direct = janusRayTiming(source, receiver, zero, zero, 10);
+const auto reflected = janusSurfaceRayTiming(source, receiver, zero, zero, 10, 0);
+JANUS_CHECK(std::abs(direct.delay - .4) < 1e-12 && direct.scale == 1);
+JANUS_CHECK(std::abs(reflected.delay - std::sqrt(52.) / 10) < 1e-12 && reflected.scale == 1);
+const auto movingDirect = janusRayTiming(source, receiver, Coord(0, 0, 1), zero, 10);
+const auto movingReflection = janusSurfaceRayTiming(source, receiver, Coord(0, 0, 1), zero, 10, 0);
+JANUS_CHECK(movingDirect.scale == 1);
+JANUS_CHECK(std::abs(movingReflection.scale - 10 / (10 - 6 / std::sqrt(52.))) < 1e-12);
+// Different path scales make the reflected delay evolve during the frame.
+JANUS_CHECK(movingReflection.delay + 1 / movingReflection.scale - movingDirect.delay - 1 < reflected.delay - direct.delay);
+bool threw = false;
+try { janusSurfaceRayTiming(source, Coord(4, 0, 1), zero, zero, 10, 0); } catch (const std::exception&) { threw = true; }
+JANUS_CHECK(threw);
+threw = false;
+try { janusRayTiming(source, receiver, Coord(10, 0, 0), zero, 10); } catch (const std::exception&) { threw = true; }
+JANUS_CHECK(threw);
+EV << "JANUS sample rays verified\n";
+
+%contains: stdout
+JANUS sample rays verified

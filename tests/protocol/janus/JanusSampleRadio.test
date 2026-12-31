@@ -2,7 +2,7 @@
 Check native Band A sample delivery, timing recovery and interference.
 Send the same generic chat through the radio and the MAC in each run.
 
-%extraargs: -r 0..12 --check-signals=true
+%extraargs: -r 0..14 --check-signals=true
 
 %file: observer.cc
 #include "JanusCheck.h"
@@ -33,7 +33,7 @@ class SampleProbe : public cSimpleModule, public cListener
         network->getSubmodule("pulse")->subscribe(transmissionStartedSignal, this);
         scheduleAt(SimTime(0.1), new cMessage("chat"));
         if (scenario == 7 || scenario == 8 || scenario >= 11)
-            scheduleAt(SimTime(101, SIMTIME_MS), new cMessage("neighbor", 2));
+            scheduleAt(SimTime(scenario == 14 ? 225 : 101, SIMTIME_MS), new cMessage("neighbor", 2));
         if (scenario == 3)
             scheduleAt(SimTime(1.2), new cMessage("collision", 1));
     }
@@ -43,7 +43,7 @@ class SampleProbe : public cSimpleModule, public cListener
         if (msg->getKind() == 2) {
             delete msg;
             // Same header, different valid payload. This arrival starts
-            // 48 samples after the target, during its first chip.
+            // 48 samples after the target, or 20 chips later in run 14.
             auto chat = janus::makeJanusChat("NO", 17, 255, false, SimTime(1.1));
             const auto bytes = chat->peekDataAsBytes()->getBytes();
             JANUS_CHECK(std::equal(bytes.begin(), bytes.begin()+8, expected.begin()) && bytes != expected);
@@ -73,17 +73,22 @@ class SampleProbe : public cSimpleModule, public cListener
         }
         else {
             auto packet = check_and_cast<const Packet *>(value);
-            JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == expected);
+            if (scenario == 14 && frames == 1) {
+                auto other = janus::makeJanusChat("NO", 17, 255, false, SimTime(1.1));
+                JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == other->peekDataAsBytes()->getBytes());
+            }
+            else
+                JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == expected);
             auto ind = packet->getTag<janus::JanusAcquisitionInd>();
             JANUS_CHECK(ind->getMatchedChips() > 15 && std::abs(ind->getFrequencyScale() - 1) < 0.01);
-            JANUS_CHECK(simTime() == SimTime(1.8));
+            JANUS_CHECK(simTime() == SimTime(scenario < 13 ? 1.8 : frames == 0 ? 1.9 : 2.0));
             ++frames;
         }
     }
 
     void receiveSignal(cComponent *, simsignal_t, const char *text, cObject *) override
     {
-        JANUS_CHECK(std::string(text) == "OK");
+        JANUS_CHECK(std::string(text) == (scenario == 14 && texts == 1 ? "NO" : "OK"));
         ++texts;
     }
 
@@ -92,8 +97,8 @@ class SampleProbe : public cSimpleModule, public cListener
         EV << "sample scenario " << scenario << " frames " << frames << " texts " << texts << "\n";
         JANUS_CHECK(sent == 1 && pulses == (scenario == 3));
         JANUS_CHECK(neighbors == (scenario == 7 || scenario == 8 || scenario >= 11));
-        JANUS_CHECK(frames == texts && frames == (scenario == 0 || scenario == 2 || scenario == 4 ||
-                scenario == 6 || scenario == 7 || scenario == 9 || scenario == 10 || scenario == 11));
+        JANUS_CHECK(frames == texts && frames == (scenario == 14 ? 2 : scenario == 0 || scenario == 2 || scenario == 4 ||
+                scenario == 6 || scenario == 7 || scenario == 9 || scenario == 10 || scenario == 11 || scenario == 13));
     }
 };
 Define_Module(SampleProbe);
@@ -150,9 +155,12 @@ simtime-resolution = ns
 sim-time-limit = 3s
 cmdenv-express-mode = false
 seed-set = 0
-*.probe.scenario = ${s=0..12}
-*.radioMedium.propagation.typename = ${prop="ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","JanusSamplePropagation","JanusSamplePropagation","JanusSamplePropagation" ! s}
-*.radioMedium.analogModel.typename = ${analog="DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel" ! s}
+*.probe.scenario = ${s=0..14}
+*.radioMedium.propagation.typename = ${prop="ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","JanusSamplePropagation","JanusSamplePropagation","JanusSamplePropagation","JanusSamplePropagation","JanusSamplePropagation" ! s}
+*.radioMedium.analogModel.typename = ${analog="DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel" ! s}
+*.peer.radio.receiver.sampleAutonomous = ${s} >= 13
+*.peer.radio.receiver.sampleCancellation = ${s} == 14
+*.neighbor.transmitter.tukeyWindow = ${s} == 14
 *.peer.radio.receiver.sampleContinuous = ${s} >= 10
 *.peer.radio.receiver.sampleDecoding = true
 *.peer.radio.receiver.sampleTracking = ${s} != 1
@@ -175,7 +183,7 @@ seed-set = 0
 *.peer.mac.backgroundPower = 1pW
 *.peer.app.startTime = 100s
 *.neighbor.initialRadioMode = "transmitter"
-*.neighbor.transmitter.analogModel.power = ${s} == 7 || ${s} == 11 ? 1nW : 1mW
+*.neighbor.transmitter.analogModel.power = ${s} == 7 || ${s} == 11 || ${s} == 13 ? 1nW : ${s} == 14 ? 122.5nW : 1mW
 *.neighbor.receiver.analogModel.defaultSensitivity = -90dBm
 *.injector.initialRadioMode = "transmitter"
 *.injector.transmitter.analogModel.power = 1uW
@@ -192,7 +200,7 @@ seed-set = 0
 **.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 13, successful 13
+Run statistics: total 15, successful 15
 
 %not-contains: stderr
 undisposed object:

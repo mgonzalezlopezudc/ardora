@@ -1,0 +1,89 @@
+%description:
+Streaming noise and gain are independent of block boundaries. Observe power
+before gain, reject a false trigger and recover independently timed frames.
+
+%includes:
+#include "JanusExternalVectors.h"
+#include "ardora/physicallayer/wireless/janus/JanusStream.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "../protocol/janus/JanusCheck.h"
+
+%activity:
+using namespace inet;
+using namespace inet::physicallayer;
+JanusFrontEnd front{.65, 500, .4, 2, .2, 1, 10};
+JanusFrontEndState state, split;
+std::mt19937 engine(15), other(15);
+std::vector<double> whole(12000, .03), raw;
+front.process(whole, std::vector<double>(whole.size(), .1), 48000, engine, state, raw);
+int index = 0;
+for (int count : {501, 2, 11497}) {
+    std::vector<double> part(count, .03), input;
+    front.process(part, std::vector<double>(count, .1), 48000, other, split, input);
+    JANUS_CHECK(std::equal(input.begin(), input.end(), raw.begin() + index));
+    JANUS_CHECK(std::equal(part.begin(), part.end(), whole.begin() + index));
+    index += count;
+}
+JanusSampleStream sensing;
+sensing.rate = 48000;
+front = {};
+front.gain = 0;
+for (int bin : {59, 84, 85}) {
+    std::vector<double> tone(4800);
+    for (int i = 0; i < 4800; ++i)
+        tone[i] = std::cos(2*M_PI*i*bin/300);
+    sensing.append(tone, {}, front, true);
+    JANUS_CHECK(std::abs(sensing.power(sensing.next-4800, sensing.next) - (bin == 85 ? 0 : .5)) < 1e-10);
+    JANUS_CHECK(tone[0] == 0);
+}
+auto frame = [](int i) {
+    std::string hex = janus_vectors::vectors[i].hex;
+    std::vector<uint8_t> data;
+    for (size_t j = 0; j < hex.size(); j += 2)
+        data.push_back(std::stoi(hex.substr(j, 2), nullptr, 16));
+    return data;
+};
+for (int scenario : {0, 1, 2, 3, 4, 5}) {
+    JanusSampleStream stream;
+    stream.rate = 48000;
+    stream.threshold = .12;
+    stream.options.blind = true;
+    stream.cancellation = scenario >= 4;
+    std::vector<double> samples(4800*23);
+    auto render = [&](int id, int offset, double gain) {
+        auto bytes = frame(id);
+        if (scenario == 1)
+            bytes[7] ^= 1;
+        auto bins = janus::encodeJanusTones(bytes);
+        JanusSymbols symbols(bins, 160, true);
+        addJanusSamples(samples, symbols, std::vector<double>(bins.size(), gain), 19800 + offset, 1, 0);
+    };
+    if (scenario)
+        render(scenario == 2 ? 2 : 0, 0, 1);
+    if (scenario >= 3)
+        render(1, scenario == 5 ? 6000 : 0, .35);
+    int packets = 0;
+    for (size_t start = 0; start < samples.size(); start += 4800) {
+        std::vector<double> block(samples.begin() + start, samples.begin() + start + 4800);
+        stream.append(block, std::vector<double>(4800, scenario ? 0 : .1), {}, true);
+        for (auto packet : stream.detect()) {
+            auto bytes = packet->peekDataAsBytes()->getBytes();
+            if (scenario == 2)
+                bytes = janus::recoverJanusFrame(bytes);
+            JANUS_CHECK(bytes == frame(scenario == 2 ? 2 : packets));
+            ++packets;
+            delete packet;
+        }
+    }
+    EV << "scenario " << scenario << " triggers " << stream.triggers << " packets " << packets << "\n";
+    JANUS_CHECK(packets == (scenario < 2 ? 0 : scenario < 4 ? 1 : 2));
+    JANUS_CHECK(stream.decoded == packets);
+    if (!scenario)
+        JANUS_CHECK(stream.searches > 0 && stream.triggers == 0);
+    if (scenario == 1)
+        JANUS_CHECK(stream.rejected > 0);
+}
+EV << "JANUS stream verified\n";
+
+%contains: stdout
+JANUS stream verified

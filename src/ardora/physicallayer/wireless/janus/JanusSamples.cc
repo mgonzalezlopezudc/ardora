@@ -133,6 +133,7 @@ bool acquire(const Samples& x, const JanusSampleOptions& options, JanusSampleRes
             }
         }
     }
+    result.quality = best / janus::preambleChips;
     if (best < 0.015 * janus::preambleChips)
         return false;
     for (int step : {10 * grid.multiplier, 2 * grid.multiplier}) {
@@ -355,6 +356,15 @@ void addJanusSamples(Samples& samples, const JanusSymbols& symbols, const Sample
     }
 }
 
+JanusSampleResult searchJanusPreamble(const Samples& samples, const JanusSampleOptions& options)
+{
+    options.grid.validate();
+    JanusSampleResult lock;
+    if (samples.size() <= INT_MAX / 2 && samples.size() >= size_t(2 * janus::preambleChips * options.grid.chipSize()))
+        acquire(samples, options, lock);
+    return lock;
+}
+
 JanusSampleResult receiveJanusSamples(const Samples& samples, int chips, const JanusSampleOptions& options)
 {
     JanusSampleResult result;
@@ -364,6 +374,19 @@ JanusSampleResult receiveJanusSamples(const Samples& samples, int chips, const J
     if ((chips != 0 && chips < janus::baselineChips) || chips > janus::baselineChips + 481*16 || chips % 16 ||
             samples.size() > INT_MAX / 2 || samples.size() < size_t(pilotSize) * 2 || !acquire(samples, options, result))
         return result;
+    return demodulateJanusSamples(samples, chips, options, result);
+}
+
+JanusSampleResult demodulateJanusSamples(const Samples& samples, int chips, const JanusSampleOptions& options,
+        JanusSampleResult result)
+{
+    const auto grid = options.grid;
+    grid.validate();
+    result.bytes.clear();
+    if (!(result.scale > 0.95 && result.scale < 1.05 && result.onset >= -grid.chipSize() &&
+            result.onset < samples.size()) || chips < 0 || chips > janus::baselineChips + 481*16)
+        return result;
+    const int pilotSize = grid.chipSize() * janus::preambleChips;
     Samples filtered;
     if (options.equalize)
         filtered = equalize(samples, result.onset, result.scale, grid, options.adaptive);

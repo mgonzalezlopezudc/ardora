@@ -1,0 +1,47 @@
+%description:
+Successive cancellation of overlapping native JANUS baseline frames, including
+coincident and offset arrivals, and rejection of an invalid decoded header.
+
+%includes:
+#include "JanusExternalVectors.h"
+#include "ardora/physicallayer/wireless/janus/JanusCancellation.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "../protocol/janus/JanusCheck.h"
+
+%activity:
+using namespace inet;
+using namespace inet::physicallayer;
+auto bytes = [](const char *hex) {
+    std::vector<uint8_t> result;
+    std::string text(hex);
+    for (size_t i = 0; i < text.size(); i += 2)
+        result.push_back(std::stoi(text.substr(i, 2), nullptr, 16));
+    return result;
+};
+const auto strong = bytes(janus_vectors::vectors[0].hex);
+const auto weak = bytes(janus_vectors::vectors[1].hex);
+const auto strongBins = janus::encodeJanusTones(strong);
+const auto weakBins = janus::encodeJanusTones(weak);
+JanusSymbols strongSymbols(strongBins, 160, true), weakSymbols(weakBins, 160, true);
+JanusSampleOptions options;
+options.blind = true;
+for (int offset : {0, 6000}) {
+    std::vector<double> samples(75000);
+    addJanusSamples(samples, strongSymbols, std::vector<double>(strongBins.size(), 1), 600, 1, 0);
+    addJanusSamples(samples, weakSymbols, std::vector<double>(weakBins.size(), 0.35), 600 + offset, 1, 0);
+    auto first = receiveJanusSamples(samples, 0, options);
+    JANUS_CHECK(first.bytes == strong);
+    const auto before = samples;
+    auto invalid = first;
+    invalid.bytes[7] ^= 1;
+    JANUS_CHECK(!cancelJanusSamples(samples, invalid, options) && samples == before);
+    JANUS_CHECK(cancelJanusSamples(samples, first, options));
+    auto second = receiveJanusSamples(samples, 0, options);
+    EV << "offset " << offset << " first " << first.onset << " scale " << first.scale << " second " << second.onset << " size " << second.bytes.size() << "\n";
+    JANUS_CHECK(second.bytes == weak);
+    JANUS_CHECK(std::abs(second.onset - (600 + offset)) < 10);
+}
+EV << "JANUS cancellation verified\n";
+
+%contains: stdout
+JANUS cancellation verified

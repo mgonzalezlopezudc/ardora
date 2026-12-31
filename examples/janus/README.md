@@ -24,6 +24,7 @@ what the sender hears or announces.
 | `PointToPoint` | A sensor 150 m below a buoy sends its first baseline at 2.2 s. The signal arrives 100 ms later and the buoy delivers it at 3.4 s. |
 | `SampleReceiver` | The buoy demodulates 48 kHz samples with a varying chip clock and two echoes. Compare delivery times with `PointToPoint`. |
 | `ContinuousSamples` | Buffer arriving waveforms on a common clock, vary the channel, track the sampling rate and schedule a 5 ms tail. First delivery occurs at 3.405 s. |
+| `AutonomousReceiver` | Scan during idle noise, sense power before gain and attempt cancellation after decoding. |
 | `Contention` | Two sensors start 0.5 s apart and share a listener. The second sensor's last initial observation overlaps the first sensor's transmission. Compare its energy-busy windows with the later departures. |
 | `AdaptiveBackground` | The point-to-point sender estimates the background from the first 22 windows. Inspect the `backgroundEstimate` vector. |
 | `SingleRepeat` | The sensor queues a pair at 0 s. Its announcement departs at 2.2 s, and its follow-up departs at 11.2 s. The buoy delivers them at 3.4 s and 12.4 s. |
@@ -276,3 +277,45 @@ for a dedicated 008-50 sender and responding peer. Set `annexRespond` and
 on both MACs and pair their station and destination IDs. The peer sends
 one private ARDORA-ENV1 observation per requested BATHY or VELO field.
 A mixed request containing an unsupported field gets no partial reply.
+
+## Detect frames on the radio clock
+
+Run `ardora --release -u Cmdenv -c AutonomousReceiver -r 0` to let
+both radios sample during quiet intervals as well as transmissions.
+Use this mode to study false triggers, weak packets and contention.
+It costs CPU time even on an idle channel. All sample modes remain opt-in.
+
+```ini
+*.radioMedium.propagation.typename = "JanusSamplePropagation"
+*.radioMedium.analogModel.typename = "JanusSampleMediumAnalogModel"
+*.node[*].radio.receiver.sampleAutonomous = true
+*.node[1].radio.receiver.sampleCancellation = true
+*.node[0].mac.backgroundEstimationMode = "adaptive"
+```
+
+The radio advances every 16 base chip periods (100 ms on Band A).
+The detector scans 66 transmitted chip periods at a time, advancing by
+32 chips. A candidate needs at least 20 matching preamble chips and a
+mean normalized tone energy of at least `sampleDetectionThreshold`
+(default 0.12). Reducing this threshold admits weaker candidates and can
+increase false triggers. The header determines whether to wait for
+011-02 chat cargo. Other applications return a baseline only. Allow
+one guard chip and the next radio tick for delivery. Switching out of
+receive mode abandons partial frames.
+
+The front end retains noise and gain state across windows. The MAC
+measures power in the 26 tone bins before gain and clipping. Compatible
+JANUS waveforms add coherently. Other signals contribute equivalent
+noise based on their in-band energy over each processing interval.
+Consequently a short generic pulse can spread across that interval.
+The example also enables a moving surface and a fixed seabed. See the
+[ray geometry](../../audit/janus/rays.md) and
+[front-end parameters](../../audit/janus/front-end.md).
+
+Inspect the receiver scalars `sample searches`, `sample triggers`,
+`sample rejected`, `sample decoded` and `sample cancellations`.
+A trigger starts a candidate. It can fail validation or still be pending
+at the end of a run. A cancellation counts a subtraction, even if the
+retry finds no other frame. Compare delivered bytes against known inputs
+to measure misses and false deliveries. The [qualification matrix](../../audit/janus/matrix.md)
+does this for synthetic recordings across Bands A–E.

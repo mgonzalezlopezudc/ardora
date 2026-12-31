@@ -5,6 +5,7 @@
 #include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalSignalAnalogModel.h"
 #include "inet/physicallayer/wireless/common/propagation/ConstantSpeedPropagation.h"
 #include "ardora/physicallayer/wireless/janus/JanusSampleArrival.h"
+#include "ardora/physicallayer/wireless/janus/JanusSampleRays.h"
 
 namespace inet::physicallayer {
 
@@ -50,24 +51,54 @@ class JanusSamplePropagation : public ConstantSpeedPropagation
             throw cRuntimeError("JANUS sample propagation requires JanusSampleMediumAnalogModel");
         ++arrivalComputationCount;
         const auto position = mobility->getCurrentPosition();
-        auto direction = position - tx->getStartPosition();
-        const double range = direction.length();
-        if (range > 0)
-            direction.normalize();
-        // Constant radial velocities frozen at emission. Solve for the
-        // intercept of the leading edge and the separation of the two edges.
         const double c = propagationSpeed.get();
-        const double source = symbols->getSourceVelocity() * direction;
-        const double receiver = mobility->getCurrentVelocity() * direction;
-        const simtime_t tail = par("tailDuration");
-        if (!(std::abs(source) < c && std::abs(receiver) < c) || tail < SIMTIME_ZERO)
-            throw cRuntimeError("Invalid JANUS sample propagation speed, velocity or tail duration");
-        const double scale = (c - receiver) / (c - source);
-        const simtime_t delay = range / (c - receiver);
-        const simtime_t duration = tx->getDuration() / scale;
+        const auto sourcePosition = tx->getStartPosition();
+        const auto sourceVelocity = symbols->getSourceVelocity();
+        const auto receiverVelocity = mobility->getCurrentVelocity();
+        const auto direct = janusRayTiming(sourcePosition, position, sourceVelocity, receiverVelocity, c);
+        const simtime_t channelTail = par("tailDuration");
+        if (channelTail < SIMTIME_ZERO)
+            throw cRuntimeError("Invalid JANUS sample propagation tail duration");
+        const simtime_t delay = direct.delay;
+        const simtime_t duration = tx->getDuration() / direct.scale;
         if (delay + duration < tx->getDuration())
             throw cRuntimeError("JANUS radial model cannot cross endpoints during a frame");
-        return new JanusSampleArrival(tx, delay, duration, scale, tail, position, mobility->getCurrentAngularPosition());
+        std::vector<JanusSampleRay> rays{{SIMTIME_ZERO, direct.scale, 1}};
+        simtime_t rayTail = SIMTIME_ZERO;
+        auto reflect = [&](const JanusRayTiming& reflected, double coefficient) {
+            if (!std::isfinite(coefficient) || std::abs(coefficient) > 1 ||
+                    reflected.range == 0 || reflected.delay < direct.delay)
+                throw cRuntimeError("Invalid JANUS reflected ray coefficient, geometry or arrival order");
+            if (coefficient == 0)
+                return;
+            const simtime_t offset = reflected.delay - direct.delay;
+            const simtime_t reflectedDuration = tx->getDuration() / reflected.scale;
+            rayTail = std::max(rayTail, offset + reflectedDuration - duration);
+            rays.push_back({offset, reflected.scale, coefficient * direct.range / reflected.range});
+        };
+        if (par("surfaceReflection").boolValue()) {
+            const double amplitude = par("surfaceAmplitude");
+            const double period = par("surfacePeriod");
+            if (!(amplitude >= 0 && period > 0) || !std::isfinite(amplitude) || !std::isfinite(period))
+                throw cRuntimeError("Invalid JANUS surface amplitude or period");
+            const double omega = 2 * M_PI / period;
+            const double phase = omega * tx->getStartTime().dbl();
+            const double height = par("surfaceHeight").doubleValue() + amplitude * std::sin(phase);
+            reflect(janusSurfaceRayTiming(sourcePosition, position, sourceVelocity, receiverVelocity,
+                    c, height, amplitude * omega * std::cos(phase)), par("surfaceReflectionCoefficient"));
+        }
+        if (par("bottomReflectionCoefficient").doubleValue() != 0) {
+            const double height = par("bottomHeight");
+            if (sourcePosition.z < height || position.z < height)
+                throw cRuntimeError("JANUS bottom reflection requires endpoints above the seabed");
+            auto image = sourcePosition;
+            image.z = 2 * height - sourcePosition.z;
+            auto velocity = sourceVelocity;
+            velocity.z = -velocity.z;
+            reflect(janusRayTiming(image, position, velocity, receiverVelocity, c), par("bottomReflectionCoefficient"));
+        }
+        return new JanusSampleArrival(tx, delay, duration, direct.scale, rayTail + channelTail,
+                channelTail, std::move(rays), position, mobility->getCurrentAngularPosition());
     }
 };
 Define_Module(JanusSamplePropagation);

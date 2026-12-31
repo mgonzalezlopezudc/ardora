@@ -8,6 +8,7 @@ import inet.physicallayer.wireless.common.radio.packetlevel.Radio;
 module JanusRadio extends Radio
 {
     parameters:
+        @class(JanusRadio);
         string band @enum("A","B","C","D","E") = default("A");
         int chipMultiplier = default(1); // Dyadic stretch of preamble and data chips.
         double centerFrequency @unit(Hz) = default(band == "B" ? 6000Hz : band == "C" ? 9700Hz : band == "D" ? 14080Hz : band == "E" ? 28000Hz : 11520Hz);

@@ -11,3 +11,17 @@ The corresponding NED settings are `sampleNoiseColor`, `sampleImpulseRate`
 and `sampleAdcBits`. Signal amplitudes are in square-root watts before gain.
 The [continuous example](../../examples/janus/omnetpp.ini) uses a target RMS
 of 0.15, full scale 1 and a 12-bit converter.
+
+## Autonomous operation
+
+With `sampleAutonomous`, the receiver keeps both Gaussian generators,
+the previous colored noise sample and the gain estimate across blocks.
+The causal automatic gain control tracks squared amplitude after fixed
+gain. It uses a 10 ms exponential time constant for rising power and
+100 ms for falling power. Each sample is scaled to the target using
+the current estimate before clipping and quantization. This can clip
+a sudden onset while the estimate catches up. The MAC uses the noisy
+input before fixed gain, so changing the ADC range cannot change the
+measured channel power. [JanusStream_1](../../tests/unit/JanusStream_1.test)
+compares a single block with uneven partitions, including an odd number
+of random draws, and checks tone power with gain set to zero.

@@ -8,7 +8,14 @@ import inet.physicallayer.wireless.common.analogmodel.dimensional.DimensionalMed
 module JanusSamplePropagation extends ConstantSpeedPropagation
 {
     parameters:
-        double tailDuration @unit(s) = default(0s);
+        double tailDuration @unit(s) = default(0s); // Additional receiver echo/FIR headroom.
+        bool surfaceReflection = default(false); // Flat pressure-release surface image ray.
+        double surfaceHeight @unit(m) = default(0m); // z coordinate; endpoints must lie below it.
+        double surfaceReflectionCoefficient = default(-1); // Signed pressure coefficient, [-1, 1].
+        double surfaceAmplitude @unit(m) = default(0m); // Sinusoidal displacement about surfaceHeight.
+        double surfacePeriod @unit(s) = default(8s);
+        double bottomHeight @unit(m) = default(-1000m);
+        double bottomReflectionCoefficient = default(0); // Zero disables the seabed ray.
         @class(JanusSamplePropagation);
 }
 

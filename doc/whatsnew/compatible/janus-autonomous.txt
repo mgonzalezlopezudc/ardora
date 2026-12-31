@@ -1,0 +1,3 @@
+Autonomous JANUS sample reception
+
+Enable sampleAutonomous with JanusSamplePropagation and JanusSampleMediumAnalogModel to search for frames on the radio clock and measure channel power before gain. The AutonomousReceiver example combines persistent noise and gain control with surface and seabed reflections. Optional sampleCancellation retries detection after subtracting a validated frame.

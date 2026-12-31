@@ -1,0 +1,58 @@
+%description:
+Evaluate independently generated qualification recordings with the native receiver.
+
+%includes:
+#include <fstream>
+#include "ardora/physicallayer/wireless/janus/JanusStream.h"
+
+%activity:
+using namespace inet::physicallayer;
+if (!getenv("JANUS_MATRIX_INPUT") || !getenv("JANUS_MATRIX_OUTPUT"))
+    throw cRuntimeError("Run through matrix.py");
+std::ifstream input(getenv("JANUS_MATRIX_INPUT"), std::ios::binary);
+std::ofstream output(getenv("JANUS_MATRIX_OUTPUT"));
+if (!input || !output)
+    throw cRuntimeError("Cannot open matrix exchange files");
+const std::vector<uint8_t> expected{0x42, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x11};
+uint32_t count, firstBin, spacing;
+while (input.read(reinterpret_cast<char *>(&count), sizeof(count))) {
+    if (!input.read(reinterpret_cast<char *>(&firstBin), sizeof(firstBin)) ||
+        !input.read(reinterpret_cast<char *>(&spacing), sizeof(spacing)) || count < 52800 || count > 60000)
+        throw cRuntimeError("Invalid matrix record");
+    std::vector<double> samples(count);
+    if (!input.read(reinterpret_cast<char *>(samples.data()), count * sizeof(double)))
+        throw cRuntimeError("Incomplete matrix recording");
+    JanusSampleOptions options;
+    options.grid = {static_cast<int>(firstBin), static_cast<int>(spacing), 1};
+    auto result = receiveJanusSamples(samples, 176, options);
+    JanusSampleStream receiver;
+    receiver.options = options;
+    receiver.options.blind = true;
+    receiver.rate = options.grid.rate();
+    receiver.threshold = 0.12;
+    int matches = 0, wrong = 0;
+    // Allow a full scan before the signal, then observe through chip 320.
+    samples.insert(samples.begin(), 80 * 300, 0);
+    samples.resize(20 * 4800);
+    for (size_t i = 0; i < samples.size(); i += 4800) {
+        std::vector<double> block(samples.begin() + i, samples.begin() + i + 4800);
+        receiver.append(block, {}, {}, true);
+        for (auto packet : receiver.detect()) {
+            if (packet->peekDataAsBytes()->getBytes() == expected)
+                ++matches;
+            else
+                ++wrong;
+            delete packet;
+        }
+    }
+    output << (result.bytes.empty() ? "miss" : result.bytes == expected ? "match" : "wrong")
+           << " " << result.onset << " " << result.scale << " " << result.hits
+           << " " << (wrong || matches > 1 ? "wrong" : matches ? "match" : "miss")
+           << " " << receiver.triggers << " " << receiver.rejected << "\n";
+}
+if (!input.eof() || !output)
+    throw cRuntimeError("Matrix exchange failed");
+EV << "JANUS matrix completed\n";
+
+%contains: stdout
+JANUS matrix completed

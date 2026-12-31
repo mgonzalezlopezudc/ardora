@@ -9,8 +9,11 @@ import inet.physicallayer.wireless.common.contract.packetlevel.IReceiver;
 module JanusReceiver extends SnirReceiverBase like IReceiver
 {
     parameters:
-        bool sampleDecoding = default(false); // Native passband receiver for A-E and dyadic chip durations.
-        bool sampleContinuous = default(false); // Buffer arriving waveforms on a common receiver clock and acquire blindly.
+        bool sampleAutonomous = default(false); // Run a continuous detector clock independent of packet reception events.
+        bool sampleCancellation = default(false); // Subtract a validated decoded waveform and retry on the residual.
+        double sampleDetectionThreshold = default(0.12); // Mean normalized pilot energy, 0.015 to 1.
+        bool sampleDecoding = default(sampleAutonomous); // Native passband receiver for A-E and dyadic chip durations.
+        bool sampleContinuous = default(sampleAutonomous); // Buffer arriving waveforms on a common receiver clock and acquire blindly.
         bool sampleBlind = default(false); // Search the entire sample buffer and infer baseline or generic chat length.
         bool sampleAdaptive = default(false); // Refresh equalizer from recent tone decisions.
         double sampleClockPpm = default(0); // Independent receiver sampling-clock error.

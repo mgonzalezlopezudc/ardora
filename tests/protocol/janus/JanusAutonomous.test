@@ -1,0 +1,122 @@
+%description:
+Detect a frame despite high packet sensitivity, then exercise zero gain and idle noise.
+
+%extraargs: -r 0..2 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "ardora/physicallayer/wireless/janus/JanusSampleArrival.h"
+#include "ardora/linklayer/janus/JanusScheduleReq_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+
+class AutonomousProbe : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int scenario, frames = 0, sent = 0;
+    simtime_t expected;
+    void initialize() override
+    {
+        scenario = par("scenario");
+        auto network = getParentModule();
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        network->getSubmodule("sink")->getSubmodule("app")->subscribe("baselineReceived", this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, cObject *value, cObject *) override
+    {
+        if (id == IRadioMedium::signalAddedSignal) {
+            auto tx = check_and_cast<const ITransmission *>(value);
+            expected = tx->getEndTime() + SimTime(100, SIMTIME_MS);
+            auto sink = check_and_cast<IRadio *>(getParentModule()->getSubmodule("sink")->getSubmodule("radio"));
+            auto arrival = check_and_cast<const JanusSampleArrival *>(sink->getMedium()->getArrival(sink, tx));
+            JANUS_CHECK(arrival->rays.size() == 3);
+            const double height = 2 + .1 * std::sin(tx->getStartTime().dbl() * M_PI / 4);
+            const double surfaceRange = std::hypot(150., 2 * height);
+            JANUS_CHECK(std::abs(arrival->rays[1].delay.dbl() - (surfaceRange - 150) / 1500) < 1e-9);
+            JANUS_CHECK(arrival->rays[1].scale > 1 && arrival->rays[1].amplitude < 0);
+            JANUS_CHECK(arrival->rays[2].scale == 1 && arrival->rays[2].amplitude > 0);
+            JANUS_CHECK(std::abs((arrival->getEndTime() - expected).dbl() - (std::hypot(150., 100.) - 150) / 1500) < 1e-9);
+            ++sent;
+        }
+        else {
+            auto packet = check_and_cast<const Packet *>(value);
+            JANUS_CHECK(simTime() > expected && simTime() <= expected + SimTime(110, SIMTIME_MS));
+            JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0x42,1,2,0,0,0,0,0x11}));
+            const auto indication = packet->getTag<janus::JanusAcquisitionInd>();
+            const double scale = 1.0;
+            JANUS_CHECK(std::abs(indication->getFrequencyScale() - scale) < 0.001);
+            ++frames;
+        }
+    }
+
+    void finish() override
+    {
+        JANUS_CHECK(sent == (scenario != 2) && frames == (scenario == 0));
+    }
+};
+Define_Module(AutonomousProbe);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+
+simple AutonomousProbe
+{
+    parameters:
+        int scenario;
+        @class(::AutonomousProbe);
+}
+
+network AutonomousFixture
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        source: JanusNode;
+        sink: JanusNode;
+        probe: AutonomousProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AutonomousFixture
+simtime-resolution = ns
+sim-time-limit = 4s
+*.probe.scenario = ${s=0..2}
+*.radioMedium.propagation.typename = "JanusSamplePropagation"
+*.radioMedium.propagation.surfaceReflection = true
+*.radioMedium.propagation.surfaceHeight = 2m
+*.radioMedium.propagation.surfaceAmplitude = 0.1m
+*.radioMedium.propagation.surfaceReflectionCoefficient = -0.15
+*.radioMedium.propagation.bottomHeight = -50m
+*.radioMedium.propagation.bottomReflectionCoefficient = 0.1
+*.radioMedium.analogModel.typename = "JanusSampleMediumAnalogModel"
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 5s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+*.sink.radio.receiver.analogModel.defaultSensitivity = 30dBm
+*.sink.radio.receiver.sampleAutonomous = true
+*.sink.radio.receiver.sampleGain = ${s} == 1 ? 0 : 1
+*.source.app.startTime = ${s} == 2 ? 100s : 0s
+**.radio.transmitter.analogModel.power = 1uW
+*.source.radio.transmitter.tukeyWindow = true
+*.sink.radio.receiver.sampleNoiseColor = 0.3
+*.sink.radio.receiver.sampleAgcTarget = 0.15
+*.sink.radio.receiver.sampleFullScale = 1
+*.sink.radio.receiver.sampleAdcBits = 12
+*.source.app.applicationData = 8589934592
+*.source.app.sendInterval = 30s
+*.sink.app.startTime = 100s
+*.source.mobility.initialX = 150m
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+**.initFromDisplayString = false
+**.subjectModule = ""
+
+%contains: stdout
+Run statistics: total 3, successful 3
+%not-contains: stderr
+undisposed object:

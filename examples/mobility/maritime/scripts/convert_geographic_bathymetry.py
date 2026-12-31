@@ -33,11 +33,18 @@ def local_to_geographic(transform, east, north, altitude):
 
 def convert(source_path, config):
     # Optional dependencies are used only during offline preparation.
+    import numpy as np
     import pyproj
     import rasterio
+    from pyproj.enums import TransformDirection
+    from rasterio.windows import Window
 
     source = config["source"]
-    digest = hashlib.sha256(source_path.read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with source_path.open("rb") as source_file:
+        for block in iter(lambda: source_file.read(1024 * 1024), b""):
+            digest.update(block)
+    digest = digest.hexdigest()
     if digest != source["sha256"]:
         raise ValueError("source raster SHA-256 does not match the manifest")
     anchor = config["anchor"]
@@ -65,24 +72,57 @@ def convert(source_path, config):
     with rasterio.open(source_path) as raster:
         if raster.crs is None or raster.crs.to_epsg() != 4326 or raster.count != 1:
             raise ValueError("source must be a single-band EPSG:4326 raster")
-        for j in range(ny):
-            row = []
-            for i in range(nx):
-                east, north = x0+i*dx, -(y0+j*dy)
-                longitude, latitude = local_to_geographic(transform, east, north, alt)
-                r, c = raster.index(longitude, latitude)
-                if not (0 <= r < raster.height and 0 <= c < raster.width):
-                    raise ValueError("local grid centre falls outside source raster")
-                elevation = next(raster.sample([(longitude, latitude)], masked=True))[0]
-                if bool(getattr(elevation, "mask", False)):
-                    row.append("-9999")
-                elif not math.isfinite(float(elevation)):
-                    raise ValueError("nonfinite source elevation")
-                elif float(elevation) >= reference:
-                    row.append("land")
-                else:
-                    row.append(repr(reference-float(elevation)))
-            rows.append(row)
+        # Bound both coordinate arrays and source windows; widely separated
+        # points can otherwise cause a window much larger than the output.
+        batch_size = 65536
+        max_window_pixels = 1024 * 1024
+        row = []
+        for start in range(0, nx * ny, batch_size):
+            indexes = np.arange(start, min(start + batch_size, nx * ny))
+            east = x0 + (indexes % nx) * dx
+            north = -(y0 + (indexes // nx) * dy)
+            e, n = east.copy(), north.copy()
+            zeros = np.zeros_like(e)
+            for _ in range(5):
+                longitude, latitude, _ = transform.transform(e, n, zeros, direction=TransformDirection.INVERSE)
+                actual_e, actual_n, _ = transform.transform(longitude, latitude, np.full_like(e, alt))
+                e += east - actual_e
+                n += north - actual_n
+            rr, cc = rasterio.transform.rowcol(raster.transform, longitude, latitude)
+            rr, cc = np.asarray(rr), np.asarray(cc)
+
+            # Split in output order until each bounding window is affordable.
+            # Out-of-bounds points are checked in that same order as values.
+            pending = [(0, len(indexes))]
+            while pending:
+                lo, hi = pending.pop()
+                r, c = rr[lo:hi], cc[lo:hi]
+                valid = (r >= 0) & (r < raster.height) & (c >= 0) & (c < raster.width)
+                if valid.any():
+                    top, bottom = int(r[valid].min()), int(r[valid].max())
+                    left, right = int(c[valid].min()), int(c[valid].max())
+                    if (bottom - top + 1) * (right - left + 1) > max_window_pixels:
+                        mid = (lo + hi) // 2
+                        pending.extend(((mid, hi), (lo, mid)))
+                        continue
+                    pixels = raster.read(1, window=Window(left, top, right-left+1, bottom-top+1), masked=True)
+                for offset, (source_row, source_col, inside) in enumerate(zip(r, c, valid), lo):
+                    if math.hypot(east[offset]-actual_e[offset], north[offset]-actual_n[offset]) > 1e-6:
+                        raise ValueError("horizontal inversion did not converge")
+                    if not inside:
+                        raise ValueError("local grid centre falls outside source raster")
+                    elevation = pixels[source_row-top, source_col-left]
+                    if bool(getattr(elevation, "mask", False)):
+                        row.append("-9999")
+                    elif not math.isfinite(float(elevation)):
+                        raise ValueError("nonfinite source elevation")
+                    elif float(elevation) >= reference:
+                        row.append("land")
+                    else:
+                        row.append(repr(reference-float(elevation)))
+                    if len(row) == nx:
+                        rows.append(row)
+                        row = []
     manifest = {key: config[key] for key in ("frameId", "originX", "originY", "dx", "dy", "nx", "ny", "surfaceZ", "verticalDatum", "source")}
     manifest.update(nodata="-9999", anchor=anchor,
                     verticalConversion=config["verticalConversion"],

@@ -7,9 +7,37 @@ reject duplicate, missing, displaced, display-controlled and moving endpoints.
 #include "inet/common/InitStages.h"
 #include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
 #include "inet/mobility/contract/IMobility.h"
+#include "inet/physicallayer/wireless/common/communicationcache/VectorCommunicationCache.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include <algorithm>
 
 using namespace inet;
 using namespace inet::physicallayer;
+
+// Retain the real INET cache and vary only the enumeration presented to the
+// dataset, so each validation runs against actual registered radio pointers.
+class BindingTestCache : public VectorCommunicationCache
+{
+  public:
+    enum Mode { NORMAL, REVERSE, REMOVE, REPLACE, ADD };
+    mutable Mode mode = NORMAL;
+    void mapRadios(std::function<void(const IRadio *)> f) const override {
+        std::vector<const IRadio *> radios;
+        VectorCommunicationCache::mapRadios([&](const IRadio *radio) { radios.push_back(radio); });
+        if (mode == REVERSE)
+            std::reverse(radios.begin(), radios.end());
+        else if (mode == REMOVE)
+            radios.pop_back();
+        else if (mode == REPLACE)
+            radios.back() = radios.front();
+        else if (mode == ADD)
+            radios.push_back(nullptr);
+        for (auto radio : radios)
+            f(radio);
+    }
+};
+Define_Module(BindingTestCache);
 
 class AcousticChannelBindingProbe : public cSimpleModule
 {
@@ -21,6 +49,23 @@ class AcousticChannelBindingProbe : public cSimpleModule
             auto source = check_and_cast<IMobility *>(getParentModule()->getSubmodule("sourcePosition"));
             PROTOCOL_CHECK(channel->getEndpoint(source) == "sensor-a");
             PROTOCOL_CHECK(channel->getDataset().lookup("sensor-a", "buoy-b", SimTime(1)).delay == SimTime(100, SIMTIME_MS));
+            auto radio = check_and_cast<IRadio *>(getParentModule()->getSubmodule("source"));
+            auto cache = check_and_cast<const BindingTestCache *>(radio->getMedium()->getCommunicationCache());
+            channel->validateRadios(); // Stable sequence.
+            cache->mode = BindingTestCache::REVERSE;
+            channel->validateRadios(); // Same set in a different order must be accepted.
+            channel->validateRadios();
+            for (auto mode : {BindingTestCache::REMOVE, BindingTestCache::REPLACE, BindingTestCache::ADD}) {
+                cache->mode = mode;
+                bool rejected = false;
+                try { channel->validateRadios(); }
+                catch (const cRuntimeError& error) {
+                    rejected = std::string(error.what()).find("registered radios do not match") != std::string::npos;
+                }
+                PROTOCOL_CHECK(rejected);
+                cache->mode = BindingTestCache::NORMAL;
+                channel->validateRadios();
+            }
             EV << "Channel endpoints verified\n";
         }
     }
@@ -34,6 +79,13 @@ import inet.mobility.contract.IMobility;
 import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
 import ardora.physicallayer.wireless.acousticimport.AcousticChannelData;
 import inet.physicallayer.wireless.generic.GenericRadio;
+import inet.physicallayer.wireless.common.communicationcache.VectorCommunicationCache;
+
+module BindingTestCache extends VectorCommunicationCache
+{
+    parameters:
+        @class(::BindingTestCache);
+}
 
 simple AcousticChannelBindingProbe
 {
@@ -46,7 +98,9 @@ network AcousticChannelBindingFixture
     parameters:
         bool addExtraRadio = default(false);
     submodules:
-        radioMedium: AcousticRadioMedium;
+        radioMedium: AcousticRadioMedium {
+            communicationCache.typename = "BindingTestCache";
+        }
         sourcePosition: <default("StationaryMobility")> like IMobility;
         buoyPosition: <default("StationaryMobility")> like IMobility;
         listenerPosition: <default("StationaryMobility")> like IMobility;

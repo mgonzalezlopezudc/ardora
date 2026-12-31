@@ -107,6 +107,8 @@ class INET_API AcousticChannelData : public cSimpleModule, public cListener
     bool datasetLoaded = false;
     std::map<const IMobility *, std::string> endpointByMobility;
     std::set<const IRadio *> boundRadios;
+    mutable std::vector<const IRadio *> verifiedRadioSequence;
+    mutable bool radioSequenceVerified = false;
     const IRadioMedium *medium = nullptr;
 
     void ensureDatasetLoaded();

@@ -173,6 +173,35 @@ std::vector<uint8_t> correctJanusFrame(const std::vector<uint8_t>& tones)
         std::vector<uint8_t> coded(length);
         for (int i = 0; i < length; ++i)
             coded[(i * stride) % length] = tones[begin + i] == 255 ? 255 : tones[begin + i] & 1;
+        // A surviving parity bit determines the input bit from the known state.
+        // If every data step is consistent, this is the unique minimum-metric path;
+        // the forced-zero prefix contributes the same metric to every path.
+        std::vector<uint8_t> direct((length - 16) / 16, 0);
+        int directState = 0;
+        bool unambiguous = true;
+        for (int i = 16; i < length && unambiguous; i += 2) {
+            const int shifted = directState << 1;
+            int bit = -1;
+            for (int j = 0; j < 2; ++j) {
+                if (coded[i + j] == 255)
+                    continue;
+                const int candidate = coded[i + j] ^ parity(shifted & generators[j]);
+                if (bit != -1 && bit != candidate)
+                    unambiguous = false;
+                bit = candidate;
+            }
+            if (bit == -1)
+                unambiguous = false;
+            if (unambiguous) {
+                directState = (shifted | bit) & 255;
+                const int step = (i - 16) / 2;
+                direct[step / 8] |= bit << (7 - step % 8);
+            }
+        }
+        if (unambiguous) {
+            bytes.insert(bytes.end(), direct.begin(), direct.end());
+            return true;
+        }
         // The first eight input bits are fixed to zero, hence their sixteen
         // encoded bits contribute the same metric to every possible path.
         const int steps = (length - 16) / 2;

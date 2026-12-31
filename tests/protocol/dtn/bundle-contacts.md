@@ -25,8 +25,8 @@ Both links have 1 ms propagation delay and a 1 Mbit/s data rate. The 59 B bundle
 | 1 | With a 15 s lifetime the relay copy expires at 16.001 s. No second submission. |
 | 2 | A 60 B bundle fits the CLA's configured path cap. The actual interface can carry 87 B of IPv4, so IPv4 discards the submitted 88 B datagram with DF set. |
 | 3 | The 5 s submission arrives after its first window closes at 5.001 s. The relay accepts it and later forwards normally. |
-| 4 | Adjacent windows allow submissions at 5 s and 6 s. The relay suppresses the duplicate and forwards a single record. |
-| 5 | The oldest record exceeds the 59 B local cap. The refusal yields one refusal marker and no pacing charge. The following record submits at the same tick. |
+| 4 | Adjacent windows listed out of order among windows for other peers allow submissions at 5 s and 6 s. The relay suppresses the duplicate and forwards a single record. |
+| 5 | The oldest record exceeds the 59 B local cap. The CLA refuses it once in each of two windows, without charging pacing. The following record submits at each refusal tick. The relay forwards it once. |
 | 6 | The source has no contact and submits nothing. |
 | 7 | A 5.9 s submission holds the shared pacing clock until 6.9 s. The second peer opens at 6 s, but its submission waits until 6.9 s. Its UDP port deliberately has no consumer. |
 

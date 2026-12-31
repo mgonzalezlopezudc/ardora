@@ -84,6 +84,30 @@ class Observer : public inet::aistest::ObservationProbe
             AIS_CHECK((state == AisMac::EquipmentSlotState::FREE) == (seconds != 4));
         }
 
+        // Compare range counting with the individual lookups used by congestion.
+        AisSlotMap occupancy;
+        occupancy.reserve(10, -1, 4, 1, false);
+        occupancy.reserve(10, 0, 2, 2, true); // Overlapping allocations count once.
+        occupancy.reserve(20, 1, 3, 3, false);
+        occupancy.reserve(30, 2, 2, 4, false);
+        auto checkCounts = [&]() {
+            for (int first = -2; first <= 5; ++first)
+                for (int end = first; end <= 6; ++end)
+                    for (int second : {10, 20, 30, 40}) {
+                        int expected = 0;
+                        for (int slot = first; slot < end; ++slot)
+                            expected += !!occupancy.find(10, slot) + !!occupancy.find(second, slot);
+                        AIS_CHECK(occupancy.countOccupied(10, second, first, end) == expected);
+                    }
+        };
+        checkCounts();
+        occupancy.shift(2);
+        checkCounts();
+        occupancy.expireBefore(3);
+        checkCounts();
+        occupancy.clear();
+        checkCounts();
+
         // Linear RSSI/background ratio at exactly 16 dB and its two adjacent doubles.
         AisSlotMap map;
         const double ratio = 39.810717055349734;

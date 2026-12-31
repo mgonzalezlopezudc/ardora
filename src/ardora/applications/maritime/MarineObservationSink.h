@@ -42,12 +42,10 @@ class INET_API MarineObservationSink : public ApplicationBase, public UdpSocket:
     size_t maxOuterRecords = 0;
     size_t maxBatchItemHistory = 0;
     simtime_t maxItemAge;
-    std::map<Identity, simtime_t> batchExpiry;
-    struct RetainedItem {
-        MarineObservationBatch::Item item;
-        simtime_t expiry;
-    };
-    std::map<Identity, RetainedItem> batchItems;
+    // Arrival order need not match either creation time or sample time.
+    std::multimap<simtime_t, Identity> batchExpiry;
+    std::multimap<simtime_t, Identity> itemExpiry;
+    std::map<Identity, MarineObservationBatch::Item> batchItems;
     uint64_t uniqueBatchItems = 0;
     uint64_t duplicateBatchItems = 0;
     uint64_t rejectedBatches = 0;

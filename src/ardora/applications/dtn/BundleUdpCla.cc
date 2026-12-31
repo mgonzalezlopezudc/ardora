@@ -267,20 +267,19 @@ void BundleUdpCla::loadConfiguration()
             throw cRuntimeError("Invalid contact window");
         contacts.push_back({static_cast<size_t>(peerIndex), open, close});
     }
-    // Submission markers use the configured contact indices. Sort a copy only
-    // when the input is not already grouped by peer and opening time.
-    const auto byPeerAndTime = [](const Contact& a, const Contact& b) {
-        return std::tie(a.peerIndex, a.open) < std::tie(b.peerIndex, b.open);
-    };
-    std::vector<Contact> sorted;
-    if (!std::is_sorted(contacts.begin(), contacts.end(), byPeerAndTime)) {
-        sorted = contacts;
-        std::sort(sorted.begin(), sorted.end(), byPeerAndTime);
+    // Keep configured indices for markers while sharing the ordered lists with
+    // validation and static route selection. Nonoverlap also orders closes.
+    contactsByPeer.assign(peers.size(), {});
+    for (size_t i = 0; i < contacts.size(); ++i)
+        contactsByPeer[contacts[i].peerIndex].push_back(i);
+    for (auto& indices : contactsByPeer) {
+        const auto byOpen = [&](size_t a, size_t b) { return contacts[a].open < contacts[b].open; };
+        if (!std::is_sorted(indices.begin(), indices.end(), byOpen))
+            std::sort(indices.begin(), indices.end(), byOpen);
+        for (size_t i = 1; i < indices.size(); ++i)
+            if (contacts[indices[i - 1]].close > contacts[indices[i]].open)
+                throw cRuntimeError("Overlapping contact windows for one peer");
     }
-    const auto& windows = sorted.empty() ? contacts : sorted;
-    for (size_t i = 1; i < windows.size(); ++i)
-        if (windows[i - 1].peerIndex == windows[i].peerIndex && windows[i - 1].close > windows[i].open)
-            throw cRuntimeError("Overlapping contact windows for one peer");
     waypointNextPeer.reset();
     if (const auto& destination = agent->getBpsecWaypointDestination(); !destination.empty()) {
         if (peers.size() != 2 || routes.size() != 1 || routes.begin()->first != destination ||
@@ -411,6 +410,21 @@ std::optional<BundleUdpCla::Candidate> BundleUdpCla::findCandidate()
         if (!nextAllowed)
             continue;
         const auto earliest = std::max(*nextAllowed, simTime());
+        if (!spray && !blindReplication) {
+            const auto& indices = contactsByPeer[route->second];
+            auto it = std::upper_bound(indices.begin(), indices.end(), earliest,
+                [&](simtime_t time, size_t index) { return time < contacts[index].close; });
+            for (; it != indices.end(); ++it) {
+                const auto i = *it;
+                if (refusals.count({identity, i}) || submissions.count({identity, i}))
+                    continue;
+                Candidate candidate{identity, record.admissionTime, i, std::max(earliest, contacts[i].open), false};
+                if (!best || order(candidate) < order(*best))
+                    best = std::move(candidate);
+                break;
+            }
+            continue;
+        }
         for (size_t i = 0; i < contacts.size(); ++i) {
             const auto& contact = contacts[i];
             const auto readyTime = std::max(earliest, contact.open);
@@ -425,7 +439,7 @@ std::optional<BundleUdpCla::Candidate> BundleUdpCla::findCandidate()
                                            (offer->second.acknowledged || offer->second.attempts >= sprayAttempts))
                     continue;
             }
-            else if ((!blindReplication && contact.peerIndex != route->second) || submissions.count({identity, i}))
+            else if (submissions.count({identity, i}))
                 continue;
             Candidate candidate{identity, record.admissionTime, i, readyTime, direct};
             if (!best || order(candidate) < order(*best))
@@ -444,6 +458,9 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
             scheduledCursors.erase(id);
     const auto& records = agent->getForwardingRecords();
     std::optional<ScheduledCandidate> best;
+    // These inputs and the plan state remain fixed for this decision only.
+    using RouteKey = std::tuple<std::string, size_t, simtime_t, std::string>;
+    std::map<RouteKey, std::optional<BundleContactRouting::Route>> routeCache;
     for (const auto& [identity, record] : records) {
         const bool recovery = record.udpAttempted;
         if (recovery && (!recoverWithdrawnRoute ||
@@ -453,13 +470,18 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
         const auto snapshot = agent->getScheduledSnapshot(identity, recovery);
         if (!snapshot || snapshot->wireBytes > maxBundleBytes)
             continue;
-        std::set<std::string> firstContacts;
-        for (const auto& [id, contact] : scheduledFirstHops)
-            if (BundleContactRouting::fitsPeer(snapshot->wireBytes, maxBundleBytes, peers[contact.peerIndex].pathMtu))
-                firstContacts.insert(id);
-        const auto route = scheduledPlan.route(scheduledLocalNode, snapshot->destination,
-            simTime(), snapshot->expiry, snapshot->wireBytes + IPV4_UDP_HEADER_BYTES,
-            scheduledCursors, nextAllowed, firstContacts, withdrawnContacts, record.firstRelay);
+        auto [cached, inserted] = routeCache.try_emplace(
+            RouteKey{snapshot->destination, snapshot->wireBytes, snapshot->expiry, record.firstRelay});
+        if (inserted) {
+            std::set<std::string> firstContacts;
+            for (const auto& [id, contact] : scheduledFirstHops)
+                if (BundleContactRouting::fitsPeer(snapshot->wireBytes, maxBundleBytes, peers[contact.peerIndex].pathMtu))
+                    firstContacts.insert(id);
+            cached->second = scheduledPlan.route(scheduledLocalNode, snapshot->destination,
+                simTime(), snapshot->expiry, snapshot->wireBytes + IPV4_UDP_HEADER_BYTES,
+                scheduledCursors, nextAllowed, firstContacts, withdrawnContacts, record.firstRelay);
+        }
+        const auto& route = cached->second;
         if (!route)
             continue;
         const auto peerIndex = scheduledFirstHops.at(route->firstContactId).peerIndex;

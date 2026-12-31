@@ -27,9 +27,11 @@ BundleStore::BundleStore(size_t maxRecords, size_t maxTombstones, size_t maxByte
         throw std::invalid_argument("bundle store capacities must be positive");
 }
 
-void BundleStore::includeExpiry(uint64_t expiryMs)
+void BundleStore::includeExpiry(const BundleIdentity& identity, uint64_t expiryMs)
 {
-    if (!earliestExpiryMs || expiryMs < *earliestExpiryMs)
+    if (!expiries.empty())
+        expiries.emplace(expiryMs, identity);
+    else if (!earliestExpiryMs || expiryMs < *earliestExpiryMs)
         earliestExpiryMs = expiryMs;
 }
 
@@ -101,7 +103,7 @@ BundleStore::AdmissionResult BundleStore::admitDecoded(std::vector<uint8_t>&& wi
     size_t size = wire.size();
     const auto originalExpiry = trafficParing && expires < decoded.expiryMs ? std::optional(decoded.expiryMs) : std::nullopt;
     entries.emplace(identity, Entry{expires, std::move(wire), previousNode, ReleaseDisposition::COMPLETED, originalExpiry});
-    includeExpiry(expires);
+    includeExpiry(identity, expires);
     recordCount++;
     byteCount += size;
     return {Admission::ACCEPTED, decoded.status, identity};
@@ -176,7 +178,7 @@ BundleStore::Admission BundleStore::admitFragmentSet(std::vector<std::vector<uin
         staged.emplace(*parentIdentity, Entry{parent->expiryMs, std::nullopt});
     }
     for (const auto& item : staged)
-        includeExpiry(item.second.expiryMs);
+        includeExpiry(item.first, item.second.expiryMs);
     entries.merge(staged);
     recordCount += stagedIdentities.size();
     byteCount += total;
@@ -235,27 +237,29 @@ std::optional<std::vector<uint8_t>> BundleStore::release(const BundleIdentity& i
     // Retirement can replace the local residence limit with the longer BP lifetime.
     const auto oldExpiry = existing->second.expiryMs;
     existing->second.retire(disposition);
-    if (earliestExpiryMs == oldExpiry && existing->second.expiryMs != oldExpiry) {
-        earliestExpiryMs.reset();
-        for (const auto& item : entries)
-            includeExpiry(item.second.expiryMs);
+    if (existing->second.expiryMs != oldExpiry) {
+        if (!expiries.empty()) {
+            expiries.erase({oldExpiry, identity});
+            expiries.emplace(existing->second.expiryMs, identity);
+        }
+        else if (earliestExpiryMs == oldExpiry) {
+            earliestExpiryMs.reset();
+            for (const auto& [id, entry] : entries)
+                expiries.emplace(entry.expiryMs, id);
+        }
     }
     return result;
 }
 
 size_t BundleStore::expire(uint64_t nowMs, std::vector<ExpiredReportSubject> *reportSubjects)
 {
-    if (!earliestExpiryMs || nowMs < *earliestExpiryMs)
+    const auto next = getNextExpiry();
+    if (!next || nowMs < *next)
         return 0;
-    earliestExpiryMs.reset();
+
     size_t expiredRecords = 0;
-    for (auto it = entries.begin(); it != entries.end();) {
+    auto removeDue = [&](auto it) {
         auto& entry = it->second;
-        if (nowMs < entry.expiryMs) {
-            includeExpiry(entry.expiryMs);
-            ++it;
-            continue;
-        }
         if (entry.wire) {
             if (reportSubjects) {
                 // This copy passed admission and remained valid through the preceding millisecond.
@@ -272,25 +276,50 @@ size_t BundleStore::expire(uint64_t nowMs, std::vector<ExpiredReportSubject> *re
             if (entry.originalExpiryMs) {
                 entry.retire(ReleaseDisposition::TRAFFIC_PARED);
                 if (nowMs < entry.expiryMs) {
-                    includeExpiry(entry.expiryMs);
-                    ++it;
-                    continue;
+                    expiries.emplace(entry.expiryMs, it->first);
+                    return;
                 }
             }
         }
-        it = entries.erase(it);
+        entries.erase(it);
+    };
+
+    if (earliestExpiryMs) {
+        earliestExpiryMs.reset();
+        for (auto it = entries.begin(); it != entries.end();) {
+            auto current = it++;
+            if (current->second.expiryMs <= nowMs)
+                removeDue(current);
+            else
+                expiries.emplace(current->second.expiryMs, current->first);
+        }
+    }
+    else {
+        std::vector<decltype(entries)::iterator> due;
+        while (!expiries.empty() && expiries.begin()->first <= nowMs) {
+            due.push_back(entries.find(expiries.begin()->second));
+            expiries.erase(expiries.begin());
+        }
+        // A time jump can cross multiple deadlines. Emit reports in identity order.
+        if (reportSubjects && due.size() > 1)
+            std::sort(due.begin(), due.end(), [](auto a, auto b) { return a->first < b->first; });
+        for (auto it : due)
+            removeDue(it);
     }
     return expiredRecords;
 }
 
 std::optional<uint64_t> BundleStore::getNextExpiry() const
 {
+    if (!expiries.empty())
+        return expiries.begin()->first;
     return earliestExpiryMs;
 }
 
 void BundleStore::clear()
 {
     entries.clear();
+    expiries.clear();
     earliestExpiryMs.reset();
     byteCount = recordCount = 0;
 }

@@ -7,6 +7,7 @@
 
 #include <map>
 #include <optional>
+#include <set>
 #include <tuple>
 
 #include "ardora/applications/dtn/BundleEncoding.h"
@@ -93,10 +94,13 @@ class INET_API BundleStore
                                  std::optional<uint64_t> expiryCap, bool trafficParing = false);
     std::optional<std::vector<uint8_t>> release(const BundleIdentity& identity, uint64_t nowMs, ReleaseDisposition disposition);
 
-    void includeExpiry(uint64_t expiryMs);
+    void includeExpiry(const BundleIdentity& identity, uint64_t expiryMs);
 
     std::map<BundleIdentity, Entry> entries;
-    std::optional<uint64_t> earliestExpiryMs; // Includes retired identities until duplicate suppression ends.
+    // Track just the minimum until an expiry leaves survivors. A batch that
+    // expires together never needs a second index or copies of its identities.
+    std::optional<uint64_t> earliestExpiryMs;
+    std::set<std::pair<uint64_t, BundleIdentity>> expiries;
     size_t maxRecords, maxTombstones, maxBytes;
     size_t recordCount = 0;
     size_t byteCount = 0;

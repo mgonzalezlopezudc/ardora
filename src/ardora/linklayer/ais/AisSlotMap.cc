@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 
@@ -36,6 +37,17 @@ const AisSlotMap::Allocations *AisSlotMap::find(int frequency, int64_t slot) con
 {
     const auto entry = slots.find({slot, frequency});
     return entry == slots.end() ? nullptr : &entry->second;
+}
+
+int AisSlotMap::countOccupied(int frequencyA, int frequencyB, int64_t first, int64_t end) const
+{
+    int count = 0;
+    for (auto it = slots.lower_bound({first, std::numeric_limits<int>::min()});
+         it != slots.end() && it->first.first < end; ++it) {
+        count += it->first.second == frequencyA;
+        count += it->first.second == frequencyB;
+    }
+    return count;
 }
 
 bool AisSlotMap::hasShoreReservation(int frequency, int64_t first, int count) const

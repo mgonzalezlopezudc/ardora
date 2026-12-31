@@ -205,20 +205,14 @@ void MarineObservationSink::acceptObservation(Packet *packet)
 
 void MarineObservationSink::expireBatchHistory(simtime_t now)
 {
-    for (auto it = batchExpiry.begin(); it != batchExpiry.end();) {
-        if (it->second <= now) {
-            firstRecords.erase(it->first);
-            it = batchExpiry.erase(it);
+    auto expire = [now](auto& deadlines, auto& records) {
+        while (!deadlines.empty() && deadlines.begin()->first <= now) {
+            records.erase(deadlines.begin()->second);
+            deadlines.erase(deadlines.begin());
         }
-        else
-            ++it;
-    }
-    for (auto it = batchItems.begin(); it != batchItems.end();) {
-        if (it->second.expiry <= now)
-            it = batchItems.erase(it);
-        else
-            ++it;
-    }
+    };
+    expire(batchExpiry, firstRecords);
+    expire(itemExpiry, batchItems);
 }
 
 bool MarineObservationSink::acceptBatch(const MarineObservationHeader& header, const Ptr<const BytesChunk>& bytes,
@@ -250,7 +244,7 @@ bool MarineObservationSink::acceptBatch(const MarineObservationHeader& header, c
     if (firstRecords.size() == maxOuterRecords || maxItemAge > SimTime::getMaxTime() - creationTime)
         return reject();
 
-    std::vector<RetainedItem> newItems;
+    std::vector<std::pair<MarineObservationBatch::Item, simtime_t>> newItems;
     for (const auto& item : *items) {
         simtime_t generated = *MarineObservationCodec::decodeTimestamp(item.generationNs);
         // Batch decoding guarantees generated <= creationTime, whose deadline fits above.
@@ -259,19 +253,21 @@ bool MarineObservationSink::acceptBatch(const MarineObservationHeader& header, c
         auto previous = batchItems.find({header.getSourceId(), item.sampleSequence});
         if (previous == batchItems.end())
             newItems.push_back({item, generated + maxItemAge});
-        else if (previous->second.item.generationNs != item.generationNs || previous->second.item.reading != item.reading)
+        else if (previous->second.generationNs != item.generationNs || previous->second.reading != item.reading)
             return conflict();
     }
     if (newItems.size() > maxBatchItemHistory - batchItems.size())
         return reject();
 
-    batchExpiry.emplace(identity, creationTime + maxItemAge);
-    for (const auto& entry : newItems)
-        batchItems.emplace(Identity{header.getSourceId(), entry.item.sampleSequence}, entry);
+    batchExpiry.emplace(creationTime + maxItemAge, identity);
+    for (const auto& [item, expiry] : newItems) {
+        Identity sample{header.getSourceId(), item.sampleSequence};
+        batchItems.emplace(sample, item);
+        itemExpiry.emplace(expiry, sample);
+        acceptedItems.push_back(item);
+    }
     uniqueBatchItems += newItems.size();
     duplicateBatchItems += items->size() - newItems.size();
-    for (const auto& entry : newItems)
-        acceptedItems.push_back(entry.item);
     return true;
 }
 

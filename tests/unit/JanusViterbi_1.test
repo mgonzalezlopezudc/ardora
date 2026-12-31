@@ -21,6 +21,27 @@ for (const auto& frame : {
     auto erased = tones;
     erased[70] = 255;
     require(correctJanusFrame(erased) == frame, "single erased baseline tone");
+    // Baseline has 144 coded bits interleaved at stride 13. Exercise both
+    // surviving parity outputs and force the trellis path with a double erasure.
+    auto chipFor = [](int codedBit) {
+        for (int i = 0; i < 144; ++i)
+            if ((i * 13) % 144 == codedBit)
+                return 32 + i;
+        throw cRuntimeError("Invalid interleaver index");
+    };
+    for (int missingParity = 0; missingParity < 2; ++missingParity) {
+        auto onePerStep = tones;
+        for (int codedBit = 16 + missingParity; codedBit < 144; codedBit += 2)
+            onePerStep[chipFor(codedBit)] = 255;
+        require(correctJanusFrame(onePerStep) == frame, "one parity per data step");
+    }
+    auto both = tones;
+    both[chipFor(16)] = both[chipFor(17)] = 255;
+    require(correctJanusFrame(both) == frame, "double erasure uses trellis");
+    auto prefix = tones;
+    prefix[chipFor(0)] ^= 1;
+    prefix[chipFor(16)] = 255;
+    require(correctJanusFrame(prefix) == frame, "forced prefix errors contribute a constant metric");
     auto damaged = tones;
     damaged[70] ^= 1;
     require(correctJanusFrame(damaged) == frame, "single incorrect baseline tone");

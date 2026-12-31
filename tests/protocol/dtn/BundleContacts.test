@@ -215,7 +215,7 @@ class BundleContactsProbe : public cSimpleModule, public cListener
         }
         if (role == 0) {
             const std::vector<simtime_t> expected = scenario == 6 ? std::vector<simtime_t>{} :
-                    scenario == 4 ? std::vector<simtime_t>{SimTime(5), SimTime(6)} :
+                    scenario == 4 || scenario == 5 ? std::vector<simtime_t>{SimTime(5), SimTime(6)} :
                     scenario == 7 ? std::vector<simtime_t>{SimTime(5900, SIMTIME_MS), SimTime(6900, SIMTIME_MS)} :
                                     std::vector<simtime_t>{SimTime(5)};
             PROTOCOL_CHECK(submissions == expected && receptions.empty() && deliveries == 0);
@@ -223,7 +223,7 @@ class BundleContactsProbe : public cSimpleModule, public cListener
         }
         else if (role == 1) {
             const std::vector<simtime_t> expected = scenario == 2 || scenario == 6 ? std::vector<simtime_t>{} :
-                    scenario == 4 ? std::vector<simtime_t>{SimTime(5001752, SIMTIME_US), SimTime(6001752, SIMTIME_US)} :
+                    scenario == 4 || scenario == 5 ? std::vector<simtime_t>{SimTime(5001752, SIMTIME_US), SimTime(6001752, SIMTIME_US)} :
                     scenario == 7 ? std::vector<simtime_t>{SimTime(5901752, SIMTIME_US)} :
                                     std::vector<simtime_t>{SimTime(5001752, SIMTIME_US)};
             PROTOCOL_CHECK(receptions == expected && deliveries == 0);
@@ -359,13 +359,13 @@ cmdenv-express-mode = false
 *.sensor.app[0].localPort = 9010
 *.relay.app[0].localPort = 9020
 *.receiver.app[0].localPort = 9030
-*.sensor.app[0].peers = ${case} == 7 ? "relay%ppp0 9020 93 relay%ppp0 9390 93" : (${case} == 13 ? "relay%ppp0 9020 128" : "relay%ppp0 9020 93")
+*.sensor.app[0].peers = ${case} == 4 || ${case} == 7 ? "relay%ppp0 9020 93 relay%ppp0 9390 93" : (${case} == 13 ? "relay%ppp0 9020 128" : "relay%ppp0 9020 93")
 *.relay.app[0].peers = ${case} == 13 ? "sensor 9010 128 receiver 9030 128" : "sensor 9010 93 receiver 9030 93"
 *.receiver.app[0].peers = ${case} == 13 ? "relay%ppp1 9020 128" : "relay%ppp1 9020 93"
 *.sensor.app[0].routes = ${case} == 7 ? "dtn://sink/app 0 dtn://relay/app 1" : "dtn://sink/app 0"
 *.relay.app[0].routes = "dtn://sink/app 1"
 *.receiver.app[0].routes = ""
-*.sensor.app[0].contacts = ${case} == 3 || ${case} == 10 ? "0 5 5.001" : ${case} == 4 ? "0 5 6 0 6 7" : ${case} == 6 ? "" : ${case} == 7 ? "0 5.9 6 1 6 8" : ${case} >= 11 ? "0 5 10 0 10 14" : "0 5 10"
+*.sensor.app[0].contacts = ${case} == 3 || ${case} == 10 ? "0 5 5.001" : ${case} == 4 ? "0 6 7 1 1 2 0 5 6" : ${case} == 5 ? "0 6 7 0 5 6" : ${case} == 6 ? "" : ${case} == 7 ? "0 5.9 6 1 6 8" : ${case} >= 11 ? "0 5 10 0 10 14" : "0 5 10"
 *.relay.app[0].contacts = "1 25 30"
 *.receiver.app[0].contacts = ""
 *.sensor.app[0].maxBundleBytes = ${case} == 5 ? 59B : 65507B
@@ -426,14 +426,14 @@ scalar BundleContactsFixture.relay.app[0].agent duplicates 3
 scalar BundleContactsFixture.relay.app[0].agent refused 4
 
 %contains: results/General-case=5-#0.sca
-scalar BundleContactsFixture.sensor.app[0].agent udpRefused 1
+scalar BundleContactsFixture.sensor.app[0].agent udpRefused 2
 
 %contains: results/General-case=5-#0.sca
-scalar BundleContactsFixture.sensor.app[0].cla refusedSize 1
+scalar BundleContactsFixture.sensor.app[0].cla refusedSize 2
 
 %contains: results/General-case=5-#0.sca
-scalar BundleContactsFixture.sensor.app[0].cla submissionMarkers 1
-scalar BundleContactsFixture.sensor.app[0].cla refusalMarkers 1
+scalar BundleContactsFixture.sensor.app[0].cla submissionMarkers 2
+scalar BundleContactsFixture.sensor.app[0].cla refusalMarkers 2
 
 %contains: results/General-case=4-#0.sca
 scalar BundleContactsFixture.relay.app[0].agent duplicates 1

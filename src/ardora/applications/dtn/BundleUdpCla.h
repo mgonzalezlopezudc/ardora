@@ -102,6 +102,7 @@ class INET_API BundleUdpCla : public ApplicationBase, public UdpSocket::ICallbac
     cMessage *contactTimer = nullptr;
     std::vector<Peer> peers;
     std::vector<Contact> contacts;
+    std::vector<std::vector<size_t>> contactsByPeer; // Original indices, ordered by opening time.
     std::map<std::string, size_t> routes;
     std::optional<size_t> waypointNextPeer;
     std::set<Marker> submissions;

@@ -953,11 +953,9 @@ void AisMac::updateCongestion(int64_t slot)
     const auto frame = (slot - frameSlot(slot)) / AIS_SLOTS_PER_FRAME;
     if (lastCongestionFrame != -1 && lastCongestionFrame < frame) {
         const auto previousCongested = congested;
-        int free = 0;
         const auto previous = (frame - 1) * AIS_SLOTS_PER_FRAME;
-        for (const auto frequency : frequencies)
-            for (int i = 0; i < AIS_SLOTS_PER_FRAME; ++i)
-                free += !slots.find(frequency, previous + i);
+        const int free = 2 * AIS_SLOTS_PER_FRAME - slots.countOccupied(
+                frequencies[0], frequencies[1], previous, previous + AIS_SLOTS_PER_FRAME);
         busyFrames = free < AIS_SLOTS_PER_FRAME ? busyFrames + 1 : 0;
         quietFrames = free >= 2 * AIS_SLOTS_PER_FRAME * 0.65 ? quietFrames + 1 : 0;
         if (busyFrames >= 4)

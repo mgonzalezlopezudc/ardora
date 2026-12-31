@@ -49,6 +49,8 @@ class AisSlotMap
 
     /** Borrow the allocations at this frequency and slot, or return null if the key is absent. */
     const Allocations *find(int frequency, int64_t slot) const;
+    /** Count occupied frequency-slot pairs in [first, end), including each frequency argument. */
+    int countOccupied(int frequencyA, int frequencyB, int64_t first, int64_t end) const;
     /** Check whether any slot in the requested run has a shore allocation. */
     bool hasShoreReservation(int frequency, int64_t first, int count) const;
     /** Mark count consecutive slots from first for the identified station on this frequency. */

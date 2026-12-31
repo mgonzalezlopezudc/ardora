@@ -50,19 +50,42 @@ def rays(a, b, layers, bottom, reflection, absorption):
         if length < 1:
             raise ValueError('ray length must be at least one metre')
         delay = 0
-        for i in range(256):
+        # On each side of the one possible reflection, depth is monotone.
+        # The same layer and vertical sign therefore form one contiguous run.
+        def region(i):
             z = a[2] + displacement[2]*(i+0.5)/256
             depth = abs(z) if z > 0 else -z
             vertical_sign = -1 if z > 0 or z < -bottom else 1
             if depth > bottom:
                 depth = 2*bottom-depth
-            layer = next(layer for layer in layers if depth <= layer['bottomDepthM'])
-            # Current affects travel time through its component along the image ray.
+            for index,layer in enumerate(layers):
+                if depth <= layer['bottomDepthM']:
+                    return index,vertical_sign
+            raise StopIteration
+        i = 0
+        last = region(255)
+        while i < 256:
+            state = region(i)
+            index,vertical_sign = state
+            layer = layers[index]
+            stop = 256
+            if state != last:
+                lo, stop = i, 255
+                while lo + 1 < stop:
+                    mid = (lo + stop) // 2
+                    if region(mid) == state:
+                        lo = mid
+                    else:
+                        stop = mid
             tangent = (displacement[0], displacement[1], vertical_sign*displacement[2])
             speed = layer['soundSpeedMps'] + sum(x*y for x, y in zip(layer['currentMps'], tangent))/length
             if speed <= 0:
                 raise ValueError('nonpositive effective sound speed')
-            delay += length/256/speed
+            term = length/256/speed
+            # Preserve the original floating-point addition order.
+            for _ in range(i, stop):
+                delay += term
+            i = stop
         gain = factor * math.exp(-absorption*length)/(length*length)
         result.append((delay, gain))
     total = sum(g for _, g in result)

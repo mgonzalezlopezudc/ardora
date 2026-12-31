@@ -42,13 +42,16 @@ class ChannelDatasetTest(unittest.TestCase):
                          (Decimal("0.0001"), 100000000, 0))
         self.assertEqual(dataset.lookup("sensor-a", "buoy-b", "9.999999999", 11520)[0],
                          Decimal("0.00009"))
+        self.assertEqual(dataset.lookup("sensor-a", "buoy-b", "10.000000001", 11520),
+                         (Decimal("0.000045"), 120000000, 2000000))
         self.assertEqual(dataset.lookup("sensor-a", "buoy-b", "10", 11520),
                          (Decimal("0.000045"), 120000000, 2000000))
         self.assertEqual(dataset.lookup("buoy-b", "sensor-a", "10", 11520)[0],
                          Decimal("0.00018"))
         self.assertEqual(dataset.lookup("listener-c", "sensor-a", "19.999999999", 11520),
                          (Decimal(0), 100000000, None))
-        for args in [("sensor-a", "buoy-b", "20", 11520),
+        for args in [("sensor-a", "buoy-b", "-0.000000001", 11520),
+                     ("sensor-a", "buoy-b", "20", 11520),
                      ("sensor-a", "buoy-b", "0", 9439),
                      ("unknown", "buoy-b", "0", 11520)]:
             with self.subTest(args=args), self.assertRaises(DatasetError):

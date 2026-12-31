@@ -314,7 +314,7 @@ class ChannelDataset:
         snapshots = self.links.get((tx, rx))
         if not snapshots or not self.start <= time < self.end or not frequency.is_finite() or not self.low <= frequency <= self.high:
             raise DatasetError(f"{self.dataset_id}: invalid link {tx}->{rx}, departure {time_seconds}, frequency {frequency_hz}")
-        index = bisect.bisect_right([entry[0] for entry in snapshots], time) - 1
+        index = bisect.bisect_right(snapshots, time, key=lambda entry: entry[0]) - 1
         _, samples, frequencies = snapshots[index]
         return self._interpolate(samples, frequencies, frequency), samples[0][2], samples[0][3]
 

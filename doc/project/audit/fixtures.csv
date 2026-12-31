@@ -17,7 +17,7 @@ tests/unit/AisUtc_1.test,0,2,exception+stdout
 tests/unit/BundleContactRouting_1.test,0,5,exception+stdout
 tests/unit/BundleEncoding_1.test,0,67,exception+stdout
 tests/unit/BundleErasureCode_1.test,0,2,exception+stdout
-tests/unit/BundleStore_1.test,0,58,exception+stdout
+tests/unit/BundleStore_1.test,0,66,exception+stdout
 tests/unit/CoastalTrackPathLoss_1.test,0,2,exception+stdout
 tests/unit/CooperativeWireCodec_1.test,0,1,exception+stdout
 tests/unit/JanusAnnexD_1.test,0,17,exception+stdout
@@ -30,7 +30,7 @@ tests/unit/JanusExternalCodec_1.test,0,6,exception+stdout
 tests/unit/JanusIntervalResolution_1.test,0,2,exception+file+postrun+stdout
 tests/unit/JanusIntervals_1.test,0,11,exception+stdout
 tests/unit/JanusMandatoryCargo_1.test,0,8,exception+stdout
-tests/unit/JanusViterbi_1.test,0,1,exception+stdout
+tests/unit/JanusViterbi_1.test,0,2,exception+stdout
 tests/unit/LossyTwoRayInterference_1.test,0,10,exception+stdout
 tests/unit/LtpSegment_1.test,0,15,exception+stdout
 tests/unit/MarineBearerReadiness_1.test,0,1,exception+stdout
@@ -52,7 +52,7 @@ tests/unit/VbfHop_1.test,0,1,exception+stdout
 tests/unit/VdeSatBulletinDetector_1.test,0,15,exception+stdout
 tests/unit/VdesCandidateSlots_1.test,0,3,exception+stdout
 tests/unit/VdesSlotClock_1.test,0,4,exception+stdout
-tests/module/AcousticChannelBinding_1.test,0,3,exception+diagnostic+postrun+stdout
+tests/module/AcousticChannelBinding_1.test,0,4,exception+diagnostic+postrun+stdout
 tests/module/AcousticFamaPhyFraming_1.test,0,21,exception+stdout
 tests/module/AcousticFrequencyLoss_1.test,0,6,exception+stdout
 tests/module/AcousticInterfaceSerialization_1.test,0,16,exception+stdout
@@ -212,7 +212,7 @@ tests/protocol/ais/M13716AisEntrySelection.test,0,12,exception+stdout
 tests/protocol/ais/M13716AisExactSlotAssignment.test,0,8,exception+stdout
 tests/protocol/ais/M13716AisExpiringAnchor.test,0,10,exception+stdout
 tests/protocol/ais/M13716AisFatdmaAccess.test,0,16,exception+stdout
-tests/protocol/ais/M13716AisGarbledSlot.test,0,19,exception+stdout
+tests/protocol/ais/M13716AisGarbledSlot.test,0,20,exception+stdout
 tests/protocol/ais/M13716AisGmskInterference.test,0,44,exception+stdout
 tests/protocol/ais/M13716AisGmskReception.test,0,26,exception+stdout
 tests/protocol/ais/M13716AisGmskRetune.test,0,22,exception+postrun+stdout

@@ -803,10 +803,26 @@ void AcousticChannelData::validateRadios() const
 {
     if (!medium || !medium->getCommunicationCache())
         throw cRuntimeError("Dataset '%s': missing radio medium or communication cache", dataset.id.c_str());
+    const auto cache = medium->getCommunicationCache();
+    size_t index = 0;
+    bool matches = radioSequenceVerified;
+    cache->mapRadios([&](const IRadio *radio) {
+        if (index >= verifiedRadioSequence.size() || verifiedRadioSequence[index] != radio)
+            matches = false;
+        ++index;
+    });
+    if (matches && index == verifiedRadioSequence.size())
+        return;
     std::set<const IRadio *> registered;
-    medium->getCommunicationCache()->mapRadios([&](const IRadio *radio) { registered.insert(radio); });
+    std::vector<const IRadio *> sequence;
+    cache->mapRadios([&](const IRadio *radio) {
+        registered.insert(radio);
+        sequence.push_back(radio);
+    });
     if (registered != boundRadios)
         throw cRuntimeError("Dataset '%s': registered radios do not match the endpoint bindings", dataset.id.c_str());
+    verifiedRadioSequence = std::move(sequence);
+    radioSequenceVerified = true;
 }
 
 } // namespace physicallayer

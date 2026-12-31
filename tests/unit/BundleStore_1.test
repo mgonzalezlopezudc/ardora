@@ -95,6 +95,36 @@ for (int order = 0; order < 3; ++order) {
     PROTOCOL_CHECK(last == 1 && !held.getByteCount() && !held.hasConstraint(other, dispatch));
 }
 
+// The first deadline leaves survivors. Cross their distinct deadlines
+// in one step and require the old identity order for deletion reports.
+{
+    BundleStore staggered;
+    const auto insert = [&](uint64_t sequence, uint64_t now, uint64_t deadline) {
+        auto primary = first;
+        primary.sequence = sequence;
+        primary.requestDeletionReport = true;
+        primary.reportTo = primary.source;
+        const auto result = staggered.admit(BundleEncoding::encode(primary, {0xaa}), now, deadline);
+        PROTOCOL_CHECK(result.outcome == Admission::ACCEPTED);
+    };
+    insert(3, 1000, 2001);
+    insert(0, 1000, 2000);
+    insert(1, 1000, 2003);
+    const auto firstDue = staggered.expire(2000);
+    PROTOCOL_CHECK(firstDue == 1 && staggered.getNextExpiry() == 2001);
+    insert(2, 2000, 2001);
+    std::vector<BundleStore::ExpiredReportSubject> reports;
+    const auto rest = staggered.expire(2003, &reports);
+    PROTOCOL_CHECK(rest == 3 && reports.size() == 3 && !staggered.getNextExpiry());
+    for (size_t i = 0; i < reports.size(); ++i)
+        PROTOCOL_CHECK(reports[i].primary.sequence == i + 1);
+    insert(0, 2003, 2004);
+    insert(1, 2003, 2005);
+    staggered.expire(2004);
+    staggered.clear();
+    PROTOCOL_CHECK(!staggered.getNextExpiry() && !staggered.getTombstoneCount());
+}
+
 // Both records share a source and creation time. Releasing sequence
 // zero leaves its duplicate marker and the full bytes of sequence one.
 BundleStore shared(2, 2, wire.size() * 2);
@@ -262,6 +292,21 @@ for (const bool fits : {false, true}) {
         PROTOCOL_CHECK(expired == 3 && !privateStore.getByteCount() && !privateStore.getTombstoneCount() &&
                        !privateStore.getNextExpiry());
     }
+}
+
+// Commit fragments and the parent marker after the first expiry has
+// already populated the deadline index. Keep a later bundle as a control.
+{
+    BundleStore mixed;
+    const auto temporary = mixed.admit(std::vector<uint8_t>(wire), 1000, 1001);
+    const auto control = admitSecond(mixed, 1000);
+    PROTOCOL_CHECK(temporary.acceptedIdentity && control.acceptedIdentity);
+    std::vector<BundleIdentity> children;
+    const auto accepted = mixed.admitFragmentSet(std::vector(goodChildren), 1001, children, &parent);
+    PROTOCOL_CHECK(accepted == Admission::ACCEPTED && children.size() == 3 && mixed.getNextExpiry() == 3001);
+    const auto expired = mixed.expire(3001);
+    PROTOCOL_CHECK(expired == 3 && !mixed.containsIdentity(parentId) && mixed.getTombstoneCount() == 1 &&
+                   mixed.containsRecord(*control.acceptedIdentity) && mixed.getNextExpiry() == 3002);
 }
 
 EV << "Bundle store bounds and expiry verified\n";

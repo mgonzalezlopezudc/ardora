@@ -4,6 +4,7 @@
 #
 
 import json
+import hashlib
 import importlib.util
 import math
 import tempfile
@@ -152,6 +153,83 @@ class GeographicBathymetryTest(unittest.TestCase):
         invalid = dict(config, originX=3000)
         with self.assertRaisesRegex(ValueError, "extent"):
             convert(fixture / "gebco2025-crop.tif", invalid)
+
+    def test_output_row_crosses_coordinate_batch(self):
+        import rasterio
+        from pyproj import Transformer
+        from convert_geographic_bathymetry import convert, local_to_geographic
+
+        fixture = Path(__file__).resolve().parents[3] / "underwatermobility/data/geographic"
+        config = json.loads((fixture / "config.json").read_text())
+        config.update(nx=257, ny=256, originX=-128, originY=-128, dx=1, dy=1)
+        _, rows = convert(fixture / "gebco2025-crop.tif", config)
+        self.assertEqual(len(rows), 256)
+        self.assertTrue(all(len(row) == 257 for row in rows))
+        transform = Transformer.from_pipeline(
+            "+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad "
+            "+step +proj=cart +ellps=WGS84 +step +proj=topocentric +ellps=WGS84 "
+            "+lat_0=40 +lon_0=-9 +h_0=0")
+        with rasterio.open(fixture / "gebco2025-crop.tif") as raster:
+            for index in (65534, 65535, 65536, 65537, 65791):
+                j, i = divmod(index, config['nx'])
+                lon, lat = local_to_geographic(transform, -128+i, -(-128+j), 0)
+                elevation = next(raster.sample([(lon, lat)], masked=True))[0]
+                expected = ('-9999' if bool(getattr(elevation, 'mask', False)) else
+                            'land' if float(elevation) >= 0 else repr(-float(elevation)))
+                self.assertEqual(rows[j][i], expected)
+
+    def test_rotated_sparse_raster_matches_scalar_sampling(self):
+        import numpy as np
+        import rasterio
+        from affine import Affine
+        from pyproj import Transformer
+        from convert_geographic_bathymetry import convert, local_to_geographic
+
+        fixture = Path(__file__).resolve().parents[3] / "underwatermobility/data/geographic"
+        config = json.loads((fixture / "config.json").read_text())
+        config.update(nx=5, ny=4, originX=-600, originY=-450, dx=300, dy=300)
+        config['anchor']['ellipsoidalAltitudeM'] = 15
+        transform = Transformer.from_pipeline(
+            "+proj=pipeline +step +proj=unitconvert +xy_in=deg +xy_out=rad "
+            "+step +proj=cart +ellps=WGS84 +step +proj=topocentric +ellps=WGS84 "
+            "+lat_0=40 +lon_0=-9 +h_0=15")
+        # A large rotated source forces the converter to split source windows.
+        affine = Affine.translation(-9, 40) @ Affine.rotation(12) @ Affine.scale(.00001, -.00001) @ Affine.translation(-1024, -1024)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'source.tif'
+            data = np.full((2048, 2048), -20, dtype='int16')
+            with rasterio.open(path, 'w', driver='GTiff', width=2048, height=2048,
+                               count=1, dtype='int16', nodata=-9999, crs='EPSG:4326', transform=affine) as raster:
+                for j in range(config['ny']):
+                    for i in range(config['nx']):
+                        lon, lat = local_to_geographic(transform, -600+i*300, -(-450+j*300), 15)
+                        r, c = raster.index(lon, lat)
+                        data[r, c] = (-9999, 4, -20)[(i+j) % 3]
+                raster.write(data, 1)
+            config['source']['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+            _, actual = convert(path, config)
+            expected = []
+            with rasterio.open(path) as raster:
+                for j in range(config['ny']):
+                    row = []
+                    for i in range(config['nx']):
+                        lon, lat = local_to_geographic(transform, -600+i*300, -(-450+j*300), 15)
+                        value = next(raster.sample([(lon, lat)], masked=True))[0]
+                        row.append('-9999' if bool(getattr(value, 'mask', False)) else
+                                   'land' if float(value) >= 0 else repr(-float(value)))
+                    expected.append(row)
+            self.assertEqual(actual, expected)
+            # The anchor lies on a pixel corner in this rotated transform.
+            centre = dict(config, originX=0, originY=0, nx=1, ny=1, dx=1, dy=1)
+            _, centre_rows = convert(path, centre)
+            with rasterio.open(path) as raster:
+                lon, lat = local_to_geographic(transform, 0, 0, 15)
+                value = next(raster.sample([(lon, lat)], masked=True))[0]
+                expected_value = ('-9999' if bool(getattr(value, 'mask', False)) else
+                                  'land' if float(value) >= 0 else repr(-float(value)))
+            self.assertEqual(centre_rows, [[expected_value]])
+            with self.assertRaisesRegex(ValueError, 'outside source raster'):
+                convert(path, dict(config, originX=1950, originY=0, nx=1, ny=1, dx=1, dy=1))
 
 
 if __name__ == "__main__":

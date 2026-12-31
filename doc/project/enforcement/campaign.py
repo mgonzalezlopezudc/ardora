@@ -40,7 +40,10 @@ TLS_CASES = {
                       for case in ('empty-subject', 'subject-without-cn'))
               + tuple(f'{role}-{case}' for role in ('active', 'passive')
                       for case in ('cert-v3', 'cert-v1', 'cert-v2', 'role-purpose', 'opposite-purpose',
-                                   'group-p256', 'group-x25519')),
+                                   'group-p256', 'group-x25519'))
+              + ('active-paced',)
+              + tuple(f'{role}-{case}' for role in ('active', 'passive')
+                      for case in ('aes128', 'chacha20', 'tls12-only')),
 }
 TLS_INPUTS = {
     TLS_PAIR: ('tests/protocol/dtn/BundleTcpSession.test',),

@@ -1,0 +1,384 @@
+%description:
+RFC 9174 §§4.6–4.7, 5.2.1, 5.2.4 and 6.1. Observe application writes before TCP
+and compare the resulting octet stream at an independent listening peer.
+0 complete segmentation, 1 early refusal, 2 peer termination, 3 expiry in END,
+4 idle termination, 5–8 keepalive offers below/at/above minimum and disabled,
+9 withheld local ID, 10–11 last two transfer IDs, 12 crossed control response,
+13 unpaced baseline, 14 refusal one byte before the tail, 15 refused END.
+
+%file: Writer.cc
+#include "../TestBytes.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/transportlayer/contract/tcp/TcpSocket.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+namespace WriterCheck {
+
+using Bytes = std::vector<uint8_t>;
+const Bytes first = fromHex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e800199c404482c71ef3860101000241aa446c831d64ff");
+const Bytes second = fromHex("9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e801199c404476f9c8bb860101000241aa446c831d64ff");
+
+bool refused(int n) { return n == 1 || n == 12 || n == 14 || n == 15; }
+bool cut(int n) { return n >= 2 && n <= 4; }
+bool denied(int n) { return n == 5 || n == 8; }
+bool segmented(int n) { return n == 0 || n == 1 || n == 2 || n == 4 || n == 12 || n == 14; }
+size_t prefix(int n) { return n == 14 ? 58 : 20; }
+
+// Observe only local socket submissions and responses, independently of
+// the peer's reconstruction. A short TCP read alone is insufficient.
+class Trace : public cSimpleModule
+{
+    int scenario = 0;
+    int messages = 0;
+    size_t submitted = 0;
+    simtime_t firstWrite;
+    bool sawRefusal = false;
+    bool sawTail = false;
+
+    void initialize() override { scenario = par("scenario"); }
+
+    void handleMessage(cMessage *msg) override
+    {
+        const bool sent = msg->arrivedOn("claIn");
+        if (const auto packet = dynamic_cast<const Packet *>(msg)) {
+            const auto bytes = packet->peekDataAsBytes()->getBytes();
+            if (sent && ++messages > 2 && !denied(scenario)) {
+                const size_t total = segmented(scenario) ? 59 : 81;
+                if (submitted < total) {
+                    const auto limit = scenario == 13 ? total : prefix(scenario);
+                    if (bytes.size() != std::min(limit, total - submitted))
+                        throw cRuntimeError("Wrong number of locally submitted segment bytes");
+                    if (!submitted)
+                        firstWrite = simTime();
+                    else if (simTime() != firstWrite + SimTime(50 * (submitted / limit), SIMTIME_MS))
+                        throw cRuntimeError("Unexpected local writer deadline");
+                    submitted += bytes.size();
+                    if (submitted == total) {
+                        if (refused(scenario) && !sawRefusal)
+                            throw cRuntimeError("Segment completed before local refusal");
+                        sawTail = true;
+                    }
+                }
+            }
+            else if (!sent && refused(scenario) && bytes == fromHex("03020000000000000000")) {
+                if (sawRefusal || submitted != prefix(scenario) || simTime() <= firstWrite)
+                    throw cRuntimeError("Refusal outside partial write");
+                auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+                const BundleIdentity id{"dtn://sensor/", 1000, 0};
+                if (!agent->hasRetentionConstraint(id, BundleStore::Constraint::TCP_SEGMENTS_PENDING) ||
+                    !agent->hasRetentionConstraint(id, BundleStore::Constraint::FORWARD_PENDING))
+                    throw cRuntimeError("Released subject before the last local write");
+                sawRefusal = true;
+            }
+        }
+        send(msg, sent ? "socketOut" : "claOut");
+    }
+
+    void finish() override
+    {
+        if (sawRefusal != refused(scenario) || sawTail != (!cut(scenario) && !denied(scenario)) ||
+            (cut(scenario) && submitted != (scenario == 3 ? 40 : 20)))
+            throw cRuntimeError("Incomplete socket write observation");
+    }
+};
+
+Define_Module(Trace);
+
+class Peer : public cSimpleModule, public TcpSocket::ICallback, public cListener
+{
+    struct Exchange { Bytes expected, reply; };
+    std::vector<Exchange> script;
+    size_t step = 0, offset = 0;
+    TcpSocket socket;
+    BundleProtocolAgent *agent = nullptr;
+    cModule *adapter = nullptr;
+    int scenario = 0;
+    int failures = 0;
+    bool closed = false;
+    simtime_t session;
+    simtime_t firstData;
+
+    void add(Bytes expected, Bytes reply = {})
+    {
+        script.push_back({std::move(expected), std::move(reply)});
+    }
+
+    void plan()
+    {
+        add(fromHex("64746e210400"), fromHex("64746e210400"));
+        const bool floor = scenario >= 5 && scenario <= 8;
+        const int offered = scenario == 4 ? 1 : floor ? (scenario == 8 ? 0 : scenario - 4) : 0;
+        auto local = fromHex("07000000000000000001000000000000000100");
+        local[2] = floor ? 3 : scenario == 4 ? 1 : 0;
+        const auto identity = scenario == 9 ? fromHex("000000000000") :
+            fromHex("000c64746e3a2f2f72656c61792f00000000");
+        local.insert(local.end(), identity.begin(), identity.end());
+        auto remote = fromHex("07000000000000000001000000000000000100000b64746e3a2f2f73696e6b2f00000000");
+        remote[2] = offered;
+        if (segmented(scenario)) {
+            remote[9] = 0;
+            remote[10] = 24;
+        }
+        add(local, remote);
+        if (denied(scenario)) {
+            add(fromHex("050004"), fromHex("050104"));
+            return;
+        }
+
+        // Initial 24-byte segment includes the 13-byte Transfer Length item.
+        auto start = segmented(scenario) ?
+            fromHex("010200000000000000000000000d0100010008000000000000003b0000000000000018") :
+            fromHex("0103000000000000000000000000000000000000003b");
+        start.insert(start.end(), first.begin(), first.begin() + (segmented(scenario) ? 24 : 59));
+        if (cut(scenario)) {
+            start.resize(scenario == 3 ? 40 : 20);
+            add(start, scenario == 2 ? fromHex("050000") : Bytes{});
+            return; // FIN must follow this exact prefix, with no SESS_TERM.
+        }
+        if (refused(scenario)) {
+            const auto boundary = start.begin() + prefix(scenario);
+            add(Bytes(start.begin(), boundary), fromHex("03020000000000000000"));
+            add(Bytes(boundary, start.end()));
+            if (scenario == 12)
+                add(fromHex("060204"));
+        }
+        else if (scenario == 0) {
+            add(start, fromHex("020200000000000000000000000000000018"));
+            auto middle = fromHex("010000000000000000000000000000000018");
+            middle.insert(middle.end(), first.begin() + 24, first.begin() + 48);
+            add(middle, fromHex("020000000000000000000000000000000030"));
+            auto last = fromHex("01010000000000000000000000000000000b");
+            last.insert(last.end(), first.begin() + 48, first.end());
+            add(last, fromHex("02010000000000000000000000000000003b"));
+        }
+        else if (scenario == 10 || scenario == 11) {
+            // Three retained subjects leave a candidate after ID exhaustion.
+            for (int i = 0; i <= scenario - 10; ++i) {
+                const auto id = scenario == 11 && !i ? "fffffffffffffffe" : "ffffffffffffffff";
+                auto whole = fromHex(std::string("0103") + id + "00000000000000000000003b");
+                const auto& subject = i ? second : first;
+                whole.insert(whole.end(), subject.begin(), subject.end());
+                add(whole, fromHex(std::string("0203") + id + "000000000000003b"));
+            }
+            add(fromHex("050005"), fromHex("050105"));
+            return;
+        }
+        else
+            add(start, fromHex("02030000000000000000000000000000003b"));
+        add(fromHex("050000"), fromHex("050100"));
+    }
+
+    void initialize() override
+    {
+        scenario = par("scenario");
+        auto app = getSimulation()->getSystemModule()->getSubmodule("relay")->getSubmodule("app", 0);
+        agent = check_and_cast<BundleProtocolAgent *>(app->getSubmodule("agent"));
+        adapter = app->getSubmodule("cla");
+        agent->subscribe("tcpTransmissionFailed", this);
+        plan();
+        socket.setOutputGate(gate("socketOut"));
+        socket.setCallback(this);
+        socket.setAutoRead(true);
+        scheduleAt(SimTime(100, SIMTIME_MS), new cMessage("offer"));
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (!msg->isSelfMessage()) {
+            socket.processMessage(msg);
+            return;
+        }
+        delete msg;
+        socket.bind(4556);
+        socket.listenOnce();
+        auto offer = [this](Bytes wire) {
+            if (agent->admitTcpBundle(std::move(wire)) != BundleStore::Admission::ACCEPTED)
+                throw cRuntimeError("Subject not admitted");
+        };
+        offer(first);
+        if (scenario == 10 || scenario == 11) {
+            offer(second);
+            offer(BundleEncoding::encode({"dtn://sink/app", "dtn://sensor/", 1000, 2, 40000}, {0xaa}));
+        }
+    }
+
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *, simsignal_t, uintval_t id, cObject *owner) override
+    {
+        if (!cut(scenario) || id != 0 || owner != adapter || ++failures != 1)
+            throw cRuntimeError("Wrong failed transfer or adapter");
+        if (scenario == 3 && simTime() != SimTime(1070, SIMTIME_MS))
+            throw cRuntimeError("Partial END did not terminate at the exact residence deadline");
+    }
+
+    void socketDataArrived(TcpSocket *, Packet *packet, bool urgent) override
+    {
+        std::unique_ptr<Packet> owned(packet);
+        if (urgent || closed)
+            throw cRuntimeError("Unexpected socket data");
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        for (auto byte : bytes) {
+            if (step == script.size() || script[step].expected.at(offset) != byte)
+                throw cRuntimeError("Unexpected TCPCL stream at exchange %zu byte %zu, got %u", step, offset, unsigned(byte));
+            if (step == 2 && offset == 0) {
+                firstData = simTime();
+                if (scenario == 12)
+                    socket.send(new Packet("crossed keepalive", makeShared<BytesChunk>(fromHex("04"))));
+            }
+            if (++offset == script[step].expected.size()) {
+                const auto& reply = script[step++].reply;
+                offset = 0;
+                if (!reply.empty())
+                    socket.send(new Packet("reply", makeShared<BytesChunk>(reply)));
+            }
+        }
+    }
+
+    void socketAvailable(TcpSocket *listener, TcpAvailableInfo *incoming) override { listener->accept(incoming->getNewSocketId()); }
+    void socketEstablished(TcpSocket *) override { session = simTime(); }
+    void socketPeerClosed(TcpSocket *) override
+    {
+        if (step != script.size() || offset || closed || simTime() <= session)
+            throw cRuntimeError("FIN before the exact expected stream at exchange %zu byte %zu", step, offset);
+        if (cut(scenario)) {
+            const auto elapsed = simTime() - firstData;
+            if (scenario == 4 ? (elapsed < SimTime(1999, SIMTIME_MS) || elapsed > SimTime(2001, SIMTIME_MS)) :
+                                elapsed >= SimTime(100, SIMTIME_MS))
+                throw cRuntimeError("Wrong partial termination time");
+        }
+        closed = true;
+        socket.close();
+    }
+    void socketClosed(TcpSocket *) override {}
+    void socketFailure(TcpSocket *, int code) override { throw cRuntimeError("TCP failure %d", code); }
+    void socketStatusArrived(TcpSocket *, TcpStatusInfo *) override {}
+    void socketDeleted(TcpSocket *) override {}
+
+    using cListener::finish;
+    void finish() override
+    {
+        const BundleIdentity id{"dtn://sensor/", 1000, 0};
+        if (!closed || failures != cut(scenario) ||
+            agent->hasRetentionConstraint(id, BundleStore::Constraint::TCP_SEGMENTS_PENDING) ||
+            agent->hasRetentionConstraint(id, BundleStore::Constraint::FORWARD_PENDING) != denied(scenario))
+            throw cRuntimeError("Missing peer closure, failure indication or final hold transition");
+        if (scenario == 10 || scenario == 11) {
+            const BundleIdentity waiting{"dtn://sensor/", 1000, scenario == 10 ? 1u : 2u};
+            if (!agent->hasRetentionConstraint(waiting, BundleStore::Constraint::FORWARD_PENDING))
+                throw cRuntimeError("New transfer started after ID exhaustion");
+        }
+    }
+};
+
+Define_Module(Peer);
+
+} // namespace WriterCheck
+
+%file: fixture.ned
+import inet.applications.contract.IApp;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.tcpcl.BundleTcpCla;
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+import inet.node.inet.StandardHost;
+
+simple WritePeer like IApp
+{
+    int scenario;
+    @class(::WriterCheck::Peer);
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+simple WriteTrace
+{
+    int scenario;
+    @class(::WriterCheck::Trace);
+    gates:
+        input socketIn;
+        output socketOut;
+        input claIn;
+        output claOut;
+}
+
+module WriterApp like IApp
+{
+    gates:
+        input socketIn;
+        output socketOut;
+    submodules:
+        agent: BundleProtocolAgent {
+            sourceEid = "dtn://relay/";
+            epochOffsetMs = 1000;
+        }
+        cla: BundleTcpCla {
+            agentModule = "^.agent";
+            peerNodeId = "dtn://sink/";
+            active = true;
+            peerAddress = "peer";
+            segmentMru = 256B;
+            transferMru = 256B;
+            maxOutboundTransfers = 3;
+        }
+        trace: WriteTrace;
+    connections allowunconnected:
+        socketIn --> trace.socketIn;
+        trace.socketOut --> socketOut;
+        trace.claOut --> cla.socketIn;
+        cla.socketOut --> trace.claIn;
+}
+
+network WriterFixture
+{
+    submodules:
+        configurator: Ipv4NetworkConfigurator;
+        relay: StandardHost;
+        peer: StandardHost;
+    connections:
+        relay.pppg++ <--> { datarate = 100Mbps; delay = 1ms; } <--> peer.pppg++;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = WriterFixture
+sim-time-limit = 6s
+simtime-resolution = ns
+output-scalar-file = "case-${case}.sca"
+**.numApps = 1
+*.relay.app[0].typename = "WriterApp"
+*.peer.app[0].typename = "WritePeer"
+*.peer.app[0].scenario = ${case=0..15}
+*.relay.app[0].trace.scenario = ${case}
+*.relay.app[0].agent.maxDataBundleResidence = ${case} == 3 ? 970ms : 0ms
+*.relay.app[0].cla.segmentWriteSize = ${case} == 13 ? 0B : ${case} == 14 ? 58B : 20B
+*.relay.app[0].cla.segmentWriteInterval = ${case} == 13 ? 0s : ${case} == 4 ? 3s : 50ms
+*.relay.app[0].cla.keepaliveInterval = ${case} == 4 ? 1 : ${case} >= 5 && ${case} <= 8 ? 3 : 0
+*.relay.app[0].cla.minSessionKeepalive = ${case} >= 5 && ${case} <= 8 ? 2 : 0
+*.relay.app[0].cla.advertiseNodeId = ${case} != 9
+*.relay.app[0].cla.initialTransferId = ${case} == 10 ? "18446744073709551615" : ${case} == 11 ? "18446744073709551614" : "0"
+**.tcp.nagleEnabled = false
+**.tcp.delayedAcksEnabled = false
+
+%extraargs: -r 0..15
+%contains: stdout
+Run statistics: total 16, successful 16
+%contains: case-0.sca
+scalar WriterFixture.relay.app[0].cla acknowledged 1
+%contains: case-1.sca
+scalar WriterFixture.relay.app[0].cla rejected 1
+%contains: case-2.sca
+scalar WriterFixture.relay.app[0].cla sentSegments 0
+%contains: case-3.sca
+scalar WriterFixture.relay.app[0].cla interrupted 1
+%contains: case-4.sca
+scalar WriterFixture.relay.app[0].cla idleTimeouts 1
+%contains: case-5.sca
+scalar WriterFixture.relay.app[0].cla started 0
+%contains: case-6.sca
+scalar WriterFixture.relay.app[0].cla started 1
+%contains: case-11.sca
+scalar WriterFixture.relay.app[0].cla acknowledged 2

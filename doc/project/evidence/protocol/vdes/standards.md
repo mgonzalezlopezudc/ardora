@@ -8,6 +8,13 @@ Use the edition named by each clause for AIS-derived procedures. Annex 3 §4.3.6
 
 The [ITU Radio Regulations, 2024 edition](https://www.itu.int/pub/R-REG-RR-2024), Appendix 18, assigns ASM1 and ASM2 to 161.950 and 162.000 MHz. [IMO resolution MSC.593(111)](https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/MSCResolutions/MSC.593(111).pdf), annex §2.1 item .3 (PDF p. 4), recommends the order AIS position and safety traffic, ASM, VDE-TER, then VDE-SAT. The [IMO catalog](../../standard/imo/msc-593-111/catalog.md) records that recommendation. The ship profile applies the broader M.2092-2 Annex 1 §2.6 order to all AIS, ASM and VDE transmissions and uses the IMO order within VDE.
 
+The [training and Link ID comparison](../../model/vdes/qualification.md#training-and-link-identification)
+uses the Table 1 satellite syncword for ASM Link 4 and keeps the
+16-symbol Link ID field in Table 7. The bit model checks the input to
+the mapper. Establishing phase and radiated timing requires waveform
+evidence. The Table 62 bulletin detector has a separate role in
+satellite VDE grant selection.
+
 For CRC-32, ARDORA follows M.2092-2 §A2-1.2.5 and H.222.0 Annex A.
 The [Link 5 comparison](../../model/vdes/qualification.md#which-crc-32-procedure-does-ardora-verify)
 explains why V2E-097 covers this procedure while V2E-112 retains the

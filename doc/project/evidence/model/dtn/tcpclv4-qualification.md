@@ -16,7 +16,7 @@ separate from both.
 
 | Qualification | Scope still to implement or prove |
 |---|---|
-| [RFC 9174 §§4–7](https://www.rfc-editor.org/rfc/rfc9174.html) | The [production campaign](mandatory.md#tcpclv4) exercises contact and session negotiation, directional receive limits, keepalives, transfer extensions, segmentation, cumulative acknowledgments, refusals, session termination and mutual TLS. Remaining boundaries include BPA failure indications on transport loss, partial writes and the remaining certificate-profile controls. |
+| [RFC 9174 §§4–7](https://www.rfc-editor.org/rfc/rfc9174.html) | The [production campaign](mandatory.md#tcpclv4) exercises contact and session negotiation, directional receive limits, keepalives, transfer extensions, segmentation, cumulative acknowledgments, refusals, session termination and mutual TLS. The [writer comparison](#local-write-boundaries) adds partial submission and termination. Certificate policy and session extension emission remain open. |
 | [RFC 9171 §§4.2.7, 4.4.2, 5 and 6](https://www.rfc-editor.org/rfc/rfc9171.html) | Bounded profiles cover [Bundle Age](../../protocol/bpv7/standards.md#bundle-age-profile), [fragmentation and reassembly](../../protocol/bpv7/fragment-reassembly.md), and [delivery reports](../../protocol/bpv7/delivery-status-reports.md). Wider forwarding and retention constraints and other administrative records remain open. |
 | [RFC 9758 §§5 and 6](https://www.rfc-editor.org/rfc/rfc9758.html) | Native [routable IPN endpoint support](../../protocol/bpv7/standards.md#ipn-endpoint-profile) covers two wire forms and normalized addressing. |
 | [RFC 9172](https://www.rfc-editor.org/rfc/rfc9172.html) and [RFC 9173](https://www.rfc-editor.org/rfc/rfc9173.html) | Treat security blocks, context processing and their interaction with bundle forwarding and CRC in a separate series. |
@@ -342,3 +342,30 @@ The local run directory is
 `/opt/workspace-opt/inet-maritime-tcpcl.n4bXuC`. It contains the
 `hdtn-relay.test` source, `run-interop.sh`, the peer logs and the
 active/passive scalars. The HDTN build is the pinned peer above.
+
+## Local write boundaries
+
+A peer can read only the first 20 bytes even when TCP already holds
+the entire message. [BundleTcpPartialWrite](../../../../../tests/protocol/dtn/BundleTcpPartialWrite.test)
+therefore observes the local socket submissions and independently
+compares the byte stream at a listening peer. The trace requires a
+refusal to reach the sender before the final submission while the
+bundle agent still holds the subject for forwarding and transmission.
+
+| Runs | Observation |
+|---|---|
+| 0, 13 | The paced sender splits 59 payload bytes into 24, 24 and 11. The unpaced control submits a whole segment at once. |
+| 1, 14, 15 | The refusal arrives after 20 or 58 of 59 message bytes, or after 20 of 81 for a single START and END segment. The peer receives the tail and no further segment of that transfer. |
+| 2–4 | Peer termination, residence expiry at 1.070 s and idle timeout yield exact prefixes of 20, 40 and 20 bytes followed by TCP closure. The pending END flag does not complete the transfer. |
+| 5–8 | With a local offer of three seconds and a floor of two, offers of one and zero seconds fail with Contact Failure. Two and three establish a session. |
+| 9 | SESS_INIT encodes zero node length followed immediately by the four zero extension-length octets. |
+| 10–11 | Starting at the final or penultimate transfer ID reaches the last acknowledgement with a further subject waiting. The next message terminates for Resource Exhaustion. |
+| 12 | A crossed KEEPALIVE when disabled elicits a rejection only after the segment tail. |
+
+The [independent TLS peer](verify_tcpcl_tls_peer.py) checks the reassembled
+bundle and cumulative acknowledgements with 11-byte local writes spaced
+1 ms apart in run 82. Runs 83–85 and 86–88 exercise the active and
+passive roles respectively. Each trio checks AES-128-GCM, ChaCha20-Poly1305
+and the version mismatch against a TLS-1.2-only peer. The suite overrides
+apply only to the simulation child process. The [policy review](tls-policy-review.md)
+records the remaining certificate and library checks.

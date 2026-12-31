@@ -1,11 +1,14 @@
 decision,next_check
 BP4-077,Audit administrative endpoint allocation for the deployment. Compare exact and canonically equivalent duplicate configuration against distinct allocator and service controls if configuration validation is provided.
-BP4-090,Exercise a fragment whose primary block is protected by a primary-targeted BIB with CRC type zero. Independently check the ten-element primary array and the absence of a checksum item.
+BP4-090,Establish an applicable retained-security profile for a CRC-free fragment before testing positive emission and acceptance. RFC 9172 section 5.2 prohibits adding a BIB or BCB to a bundle already marked as a fragment.
 BP5-006,"Keep production defaults disabled. For deployment, obtain an operator assessment of the enabled report mix, bursts, return capacity, overhead, loss and competing traffic."
 BP5-026,Qualify production TCPCLv4 over TCP with an independent implementation against the remaining applicable RFC 9174 wire and lifecycle requirements. Correlate a successful BP transfer and acceptance at the receiving BPA.
 BP6-048,Qualify each additional BPSec target and policy claimed by the supported profile. Use independently encoded protected vectors and paired acceptance and refusal controls for the selected roles and target combinations.
 I2C-073,Obtain authoritative clarification of the Table 14 minimum versus its expression for more than 100 candidates. Preserve the 4–150 candidate comparisons.
-TC4-063,"Reconcile remaining applicable RFC 5280 updates for this trust policy, including policy constraints and configured revocation information. Role purpose and legacy version checks are covered."
-TC4-080,"Inventory the effective TLS version, suite and group policy in both roles. Compare it with applicable BCP 195 updates, including the default group. Forced P-256 and X25519 exchanges cover two selections only."
-TC5-065,"Pause a local writer mid-segment, deliver refusal before the final write and verify completion of the current segment without starting the next one."
+TC4-063,"Test a constrained intermediate, explicit certificate policy and revocation behavior under a declared trust policy. Keep unsupported checks separate from path and role validation."
+TC4-080,"Compare enabled versions, suites, groups and signature algorithms against applicable BCP 195 guidance in a pinned library and provider configuration. Distinguish defaults from forced selections."
+V2E-030,Drive an isolated one in the known training sequence and compare the emitted π/4-QPSK symbol to an independently mapped 11 pair at the correct symbol phase.
+V2E-031,"Drive an isolated zero in the known training sequence and compare the emitted π/4-QPSK symbol to an independently mapped 00 pair, with a one-bit control."
+V2E-033,Capture the modulation symbols of bursts with and without a Link ID field. Locate the end of training from its reference sequence and check that the first Link ID symbol immediately follows it in the applicable formats.
+V2E-079,Drive tail clocks whose active symbols differ and compare exact copy counts at adjacent tail entries of two and three.
 V5S-004,Obtain a normative distinction between required Type 29 reception status and an actionable request after N retries. The independent peer sees the final loss and its history but no separate ship request field.

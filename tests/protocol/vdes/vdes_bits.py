@@ -135,7 +135,8 @@ def stages(link, bits):
             coded.extend([0] * 8)  # Modeling convention for the Table 8 fill.
     header = []
     if link in WORDS:
-        training = "1" + "1111100110101" + "0000011001010"
+        terrestrial = "1" + "1111100110101" + "0000011001010"
+        training = "010001010010010000000110011" if link == 4 else terrestrial
         header = list(map(int, "".join(bit * 2 for bit in training) + WORDS[link]))
     return permuted, coded, header + list(scramble(coded))
 

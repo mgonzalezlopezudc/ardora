@@ -38,8 +38,7 @@ load threshold and check the occupied-slot count, access draws and actual
 departure. Keep the fractional probability profile separate from the open
 interpretation of Table 19 (V3A-061). Annex 3 cites M.1371-5 for
 optional carrier sensing. The [source review](../model/vdes/source-review.md)
-identifies unresolved access and mask boundaries that prevent a broader
-claim.
+identifies unresolved access and waveform boundaries. The [Link ID comparison](../model/vdes/qualification.md#training-and-link-identification) ends at the mapper input.
 
 ## VDE-TER
 
@@ -112,6 +111,5 @@ independent wire observations from tests using two ARDORA endpoints.
 The restart comparison now covers a new active connection. The [path controls](../model/dtn/tcpclv4-qualification.md#certificate-path-and-subject-controls)
 check selected certificate constraints. [Peer exchanges](../model/dtn/tcpclv4-qualification.md#certificate-version-and-negotiated-parameters)
 also check the leaf version, role purpose and negotiated TLS parameters.
-The remaining PKIX and BCP 195 reviews and
-partial writes stay open. RFC 9174 governs this
+[Paced writes](../model/dtn/tcpclv4-qualification.md#local-write-boundaries) cover refusal and termination during submission. The [PKIX and BCP 195 reviews](../model/dtn/tls-policy-review.md) remain open. RFC 9174 governs this
 profile and distinguishes it from the version 3 protocol in RFC 7242.

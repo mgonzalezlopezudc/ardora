@@ -1,0 +1,156 @@
+%description:
+Exercise BPv7 fragment primary array lengths with literal CBOR. Verify the
+CRC-32C fragment profile and compare it with a ten-field CRC-free primary.
+The ten-field vectors exercise framing and refusal, with dummy BIB results.
+RFC 9172 §5.2 prohibits adding a BIB to a bundle marked as a fragment.
+
+%includes:
+#include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/IBundleSecurity.h"
+#include "../TestBytes.h"
+
+using namespace inet::dtn;
+
+namespace {
+
+using Bytes = std::vector<uint8_t>;
+
+constexpr uint64_t creationMs = 1000;
+constexpr uint64_t lifetimeMs = 256;
+constexpr uint64_t lastValidMs = creationMs + lifetimeMs;
+
+const char *primaryFields = "82028202018202820100820100821903e807190100";
+const char *plainPayload = "860101000242aabb4449a6a97aff";
+const char *protectedPayload = "850101000042aabbff";
+
+// RFC 9172 §3.6 and RFC 9173 §3.6. Targets 0 and 1 carry distinct 48-byte
+// dummy results, with the BIB CRC-32C computed independently of ARDORA.
+const char *bib =
+    "860b020002587c8200010101820282010082820106820307828182015830"
+    "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+    "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+    "8182015830"
+    "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
+    "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
+    "44d424c052";
+
+class FixedBib : public IBundleSecurity
+{
+  public:
+    const std::string localNode;
+    const std::string peerNode;
+    mutable size_t verificationCalls = 0;
+
+    FixedBib(const char *localNode, const char *peerNode) : localNode(localNode), peerNode(peerNode) {}
+
+    const std::string& getLocalNode() const override { return localNode; }
+    const std::string& getPeerNode() const override { return peerNode; }
+    bool encryptsPayload() const override { return false; }
+    bool protectsPrimary() const override { return true; }
+    Bytes sign(const Bytes&) const override { throw omnetpp::cRuntimeError("Unexpected signing of a fragment"); }
+    bool verify(const Bytes&, const Bytes& result) const override
+    {
+        const auto expected = ++verificationCalls == 1 ? 0x5a : 0x3c;
+        return verificationCalls <= 2 && result == Bytes(48, expected);
+    }
+    Bytes nextIv() override { throw omnetpp::cRuntimeError("Unexpected IV request"); }
+    Bytes encrypt(const Bytes&, const Bytes&, const Bytes&, Bytes&) const override
+    {
+        throw omnetpp::cRuntimeError("Unexpected encryption");
+    }
+    std::optional<Bytes> decrypt(const Bytes&, const Bytes&, const Bytes&, const Bytes&) const override
+    {
+        throw omnetpp::cRuntimeError("Unexpected decryption");
+    }
+};
+
+BundleDecodeResult expectDisposition(const char *label, const Bytes& wire, BundleDecodeStatus expected,
+                                     uint64_t nowMs = creationMs)
+{
+    const auto decoded = BundleEncoding::decode(wire, nowMs, BundleEncoding::MAX_BUNDLE_BYTES, true);
+    if (decoded.status != expected)
+        throw omnetpp::cRuntimeError("%s: expected disposition %d, got %d", label, int(expected), int(decoded.status));
+    return decoded;
+}
+
+} // namespace
+
+%activity:
+const Bytes fragmentPayload{0xaa, 0xbb};
+const BundlePrimaryBlock primary{"ipn:2.1", "ipn:1.0", creationMs, 7, lifetimeMs};
+const std::string checkedPrimary = std::string("9f8b070102") + primaryFields;
+const std::string crcFreePrimary = std::string("9f8a070100") + primaryFields;
+FixedBib origin("ipn:1.0", "ipn:2.0");
+FixedBib acceptor("ipn:2.0", "ipn:1.0");
+
+const auto checkedWhole = fromHex(std::string("9f89070402") + primaryFields + "44988347d7" + plainPayload);
+const auto protectedWhole = fromHex(std::string("9f88070400") + primaryFields + bib + protectedPayload);
+if (BundleEncoding::openProtected(protectedWhole, creationMs, acceptor) != checkedWhole ||
+    acceptor.verificationCalls != 2)
+    throw omnetpp::cRuntimeError("Whole bundle control did not open with both BIB results");
+acceptor.verificationCalls = 0;
+
+// The literal extents cover the first fragment, the CBOR width boundary
+// at 24, and a final fragment ending exactly at the largest unsigned total.
+const struct {
+    uint64_t offset;
+    uint64_t total;
+    const char *extent;
+    const char *primaryCrc;
+} vectors[] = {
+    {0, 23, "0017", "4453b1aca2"},
+    {23, 25, "171819", "4418669d7c"},
+    {24, 26, "1818181a", "4469cd8e34"},
+    {UINT64_MAX - 2, UINT64_MAX, "1bfffffffffffffffd1bffffffffffffffff", "44b3ffd3e7"}
+};
+
+for (const auto& vector : vectors) {
+    const std::string primaryHex = checkedPrimary + vector.extent + vector.primaryCrc;
+    const auto checked = fromHex(primaryHex + plainPayload);
+    const auto decoded = expectDisposition("CRC-32C fragment", checked, BundleDecodeStatus::ACCEPTED, lastValidMs);
+    if (!decoded.fragment || decoded.fragment->offset != vector.offset ||
+        decoded.fragment->totalAduLength != vector.total || decoded.rawPrimaryFlags != 1 ||
+        decoded.primaryCrcType != 2 || decoded.payloadCrcType != 2 ||
+        decoded.primary.destination != primary.destination || decoded.primary.source != primary.source ||
+        decoded.primary.reportTo != "dtn:none" || decoded.primary.creationMs != creationMs ||
+        decoded.primary.sequence != 7 || decoded.primary.lifetimeMs != lifetimeMs ||
+        decoded.primaryEnd != primaryHex.size() / 2 ||
+        decoded.payloadBlockStart != decoded.primaryEnd || decoded.payloadOffset != decoded.primaryEnd + 6 ||
+        decoded.payloadLength != fragmentPayload.size() || decoded.expiryMs != lastValidMs + 1)
+        throw omnetpp::cRuntimeError("CRC-32C fragment fields differ from the literal vector");
+    if (BundleEncoding::encode(primary, fragmentPayload, decoded.fragment) != checked)
+        throw omnetpp::cRuntimeError("CRC-32C fragment bytes differ from the literal vector");
+    expectDisposition("Expired fragment", checked, BundleDecodeStatus::EXPIRED, lastValidMs + 1);
+
+    // In the generic decoder, a well-formed ten-field primary reaches
+    // profile refusal. The BPSec acceptor refuses before consulting its adapter.
+    const std::string prefix = crcFreePrimary + vector.extent;
+    expectDisposition("CRC-free fragment with BIB", fromHex(prefix + bib + plainPayload),
+                      BundleDecodeStatus::UNSUPPORTED_UNVALIDATED);
+    expectDisposition("CRC-free fragment without BIB", fromHex(prefix + plainPayload),
+                      BundleDecodeStatus::MALFORMED);
+    if (BundleEncoding::openProtected(fromHex(prefix + bib + protectedPayload), creationMs, acceptor) ||
+        acceptor.verificationCalls != 0)
+        throw omnetpp::cRuntimeError("Fragment reached BIB verification or opened as a whole bundle");
+    if (BundleEncoding::protect(checked, creationMs, origin))
+        throw omnetpp::cRuntimeError("BIB was added to a bundle already marked as a fragment");
+}
+
+const std::string suffix = std::string(bib) + plainPayload;
+expectDisposition("CRC-free fragment declaring nine fields",
+                  fromHex(std::string("9f89070100") + primaryFields + "171819" + suffix),
+                  BundleDecodeStatus::MALFORMED);
+expectDisposition("CRC-free fragment containing a checksum item",
+                  fromHex(std::string("9f8b070100") + primaryFields + "1718194400000000" + suffix),
+                  BundleDecodeStatus::MALFORMED);
+expectDisposition("CRC-free fragment missing the total length",
+                  fromHex(crcFreePrimary + "17" + suffix), BundleDecodeStatus::MALFORMED);
+expectDisposition("Fragment payload beyond total length",
+                  fromHex(crcFreePrimary + "18181819" + suffix), BundleDecodeStatus::MALFORMED);
+expectDisposition("Fragment offset beyond total length",
+                  fromHex(crcFreePrimary + "18191818" + suffix), BundleDecodeStatus::MALFORMED);
+
+EV << "Fragment primary array checks passed\n";
+
+%contains: stdout
+Fragment primary array checks passed

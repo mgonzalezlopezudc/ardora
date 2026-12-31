@@ -108,8 +108,8 @@ code 10. See [J2-123](../nato/anep-87-a-v2/requirements/janus-baseline.csv).
 
 ## What the mappings cover
 
-All 74 selected statements have draft source links. The 2,157
-[associations](catalog-links.csv) involve 2,091 distinct decisions because
+All 74 selected statements have draft source links. The 2,167
+[associations](catalog-links.csv) involve 2,101 distinct decisions because
 some decisions contribute to several statements. A link identifies a
 relevant passage. Individual fields, exceptions and model applicability
 still need review.
@@ -127,8 +127,8 @@ between a fixture and complete evidence. BP-C-REGISTRY now exercises
 administrative delivery. BP-C-BPSEC still carries an open item alongside
 the protected CRC and origination checks. The table excludes the `Open` marker from counts.
 
-The [mapping gaps](mapping-gaps.csv) group the remaining 2,572 decisions
-by source and clause. The 2,193 entries in `unmapped` have a draft scope assessment below. Another
+The [mapping gaps](mapping-gaps.csv) group the remaining 2,562 decisions
+by source and clause. The 2,183 entries in `unmapped` have a draft scope assessment below. Another
 359 entries provide background and 20 require source clarification.
 These counts cover only clauses with draft decisions. Consult
 [sections.csv](sections.csv) for pending material in supporting documents.
@@ -144,10 +144,10 @@ topic, subject to individual review. A new profile can change a judgment.
 | Protocol profile | Applicable | Conditional | Outside | Review | Total |
 |---|---:|---:|---:|---:|---:|
 | [Terrestrial AIS](../../protocol/ais/standards.md) | 0 | 541 | 509 | 1 | 1,051 |
-| [VDES](../../protocol/vdes/standards.md) | 0 | 682 | 145 | 1 | 828 |
-| [BPv7 and TCPCL](../../protocol/bpv7/features.md) | 0 | 193 | 65 | 0 | 258 |
+| [VDES](../../protocol/vdes/standards.md) | 0 | 677 | 145 | 1 | 823 |
+| [BPv7 and TCPCL](../../protocol/bpv7/features.md) | 0 | 191 | 62 | 0 | 253 |
 | [JANUS](../../protocol/janus/standards.md) | 0 | 53 | 3 | 0 | 56 |
-| **Total** | **0** | **1,469** | **722** | **2** | **2,193** |
+| **Total** | **0** | **1,462** | **719** | **2** | **2,183** |
 
 - **Applicable** identifies behavior in the selected profile. Start by
   comparing the decision with the catalog wording and a peer observation.
@@ -163,8 +163,9 @@ topic, subject to individual review. A new profile can change a judgment.
   IEC and IALA publications for the intended VDES equipment.
 
 The [original direct assessment](../../../audit/direct-requirements/README.md)
-contains 290 decisions. Of these, 280 now have a catalog link. Two BPv7
-clock assumptions and eight AIS equipment, repeater, notation or interface items
+contains 290 decisions. Of these, 282 now have a catalog link, including
+the two [clock recommendations](../../model/dtn/origination.md#local-clock-accuracy).
+Eight AIS equipment, repeater, notation or interface items
 fall outside the selected profiles. The [AIS follow-up](../../../audit/campaign/ais-follow-up.csv)
 gives the scope and next check for each of the last 128 decisions.
 The zero in the applicable column means the mapping queue is empty.

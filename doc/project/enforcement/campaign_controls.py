@@ -44,6 +44,31 @@ PROFILE_CONTROLS = (
     ('dtn/BundleReportDefaults', '0 1 1.4"', '0 1 1.3"', 'Wrong set or size of reports at the return peer in case 5'),
 )
 
+# Independent limits and policy choices. Several controls use the same
+# fixture, so retain their diagnostics in separate directories.
+TRANSFER_CONTROLS = (
+    ('dtn/BundleLocalClock', '*.agent.accurateClock = ${case} == 0',
+     '*.agent.accurateClock = true', 'Wrong admission for clock subject 1'),
+    ('dtn/BundleRegistrationPolicy', 'abandonOnFailureEids = "dtn://node/drop"',
+     'abandonOnFailureEids = ""', 'Wrong passive retention after expiry'),
+    ('dtn/BundleRegistrationPolicy', 'expect(0, 10, true);',
+     'expect(0, 9);', 'Wrong service, order or payload for subject 9'),
+    ('vdes/M20922VdeSatFragmentBoundaries', '{32, 1, 1}},',
+     '{31, 1, 1}},', 'fragment 1 has Type 32, expected Type 31'),
+    ('vdes/M20922VdeTerConcurrentSegmentIds', '${case} == 0 ? 0 : 16383',
+     '${case} == 0 ? 0 : 16382', 'Unexpected VDE-TER transaction ID pair'),
+    ('vdes/M20922VdeTerSegmentTypes', '| (segmentType << 6)',
+     '| ((segmentType == 2 ? 0 : segmentType) << 6)', 'Vessel did not decode the intended VDE-TER segment discriminator'),
+    ('vdes/M20922VdeTerConcurrentSegmentIds', '${case} == 0 ? 0 : 16383',
+     '16384', 'Initial VDE-TER segment sequence must fit in 14 bits'),
+    ('vdes/M20922VdeTerConcurrentSegmentIds', '${case} == 0 ? 0 : 16383',
+     '-1', 'Initial VDE-TER segment sequence must fit in 14 bits'),
+    ('dtn/BundleRegistrationPolicy', 'abandonOnFailureEids = "dtn://node/drop"',
+     'abandonOnFailureEids = "dtn://node/drop dtn://node/drop"', 'Unknown or duplicate abandonment service EID'),
+    ('dtn/BundleRegistrationPolicy', 'abandonOnFailureEids = "dtn://node/drop"',
+     'abandonOnFailureEids = "dtn://node/other"', 'Unknown or duplicate abandonment service EID'),
+)
+
 
 def run(directory, controls=CONTROLS):
     directory.mkdir(parents=True, exist_ok=False)
@@ -75,9 +100,15 @@ def run(directory, controls=CONTROLS):
                 print(f'{mode} {name}: rejected as expected', flush=True)
 
 
+def run_transfer_controls(directory):
+    for index, control in enumerate(TRANSFER_CONTROLS):
+        run(directory / str(index), [control])
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path, help='new directory for negative control logs')
     directory = parser.parse_args().directory
     run(directory)
     run(directory / 'profiles', PROFILE_CONTROLS)
+    run_transfer_controls(directory / 'transfers')

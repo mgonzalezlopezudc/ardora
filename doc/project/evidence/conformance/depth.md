@@ -47,7 +47,8 @@ For M.2092-2 Annex 4 simplex service, follow the ship's request through the
 shore grant, renewal and release. Measure the first and last eligible slots,
 vary renewal timing and keep retry exhaustion distinct from fresh access.
 The [terrestrial evidence](../model/vdes/qualification.md) describes the
-configured slot grid and recovery controls. Use the edition-specific
+configured slot grid and recovery controls. [Interleaved shore transfers](../model/vdes/qualification.md#terrestrial-segment-types-and-transactions)
+exercise ID rollover with two vessels in the unsigned profile. Use the edition-specific
 M.1371-5 byte-order reference identified in the VDES profile. The
 packet and optional bit encoder checks leave signaling and block
 boundaries open for the full selected mode set.
@@ -63,6 +64,8 @@ interpretation of a final loss report (V5S-004). See the
 The [coordinated profile](../model/vdes/qualification.md#coordinated-satellite-grants)
 assigns distinct training codes to the two downlinks. When both use SS0
 and their paths coincide the ship can still accept a rival grant.
+The [fragment comparisons](../model/vdes/qualification.md#satellite-fragment-boundaries)
+isolate both two-fragment boundaries on one addressed uplink and downlink.
 
 ## JANUS
 
@@ -82,6 +85,8 @@ For the [RFC 9171 profile](../protocol/bpv7/standards.md), follow each
 bundle identity through dispatch, forwarding, reassembly and expiry.
 The [origin cases](../model/dtn/origination.md#whole-bundle-wire-options)
 compare X-25 output and repeated age and hop updates through expiry.
+The [local clock and registration cases](../model/dtn/origination.md#local-clock-accuracy)
+distinguish the two age sources and compare abandonment with deferral.
 Leave a gap for one identity while completing another. Check each retention
 constraint and the delivered bytes (BP5-069, BP5-092 and BP5-093). Compare
 default suppression with [opt-in reporting](../model/dtn/origination.md#reserved-return-capacity)

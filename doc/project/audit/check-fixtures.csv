@@ -98,6 +98,8 @@ vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmGeographicalMulticast.test,0–
 vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmRetransmission.test,0–6
 vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmRetryAllowance.test,0–6
 vdes,VDES-C-ADDRESS,tests/protocol/vdes/M20922AsmScheduledMessages.test,0–3
+vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerSegmentTypes.test,0–3
+vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerConcurrentSegmentIds.test,0–1
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerPhyTiming.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerTbbChannels.test,0–1
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerContinuation.test,0–7
@@ -199,6 +201,8 @@ bpv7,BP-C-IPN,tests/protocol/dtn/BundleFormat.test,4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleFormat.test,5–10
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleOriginOptions.test,0–4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleCreationLifetime.test,0
+bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleLocalClock.test,0–1
+bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleRegistrationPolicy.test,0–1
 bpv7,BP-C-FORWARD,tests/module/BundleAgent_1.test,0–4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleTcpHopCount.test,0–3
 bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundleReassembly.test,0–29
@@ -391,5 +395,6 @@ vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerSignalingSlots.test,0–19
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesTransmissionBits.test,0–1
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerAllocationSlots.test,0–15
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRetryIndependent.test,0–5
+vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatFragmentBoundaries.test,0–7
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRelay.test,0–2
 janus,J4-TIMING,tests/protocol/janus/JanusWakeTones.test,3

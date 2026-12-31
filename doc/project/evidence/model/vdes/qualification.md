@@ -1079,6 +1079,57 @@ fixture covers transfer of the channel to a different ship or session.
 Together they verify V5A-027 under A5-3.2 (p. 126). The socket result is
 ARDORA's way of reporting the interruption.
 
+## Satellite fragment boundaries
+
+A complete unsigned segment includes a four-byte header. For the addressed
+pair A service, M.2092-2 Tables 9 and 10 give information blocks of
+597 bytes on downlink 25 and 92 bytes on uplink 21. Subtract four
+CRC bytes (A2-1.2.5) and the 15-byte fragment header (Tables 77–79).
+One burst carries 578 or 73 segment bytes respectively.
+
+[The boundary fixture](../../../../../tests/protocol/vdes/M20922VdeSatFragmentBoundaries.test)
+compares the grant with the transmitted session, addresses, type, ordinal
+and payload size. These are segment lengths including the unsigned header.
+
+| Link 25 run and bytes | Link 21 run and bytes | Required types | Count in start, then fragment numbers |
+|---|---|---|---|
+| 0 · 578 | 4 · 73 | 30 | 0 |
+| 1 · 579 | 5 · 74 | 30, 32 | 1, 1 |
+| 2 · 1,156 | 6 · 146 | 30, 32 | 1, 1 |
+| 3 · 1,157 | 7 · 147 | 30, 31, 32 | 2, 1, 2 |
+
+The middle rows isolate A5-3.10.7(b). The end fragment carries a single
+byte at the lower boundary and a full block of segment data at the upper
+boundary. One more byte requires a continuation. The probe reconstructs
+the segment from the radio bytes and compares the application payload
+with the single delivery. One satellite serves one ship, so these runs
+make no inference about rival grants.
+
+## Terrestrial segment types and transactions
+
+[The type comparison](../../../../../tests/protocol/vdes/M20922VdeTerSegmentTypes.test)
+checks the two high bits in the first octet of a shore-originated unsigned
+segment (A4-4.29.1, Tables 54–55). The sender uses type 0. A channel
+substitutes each of the other three values and recomputes the frame CRC.
+The vessel must decode each altered frame. Only type 0 reaches the
+unsigned service. Type 1 identifies the signed format, but the control
+carries no signature. Values 2 and 3 remain reserved.
+
+[The concurrent transfers](../../../../../tests/protocol/vdes/M20922VdeTerConcurrentSegmentIds.test)
+use one shore sender and two vessels. Each 500-byte payload requires
+three Link 17 bursts. The first burst of each transfer must precede
+the last burst of the other. The probe reads the 14-bit ID from the
+transmitted segment and checks the corresponding recipient, ID and
+every application byte. The default pair is 0 and 1. Starting at 16,383
+gives 16,383 and 0, exercising rollover during concurrent transfers.
+
+A4-4.29 requires distinct IDs when transactions are concurrent. This
+comparison covers local origination to different peers. A ship serializes
+sends and a shore station has one active transmit session per peer.
+A relay preserves the incoming sequence. The comparison leaves open
+collisions involving relayed IDs or a live transfer spanning an entire
+14-bit cycle.
+
 ## Boundary checks
 
 The follow-up to the [initial qualification](../../../audit/campaign/qualification-2026-12-30.md)

@@ -5,6 +5,7 @@ import unittest
 
 from campaign import (CAMPAIGN, HERE, TLS_CASES, TLS_PAIR, TLS_PEER, check_tls_results, conditional_profiles,
                       fingerprints, records, register, replay, selected_runs, validate)
+from campaign_controls import ROOT, TRANSFER_CONTROLS
 from check_inventory import decision_files
 
 
@@ -15,6 +16,16 @@ class CampaignTest(unittest.TestCase):
 
     def test_fixture_versions(self):
         self.assertEqual(fingerprints(self.observations), (CAMPAIGN / 'inputs.sha256').read_text())
+
+    def test_transfer_control_sites(self):
+        fixtures = {row['fixture'] for row in self.observations}
+        for name, original, replacement, diagnostic in TRANSFER_CONTROLS:
+            with self.subTest(fixture=name, replacement=replacement):
+                path = f'tests/protocol/{name}.test'
+                self.assertIn(path, fixtures)
+                self.assertEqual((ROOT / path).read_text().count(original), 1)
+                self.assertNotEqual(original, replacement)
+                self.assertTrue(diagnostic.strip())
 
     def test_native_scenario_and_validator_inputs(self):
         manifest = fingerprints(self.observations)

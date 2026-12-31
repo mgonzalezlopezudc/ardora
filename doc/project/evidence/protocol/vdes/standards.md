@@ -23,6 +23,16 @@ Visible satellites have distinct SS0 and SS1 assignments for bulletins
 and allocations. This assumption limits the assessment of addressed
 sessions under Annex 5 §3.13.
 
+## Segment transfers
+
+The [terrestrial comparison](../../model/vdes/qualification.md#terrestrial-segment-types-and-transactions)
+selects unsigned data segments. The first locally generated 14-bit ID
+is `initialSegmentSequence`, default 0. A shore station can send to two
+peers concurrently. Relayed segments preserve their original ID.
+The [satellite comparison](../../model/vdes/qualification.md#satellite-fragment-boundaries)
+uses addressed pair A transfers on Links 21 and 25. The fragment
+capacity includes the segment header in the data to be transported.
+
 ## Terrestrial bulletin authentication
 
 The ship's only modeled signature verifier checks terrestrial bulletins

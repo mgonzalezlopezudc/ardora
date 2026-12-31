@@ -10,7 +10,7 @@ The U9-C1 codec implements a restricted wire profile for INET research. The foll
 | [§§4.2.1–4.2.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.1), [§§4.3.1–4.3.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.3.1) | The codec defaults to CRC-32C and supports X-25 CRC-16 in both directions on the primary and payload blocks of plain whole data bundles. Both wire CRCs use network byte order. The calculation keeps the CBOR byte-string head and zeroes only the value bytes, as clarified by [verified erratum 8043](https://errata.rfc-editor.org/id/8043). |
 | [§§4.2.3–4.2.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.3) | Local encoding emits the must-not-fragment bundle flag and zero payload flags. Decoding ignores unrecognized flags for decisions and returns their raw values as metadata. Bundle bit 21 and block bit 7 are unassigned in the [IANA registries](https://www.iana.org/assignments/bundle/bundle.xhtml). Administrative records requesting a reception report receive a malformed disposition. Application acknowledgement requests are recognized and refused by policy. |
 | [§4.2.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.5) | Bounded lowercase ASCII `dtn://node/` source and `dtn://node/service` destination coexist with numeric routable `ipn` endpoints. The report-to address is Null. See the [IPN endpoint profile](#ipn-endpoint-profile). |
-| [§§4.2.6–4.2.7](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.6), [§5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.5) | Decode checks an accurate nonzero creation time against caller-supplied DTN time. For a zero timestamp it uses the one required Bundle Age block. Age equal to lifetime remains eligible. A later age expires. |
+| [§§4.2.6–4.2.7](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.6), [§5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.5) | The default receiver compares a nonzero timestamp with local DTN time. Zero creation time or an uncertain local clock selects Bundle Age. Age equal to lifetime remains eligible. A later age expires. |
 | [§§4.2.8 and 4.3.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.3.2) | The opaque ADU uses an untagged definite-length byte string. An indefinite payload string is malformed under §4.3.2. The parser distinguishes a CBOR tag 24 wrapper outside the selected profile from the selected plain encoding. [Reported erratum 8645](https://errata.rfc-editor.org/id/8645) discusses the relationship between the block bytes and their content. |
 | [§4.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4) | The bounded profile advances a CRC-32C Bundle Age block at convergence-layer handoff. Opt-in static forwarding advances Hop Count. Static forwarding removes an incoming Previous Node block and may attach the current relay's ID. On reception of ordinary whole data bundles, the reader validates canonical fields and CRCs before applying [§5.6 step 4](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.6). An unknown block is retained, removed or causes deletion with reason 11. Deletion takes precedence over removal. The agent can return a requested deletion report. An enabled relay can also report reception of an unprocessable block that requests this action. |
 | [§§5–8](https://www.rfc-editor.org/rfc/rfc9171.html#section-5) | Registration, forwarding and retention require later work. Full BPv7 processing, fragmentation, BPSec, interoperability and administrative records remain outside C1. [RFC 9713](https://www.rfc-editor.org/rfc/rfc9713.html) updates administrative record registry usage. Verified errata 8525 and 7337 address status reports and Appendix B presentation. |
@@ -71,14 +71,18 @@ input.
 The producer uses the configured accurate clock by default. A request
 with `includeBundleAge` adds an Age block initialized to zero. An origin
 configured with `zeroCreationTime` always adds that block and increments
-the sequence across clock ticks. Local expiry still uses simulation time.
+the sequence across clock ticks. Setting `accurateClock = false` selects
+that same origination policy and also changes how this node receives
+bundles. Simulation time still measures local residence.
 This mode excludes security, fragmentation at source, reports, queue
 transfer, scheduled routing and replication. See the [handoff tests](../../model/dtn/origination.md#whole-bundle-wire-options). An incoming CRC-32C Age block carries one shortest-form CBOR
 unsigned value in milliseconds. There can be only one Age block even
 when the bundle uses different canonical block numbers. A nonzero
-creation time supplies expiry on the configured accurate clock. When
-creation is zero the first expired instant is ingress DTN time plus
-the remaining lifetime plus one millisecond. Replay within a retained
+creation time supplies expiry on the configured accurate clock. With
+zero creation time or an uncertain local clock, expiry occurs at ingress
+time plus the remaining lifetime from Age plus one millisecond.
+A nonzero creation time without Age is legal on the wire. An uncertain
+receiver declines that input because it cannot determine the age. Replay within a retained
 identity does not refresh expiry. The zero-timestamp profile relies
 on the age reported by the configured sender.
 
@@ -91,6 +95,20 @@ time is available only through the input age or an accurate creation
 timestamp. The [native fixture](../../../../../tests/protocol/dtn/bundle-format.md#bundle-age-forwarding-control)
 checks exact relay bytes and independently confirms one sink delivery
 through two real wired links. [RFC 9171 §§4.4.2, 5.4 and 5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4.2)
+
+## Registration failure actions
+
+`localServiceEids` binds each service to a gate. List the local endpoints
+that abandon delivery in `abandonOnFailureEids`. The default empty list
+defers every failed delivery. An unknown or repeated endpoint in the
+list is a configuration error.
+
+A passive registration and an active registration with a disconnected
+consumer use the same configured action. Abandonment releases payload
+storage but keeps duplicate history until expiry. A deferred service
+considers the oldest deliverable subject first when reactivated or when
+another delivery triggers dispatch on a restored path. Reconnection
+alone produces no registration event. See the [ordering examples](../../model/dtn/origination.md#registration-order).
 
 ## Hop Count forwarding profile
 

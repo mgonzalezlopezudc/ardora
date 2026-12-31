@@ -104,7 +104,7 @@ that occur together.
 | 043, 044 | [BundleFormat](../../../../../tests/protocol/dtn/BundleFormat.test) 21–24 | Compare retention, removal, deletion and combined flags on an unsupported private block. |
 | 081, 118 | BundleEncoding_1 0 and BundleFormat 5 | Missing Age with a zero timestamp is malformed. With Age present, the handoff incorporates elapsed residence time. |
 | 083–085, 101–104 | BundleCreationLifetime 0 | The three-agent observations above check counter reset, equality, deletion and the scope of a lifetime override. |
-| 086, 087 | [Agent clock](../../../../../src/ardora/applications/dtn/BundleProtocolAgent.cc) | The originator requires a positive epoch offset and uses simulation time. An inaccurate originator and a never-resetting counter fall outside that profile. Zero-time input remains a separate receive case. |
+| 086, 087 | [Local clock accuracy](origination.md#local-clock-accuracy) | The default clock uses simulation time with a positive epoch offset. An uncertain origin emits zero creation time and advances the counter across clock ticks and expiry. |
 | 088, 092, 093, 096–098, 113–116 | BundleEncoding_1 0 | A literal whole-bundle example fixes version, endpoints, flags, CRC type, byte-string form and one application byte. |
 | 094, 095 | BundleFormat 32 and [BundleProtectedCrc](../../../../../tests/protocol/dtn/BundleProtectedCrc.test) 0–6 | An intact, validated integrity block covering primary and payload permits the missing primary CRC. Payload-only coverage, missing protection and corrupted protected fields prevent delivery. A plain bundle with CRC is the positive control. |
 

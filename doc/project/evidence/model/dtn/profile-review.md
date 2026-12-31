@@ -23,7 +23,7 @@ and [wire profile](../../protocol/bpv7/standards.md) define the supported subset
 
 ## Age, hop count and forwarding
 
-[RFC 9171 §§4.4.2–4.4.3 and 5.4–5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4.2) distinguish sender clock accuracy, reception or creation time, and the final handoff to a convergence layer.
+[RFC 9171 §§4.4.2–4.4.3 and 5.4–5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4.2) distinguish local clock accuracy, reception or creation time, and the final handoff to a convergence layer.
 
 | Decisions | Implemented behavior and evidence | Limit of the conclusion |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ and [wire profile](../../protocol/bpv7/standards.md) define the supported subset
 | BP5-026 | Production TCPCLv4 exists. The [TCPCL qualification](tcpclv4-qualification.md) records independent HDTN exchanges, including a 32-byte ADU delivery, and independent wire-peer checks. | Those exchanges do not establish every applicable RFC 9174 wire, session and lifecycle requirement. TCPCL over TCP remains a partial qualification, not an unrestricted interoperability claim. |
 | BP5-033 | [Repeated handoffs](origination.md#whole-bundle-wire-options) check local creation and relay residence. BundleFormat runs 5–10 cover UDP submission. | Transit delay outside the known residence intervals is excluded. |
 | BP5-038 | `recordTcpForwarding` produces a requested forwarding report after successful forwarding, and [BundleTcpReconnect](../../../../../tests/protocol/dtn/BundleTcpReconnect.test) checks reason zero on acknowledgement. | A terminal unsuccessful CLA outcome without retry and its possible forwarding report are not observed. The successful case cannot establish the reason for that outcome. |
-| BP5-051 | The receive path uses an Age block when creation time is zero. [BundleTrafficPared](../../../../../tests/protocol/dtn/BundleTrafficPared.test) 9–14 tests the lifetime boundary. For nonzero creation time it uses the configured accurate clock. | Source-specific clock accuracy is not modeled. A nonzero timestamp from a source known to have an inaccurate clock cannot select Age over timestamp subtraction. |
+| BP5-051 | [Local clock accuracy](origination.md#local-clock-accuracy) compares conflicting timestamp and Age values. [BundleTrafficPared](../../../../../tests/protocol/dtn/BundleTrafficPared.test) 9–14 covers zero creation time. | The clock is a local configuration. The profile assumes that the supplied Age accounts for earlier transit. |
 
 ## Reception, delivery and reports
 
@@ -42,10 +42,10 @@ and [wire profile](../../protocol/bpv7/standards.md) define the supported subset
 | Decisions | Implemented behavior and evidence | Limit of the conclusion |
 | --- | --- | --- |
 | BP5-058, BP5-060 | [Malformed block cases](origination.md#malformed-blocks-and-deletion-reports) check reason 8 and suppression of the private block actions in both orders. | The relay requires a validated primary before reporting. |
-| BP5-074 | `handleAccepted` delivers to an active connected service and otherwise retains the bundle for later activation or expiry. [BundleAgent_1](../../../../../tests/module/BundleAgent_1.test) 0–4 exercises available and deferred delivery. | Per-registration abandonment and a choice between abandonment and deferral are not implemented in this path. The available behavior is deferral. |
+| BP5-074 | [Registration order](origination.md#registration-order) compares abandonment and deferral while passive and disconnected. | The agent binds one service to each endpoint. Polling and additional deferral procedures remain outside the profile. |
 | BP6-009 | The [codec](../../../../../tests/unit/BundleEncoding_1.test) verifies four-, five- and six-item arrays and rejects three items or malformed extra items. | The sender emits four positions. Extra items exercise syntax only. |
-| BP5-017, BP5-018 | `handleAccepted` takes the local delivery or deferral branch for an exact local service and takes the forwarding branch for a nonlocal destination. | Subsequent forwarding after a local delivery procedure, including per-subject disavowal and exclusion of self, is not represented by these branches. Their conditional behavior is not established by local delivery alone. |
-| BP5-047 | Forwarding records are created for nonlocal destinations. Local services use delivery or deferral instead. | Final forwarding failure while still a destination member is not exercised or represented by this local/nonlocal split. Removal of Forward pending while preserving applicable local delivery state remains unproven. |
+| BP5-017, BP5-018 | `handleAccepted` uses the local registration policy for an exact local service and takes the forwarding branch for a nonlocal destination. | Subsequent forwarding after a local delivery procedure, including per-subject disavowal and exclusion of self, is not represented by these branches. Their conditional behavior is not established by local delivery alone. |
+| BP5-047 | Forwarding records are created for nonlocal destinations. Local services apply their registration policy. | Final forwarding failure while still a destination member is not exercised or represented by this local/nonlocal split. Removal of Forward pending while preserving applicable local delivery state remains unproven. |
 | BP5-098 | [BundleRequest](../../../../../src/ardora/applications/dtn/BundleRequest.msg) supplies origination fields. The producer interface has no application cancellation request. | The retained-origin cancellation condition is unavailable in this profile. Deletion with reason 3 and the after-release control are not established. |
 
 ## Security and TCPCL acknowledgement flags

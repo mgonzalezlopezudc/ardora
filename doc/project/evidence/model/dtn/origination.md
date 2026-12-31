@@ -40,6 +40,53 @@ stays at 255 as successive handoffs carry counts 1, 2 and 3. The wire
 options apply to plain whole data without scheduled routing, replication
 or queue export. Existing producers retain the default CRC-32C format.
 
+## Local clock accuracy
+
+[RFC 9171 §5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.5)
+asks whether the processing node can trust its own clock.
+[BundleLocalClock](../../../../../tests/protocol/dtn/BundleLocalClock.test)
+presents the same inputs to the two receiver configurations at DTN time
+1,001 ms. Every subject has a 10 ms lifetime.
+
+| Creation time (ms) | Bundle Age (ms) | Accurate clock | Uncertain clock |
+|---:|---:|---|---|
+| 900 | 8 | Already expired | Eligible for two more milliseconds |
+| 1,001 | 11 | Eligible at arrival | Already expired |
+| 1,002 | 10 | Future creation time refused | Eligible only in the arrival millisecond |
+| 1,001 | Absent | Eligible at arrival | Age unavailable, admission refused |
+
+For the first subject, two milliseconds of residence bring the Age
+to exactly 10 ms. The agent can still prepare a forwarding copy and
+release a separate local subject on activation. Replaying the original
+bytes leaves the first expired instant at 1,004 ms. The
+[zero-time controls](../../../../../tests/protocol/dtn/BundleTrafficPared.test)
+cover the other reason for requiring Age.
+
+The same agent originates at simulation time 1 ms and twice at 13 ms,
+after the first identity has expired. With an uncertain clock the wire
+carries creation time zero, Age zero and sequences 0, 1, 2. The accurate
+control emits creation times 1,001, 1,013, 1,013 with sequences 0, 0, 1.
+The comparison covers one agent lifetime. It makes no claim about
+restoring counters in a new simulation.
+
+## Registration order
+
+[BundleRegistrationPolicy](../../../../../tests/protocol/dtn/BundleRegistrationPolicy.test)
+offers the same two kinds of payload to a deferring service and an
+abandoning one. Run 0 starts with passive registrations. Run 1 disconnects
+active consumers. Neither reactivation nor a repeated offer revives an
+abandoned subject. A fresh request succeeds on the restored service.
+
+The deferring registration receives byte zero of subject 10 before
+whole bundle 9. Subject 10 finishes last, yet its carrier arrived first.
+Subject 7 initially supplies only the suffix, so its place comes from
+the later arrival of byte zero. The resulting order is **10, 9, 7, 5**.
+This distinguishes carrier receipt from sorting by identity or by
+completion time. Expired subjects leave the queue, and an incomplete
+carrier cannot delay a later deliverable bundle. These cases exercise
+[RFC 9171 §§5.7 and 5.9](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.7)
+for one registration per local endpoint.
+
 ## Security blocks at origination
 
 At 1 s the producer requests delivery of one byte, `aa` in hexadecimal.
@@ -164,7 +211,7 @@ request volume and reverse-contact capacity.
 
 | Decisions | Implementation boundary |
 | --- | --- |
-| BP5-017, BP5-018, BP5-047 | An exact local endpoint match takes delivery or deferral. Exercising disavowal of membership and exclusion of self during subsequent forwarding requires a model that can forward after a local delivery procedure. Final forwarding failure while still a destination member is also unevaluated. |
+| BP5-017, BP5-018, BP5-047 | An exact local endpoint match invokes the registration policy. Exercising disavowal of membership and exclusion of self during subsequent forwarding requires a model that can forward after a local delivery procedure. Final forwarding failure while still a destination member is also unevaluated. |
 | BP5-098 | The bundle producer interface has no application cancellation request for a retained bundle. The deletion procedure for reason 3 is therefore unexercised. |
 
 ## Malformed blocks and deletion reports

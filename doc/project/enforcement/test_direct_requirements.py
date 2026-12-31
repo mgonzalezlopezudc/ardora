@@ -16,11 +16,13 @@ class DirectRequirementsTest(unittest.TestCase):
         review = records(AUDIT / 'assessment.csv')
         actual = [(row['protocol'], key) for row in review for key in row['decisions'].split()]
         self.assertEqual(len(actual), len(set(actual)))
-        exclusions = {('bpv7', 'BP4-086'), ('bpv7', 'BP4-087')}
+        exclusions = set()
         followup = records(AUDIT.parent / 'campaign/ais-follow-up.csv')
         self.assertEqual(len(followup), 128)
         self.assertEqual(len({r['decision'] for r in followup}), len(followup))
         edges = {(r['decision'], r['statement']) for r in records(HERE / 'catalog-links.csv')}
+        for key in ('BP4-086', 'BP4-087'):
+            self.assertIn((key, 'RFC9171-FORWARD'), edges)
         for row in followup:
             key = row['decision']
             self.assertIn(('ais', key), actual)

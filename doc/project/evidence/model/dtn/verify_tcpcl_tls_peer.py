@@ -154,11 +154,30 @@ PATH_CASES = {
     "critical-extension": "unhandled critical extension",
     "not-yet-valid": "certificate is not yet valid",
 }
+# These are observed adapter outcomes. Explicit OpenSSL checks below distinguish
+# acceptance under default settings from enforcement of a policy or CRL.
+CRL_CASES = {
+    "crl-clear": None,
+    "crl-leaf-revoked": "error 23 at 0 depth lookup: certificate revoked",
+    "crl-issuer-revoked": "error 23 at 1 depth lookup: certificate revoked",
+    "crl-missing": "unable to get certificate CRL",
+}
+POLICY_CASES = {
+    "directory-allowed": None,
+    "directory-excluded": "excluded subtree violation",
+    "policy-present": None,
+    "policy-missing": "no explicit policy",
+    **CRL_CASES,
+    "rsa-sha256": None,
+}
 SUBJECT_CASES = ("empty-subject", "subject-without-cn")
 LEGACY_CERTIFICATES = {"cert-v1": 1, "cert-v2": 2}
 TLS_SUITES = {"aes128": "TLS_AES_128_GCM_SHA256", "chacha20": "TLS_CHACHA20_POLY1305_SHA256"}
 ROLE_PURPOSES = {"role-purpose": None, "opposite-purpose": "unsuitable certificate purpose"}
 TLS_GROUPS = {"cert-v3": None, "group-p256": ("prime256v1", 0x0017), "group-x25519": ("X25519", 0x001d)}
+
+
+PATH_CHECKS = PATH_CASES | ROLE_PURPOSES | POLICY_CASES
 
 
 def issue_intermediate(name, issuer, work):
@@ -267,7 +286,74 @@ def issue_certificate_controls(work):
             path.with_suffix(".key").hardlink_to(work / f"{key}.key")
 
 
-def verify_path_control(work, certificate, inet_active, expected_error):
+def issue_crl(work, issuer, revoked):
+    authority = x509.load_pem_x509_certificate((work / f"{issuer}.pem").read_bytes())
+    signer = serialization.load_pem_private_key((work / f"{issuer}.key").read_bytes(), password=None)
+    now = datetime.now(timezone.utc)
+    builder = (x509.CertificateRevocationListBuilder().issuer_name(authority.subject)
+               .last_update(now).next_update(now + timedelta(hours=12))
+               .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(authority.public_key()), False)
+               .add_extension(x509.CRLNumber(1 if revoked is None else 2), False))
+    if revoked is not None:
+        entry = (x509.RevokedCertificateBuilder().serial_number(revoked.serial_number)
+                 .revocation_date(now).build())
+        builder = builder.add_revoked_certificate(entry)
+    return builder.sign(signer, hashes.SHA256()).public_bytes(serialization.Encoding.PEM)
+
+
+def issue_rsa(work, name, issuer, extensions):
+    openssl("req", "-quiet", "-new", "-newkey", "rsa:2048", "-noenc", "-subj", f"/CN={name}",
+            "-keyout", f"{name}.key", "-out", f"{name}.csr", work=work)
+    openssl("x509", "-req", "-sha256", "-days", "1", "-in", f"{name}.csr", "-CA", f"{issuer}.pem",
+            "-CAkey", f"{issuer}.key", "-CAcreateserial", "-extfile", f"{extensions}.ext",
+            "-out", f"{name}.pem", work=work)
+
+
+def issue_policy_controls(work):
+    issuer = "intermediate"
+    root = "test-ca"
+    directory = x509.Name([x509.NameAttribute(x509.NameOID.ORGANIZATION_NAME, "TCPCL peer")])
+    subtree = x509.DirectoryName(directory)
+    allowed = reissue(work, issuer, root, extension=x509.NameConstraints([subtree], None))
+    excluded = reissue(work, issuer, root, extension=x509.NameConstraints([subtree], [subtree]))
+    policy = x509.CertificatePolicies([x509.PolicyInformation(x509.ObjectIdentifier("1.3.6.1.4.1.32473.2"), None)])
+    (work / "policy-ca.pem").write_bytes(reissue(work, issuer, root, extension=policy, critical=False))
+    constrained = reissue(work, "policy-ca", root, extension=x509.PolicyConstraints(0, None))
+    anchor = (work / "test-ca.pem").read_bytes()
+    authority = x509.load_pem_x509_certificate((work / "intermediate.pem").read_bytes())
+    issue_rsa(work, "rsa-ca", root, issuer)
+    for peer in ("source", "sink"):
+        base = f"{peer}-missing-intermediate"
+        leaf = x509.load_pem_x509_certificate((work / f"{base}.pem").read_bytes())
+        subject = x509.Name([*directory, *leaf.subject])
+        named = reissue(work, base, issuer, subject=subject)
+        variants = {
+            "directory-allowed": named + allowed,
+            "directory-excluded": named + excluded,
+            "policy-present": reissue(work, base, issuer, extension=policy, critical=False) + constrained,
+            "policy-missing": (work / f"{base}.pem").read_bytes() + constrained,
+        }
+        for control, chain in variants.items():
+            path = work / f"{peer}-{control}.pem"
+            path.write_bytes(chain)
+            path.with_suffix(".key").hardlink_to(work / f"{peer}-chain.key")
+
+        # Keep the peer chain identical. Only the status in the trust file changes.
+        for control in CRL_CASES:
+            if control == "crl-missing":
+                continue
+            ca_crl = issue_crl(work, root, authority if control == "crl-issuer-revoked" else None)
+            leaf_crl = issue_crl(work, issuer, leaf if control == "crl-leaf-revoked" else None)
+            (work / f"{peer}-{control}-trust.pem").write_bytes(anchor + ca_crl + leaf_crl)
+
+        issue_rsa(work, f"{peer}-rsa-sha256", "rsa-ca", peer)
+        path = work / f"{peer}-rsa-sha256.pem"
+        rsa_leaf = x509.load_pem_x509_certificate(path.read_bytes())
+        assert rsa_leaf.signature_algorithm_oid == x509.oid.SignatureAlgorithmOID.RSA_WITH_SHA256
+        path.write_bytes(path.read_bytes() + (work / "rsa-ca.pem").read_bytes())
+
+
+def verify_path_control(work, certificate, inet_active, expected_error, *, trust="test-ca.pem", flags=()):
     chain_path = work / f"{certificate}.pem"
     # Let OpenSSL read single leaves directly. The Python X.509 parser
     # supports v1 and v3 only, while this profile also checks v2 rejection.
@@ -281,8 +367,8 @@ def verify_path_control(work, certificate, inet_active, expected_error):
         issuers_path.write_bytes(b"".join(issuer.public_bytes(serialization.Encoding.PEM) for issuer in issuers))
         options = ["-untrusted", str(issuers_path)]
     purpose = "sslserver" if inet_active else "sslclient"
-    checked = subprocess.run(["openssl", "verify", "-CAfile", "test-ca.pem", "-no-CApath", "-no-CAstore",
-                              "-purpose", purpose, *options, str(leaf_path)],
+    checked = subprocess.run(["openssl", "verify", "-CAfile", trust, "-no-CApath", "-no-CAstore",
+                              "-purpose", purpose, *flags, *options, str(leaf_path)],
                              cwd=work, capture_output=True, text=True, env=dict(os.environ, LC_ALL="C"))
     if expected_error is None:
         assert checked.returncode == 0, (certificate, checked.stderr)
@@ -305,7 +391,7 @@ def run_wire_peer(connection, context, inet_active, control, server_hello=None):
         connection.sendall(b"\x05\x01\x04")
         return
     reject_certificate = (control in (*REJECTED_IDENTITIES, *LEGACY_CERTIFICATES)
-                          or PATH_CASES.get(control) is not None or ROLE_PURPOSES.get(control) is not None)
+                          or PATH_CHECKS.get(control) is not None)
     try:
         with context.wrap_socket(connection, server_side=inet_active) as secured:
             if control == "tls12-only":
@@ -447,9 +533,8 @@ def wait_for_port(process, path, startup_timeout):
 
 def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     reconnect = control in ("smaller-mru", "changed-credential")
-    path_checks = PATH_CASES | ROLE_PURPOSES
     succeeded = (control in (*ACCEPTED, *SUBJECT_CASES, *TLS_GROUPS, *TLS_SUITES, "paced", "smaller-mru")
-                 or (control in path_checks and path_checks[control] is None))
+                 or (control in PATH_CHECKS and PATH_CHECKS[control] is None))
     role = "Active" if inet_active else "Passive"
     directory = work / f"{role.lower()}-{control}"
     directory.mkdir()
@@ -460,12 +545,21 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
                        "normalized-ipn": peer + "-explicit"}.get(control, f"{peer}-{control}")
     key = peer + "-chain" if control == "missing-intermediate" else certificate
     local_certificate = "source" if inet_active else "sink"
-    if control == "chain":
-        local_certificate += "-chain"
+    trust = "test-ca.pem"
+    if control in CRL_CASES:
+        certificate = key = peer + "-chain"
+        if control != "crl-missing":
+            trust = f"{peer}-{control}-trust.pem"
+    if control in ("chain", "rsa-sha256"):
+        local_certificate += f"-{control}"
     if control in LEGACY_CERTIFICATES:
         verify_legacy_leaf(work, certificate, LEGACY_CERTIFICATES[control])
-    if control in (*path_checks, *SUBJECT_CASES, *LEGACY_CERTIFICATES, "cert-v3"):
-        verify_path_control(work, certificate, inet_active, path_checks.get(control))
+    if control in CRL_CASES or control in ("policy-present", "policy-missing"):
+        verify_path_control(work, certificate, inet_active, None, trust=trust)
+        flags = ("-crl_check_all",) if control in CRL_CASES else ("-policy_check", "-policy", "anyPolicy")
+        verify_path_control(work, certificate, inet_active, PATH_CHECKS[control], trust=trust, flags=flags)
+    elif control in (*PATH_CHECKS, *SUBJECT_CASES, *LEGACY_CERTIFICATES, "cert-v3"):
+        verify_path_control(work, certificate, inet_active, PATH_CHECKS.get(control), trust=trust)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if inet_active else ssl.PROTOCOL_TLS_CLIENT)
     if control == "tls12-only":
         context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_2
@@ -478,11 +572,17 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     group = TLS_GROUPS.get(control)
     measure = control in TLS_GROUPS or control in TLS_SUITES
     server_hello = record_tls_parameters(context, group[0] if group else None) if measure else None
+    signatures = []
+    if control == "rsa-sha256":
+        def record_signature(_socket, direction, _version, content_type, message_type, data):
+            if content_type == 22 and message_type == 15:  # CertificateVerify
+                signatures.append((direction, struct.unpack_from("!H", data, 4)[0]))
+        context._msg_callback = record_signature
     with socket.socket() as listener, (directory / "simulation.log").open("w") as log:
         arguments = [*binary, "-u", "Cmdenv", "-n", str(fixture),
                      "-f", str(fixture / "omnetpp.ini"), "-c", "Reconnect" if reconnect else role, "--cmdenv-express-mode=true",
                      "--output-scalar-file=result.sca",
-                     f'--*.node.app[0].cla.tlsCaFile="{work / "test-ca.pem"}"',
+                     f'--*.node.app[0].cla.tlsCaFile="{work / trust}"',
                      f'--*.node.app[0].cla.tlsCertificateFile="{work / (local_certificate + ".pem")}"',
                      f'--*.node.app[0].cla.tlsKeyFile="{work / (local_certificate + ".key")}"']
         if inet_active:
@@ -491,6 +591,8 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
             listener.settimeout(startup_timeout)
             arguments.append(f"--*.relay.app[0].port={listener.getsockname()[1]}")
         environment = os.environ.copy()
+        if control in CRL_CASES:
+            arguments.append("--*.node.app[0].cla.tlsCheckCrl=true")
         if control == "paced":
             arguments.extend(["--*.node.app[0].cla.segmentWriteSize=11B",
                               "--*.node.app[0].cla.segmentWriteInterval=1ms"])
@@ -532,6 +634,9 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
             if process.poll() is None:
                 process.kill()
                 process.wait()
+    if control == "rsa-sha256":
+        assert sorted(signatures) == [("read", 0x0804), ("write", 0x0804)], signatures
+        print("TLS CertificateVerify both directions: rsa_pss_rsae_sha256 (0x0804)", flush=True)
     scalars = read_scalars(directory / "result.sca")
     if not succeeded and scalars.get(("InteropFixture.relay.app[0]", "peerClosed")) != 1 + reconnect:
         raise RuntimeError(f"{directory.name} missing simulated TCP peer closure")
@@ -591,6 +696,11 @@ def main():
         run_case(work, binary, fixture, True, "paced", args.startup_timeout)
         for inet_active in (True, False):
             for control in (*TLS_SUITES, "tls12-only"):
+                run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
+
+        issue_policy_controls(work)
+        for inet_active in (True, False):
+            for control in POLICY_CASES:
                 run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
 
     if args.work_dir:

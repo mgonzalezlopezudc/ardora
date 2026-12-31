@@ -1,0 +1,230 @@
+%description:
+Observe the ideal baseband on ASM and terrestrial VDE transmissions. Compare
+the two alternating constellations, data symbols, pulse shaping and recovered
+decisions with M.2092-2 Tables 7–8 and Figures 11 and 13.
+
+%file: test.cc
+#include <array>
+#include <string_view>
+
+#include "VdesInformationVectors.h"
+#include "ardora/physicallayer/wireless/vdes/VdesBaseband.h"
+#include "inet/physicallayer/wireless/common/modulation/ApskSymbol.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+using namespace units::values;
+
+class BasebandProbe : public cSimpleModule, public cListener
+{
+
+    using IQ = std::complex<double>;
+    // Tables 1, 3, 7 and 8. Count from the centre of training symbol zero.
+    struct Burst { int link, rate, symbols; uint32_t word; };
+    static constexpr Burst bursts[] = {
+        {1, 9600, 240, 0xc6e2f1b0}, {2, 9600, 496, 0xca9d8eb0}, {3, 9600, 752, 0xce9df14f},
+        {4, 9600, 683, 0xd1ed0140}, {5, 9600, 240, 0xd5ed7ebf}, {6, 9600, 496, 0xd99201bf},
+        {7, 9600, 752, 0xdd927e40}, {11, 19200, 480, 0xed2ec27c},
+        {17, 76800, 1920, 0x873724e5}, {19, 76800, 1920, 0x8f48241a}
+    };
+    unsigned departures = 0;
+    unsigned diagonalLabels = 0, axialLabels = 0, quadLabels = 0;
+
+    // Integrate the square root of the raised-cosine frequency response.
+    // Split at the two band edges so Simpson's rule never crosses a corner.
+    static std::array<double, 129> referencePulse(double rolloff)
+    {
+        std::array<double, 129> result{};
+        const double edge = (1 - rolloff) / 2;
+        for (int delay = 0; delay <= 128; ++delay) {
+            const double t = delay / 8.0;
+            const double flat = delay ? std::sin(2 * M_PI * edge * t) / (M_PI * t) : 2 * edge;
+            double sum = 0;
+            constexpr int steps = 1024;
+            for (int i = 0; i <= steps; ++i) {
+                const double u = double(i) / steps;
+                const double f = edge + rolloff * u;
+                const int weight = i == 0 || i == steps ? 1 : i % 2 ? 4 : 2;
+                sum += weight * std::cos(M_PI * u / 2) * std::cos(2 * M_PI * f * t);
+            }
+            result[delay] = flat + 2 * rolloff * sum / (3 * steps);
+        }
+        return result;
+    }
+
+    IQ referencePoint(const Burst& burst, int index, const BitVector& bits)
+    {
+        const std::string_view training = burst.link == 4 ? "010001010010010000000110011" :
+                                                          "111111001101010000011001010";
+        unsigned label = 0;
+        if (index < 27)
+            label = training[index] == '1' ? 3 : 0;
+        else if (index < 43)
+            label = (burst.word >> (2 * (42 - index))) & 3;
+        else {
+            const int width = burst.link == 19 ? 4 : 2;
+            for (int k = 0; k < width; ++k)
+                if (bits.getBit(86 + (index - 43) * width + k))
+                    label |= 1U << (width - 1 - k);
+            if (width == 4) {
+                static constexpr int x[] = {-3,-3,-3,-3,-1,-1,-1,-1,3,3,3,3,1,1,1,1};
+                static constexpr int y[] = {-3,-1,3,1,-3,-1,3,1,-3,-1,3,1,-3,-1,3,1};
+                quadLabels |= 1U << label;
+                return IQ(x[label], y[label]) / std::sqrt(10.0);
+            }
+        }
+        static constexpr int octants[][4] = {{5, 3, 7, 1}, {4, 2, 6, 0}};
+        if (index >= 27 && index < 43)
+            (index % 2 ? axialLabels : diagonalLabels) |= 1U << label;
+        return std::polar(1.0, octants[index % 2][label] * M_PI / 4);
+    }
+
+    void initialize() override
+    {
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        int start = 1;
+        for (auto burst : bursts) {
+            const int id = burst.link;
+            Ptr<BytesChunk> frame;
+            if (id == 5) {
+                auto ack = makeShared<asm_::AsmAcknowledgment>();
+                ack->setSourceId(123456789);
+                ack->setDestinationId(987654321);
+                ack->setSessionId(56);
+                ack->setSignalQuality(100);
+                frame = asm_::encodeAsmDeliveryFrame(id, ack);
+            }
+            else
+                frame = encodedFrame(id);
+            auto packet = new Packet("Link ID test", frame);
+            packet->addTag<PacketProtocolTag>()->setProtocol(id >= 11 ? &ter::vdeTerProtocol : &asm_::asmProtocol);
+            auto band = packet->addTag<SignalBandReq>();
+            band->setCenterFrequency(Hz(161950000));
+            band->setBandwidth(getVdesPhyMode(id).bandwidth);
+            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            sendDelayed(packet, SimTime(start), "out");
+            start += 3;
+        }
+    }
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+
+        if (departures >= std::size(bursts))
+            throw cRuntimeError("Extra VDES burst");
+        const auto& burst = bursts[departures++];
+        const auto bits = check_and_cast<const VdesTransmissionBits *>(tx->getBitModel());
+        const auto model = check_and_cast<const VdesBaseband *>(tx->getSymbolModel());
+        const auto& samples = model->getEnvelope();
+        if (tx->getPacket()->peekAtFront<BytesChunk>(B(1))->getByte(0) != burst.link ||
+            model->getHeaderSymbolLength() != 43 || model->getDataSymbolLength() != burst.symbols - 43 ||
+            model->getHeaderSymbolRate() != burst.rate || model->getDataSymbolRate() != burst.rate ||
+            int(model->getAllSymbols()->size()) != burst.symbols || int(samples.size()) != burst.symbols * 8)
+            throw cRuntimeError("VDES baseband dimensions differ for Link %d", burst.link);
+
+        static const auto asmPulse = referencePulse(0.35);
+        static const auto terPulse = referencePulse(0.30);
+        const auto& pulse = burst.link < 11 ? asmPulse : terPulse;
+        const auto& wrong = burst.link < 11 ? terPulse : asmPulse;
+        std::vector<IQ> reference(samples.size()), other(samples.size());
+        for (int n = 0; n < burst.symbols; ++n) {
+            const auto symbol = check_and_cast<const ApskSymbol *>(model->getAllSymbols()->at(n));
+            const IQ expected = referencePoint(burst, n, *bits->getAllBits());
+            if (!(std::abs(IQ(*symbol) - expected) < 1e-12))
+                throw cRuntimeError("Constellation mismatch on Link %d symbol %d", burst.link, n);
+            for (int j = std::max(0, 8*n - 128); j <= std::min(int(samples.size()) - 1, 8*n + 128); ++j) {
+                reference[j] += expected * pulse[std::abs(j - 8*n)];
+                other[j] += expected * wrong[std::abs(j - 8*n)];
+            }
+            if (n >= 16 && n + 16 < burst.symbols) {
+                IQ recovered{};
+                for (int k = -128; k <= 128; ++k)
+                    recovered += samples[8*n + k] * pulse[std::abs(k)] / 8.0;
+                // The smallest half-distance is 1/sqrt(10) for normalized 16-QAM.
+                if (!(std::abs(recovered - expected) < 0.1))
+                    throw cRuntimeError("Matched filter decision mismatch on Link %d symbol %d", burst.link, n);
+            }
+        }
+        double separation = 0;
+        for (size_t j = 0; j < samples.size(); ++j) {
+            if (!(std::abs(reference[j] - samples[j]) < 1e-7))
+                throw cRuntimeError("RRC sample mismatch on Link %d sample %zu", burst.link, j);
+            separation = std::max(separation, std::abs(other[j] - samples[j]));
+        }
+        // Measure the finite burst at the passband, transition and stopband
+        // on both sides. These are point comparisons, not a spectral mask.
+        for (double frequency : {-0.75, -0.5, -0.25, 0.25, 0.5, 0.75}) {
+            IQ measured{}, expected{};
+            for (size_t j = 0; j < samples.size(); ++j) {
+                const auto carrier = std::polar(1.0, -2 * M_PI * frequency * j / 8);
+                measured += samples[j] * carrier;
+                expected += reference[j] * carrier;
+            }
+            if (!(std::abs(measured - expected) / samples.size() < 1e-7))
+                throw cRuntimeError("Baseband spectrum mismatch on Link %d at %g symbol rates", burst.link, frequency);
+        }
+        if (separation < 0.01)
+            throw cRuntimeError("Wrong roll-off indistinguishable on Link %d", burst.link);
+    }
+
+    void finish() override
+    {
+        if (departures != std::size(bursts) || diagonalLabels != 15 || axialLabels != 15 || quadLabels != 65535)
+            throw cRuntimeError("Incomplete burst or constellation coverage");
+        EV_INFO << "All ten VDES baseband vectors passed" << endl;
+    }
+};
+
+Define_Module(BasebandProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple BasebandProbe
+{
+    parameters:
+        @class(::inet::vdes::test::BasebandProbe);
+    gates:
+        output out;
+}
+
+network BasebandFixture
+{
+    submodules:
+        radioMedium: VdesRadioMedium {
+            mediumLimitCache.maxTransmissionDuration = 2400ms;
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        radio: ScriptedVdeTerRadio;
+        probe: BasebandProbe;
+    connections allowunconnected:
+        probe.out --> radio.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = BasebandFixture
+ned-path = .;../../fixture
+sim-time-limit = 46s
+cmdenv-event-banners = false
+*.radio.transmitter.encodeBaseband = true
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 0m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+All ten VDES baseband vectors passed

@@ -1,0 +1,141 @@
+%description:
+Check two fragments carrying a BIB copied from a fragmentable whole bundle.
+Compare the model's receive boundary with a reference check of the original
+primary and complete payload after test-side reconstruction.
+
+%includes:
+#include <algorithm>
+#include <array>
+#include <openssl/crypto.h>
+#include <openssl/hmac.h>
+
+#include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/IBundleSecurity.h"
+#include "../TestBytes.h"
+
+using namespace inet::dtn;
+
+namespace {
+
+using Bytes = std::vector<uint8_t>;
+
+constexpr uint64_t creationMs = 1000;
+constexpr size_t fragmentPrimarySize = 27;
+constexpr size_t bibSize = 136;
+constexpr size_t payloadFieldOffset = 1 + fragmentPrimarySize + bibSize + 5;
+
+// The original primary flags are zero and the BIB has replication flag 1.
+// Python hmac with key bytes 0 through 47 generated both SHA-384 results
+// before fragmentation. Independent CRC-32C covers the BIB and each payload.
+constexpr const char *originalPrimaryHex = "8807000082028202018202820100820100821903e807190100";
+constexpr const char *bibHex =
+    "860b020102587c8200010101820282010082820106820307828182015830"
+    "586a3456be1c7f0059c2a44da5d0f346db26244caf8f2c3b4be54843eeed0586d38a1d74a36cbb8a4642d4c495c3269e"
+    "8182015830"
+    "8dcab9e2f6a7d59fa9b478ad3c42569453ce3a0b95dfe6a4748d126e2a4dfe9bebb6d90557e6a274c07d67b00e19f30e"
+    "44f3d7dd08";
+
+class ReferenceBib : public IBundleSecurity
+{
+    const std::string localNode = "ipn:2.0";
+    const std::string peerNode = "ipn:1.0";
+    const Bytes key = fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f");
+
+  public:
+    mutable size_t verificationCalls = 0;
+
+    const std::string& getLocalNode() const override { return localNode; }
+    const std::string& getPeerNode() const override { return peerNode; }
+    bool encryptsPayload() const override { return false; }
+    bool protectsPrimary() const override { return true; }
+    Bytes sign(const Bytes&) const override { throw omnetpp::cRuntimeError("Unexpected signing"); }
+    bool verify(const Bytes& input, const Bytes& result) const override
+    {
+        ++verificationCalls;
+        std::array<uint8_t, 48> digest;
+        unsigned length = 0;
+        if (!HMAC(EVP_sha384(), key.data(), key.size(), input.data(), input.size(), digest.data(), &length) ||
+            length != digest.size())
+            throw omnetpp::cRuntimeError("Cannot compute reference HMAC");
+        return result.size() == length && CRYPTO_memcmp(result.data(), digest.data(), length) == 0;
+    }
+    Bytes nextIv() override { throw omnetpp::cRuntimeError("Unexpected IV request"); }
+    Bytes encrypt(const Bytes&, const Bytes&, const Bytes&, Bytes&) const override
+    {
+        throw omnetpp::cRuntimeError("Unexpected encryption");
+    }
+    std::optional<Bytes> decrypt(const Bytes&, const Bytes&, const Bytes&, const Bytes&) const override
+    {
+        throw omnetpp::cRuntimeError("Unexpected decryption");
+    }
+};
+
+std::array<bool, 2> verifyTargets(const ReferenceBib& security, const Bytes& primary,
+                                  const Bytes& bib, const Bytes& payloadField)
+{
+    const Bytes bibHeader(bib.begin() + 1, bib.begin() + 4);
+    Bytes primaryInput{7};
+    primaryInput.insert(primaryInput.end(), bibHeader.begin(), bibHeader.end());
+    primaryInput.insert(primaryInput.end(), primary.begin(), primary.end());
+    Bytes payloadInput{7};
+    payloadInput.insert(payloadInput.end(), primary.begin(), primary.end());
+    payloadInput.insert(payloadInput.end(), {1, 1, 0});
+    payloadInput.insert(payloadInput.end(), bibHeader.begin(), bibHeader.end());
+    payloadInput.insert(payloadInput.end(), payloadField.begin(), payloadField.end());
+    return {security.verify(primaryInput, Bytes(bib.begin() + 30, bib.begin() + 78)),
+            security.verify(payloadInput, Bytes(bib.begin() + 83, bib.begin() + 131))};
+}
+
+} // namespace
+
+%activity:
+const auto prefix = fromHex(std::string("9f8a07010082028202018202820100820100821903e8071901000003") + bibHex +
+                            "860101000241aa446c831d64ff");
+const auto suffix = fromHex(std::string("9f8a07010082028202018202820100820100821903e8071901000103") + bibHex +
+                            "860101000242bbcc44704bfee1ff");
+ReferenceBib acceptor;
+for (const auto *fragment : {&suffix, &prefix}) {
+    const auto decoded = BundleEncoding::decode(*fragment, creationMs, BundleEncoding::MAX_BUNDLE_BYTES, true);
+    if (decoded.status != BundleDecodeStatus::UNSUPPORTED_UNVALIDATED ||
+        BundleEncoding::openProtected(*fragment, creationMs, acceptor) || acceptor.verificationCalls != 0)
+        throw omnetpp::cRuntimeError("A retained-BIB fragment passed the current whole-bundle boundary");
+}
+
+const Bytes bib(prefix.begin() + 1 + fragmentPrimarySize, prefix.begin() + payloadFieldOffset - 5);
+if (!std::equal(bib.begin(), bib.end(), suffix.begin() + 1 + fragmentPrimarySize))
+    throw omnetpp::cRuntimeError("The two fragments carry different serialized BIBs");
+
+// Restore the original canonical fields for these two literal, disjoint
+// extents. The live bundle agent has no protected reassembly path.
+const Bytes fragmentPrimary(prefix.begin() + 1, prefix.begin() + 1 + fragmentPrimarySize);
+Bytes primary(fragmentPrimary.begin(), fragmentPrimary.end() - 2);
+primary[0] = 0x88;
+primary[2] &= ~1;
+std::array<uint8_t, 3> adu{};
+for (const auto *fragment : {&suffix, &prefix}) {
+    const auto offset = (*fragment)[fragmentPrimarySize - 1];
+    const auto total = (*fragment)[fragmentPrimarySize];
+    const auto length = (*fragment)[payloadFieldOffset] - 0x40;
+    if (total != adu.size() || offset > total || length <= 0 || length > total - offset)
+        throw omnetpp::cRuntimeError("Unexpected reference fragment extent");
+    std::copy_n(fragment->begin() + payloadFieldOffset + 1, length, adu.begin() + offset);
+}
+Bytes payloadField{0x43};
+payloadField.insert(payloadField.end(), adu.begin(), adu.end());
+if (primary != fromHex(originalPrimaryHex) || payloadField != fromHex("43aabbcc") ||
+    verifyTargets(acceptor, primary, bib, payloadField) != std::array{true, true})
+    throw omnetpp::cRuntimeError("The restored original bundle did not match both retained results");
+
+if (verifyTargets(acceptor, fragmentPrimary, bib, payloadField) != std::array{false, false})
+    throw omnetpp::cRuntimeError("Fragment primary fields unexpectedly matched the retained BIB");
+const Bytes shortPayload(prefix.begin() + payloadFieldOffset, prefix.begin() + payloadFieldOffset + 2);
+if (verifyTargets(acceptor, primary, bib, shortPayload) != std::array{true, false})
+    throw omnetpp::cRuntimeError("Incomplete payload unexpectedly matched the retained BIB");
+payloadField.back() ^= 1;
+if (verifyTargets(acceptor, primary, bib, payloadField) != std::array{true, false})
+    throw omnetpp::cRuntimeError("Modified reassembled payload unexpectedly matched the retained BIB");
+
+EV << "Retained BIB security order checks passed\n";
+
+%contains: stdout
+Retained BIB security order checks passed

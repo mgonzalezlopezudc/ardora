@@ -4,7 +4,7 @@
 
 #include <algorithm>
 #include <memory>
-#include "ardora/physicallayer/wireless/vdes/VdesTransmissionBits.h"
+#include "ardora/physicallayer/wireless/vdes/VdesBaseband.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
 #include "inet/physicallayer/wireless/generic/GenericTransmission.h"
@@ -48,8 +48,13 @@ const ITransmission *VdesTransmitter::createTransmission(const IRadio *radio, co
         throw cRuntimeError("Satellite ASM Link ID 4 requires a prefixed Message 2 broadcast");
 
     std::unique_ptr<VdesTransmissionBits> bits;
-    if (par("encodeBits").boolValue())
+    const bool baseband = par("encodeBaseband").boolValue();
+    if (baseband || par("encodeBits").boolValue())
         bits = std::make_unique<VdesTransmissionBits>(mode, packet->peekDataAsBytes()->getBytes(), !request);
+
+    std::unique_ptr<VdesBaseband> symbols;
+    if (baseband)
+        symbols = std::make_unique<VdesBaseband>(mode, *bits);
 
     const auto duration = mode.getDuration();
     const auto mobility = radio->getAntenna()->getMobility();
@@ -59,7 +64,7 @@ const ITransmission *VdesTransmitter::createTransmission(const IRadio *radio, co
         band->getCenterFrequency(), band->getBandwidth(), power->getPower());
     return new GenericTransmission(radio, packet, startTime, startTime + duration,
         SIMTIME_ZERO, SIMTIME_ZERO, duration, position, position, orientation, orientation,
-        nullptr, bits.release(), nullptr, nullptr, analog);
+        nullptr, bits.release(), symbols.release(), nullptr, analog);
 }
 
 } // namespace inet::physicallayer

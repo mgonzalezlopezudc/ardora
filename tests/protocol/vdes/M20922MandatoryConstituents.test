@@ -1,0 +1,182 @@
+%description:
+Compare both DVB-SH constituent outputs and all termination clocks before
+VDES rate adaptation. Independently select the Table 4 permutations and
+Tables 5–6 patterns for the twelve supported turbo modes.
+
+%includes:
+#include <algorithm>
+#include <array>
+#include <string_view>
+
+#include "ardora/physicallayer/wireless/vdes/VdesTransmissionBits.h"
+
+%activity:
+using namespace inet::physicallayer;
+using Clock = VdesTransmissionBits::ConstituentClock;
+using Branch = Clock::Branch;
+using Triple = std::array<bool, 3>;
+using Bits = std::vector<int>;
+using Pattern = std::vector<std::string_view>;
+
+// ITU-R M.2092-2 (02/2026), PDF pp. 18–21. List the transmitted symbols
+// in order, using xyz for X,Y0,Y1 and XYZ for their primed counterparts.
+const Pattern data2{"xyzZ", "xyYZ"};
+const Pattern data6{"xy", "xY"};
+const Pattern data7a{"x", "x", "x", "xyY"};
+const Pattern data8{"xz", "x", "x", "x", "x", "xZ"};
+const Pattern tail2a{"xyz", "xyz", "xyz", "XYZ", "XYZ", "XYZ"};
+const Pattern tail2b{"xyz", "xyz", "xy", "XYZ", "XYZ", "XY"};
+const Pattern tail2e{"xxyz", "xxyz", "xxy", "XXYZ", "XXYZ", "XX"};
+const Pattern tail6a{"xy", "xy", "x", "XY", "XY", "X"};
+const Pattern tail7a{"xy", "x", "x", "XY", "X", "X"};
+const Pattern tail8{"xz", "xz", "xz", "XZ", "XZ", "XZ"};
+const Pattern tail8a{"xz", "xz", "xz", "XZ", "XZ", "X"};
+const Pattern tail8b{"xz", "xz", "x", "XZ", "XZ", "X"};
+
+struct Row {
+    int link, blocks, k1, k2;
+    std::array<int, 8> primes;
+    const Pattern& data;
+    const Pattern& tail;
+};
+const Row rows[] = {
+    {4, 1, 4, 238, {113, 31, 59, 163, 29, 181, 101, 11}, data8, tail8a},
+    {5, 1, 2, 144, {47, 17, 233, 127, 239, 139, 199, 163}, data8, tail8b},
+    {6, 1, 2, 336, {37, 101, 191, 149, 79, 131, 229, 31}, data8, tail8b},
+    {7, 1, 4, 264, {23, 31, 167, 223, 59, 113, 47, 211}, data8, tail8b},
+    {11, 1, 2, 216, {127, 191, 241, 5, 83, 109, 107, 179}, data6, tail6a},
+    {17, 1, 6, 312, {211, 61, 227, 239, 181, 79, 73, 193}, data6, tail6a},
+    {19, 1, 16, 351, {137, 101, 223, 41, 67, 131, 61, 47}, data8, tail8},
+    {20, 1, 2, 48, {37, 83, 211, 61, 107, 101, 149, 167}, data2, tail2a},
+    {21, 1, 2, 368, {139, 17, 241, 47, 109, 11, 29, 163}, data7a, tail7a},
+    {25, 1, 12, 398, {31, 37, 43, 47, 53, 59, 61, 67}, data6, tail6a},
+    {28, 4, 16, 330, {31, 37, 43, 47, 53, 59, 61, 67}, data2, tail2b},
+    {32, 1, 2, 156, {37, 79, 29, 139, 151, 97, 181, 157}, data2, tail2e},
+};
+
+// A2-1.2.4.3. Walk each pair of input rows in prime-sized steps.
+// The second read of a pair starts 21 columns ahead of the first.
+auto permute = [](const Row& row, const Bits& u) {
+    Bits result;
+    for (int i = 0; i < row.k1 / 2; ++i) {
+        const int t = (19 * i + 1) % (row.k1 / 2);
+        int column = 0;
+        for (int j = 0; j < row.k2; ++j) {
+            result.push_back(u.at(column * row.k1 + 2 * t + 1));
+            result.push_back(u.at(((column + 21) % row.k2) * row.k1 + 2 * t));
+            column = (column + row.primes.at(t % 8)) % row.k2;
+        }
+    }
+    return result;
+};
+
+// ETSI EN 302 583 V1.2.1 §§5.3.1–5.3.2 and M.2092-2 A2-1.2.4.2.
+// Divide the whole block by 1+D²+D³ from its lowest power up. Each
+// quotient term contributes shifted copies of both parity polynomials.
+// The remainder supplies the three feedback inputs needed to close it.
+auto reference = [](const Bits& input, Branch branch) {
+    const int k = input.size();
+    Bits residual(input), y0(k + 3), y1(k + 3), quotient(k + 6);
+    residual.resize(k + 3);
+    for (int i = 0; i < k; ++i) {
+        if (residual[i]) {
+            quotient[i + 3] = 1; // three leading zeros for the initial delays
+            for (int power : {0, 2, 3})
+                residual[i + power] ^= 1;
+            for (int power : {0, 1, 3})
+                y0[i + power] ^= 1;
+            for (int power : {0, 1, 2, 3})
+                y1[i + power] ^= 1;
+        }
+    }
+    std::vector<Clock> result;
+    for (int i = 0; i < k + 3; ++i) {
+        const bool x = i < k ? input[i] : residual[i];
+        result.push_back({branch, i >= k, {x, bool(y0[i]), bool(y1[i])},
+            {bool(quotient[i + 3]), bool(quotient[i + 2]), bool(quotient[i + 1])}});
+    }
+    return result;
+};
+
+auto matches = [](const Clock& observed, const Clock& expected) {
+    return observed.branch == expected.branch && observed.feedback == expected.feedback &&
+        observed.output == expected.output && observed.state == expected.state;
+};
+
+unsigned checked = 0;
+for (const auto& row : rows) {
+    const int k = row.k1 * row.k2;
+    const auto& mode = getVdesPhyMode(row.link);
+    if (mode.informationBytes * 8 != k * row.blocks)
+        throw cRuntimeError("Table 4 block length mismatch on Link %d", row.link);
+    // This sequence leaves every pair of branches in distinct nonzero states.
+    std::vector<uint8_t> frame(mode.informationBytes);
+    for (unsigned i = 0; i < frame.size(); ++i)
+        frame[i] = static_cast<uint8_t>(0x8e + 0x5d * i + i / 8);
+    VdesTransmissionBits::ConstituentTrace trace;
+    const VdesTransmissionBits model(mode, frame, false, &trace);
+    const VdesTransmissionBits ordinary(mode, frame, false);
+    const auto& coded = model.getScramblerInput();
+    const auto& untraced = ordinary.getScramblerInput();
+    if (trace.size() != size_t(row.blocks * (2 * k + 6)) || coded.getSize() != untraced.getSize())
+        throw cRuntimeError("Wrong trace or coded length on Link %d", row.link);
+
+    unsigned index = 0, bit = 0;
+    for (int block = 0; block < row.blocks; ++block) {
+        Bits u;
+        for (int i = block * k; i < (block + 1) * k; ++i)
+            u.push_back((frame[i / 8] >> (7 - i % 8)) & 1);
+        const auto permuted = permute(row, u);
+        const auto first = reference(u, Branch::FIRST);
+        const auto second = reference(permuted, Branch::SECOND);
+        if (u == permuted || std::equal(u.begin(), u.end(), u.rbegin()) ||
+            first[k - 1].state == Triple{} || second[k - 1].state == Triple{} ||
+            first[k - 1].state == second[k - 1].state)
+            throw cRuntimeError("Indistinct stimulus on Link %d block %d", row.link, block);
+
+        auto checkClock = [&](const Clock& expected, int period) {
+            if (!matches(trace.at(index++), expected))
+                throw cRuntimeError("Constituent mismatch on Link %d block %d clock %d branch %d",
+                    row.link, block, period, expected.branch == Branch::FIRST ? 1 : 2);
+        };
+        auto checkPattern = [&](std::string_view symbols, const Triple& upper, const Triple& lower) {
+            for (char symbol : symbols) {
+                const auto position = std::string_view("xyzXYZ").find(symbol);
+                const bool expected = position < 3 ? upper.at(position) : lower.at(position - 3);
+                if (bit >= coded.getSize() || coded.getBit(bit) != expected || untraced.getBit(bit) != expected)
+                    throw cRuntimeError("Rate adaptation mismatch on Link %d block %d bit %u", row.link, block, bit);
+                ++bit;
+            }
+        };
+        for (int i = 0; i < k; ++i) {
+            checkClock(first[i], i);
+            checkClock(second[i], i);
+            checkPattern(row.data.at(i % row.data.size()), first[i].output, second[i].output);
+        }
+        // Pattern 6a discards the first Y1. Its mutation must still fail
+        // the pre-puncture comparison even though the coded bits agree.
+        if (row.link == 11) {
+            auto corrupted = trace.at(index);
+            corrupted.output[2] = !corrupted.output[2];
+            if (matches(corrupted, first[k]))
+                throw cRuntimeError("Discarded parity mutation escaped the constituent comparison");
+        }
+        for (int i = 0; i < 6; ++i) {
+            const auto& expected = i < 3 ? first[k + i] : second[k + i - 3];
+            checkClock(expected, k + i);
+            checkPattern(row.tail.at(i), first[k + i % 3].output, second[k + i % 3].output);
+        }
+        ++checked;
+    }
+    if (row.link == 19)
+        bit += 8; // Table 8 channel fill follows the code
+    if (index != trace.size() || bit != coded.getSize())
+        throw cRuntimeError("Incomplete constituent comparison on Link %d", row.link);
+}
+if (checked != 15)
+    throw cRuntimeError("Expected 15 independently terminated blocks, checked %u", checked);
+
+EV << "Constituent clocks and rate adaptation match on 15 VDES blocks\n";
+
+%contains: stdout
+Constituent clocks and rate adaptation match on 15 VDES blocks

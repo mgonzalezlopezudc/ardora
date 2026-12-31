@@ -16,7 +16,8 @@ simple BundleTcpCla extends SimpleModule like IApp
         int port = default(4556); // TCP port used for the convergence layer session.
         bool requireTls = default(false); // Both peers must negotiate TLS when enabled.
         bool allowBundleFragments = default(false); // Allow one BPv7 fragment per transfer when the agent supports fragments.
-        string tlsCaFile = default(""); // Trust anchor file for the simulated TLS session.
+        string tlsCaFile = default(""); // PEM trust anchors and any offline revocation lists.
+        bool tlsCheckCrl = default(false); // Require current CRLs for the peer and every intermediate issuer.
         string tlsCertificateFile = default(""); // Local certificate file used when TLS is required.
         string tlsKeyFile = default(""); // Local private key file for the simulated TLS endpoint.
         double connectDelay @unit(s) = default(1s); // Relative to application startup.

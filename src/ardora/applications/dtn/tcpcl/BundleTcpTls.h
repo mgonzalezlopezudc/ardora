@@ -39,7 +39,7 @@ class BundleTcpTls
  * Create a TLS engine for the active or passive side of the simulated TCP connection.
  */
 std::unique_ptr<BundleTcpTls> createBundleTcpTls(bool active, const std::string& peerNode,
-                                                const char *caFile, const char *certificateFile, const char *keyFile);
+                                                const char *caFile, const char *certificateFile, const char *keyFile, bool checkCrl);
 
 } // namespace inet::dtn
 

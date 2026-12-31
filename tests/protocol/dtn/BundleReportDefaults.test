@@ -331,3 +331,15 @@ scalar ReportDefaultsFixture\.relay\.app\[0\]\.agent deletionReportsGenerated 1(
 scalar ReportDefaultsFixture\.relay\.app\[0\]\.agent forwardingReportsGenerated 0(?=\s|$)
 %contains-regex: case-5.sca
 scalar ReportDefaultsFixture\.relay\.app\[0\]\.probe submittedReportBytes 348(?=\s|$)
+%contains-regex: case-0.sca
+scalar ReportDefaultsFixture\.relay\.ppp\[0\]\.ppp txPk:sum\(packetBytes\) 0(?=\s|$)
+%contains-regex: case-1.sca
+scalar ReportDefaultsFixture\.relay\.ppp\[0\]\.ppp txPk:sum\(packetBytes\) 366(?=\s|$)
+%contains-regex: case-2.sca
+scalar ReportDefaultsFixture\.relay\.ppp\[0\]\.ppp txPk:sum\(packetBytes\) 244(?=\s|$)
+%contains-regex: case-3.sca
+scalar ReportDefaultsFixture\.relay\.ppp\[0\]\.ppp txPk:sum\(packetBytes\) 366(?=\s|$)
+%contains-regex: case-4.sca
+scalar ReportDefaultsFixture\.relay\.ppp\[0\]\.ppp txPk:sum\(packetBytes\) 366(?=\s|$)
+%contains-regex: case-5.sca
+scalar ReportDefaultsFixture\.relay\.ppp\[0\]\.ppp txPk:sum\(packetBytes\) 488(?=\s|$)

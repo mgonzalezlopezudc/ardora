@@ -236,7 +236,8 @@ void BundleTcpCla::handleStartOperation(LifecycleOperation *)
     if (par("requireTls").boolValue()) {
 #ifdef INET_WITH_BUNDLETCPCLTLS
         tls = createBundleTcpTls(active, peerNodeId, par("tlsCaFile").stringValue(),
-                                 par("tlsCertificateFile").stringValue(), par("tlsKeyFile").stringValue());
+                                 par("tlsCertificateFile").stringValue(), par("tlsKeyFile").stringValue(),
+                                 par("tlsCheckCrl").boolValue());
 #else
         throw cRuntimeError("TCPCL TLS requires the BundleTcpclTls feature");
 #endif

@@ -42,8 +42,13 @@ constexpr TurboCode codes[] = {
     {32, 1, 2, {37, 79, 29, 139, 151, 97, 181, 157}, quarter, "211211210211211200"},
 };
 
+using Branch = VdesTransmissionBits::ConstituentClock::Branch;
+using ConstituentTrace = VdesTransmissionBits::ConstituentTrace;
+
 struct Constituent
 {
+    Branch branch;
+    ConstituentTrace *trace;
     bool d1 = false, d2 = false, d3 = false;
 
     std::array<bool, 3> clock(bool input, bool terminate = false)
@@ -56,13 +61,17 @@ struct Constituent
         d3 = d2;
         d2 = d1;
         d1 = next;
-        return {x, y0, y1};
+        const std::array<bool, 3> output{x, y0, y1};
+        if (trace)
+            trace->push_back({branch, terminate, output, {d1, d2, d3}});
+        return output;
     }
 };
 
-void encodeBlock(BitVector& out, BitVector& interleaved, const BitVector& in, int start, int length, const TurboCode& code)
+void encodeBlock(BitVector& out, BitVector& interleaved, const BitVector& in, int start, int length,
+    const TurboCode& code, ConstituentTrace *trace)
 {
-    Constituent first, second;
+    Constituent first{Branch::FIRST, trace}, second{Branch::SECOND, trace};
     const int k2 = length / code.k1;
     for (int s = 0; s < length; ++s) {
         // A2-1.2.4.3, with both input and output indexed from zero.
@@ -123,7 +132,7 @@ uint32_t VdesTransmissionBits::encodeLinkId(uint8_t linkId)
     return word;
 }
 
-VdesTransmissionBits::Encoding VdesTransmissionBits::encodeData(int link, const BitVector& in)
+VdesTransmissionBits::Encoding VdesTransmissionBits::encodeData(int link, const BitVector& in, ConstituentTrace *trace)
 {
     Encoding result;
     auto& out = result.coded;
@@ -136,7 +145,7 @@ VdesTransmissionBits::Encoding VdesTransmissionBits::encodeData(int link, const 
             if (link == code.link) {
                 const int length = in.getSize() / code.blocks;
                 for (int block = 0; block < code.blocks; ++block)
-                    encodeBlock(out, result.interleaved, in, block * length, length, code);
+                    encodeBlock(out, result.interleaved, in, block * length, length, code, trace);
                 break;
             }
         if (!out.getSize())
@@ -148,12 +157,18 @@ VdesTransmissionBits::Encoding VdesTransmissionBits::encodeData(int link, const 
 }
 
 VdesTransmissionBits::VdesTransmissionBits(const VdesPhyMode& mode, const std::vector<uint8_t>& frame, bool hasLinkPrefix) :
-    VdesTransmissionBits(mode, unpack(mode, frame, hasLinkPrefix))
+    VdesTransmissionBits(mode, frame, hasLinkPrefix, nullptr)
 {
 }
 
-VdesTransmissionBits::VdesTransmissionBits(const VdesPhyMode& mode, const BitVector& input) :
-    VdesTransmissionBits(mode, input, encodeData(mode.linkId, input))
+VdesTransmissionBits::VdesTransmissionBits(const VdesPhyMode& mode, const std::vector<uint8_t>& frame, bool hasLinkPrefix,
+    ConstituentTrace *trace) :
+    VdesTransmissionBits(mode, unpack(mode, frame, hasLinkPrefix), trace)
+{
+}
+
+VdesTransmissionBits::VdesTransmissionBits(const VdesPhyMode& mode, const BitVector& input, ConstituentTrace *trace) :
+    VdesTransmissionBits(mode, input, encodeData(mode.linkId, input, trace))
 {
 }
 

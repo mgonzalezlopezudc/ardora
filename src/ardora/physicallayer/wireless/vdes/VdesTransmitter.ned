@@ -15,6 +15,9 @@ module VdesTransmitter extends TransmitterBase like ITransmitter
         // Terrestrial frames also include the syncword and encoded Link ID.
         // Reception and radio timing continue to use the packet-level model.
         bool encodeBits = default(false);
+        // ASM and VDE-TER only. Retain the ideal symbols and pulse-shaped
+        // complex envelope from training through data. Implies encodeBits.
+        bool encodeBaseband = default(false);
         int satelliteSpreadingCode = default(0); // SS0 or SS1 for satellite training sequences.
         @class(VdesTransmitter);
         @display("i=ardora/block/rf_tx");

@@ -97,7 +97,7 @@ class OpenSslBundleTcpTls : public BundleTcpTls
     }
 
   public:
-    OpenSslBundleTcpTls(bool active, const std::string& peer, const char *ca, const char *certificate, const char *key) :
+    OpenSslBundleTcpTls(bool active, const std::string& peer, const char *ca, const char *certificate, const char *key, bool checkCrl) :
         peerNode(peer)
     {
         if (!context || !SSL_CTX_set_min_proto_version(context.get(), TLS1_3_VERSION) ||
@@ -106,6 +106,19 @@ class OpenSslBundleTcpTls : public BundleTcpTls
             !SSL_CTX_use_PrivateKey_file(context.get(), key, SSL_FILETYPE_PEM) ||
             !SSL_CTX_check_private_key(context.get()))
             throw cRuntimeError("Could not configure TCPCL TLS credentials");
+        // Process issuer policy constraints without imposing a local policy
+        // OID. Offline revocation checking requires lists for the entire path.
+        const unsigned long flags = X509_V_FLAG_POLICY_CHECK |
+            (checkCrl ? X509_V_FLAG_CRL_CHECK | X509_V_FLAG_CRL_CHECK_ALL : 0);
+        auto params = SSL_CTX_get0_param(context.get());
+        // An empty OpenSSL policy set would reject even a matching leaf
+        // under requireExplicitPolicy. Start with the PKIX anyPolicy set.
+        std::unique_ptr<ASN1_OBJECT, decltype(&ASN1_OBJECT_free)> anyPolicy(
+            OBJ_dup(OBJ_nid2obj(NID_any_policy)), ASN1_OBJECT_free);
+        if (!params || !anyPolicy || !X509_VERIFY_PARAM_set_flags(params, flags) ||
+            !X509_VERIFY_PARAM_add0_policy(params, anyPolicy.get()))
+            throw cRuntimeError("Could not configure TCPCL certificate verification");
+        anyPolicy.release(); // The verification parameters now own the OID.
         SSL_CTX_set_verify(context.get(), SSL_VERIFY_PEER | SSL_VERIFY_FAIL_IF_NO_PEER_CERT, verifyPeer);
         SSL_CTX_set_session_cache_mode(context.get(), SSL_SESS_CACHE_OFF);
         SSL_CTX_set_num_tickets(context.get(), 0);
@@ -167,9 +180,9 @@ class OpenSslBundleTcpTls : public BundleTcpTls
 } // namespace
 
 std::unique_ptr<BundleTcpTls> createBundleTcpTls(bool active, const std::string& peerNode,
-                                                const char *caFile, const char *certificateFile, const char *keyFile)
+                                                const char *caFile, const char *certificateFile, const char *keyFile, bool checkCrl)
 {
-    return std::make_unique<OpenSslBundleTcpTls>(active, peerNode, caFile, certificateFile, keyFile);
+    return std::make_unique<OpenSslBundleTcpTls>(active, peerNode, caFile, certificateFile, keyFile, checkCrl);
 }
 
 } // namespace inet::dtn

@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 from base64 import b64encode
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from textwrap import wrap
 
@@ -162,6 +162,12 @@ CRL_CASES = {
     "crl-issuer-revoked": "error 23 at 1 depth lookup: certificate revoked",
     "crl-missing": "unable to get certificate CRL",
 }
+STATUS_CASES = {
+    "crl-expired": "error 12 at 0 depth lookup: CRL has expired",
+    "crl-not-yet-valid": "error 11 at 0 depth lookup: CRL is not yet valid",
+    "crl-signer-usage": "error 35 at 0 depth lookup: key usage does not include CRL signing",
+}
+CRL_CHECKS = CRL_CASES | STATUS_CASES
 POLICY_CASES = {
     "directory-allowed": None,
     "directory-excluded": "excluded subtree violation",
@@ -175,9 +181,9 @@ LEGACY_CERTIFICATES = {"cert-v1": 1, "cert-v2": 2}
 TLS_SUITES = {"aes128": "TLS_AES_128_GCM_SHA256", "chacha20": "TLS_CHACHA20_POLY1305_SHA256"}
 ROLE_PURPOSES = {"role-purpose": None, "opposite-purpose": "unsuitable certificate purpose"}
 TLS_GROUPS = {"cert-v3": None, "group-p256": ("prime256v1", 0x0017), "group-x25519": ("X25519", 0x001d)}
+DEFAULT_TLS_CASES = ("tls-default-first", "tls-default-second")
 
-
-PATH_CHECKS = PATH_CASES | ROLE_PURPOSES | POLICY_CASES
+PATH_CHECKS = PATH_CASES | ROLE_PURPOSES | POLICY_CASES | STATUS_CASES
 
 
 def issue_intermediate(name, issuer, work):
@@ -253,7 +259,7 @@ def issue_certificate_controls(work):
     permitted = reissue(work, issuer, root, extension=x509.NameConstraints([dns], None))
     excluded = reissue(work, issuer, root, extension=x509.NameConstraints([dns], [dns]))
     opaque = x509.UnrecognizedExtension(x509.ObjectIdentifier("1.3.6.1.4.1.32473.1"), b"\x05\x00")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     future = (now + timedelta(hours=4), now + timedelta(hours=8))
     organization = x509.Name([x509.NameAttribute(x509.NameOID.ORGANIZATION_NAME, "TCPCL peer")])
 
@@ -286,12 +292,13 @@ def issue_certificate_controls(work):
             path.with_suffix(".key").hardlink_to(work / f"{key}.key")
 
 
-def issue_crl(work, issuer, revoked):
+def issue_crl(work, issuer, revoked, *, validity=None):
     authority = x509.load_pem_x509_certificate((work / f"{issuer}.pem").read_bytes())
     signer = serialization.load_pem_private_key((work / f"{issuer}.key").read_bytes(), password=None)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
+    last_update, next_update = validity or (now, now + timedelta(hours=12))
     builder = (x509.CertificateRevocationListBuilder().issuer_name(authority.subject)
-               .last_update(now).next_update(now + timedelta(hours=12))
+               .last_update(last_update).next_update(next_update)
                .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(authority.public_key()), False)
                .add_extension(x509.CRLNumber(1 if revoked is None else 2), False))
     if revoked is not None:
@@ -353,6 +360,32 @@ def issue_policy_controls(work):
         path.write_bytes(path.read_bytes() + (work / "rsa-ca.pem").read_bytes())
 
 
+def issue_status_controls(work):
+    issuer = "intermediate"
+    root = "test-ca"
+    anchor = (work / f"{root}.pem").read_bytes()
+    ca_crl = issue_crl(work, root, None)
+    leaf_crl = issue_crl(work, issuer, None)
+    now = datetime.now(UTC)
+    hour = timedelta(hours=1)
+    lists = {
+        "crl-expired": issue_crl(work, issuer, None, validity=(now - 2 * hour, now - hour)),
+        "crl-not-yet-valid": issue_crl(work, issuer, None, validity=(now + hour, now + 2 * hour)),
+        "crl-signer-usage": leaf_crl,
+    }
+    # Keep certificate signing authorized and remove only CRL signing from
+    # the intermediate. The leaf, issuer key and current CRL remain valid.
+    no_crl_sign = x509.KeyUsage(digital_signature=False, content_commitment=False, key_encipherment=False,
+                               data_encipherment=False, key_agreement=False, key_cert_sign=True,
+                               crl_sign=False, encipher_only=False, decipher_only=False)
+    restricted = reissue(work, issuer, root, extension=no_crl_sign)
+    for peer in ("source", "sink"):
+        for control, crl in lists.items():
+            (work / f"{peer}-{control}-trust.pem").write_bytes(anchor + ca_crl + crl)
+        leaf = (work / f"{peer}-missing-intermediate.pem").read_bytes()
+        (work / f"{peer}-crl-signer-usage.pem").write_bytes(leaf + restricted)
+
+
 def verify_path_control(work, certificate, inet_active, expected_error, *, trust="test-ca.pem", flags=()):
     chain_path = work / f"{certificate}.pem"
     # Let OpenSSL read single leaves directly. The Python X.509 parser
@@ -401,11 +434,13 @@ def run_wire_peer(connection, context, inet_active, control, server_hello=None):
                 data = secured.recv(1)
                 raise AssertionError(f"Expected certificate alert, got {data!r}")
             else:
+                tls_parameters = None
                 if server_hello is not None:
-                    verify_tls_parameters(secured, server_hello, TLS_GROUPS.get(control))
+                    tls_parameters = verify_tls_parameters(secured, server_hello, TLS_GROUPS.get(control))
                 if control in TLS_SUITES:
                     assert secured.cipher()[0] == TLS_SUITES[control], secured.cipher()
                 exchange(secured, inet_active, control)
+                return tls_parameters
     except ssl.SSLError as error:
         if control == "tls12-only":
             # The server detects the version mismatch. The client receives its alert.
@@ -472,14 +507,17 @@ def verify_legacy_leaf(work, certificate, version):
     assert "X509v3 extensions:" not in fields, certificate
 
 
-def record_tls_parameters(context, group):
+def record_tls_parameters(context, group, client_hello):
     if group:
         context.set_ecdh_curve(group)
     server_hello = []
 
     def observe(_socket, _direction, _version, content_type, message_type, data):
-        if content_type == 22 and message_type == 2:  # handshake / server_hello
-            server_hello.append(data)
+        if content_type == 22:  # handshake
+            if message_type == 2:  # server_hello
+                server_hello.append(data)
+            elif message_type == 1:  # client_hello
+                client_hello.append(data)
 
     # CPython exposes the handshake callback on SSLContext. The TLS 1.3
     # ServerHello key_share extension identifies the negotiated group.
@@ -487,23 +525,33 @@ def record_tls_parameters(context, group):
     return server_hello
 
 
-def verify_tls_parameters(connection, server_hello, expected_group):
-    # RFC 8446 §§4.1.3 and 4.2.8. Use the final ServerHello, after a possible
-    # HelloRetryRequest. Its session ID precedes the suite, compression and extensions.
-    hello = server_hello[-1]
-    offset = 39 + hello[38]
-    _, compression, extensions_size = struct.unpack_from("!HBH", hello, offset)
-    offset += 5
-    assert compression == 0 and offset + extensions_size == len(hello)
-    group = None
-    while offset < len(hello):
-        kind, size = struct.unpack_from("!HH", hello, offset)
+def hello_key_share(message, offset):
+    extensions_size, = struct.unpack_from("!H", message, offset)
+    offset += 2
+    assert offset + extensions_size == len(message)
+    share = None
+    while offset < len(message):
+        kind, size = struct.unpack_from("!HH", message, offset)
         offset += 4
+        assert offset + size <= len(message)
         if kind == 51:
-            group, key_size = struct.unpack_from("!HH", hello, offset)
-            assert size == 4 + key_size and key_size > 0
+            assert share is None
+            share = message[offset:offset + size]
         offset += size
-    assert offset == len(hello) and group is not None
+    assert share is not None, "TLS hello lacks a key_share extension"
+    return share
+
+
+def verify_tls_parameters(connection, server_hello, expected_group):
+    # Use the final ServerHello, after a possible HelloRetryRequest.
+    hello = server_hello[-1]
+    offset = 39 + hello[38]  # session ID precedes the suite and compression
+    assert hello[offset + 2] == 0
+    key_share = hello_key_share(hello, offset + 3)
+    group, key_size = struct.unpack_from("!HH", key_share)
+    server_key = key_share[4:]
+    assert len(server_key) == key_size and key_size > 0
+
     cipher, version, _ = connection.cipher()
     # RFC 9325 §4.3 refers to RFC 8446 §9.1 for TLS 1.3 cipher suites.
     assert version == "TLSv1.3"
@@ -511,6 +559,27 @@ def verify_tls_parameters(connection, server_hello, expected_group):
     if expected_group:
         assert group == expected_group[1], (expected_group, group)
     print(f"TLS {version[3:]} cipher suite {cipher}, key share group 0x{group:04x}", flush=True)
+    return group, server_key
+
+
+def selected_client_share(client_hello, group):
+    # Use the last ClientHello if the peer requested a different group.
+    offset = 39 + client_hello[38]
+    suites_size, = struct.unpack_from("!H", client_hello, offset)
+    offset += 2 + suites_size
+    offset += 1 + client_hello[offset]  # legacy compression methods
+    shares = hello_key_share(client_hello, offset)
+    shares_size, = struct.unpack_from("!H", shares)
+    assert 2 + shares_size == len(shares)
+    offset = 2
+    while offset < len(shares):
+        offered_group, key_size = struct.unpack_from("!HH", shares, offset)
+        offset += 4
+        assert key_size > 0 and offset + key_size <= len(shares)
+        if offered_group == group:
+            return shares[offset:offset + key_size]
+        offset += key_size
+    raise AssertionError(f"ClientHello did not offer selected key share group 0x{group:04x}")
 
 
 def build_relay(work, mode):
@@ -533,30 +602,34 @@ def wait_for_port(process, path, startup_timeout):
 
 def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     reconnect = control in ("smaller-mru", "changed-credential")
-    succeeded = (control in (*ACCEPTED, *SUBJECT_CASES, *TLS_GROUPS, *TLS_SUITES, "paced", "smaller-mru")
+    succeeded = (control in (*ACCEPTED, *SUBJECT_CASES, *TLS_GROUPS, *TLS_SUITES, *DEFAULT_TLS_CASES,
+                             "paced", "smaller-mru")
                  or (control in PATH_CHECKS and PATH_CHECKS[control] is None))
     role = "Active" if inet_active else "Passive"
     directory = work / f"{role.lower()}-{control}"
     directory.mkdir()
     peer = "sink" if inet_active else "source"
     certificate = peer
-    if not reconnect and control not in ("matched", "no-tls", "paced", "tls12-only", *SESSION_FAILURES, *TLS_GROUPS, *TLS_SUITES):
+    if not reconnect and control not in ("matched", "no-tls", "paced", "tls12-only", *SESSION_FAILURES,
+                                        *TLS_GROUPS, *TLS_SUITES, *DEFAULT_TLS_CASES):
         certificate = {"wrong-certificate": "wrong", "non-node-uri": "web",
                        "normalized-ipn": peer + "-explicit"}.get(control, f"{peer}-{control}")
     key = peer + "-chain" if control == "missing-intermediate" else certificate
     local_certificate = "source" if inet_active else "sink"
     trust = "test-ca.pem"
-    if control in CRL_CASES:
+    if control in CRL_CHECKS:
         certificate = key = peer + "-chain"
+        if control == "crl-signer-usage":
+            certificate = f"{peer}-{control}"
         if control != "crl-missing":
             trust = f"{peer}-{control}-trust.pem"
     if control in ("chain", "rsa-sha256"):
         local_certificate += f"-{control}"
     if control in LEGACY_CERTIFICATES:
         verify_legacy_leaf(work, certificate, LEGACY_CERTIFICATES[control])
-    if control in CRL_CASES or control in ("policy-present", "policy-missing"):
+    if control in CRL_CHECKS or control in ("policy-present", "policy-missing"):
         verify_path_control(work, certificate, inet_active, None, trust=trust)
-        flags = ("-crl_check_all",) if control in CRL_CASES else ("-policy_check", "-policy", "anyPolicy")
+        flags = ("-crl_check_all",) if control in CRL_CHECKS else ("-policy_check", "-policy", "anyPolicy")
         verify_path_control(work, certificate, inet_active, PATH_CHECKS[control], trust=trust, flags=flags)
     elif control in (*PATH_CHECKS, *SUBJECT_CASES, *LEGACY_CERTIFICATES, "cert-v3"):
         verify_path_control(work, certificate, inet_active, PATH_CHECKS.get(control), trust=trust)
@@ -570,8 +643,9 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     context.load_verify_locations(work / "test-ca.pem")
     context.load_cert_chain(work / f"{certificate}.pem", work / f"{key}.key")
     group = TLS_GROUPS.get(control)
-    measure = control in TLS_GROUPS or control in TLS_SUITES
-    server_hello = record_tls_parameters(context, group[0] if group else None) if measure else None
+    measure = control in (*TLS_GROUPS, *TLS_SUITES, *DEFAULT_TLS_CASES)
+    client_hello = []
+    server_hello = record_tls_parameters(context, group[0] if group else None, client_hello) if measure else None
     signatures = []
     if control == "rsa-sha256":
         def record_signature(_socket, direction, _version, content_type, message_type, data):
@@ -591,7 +665,7 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
             listener.settimeout(startup_timeout)
             arguments.append(f"--*.relay.app[0].port={listener.getsockname()[1]}")
         environment = os.environ.copy()
-        if control in CRL_CASES:
+        if control in CRL_CHECKS:
             arguments.append("--*.node.app[0].cla.tlsCheckCrl=true")
         if control == "paced":
             arguments.extend(["--*.node.app[0].cla.segmentWriteSize=11B",
@@ -622,7 +696,7 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
                 # Keep the TCP endpoint open after the TLS wrapper closes.
                 # EOF alone could also come from relay destruction at shutdown.
                 with connection.dup() as transport:
-                    run_wire_peer(connection, context, inet_active, control, server_hello)
+                    tls_parameters = run_wire_peer(connection, context, inet_active, control, server_hello)
                     if not succeeded:
                         transport.settimeout(5)
                         if transport.recv(1):
@@ -645,7 +719,25 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     assert scalars[CLA, "tlsHandshakes"] == reconnect + (succeeded or control in SESSION_FAILURES), directory.name
     assert scalars[CLA, "acknowledged"] == reconnect + (inet_active and succeeded), directory.name
     assert scalars[CLA, "received"] == scalars[ENDPOINT, "delivered"] == (not inet_active and succeeded), directory.name
+    if control in DEFAULT_TLS_CASES and inet_active:
+        group, _ = tls_parameters
+        tls_parameters = group, selected_client_share(client_hello[-1], group)
     print(f"{directory.name}: passed", flush=True)
+    return tls_parameters
+
+
+def run_status_and_default_tls(work, binary, fixture, startup_timeout):
+    issue_status_controls(work)
+    for inet_active in (True, False):
+        for control in STATUS_CASES:
+            run_case(work, binary, fixture, inet_active, control, startup_timeout)
+        (first_group, first_key), (second_group, second_key) = (
+            run_case(work, binary, fixture, inet_active, control, startup_timeout)
+            for control in DEFAULT_TLS_CASES
+        )
+        assert first_group == second_group and first_key != second_key
+        role = "active ClientHello" if inet_active else "passive ServerHello"
+        print(f"ARDORA {role}: distinct key shares in group 0x{first_group:04x}", flush=True)
 
 
 def main():
@@ -702,6 +794,8 @@ def main():
         for inet_active in (True, False):
             for control in POLICY_CASES:
                 run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
+
+        run_status_and_default_tls(work, binary, fixture, args.startup_timeout)
 
     if args.work_dir:
         work = args.work_dir.resolve()

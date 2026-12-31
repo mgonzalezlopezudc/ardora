@@ -10,36 +10,83 @@ namespace inet::physicallayer {
 
 namespace {
 
-// M.2092-2 Tables 4–6. Each six-character data mask selects X,Y0,Y1
-// then X',Y'0,Y'1. Each tail digit counts copies from the active encoder.
-struct TurboCode
-{
-    int link;
-    int blocks;
-    int k1;
-    std::array<int, 8> primes;
-    std::string_view data;
-    std::string_view tail;
+using TurboCode = VdesTransmissionBits::TurboCode;
+
+// M.2092-2 Table 4. Links 8–10 use the suggested defaults in note 1.
+constexpr std::array<int, 8> commonPrimes{31, 37, 43, 47, 53, 59, 61, 67};
+constexpr TurboCode codes[] = {
+    {4, 1, 4, 238, {113, 31, 59, 163, 29, 181, 101, 11}, "8", "8a"},
+    {5, 1, 2, 144, {47, 17, 233, 127, 239, 139, 199, 163}, "8", "8b"},
+    {6, 1, 2, 336, {37, 101, 191, 149, 79, 131, 229, 31}, "8", "8b"},
+    {7, 1, 4, 264, {23, 31, 167, 223, 59, 113, 47, 211}, "8", "8b"},
+    {8, 1, 2, 96, commonPrimes, "6", "6"},
+    {9, 1, 2, 224, commonPrimes, "6", "6"},
+    {10, 1, 2, 352, commonPrimes, "6", "6"},
+    {11, 1, 2, 216, {127, 191, 241, 5, 83, 109, 107, 179}, "6", "6a"},
+    {12, 1, 2, 486, commonPrimes, "8", "8"},
+    {13, 1, 2, 648, commonPrimes, "8", "8"},
+    {14, 1, 2, 448, commonPrimes, "6", "6"},
+    {15, 1, 4, 504, commonPrimes, "8", "8"},
+    {16, 1, 4, 672, commonPrimes, "8", "8"},
+    {17, 1, 6, 312, {211, 61, 227, 239, 181, 79, 73, 193}, "6", "6a"},
+    {18, 1, 4, 1008, commonPrimes, "8", "8"},
+    {19, 1, 16, 351, {137, 101, 223, 41, 67, 131, 61, 47}, "8", "8"},
+    {20, 1, 2, 48, {37, 83, 211, 61, 107, 101, 149, 167}, "2", "2a"},
+    {21, 1, 2, 368, {139, 17, 241, 47, 109, 11, 29, 163}, "7a", "7a"},
+    {22, 1, 16, 195, {89, 47, 239, 17, 127, 59, 43, 31}, "7a", "7b"},
+    {23, 1, 4, 1136, commonPrimes, "7b", "7b"},
+    {24, 2, 4, 947, {127, 251, 227, 173, 139, 149, 101, 7}, "9", "9"},
+    {25, 1, 12, 398, commonPrimes, "6", "6a"},
+    {26, 7, 16, 341, {37, 41, 43, 47, 53, 59, 61, 67}, "2", "2a"},
+    {27, 19, 16, 377, commonPrimes, "6", "6b"},
+    {28, 4, 16, 330, commonPrimes, "2", "2b"},
+    {29, 6, 16, 347, commonPrimes, "2", "2c"},
+    {30, 13, 14, 380, commonPrimes, "2", "2c"},
+    {31, 22, 16, 333, {31, 41, 43, 47, 53, 59, 61, 67}, "2", "2d"},
+    {32, 1, 2, 156, {37, 79, 29, 139, 151, 97, 181, 157}, "2", "2e"},
+    {33, 1, 8, 535, {59, 37, 157, 167, 239, 83, 163, 29}, "4", "4a"},
+    {34, 2, 16, 260, {163, 157, 149, 137, 197, 47, 241, 251}, "4", ""},
 };
 
-constexpr auto half = "110000100010";
-constexpr auto quarter = "111001110011";
-constexpr auto threeQuarters = "101000100000100000100000100000100001";
-constexpr auto tail6a = "110110100110110100";
-constexpr auto tail8b = "101101100101101100";
-constexpr TurboCode codes[] = {
-    {4, 1, 4, {113, 31, 59, 163, 29, 181, 101, 11}, threeQuarters, "101101101101101100"},
-    {5, 1, 2, {47, 17, 233, 127, 239, 139, 199, 163}, threeQuarters, tail8b},
-    {6, 1, 2, {37, 101, 191, 149, 79, 131, 229, 31}, threeQuarters, tail8b},
-    {7, 1, 4, {23, 31, 167, 223, 59, 113, 47, 211}, threeQuarters, tail8b},
-    {11, 1, 2, {127, 191, 241, 5, 83, 109, 107, 179}, half, tail6a},
-    {17, 1, 6, {211, 61, 227, 239, 181, 79, 73, 193}, half, tail6a},
-    {19, 1, 16, {137, 101, 223, 41, 67, 131, 61, 47}, threeQuarters, "101101101101101101"},
-    {20, 1, 2, {37, 83, 211, 61, 107, 101, 149, 167}, quarter, "111111111111111111"},
-    {21, 1, 2, {139, 17, 241, 47, 109, 11, 29, 163}, "100000100000100000110010", "110100100110100100"},
-    {25, 1, 12, {31, 37, 43, 47, 53, 59, 61, 67}, half, tail6a},
-    {28, 4, 16, {31, 37, 43, 47, 53, 59, 61, 67}, quarter, "111111110111111110"},
-    {32, 1, 2, {37, 79, 29, 139, 151, 97, 181, 157}, quarter, "211211210211211200"},
+struct Pattern {
+    std::string_view id, mask;
+};
+
+// Table 5, six digits per clock in X,Y0,Y1,X',Y'0,Y'1 order.
+constexpr Pattern dataPatterns[] = {
+    {"2", "111001110011"},
+    {"4", "110010"},
+    {"6", "110000100010"},
+    {"7a", "100000100000100000110010"},
+    {"7b", "100000110000100000100010"},
+    {"8", "101000100000100000100000100000100001"},
+    {"9", "100000110000100010100000100000" "100000100000100000100000100000"},
+};
+
+// Table 6, one copy count per active output, three clocks per branch.
+constexpr Pattern tailPatterns[] = {
+    {"0", "311311311311311311"},
+    {"1", "311311211211211311"},
+    {"2", "211211211211211211"},
+    {"2a", "111111111111111111"},
+    {"2b", "111111110111111110"},
+    {"2c", "110110110110110110"},
+    {"2d", "110100100110100100"},
+    {"2e", "211211210211211200"},
+    {"3", "111211211211111111"},
+    {"4", "210210210210210210"},
+    {"4a", "210210200210210010"},
+    {"5", "111111101111111101"},
+    {"6", "110110110110110110"},
+    {"6a", "110110100110110100"},
+    {"6b", "110100100110100100"},
+    {"7", "100101101100101100"},
+    {"7a", "110100100110100100"},
+    {"7b", "110110110110110110"},
+    {"8", "101101101101101101"},
+    {"8a", "101101101101101100"},
+    {"8b", "101101100101101100"},
+    {"9", "110100100110100100"},
 };
 
 using Branch = VdesTransmissionBits::ConstituentClock::Branch;
@@ -69,10 +116,10 @@ struct Constituent
 };
 
 void encodeBlock(BitVector& out, BitVector& interleaved, const BitVector& in, int start, int length,
-    const TurboCode& code, ConstituentTrace *trace)
+    const TurboCode& code, std::string_view data, ConstituentTrace *trace)
 {
     Constituent first{Branch::FIRST, trace}, second{Branch::SECOND, trace};
-    const int k2 = length / code.k1;
+    const int k2 = code.k2;
     for (int s = 0; s < length; ++s) {
         // A2-1.2.4.3, with both input and output indexed from zero.
         const int m = s % 2;
@@ -85,16 +132,16 @@ void encodeBlock(BitVector& out, BitVector& interleaved, const BitVector& in, in
         const bool source = in.getBit(start + permuted);
         interleaved.appendBit(source);
         const auto lower = second.clock(source);
-        const auto mask = code.data.substr((6 * s) % code.data.size(), 6);
+        const auto mask = data.substr((6 * s) % data.size(), 6);
         for (int bit = 0; bit < 6; ++bit)
             if (mask[bit] == '1')
                 out.appendBit(bit < 3 ? upper[bit] : lower[bit - 3]);
     }
-    for (int period = 0; period < 6; ++period) {
-        const auto tail = (period < 3 ? first : second).clock(false, true);
-        for (int bit = 0; bit < 3; ++bit)
-            out.appendBit(tail[bit], code.tail[3 * period + bit] - '0');
-    }
+    VdesTransmissionBits::TailSymbols tail;
+    for (int period = 0; period < 6; ++period)
+        tail[period] = (period < 3 ? first : second).clock(false, true);
+    if (!code.tailId.empty()) // Table 4 note 2 omits both Link 34 tails.
+        VdesTransmissionBits::appendTurboTail(out, code.tailId, tail);
 }
 
 void appendHeader(BitVector& out, uint8_t link)
@@ -132,27 +179,55 @@ uint32_t VdesTransmissionBits::encodeLinkId(uint8_t linkId)
     return word;
 }
 
+const VdesTransmissionBits::TurboCode& VdesTransmissionBits::getTurboCode(int link)
+{
+    for (const auto& code : codes)
+        if (link == code.link)
+            return code;
+    throw cRuntimeError("No turbo code for VDES Link ID %d", link);
+}
+
+void VdesTransmissionBits::appendTurboTail(BitVector& out, std::string_view tailId, const TailSymbols& symbols)
+{
+    for (const auto& pattern : tailPatterns)
+        if (pattern.id == tailId) {
+            unsigned index = 0;
+            for (const auto& clock : symbols)
+                for (bool bit : clock)
+                    out.appendBit(bit, pattern.mask[index++] - '0');
+            return;
+        }
+    throw cRuntimeError("Unknown VDES turbo tail pattern");
+}
+
+VdesTransmissionBits::Encoding VdesTransmissionBits::encodeTurbo(int link, const BitVector& in, ConstituentTrace *trace)
+{
+    const auto& code = getTurboCode(link);
+    const int length = code.k1 * code.k2;
+    if (in.getSize() != unsigned(length * code.blocks))
+        throw cRuntimeError("Unexpected VDES turbo input length for Link ID %d", link);
+    for (const auto& pattern : dataPatterns)
+        if (pattern.id == code.dataId) {
+            Encoding result;
+            for (int block = 0; block < code.blocks; ++block)
+                encodeBlock(result.coded, result.interleaved, in, block * length, length, code, pattern.mask, trace);
+            return result;
+        }
+    throw cRuntimeError("Unknown VDES turbo data pattern");
+}
+
 VdesTransmissionBits::Encoding VdesTransmissionBits::encodeData(int link, const BitVector& in, ConstituentTrace *trace)
 {
-    Encoding result;
-    auto& out = result.coded;
     if (link <= 3) {
-        out = in;
-        out.appendBit(false, 10);
+        Encoding result;
+        result.coded = in;
+        result.coded.appendBit(false, 10);
+        return result;
     }
-    else {
-        for (const auto& code : codes)
-            if (link == code.link) {
-                const int length = in.getSize() / code.blocks;
-                for (int block = 0; block < code.blocks; ++block)
-                    encodeBlock(out, result.interleaved, in, block * length, length, code, trace);
-                break;
-            }
-        if (!out.getSize())
-            throw cRuntimeError("No turbo code for VDES Link ID %d", link);
-        if (link == 19)
-            out.appendBit(false, 8); // Table 8 channel fill after termination
-    }
+    getVdesPhyMode(link); // Table 4 alone does not define a supported burst.
+    auto result = encodeTurbo(link, in, trace);
+    if (link == 19)
+        result.coded.appendBit(false, 8); // Table 8 channel fill after termination
     return result;
 }
 

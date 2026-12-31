@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
-"""Exercise ARDORA's active cleartext TCPCLv4 endpoint against NASA HDTN v3.0.0."""
+"""Exercise ARDORA's active TCPCLv4 endpoint against NASA HDTN v3.0.0."""
 
 import argparse
 import json
@@ -13,6 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from verify_tcpcl_tls import create_ca, issue
 from verify_tcpcl_tls_peer import CLA, FIXTURE, ROOT, build_relay, expected_bundle, read_scalars
 
 
@@ -33,7 +34,7 @@ def wait_for_sink(sink, log, timeout):
     raise RuntimeError("HDTN did not report readiness")
 
 
-def check_scalars(path, segment_count):
+def check_scalars(path, segment_count, tls):
     observed = read_scalars(path)
     expected = {
         (AGENT, "accepted"): 1,
@@ -43,7 +44,7 @@ def check_scalars(path, segment_count):
         (CLA, "acknowledged"): 1,
         (CLA, "failed"): 0,
         (CLA, "rejected"): 0,
-        (CLA, "tlsHandshakes"): 0,
+        (CLA, "tlsHandshakes"): int(tls),
         (CLA, "received"): 0,
     }
     for key, value in expected.items():
@@ -53,7 +54,7 @@ def check_scalars(path, segment_count):
         raise RuntimeError("ARDORA reported an interrupted transfer")
 
 
-def check_sink(path, delivered):
+def check_sink(path, delivered, tls):
     log = path.read_text(errors="replace")
     expected = {
         "m_totalBundlesVersion6Rx": 0,
@@ -73,14 +74,15 @@ def check_sink(path, delivered):
                     "remote has requested session termination", "Exited cleanly"):
         if message not in log:
             raise RuntimeError(f"HDTN did not report {message!r}")
-    if "tcpclv4 using secure protocol:" in log:
-        raise RuntimeError("HDTN reported a TLS session in the cleartext test")
+    versions = re.findall(r"tcpclv4 using secure protocol: (\S+)", log)
+    if versions != (["TLSv1.3"] if tls else []):
+        raise RuntimeError(f"Unexpected HDTN TLS negotiation: {versions}")
     wrong_destination = "bundle received has a destination that doesn't match my eid" in log
     if wrong_destination != (not delivered):
         raise RuntimeError("Unexpected HDTN destination check result")
 
 
-def run_case(directory, binary, fixture, sink_binary, mru, paced, delivered, timeout):
+def run_case(directory, binary, fixture, sink_binary, mru, paced, delivered, timeout, *, tls=False, local_limit=32):
     directory.mkdir()
     # v3.0.0 requires an explicit boundPort. Let the OS choose it, then
     # release the reservation so the HDTN induct can bind that port.
@@ -97,9 +99,9 @@ def run_case(directory, binary, fixture, sink_binary, mru, paced, delivered, tim
                 "numRxCircularBufferBytesPerElement": 20000,
                 "keepAliveIntervalSeconds": 0,
                 "tcpclV4MyMaxRxSegmentSizeBytes": mru,
-                "tlsIsRequired": False,
-                "certificatePemFile": "",
-                "privateKeyPemFile": "",
+                "tlsIsRequired": tls,
+                "certificatePemFile": "../sink.pem" if tls else "",
+                "privateKeyPemFile": "../sink.key" if tls else "",
                 "diffieHellmanParametersPemFile": "",
             }],
         }
@@ -107,7 +109,12 @@ def run_case(directory, binary, fixture, sink_binary, mru, paced, delivered, tim
 
     command = [*binary, "-u", "Cmdenv", "-n", str(fixture), "-f", str(fixture / "omnetpp.ini"),
                "-c", "Active", "--cmdenv-express-mode=true", "--output-scalar-file=result.sca",
-               "--*.node.app[0].cla.requireTls=false", f"--*.relay.app[0].port={port}"]
+               f"--*.node.app[0].cla.segmentMru={local_limit}B", f"--*.relay.app[0].port={port}",
+               "--*.node.app[0].cla.requireTls=" + ("true" if tls else "false")]
+    if tls:
+        command.extend(['--*.node.app[0].cla.tlsCaFile="../test-ca.pem"',
+                        '--*.node.app[0].cla.tlsCertificateFile="../source.pem"',
+                        '--*.node.app[0].cla.tlsKeyFile="../source.key"'])
     if paced:
         command.extend(["--*.node.app[0].cla.segmentWriteSize=11B",
                         "--*.node.app[0].cla.segmentWriteInterval=1ms"])
@@ -133,11 +140,12 @@ def run_case(directory, binary, fixture, sink_binary, mru, paced, delivered, tim
                 sink.kill()
                 sink.wait()
 
-    segment_count = (BUNDLE_BYTES + mru - 1) // mru
-    check_scalars(directory / "result.sca", segment_count)
-    check_sink(log_path, delivered)
+    limit = min(mru, local_limit)
+    segment_count = (BUNDLE_BYTES + limit - 1) // limit
+    check_scalars(directory / "result.sca", segment_count, tls)
+    check_sink(log_path, delivered, tls)
     print(f"{directory.name}: {segment_count} segments, one acknowledged transfer, "
-          f"{int(delivered)} HDTN application deliveries", flush=True)
+          f"delivered={delivered}, TLS={tls}", flush=True)
 
 
 def main():
@@ -162,18 +170,32 @@ def main():
     binary = build_relay(work, args.mode)
     fixture = work / FIXTURE.stem.replace("-", "_")
     cases = (
-        ("unpaced-mru32", 32, False, True),
-        ("paced-mru32", 32, True, True),
-        ("unpaced-mru16", 16, False, True),
-        ("paced-mru16", 16, True, True),
-        ("unpaced-mru32-wrong-service", 32, False, False),
+        ("unpaced-mru32", 32, False, True, False, 32),
+        ("paced-mru32", 32, True, True, False, 32),
+        ("unpaced-mru16", 16, False, True, False, 32),
+        ("paced-mru16", 16, True, True, False, 32),
+        ("unpaced-mru32-wrong-service", 32, False, False, False, 32),
+        ("peer-one-short", BUNDLE_BYTES - 1, False, True, False, 128),
+        ("peer-exact", BUNDLE_BYTES, False, True, False, 128),
+        ("local-one-short", 128, True, True, False, BUNDLE_BYTES - 1),
+        ("tls-paced-mru16", 16, True, True, True, 32),
+        ("tls-peer-exact", BUNDLE_BYTES, False, True, True, 128),
+        ("tls-wrong-service", 32, False, False, True, 32),
     )
-    for name, mru, paced, delivered in cases:
-        directory = work / name
-        try:
-            run_case(directory, binary, fixture, sink_binary, mru, paced, delivered, args.timeout)
-        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-            parser.exit(1, f"{directory}: {error}\n")
+    try:
+        create_ca("test-ca", work)
+        issue("source", "ipn:10.0", work)
+        issue("sink", "ipn:11.0", work)
+        for name, mru, paced, delivered, tls, local_limit in cases:
+            directory = work / name
+            try:
+                run_case(directory, binary, fixture, sink_binary, mru, paced, delivered, args.timeout,
+                         tls=tls, local_limit=local_limit)
+            except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+                parser.exit(1, f"{directory}: {error}\n")
+    finally:
+        for key in work.glob("*.key"):
+            key.unlink()
 
 
 if __name__ == "__main__":

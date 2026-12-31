@@ -15,7 +15,8 @@ namespace inet::physicallayer {
  *
  * Ideal complex envelope for the training, Link ID and data of an ASM or
  * terrestrial VDE burst. Sample zero is the first training symbol centre.
- * The packet model continues to own ramp durations and received power.
+ * Separate ramp traces include both endpoints. The packet model continues
+ * to own airtime and received power.
  */
 class INET_API VdesBaseband : public TransmissionSymbolModel
 {
@@ -26,9 +27,12 @@ class INET_API VdesBaseband : public TransmissionSymbolModel
   private:
     // INET's sample interface stores power in watts, not signed I/Q.
     std::vector<std::complex<double>> envelope;
+    std::vector<std::complex<double>> rampUp, rampDown;
 
   public:
-    VdesBaseband(const VdesPhyMode& mode, const VdesTransmissionBits& bits);
+    VdesBaseband(const VdesPhyMode& mode, const VdesTransmissionBits& bits, bool modulateRamp = false);
+    const std::vector<std::complex<double>>& getRampUp() const { return rampUp; }
+    const std::vector<std::complex<double>>& getRampDown() const { return rampDown; }
     const std::vector<std::complex<double>>& getEnvelope() const { return envelope; }
 };
 

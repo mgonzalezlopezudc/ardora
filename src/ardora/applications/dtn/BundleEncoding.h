@@ -71,6 +71,7 @@ enum class BundleStatusAssertion { RECEPTION = 0, FORWARDING = 1, DELIVERY = 2, 
 enum class BundleStatusReason : uint8_t {
     NO_ADDITIONAL_INFORMATION = 0,
     LIFETIME_EXPIRED = 1,
+    TRANSMISSION_CANCELED = 3,
     NO_KNOWN_ROUTE = 6,
     NO_TIMELY_CONTACT = 7,
     BLOCK_UNINTELLIGIBLE = 8,

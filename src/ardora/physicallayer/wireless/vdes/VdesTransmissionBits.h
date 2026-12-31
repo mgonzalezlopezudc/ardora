@@ -4,6 +4,7 @@
 #define __INET_VDESTRANSMISSIONBITS_H
 
 #include <array>
+#include <string_view>
 
 #include "inet/physicallayer/wireless/common/radio/bitlevel/SignalBitModel.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
@@ -30,11 +31,24 @@ class INET_API VdesTransmissionBits : public TransmissionBitModel
     };
     using ConstituentTrace = std::vector<ConstituentClock>;
 
-  private:
+    // Annex 2 Table 4 is independent of the set of schedulable radio modes.
+    struct TurboCode {
+        int link, blocks, k1, k2;
+        std::array<int, 8> primes;
+        std::string_view dataId, tailId; // Empty tail ID for Link 34.
+    };
     struct Encoding {
         BitVector interleaved;
         BitVector coded;
     };
+    static const TurboCode& getTurboCode(int link);
+    // Whole information field in wire order, before channel fill and scrambling.
+    static Encoding encodeTurbo(int link, const BitVector& input, ConstituentTrace *trace = nullptr);
+    // Table 6, three X,Y0,Y1 triples per branch, first branch first.
+    using TailSymbols = std::array<std::array<bool, 3>, 6>;
+    static void appendTurboTail(BitVector& out, std::string_view tailId, const TailSymbols& symbols);
+
+  private:
     static Encoding encodeData(int link, const BitVector& input, ConstituentTrace *trace);
 
     BitVector information;

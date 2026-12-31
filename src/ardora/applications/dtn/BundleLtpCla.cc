@@ -304,7 +304,7 @@ class BundleLtpCla : public ApplicationBase, public UdpSocket::ICallback
         s.block = data->getBytes();
         s.known.resize(s.block.size());
         queueMissing(s, s.block.size());
-        agent->recordLtpSubmission();
+        agent->recordLtpSubmission(offer.identity);
     }
 
     bool receiveReport(Session& s, const Segment& segment)

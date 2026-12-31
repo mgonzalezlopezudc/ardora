@@ -1,7 +1,8 @@
 %description:
 Compare both DVB-SH constituent outputs and all termination clocks before
 VDES rate adaptation. Independently select the Table 4 permutations and
-Tables 5–6 patterns for the twelve supported turbo modes.
+Tables 5–6 patterns for all 31 rows. Check the twelve supported turbo
+modes through the frame interface and perturb each coded ASM mode.
 
 %includes:
 #include <algorithm>
@@ -16,22 +17,36 @@ using Clock = VdesTransmissionBits::ConstituentClock;
 using Branch = Clock::Branch;
 using Triple = std::array<bool, 3>;
 using Bits = std::vector<int>;
-using Pattern = std::vector<std::string_view>;
+using Model = VdesTransmissionBits;
+struct Pattern {
+    std::string_view id;
+    std::vector<std::string_view> clocks;
+};
 
 // ITU-R M.2092-2 (02/2026), PDF pp. 18–21. List the transmitted symbols
 // in order, using xyz for X,Y0,Y1 and XYZ for their primed counterparts.
-const Pattern data2{"xyzZ", "xyYZ"};
-const Pattern data6{"xy", "xY"};
-const Pattern data7a{"x", "x", "x", "xyY"};
-const Pattern data8{"xz", "x", "x", "x", "x", "xZ"};
-const Pattern tail2a{"xyz", "xyz", "xyz", "XYZ", "XYZ", "XYZ"};
-const Pattern tail2b{"xyz", "xyz", "xy", "XYZ", "XYZ", "XY"};
-const Pattern tail2e{"xxyz", "xxyz", "xxy", "XXYZ", "XXYZ", "XX"};
-const Pattern tail6a{"xy", "xy", "x", "XY", "XY", "X"};
-const Pattern tail7a{"xy", "x", "x", "XY", "X", "X"};
-const Pattern tail8{"xz", "xz", "xz", "XZ", "XZ", "XZ"};
-const Pattern tail8a{"xz", "xz", "xz", "XZ", "XZ", "X"};
-const Pattern tail8b{"xz", "xz", "x", "XZ", "XZ", "X"};
+const Pattern data2{"2", {"xyzZ", "xyYZ"}};
+const Pattern data4{"4", {"xyY"}};
+const Pattern data6{"6", {"xy", "xY"}};
+const Pattern data7a{"7a", {"x", "x", "x", "xyY"}};
+const Pattern data7b{"7b", {"x", "xy", "x", "xY"}};
+const Pattern data8{"8", {"xz", "x", "x", "x", "x", "xZ"}};
+const Pattern data9{"9", {"x", "xy", "xY", "x", "x", "x", "x", "x", "x", "x"}};
+const Pattern tail2a{"2a", {"xyz", "xyz", "xyz", "XYZ", "XYZ", "XYZ"}};
+const Pattern tail2b{"2b", {"xyz", "xyz", "xy", "XYZ", "XYZ", "XY"}};
+const Pattern tail2c{"2c", {"xy", "xy", "xy", "XY", "XY", "XY"}};
+const Pattern tail2d{"2d", {"xy", "x", "x", "XY", "X", "X"}};
+const Pattern tail2e{"2e", {"xxyz", "xxyz", "xxy", "XXYZ", "XXYZ", "XX"}};
+const Pattern tail4a{"4a", {"xxy", "xxy", "xx", "XXY", "XXY", "Y"}};
+const Pattern tail6{"6", {"xy", "xy", "xy", "XY", "XY", "XY"}};
+const Pattern tail6a{"6a", {"xy", "xy", "x", "XY", "XY", "X"}};
+const Pattern tail6b{"6b", {"xy", "x", "x", "XY", "X", "X"}};
+const Pattern tail7a{"7a", {"xy", "x", "x", "XY", "X", "X"}};
+const Pattern tail7b{"7b", {"xy", "xy", "xy", "XY", "XY", "XY"}};
+const Pattern tail8{"8", {"xz", "xz", "xz", "XZ", "XZ", "XZ"}};
+const Pattern tail8a{"8a", {"xz", "xz", "xz", "XZ", "XZ", "X"}};
+const Pattern tail8b{"8b", {"xz", "xz", "x", "XZ", "XZ", "X"}};
+const Pattern tail9{"9", {"xy", "x", "x", "XY", "X", "X"}};
 
 struct Row {
     int link, blocks, k1, k2;
@@ -39,19 +54,40 @@ struct Row {
     const Pattern& data;
     const Pattern& tail;
 };
+const Pattern noTail{"", {"", "", "", "", "", ""}};
+const std::array<int, 8> common{31, 37, 43, 47, 53, 59, 61, 67};
 const Row rows[] = {
     {4, 1, 4, 238, {113, 31, 59, 163, 29, 181, 101, 11}, data8, tail8a},
     {5, 1, 2, 144, {47, 17, 233, 127, 239, 139, 199, 163}, data8, tail8b},
     {6, 1, 2, 336, {37, 101, 191, 149, 79, 131, 229, 31}, data8, tail8b},
     {7, 1, 4, 264, {23, 31, 167, 223, 59, 113, 47, 211}, data8, tail8b},
+    {8, 1, 2, 96, common, data6, tail6},
+    {9, 1, 2, 224, common, data6, tail6},
+    {10, 1, 2, 352, common, data6, tail6},
     {11, 1, 2, 216, {127, 191, 241, 5, 83, 109, 107, 179}, data6, tail6a},
+    {12, 1, 2, 486, common, data8, tail8},
+    {13, 1, 2, 648, common, data8, tail8},
+    {14, 1, 2, 448, common, data6, tail6},
+    {15, 1, 4, 504, common, data8, tail8},
+    {16, 1, 4, 672, common, data8, tail8},
     {17, 1, 6, 312, {211, 61, 227, 239, 181, 79, 73, 193}, data6, tail6a},
+    {18, 1, 4, 1008, common, data8, tail8},
     {19, 1, 16, 351, {137, 101, 223, 41, 67, 131, 61, 47}, data8, tail8},
     {20, 1, 2, 48, {37, 83, 211, 61, 107, 101, 149, 167}, data2, tail2a},
     {21, 1, 2, 368, {139, 17, 241, 47, 109, 11, 29, 163}, data7a, tail7a},
+    {22, 1, 16, 195, {89, 47, 239, 17, 127, 59, 43, 31}, data7a, tail7b},
+    {23, 1, 4, 1136, common, data7b, tail7b},
+    {24, 2, 4, 947, {127, 251, 227, 173, 139, 149, 101, 7}, data9, tail9},
     {25, 1, 12, 398, {31, 37, 43, 47, 53, 59, 61, 67}, data6, tail6a},
+    {26, 7, 16, 341, {37, 41, 43, 47, 53, 59, 61, 67}, data2, tail2a},
+    {27, 19, 16, 377, common, data6, tail6b},
     {28, 4, 16, 330, {31, 37, 43, 47, 53, 59, 61, 67}, data2, tail2b},
+    {29, 6, 16, 347, common, data2, tail2c},
+    {30, 13, 14, 380, common, data2, tail2c},
+    {31, 22, 16, 333, {31, 41, 43, 47, 53, 59, 61, 67}, data2, tail2d},
     {32, 1, 2, 156, {37, 79, 29, 139, 151, 97, 181, 157}, data2, tail2e},
+    {33, 1, 8, 535, {59, 37, 157, 167, 239, 83, 163, 29}, data4, tail4a},
+    {34, 2, 16, 260, {163, 157, 149, 137, 197, 47, 241, 251}, data4, noTail},
 };
 
 // A2-1.2.4.3. Walk each pair of input rows in prime-sized steps.
@@ -103,35 +139,60 @@ auto matches = [](const Clock& observed, const Clock& expected) {
         observed.output == expected.output && observed.state == expected.state;
 };
 
-unsigned checked = 0;
-for (const auto& row : rows) {
+unsigned checked = 0, modes = 0;
+auto verify = [&](const Row& row, bool changed) {
     const int k = row.k1 * row.k2;
-    const auto& mode = getVdesPhyMode(row.link);
-    if (mode.informationBytes * 8 != k * row.blocks)
+    const auto& code = Model::getTurboCode(row.link);
+    if (code.blocks != row.blocks || code.k1 != row.k1 || code.k2 != row.k2)
         throw cRuntimeError("Table 4 block length mismatch on Link %d", row.link);
-    // This sequence leaves every pair of branches in distinct nonzero states.
-    std::vector<uint8_t> frame(mode.informationBytes);
+    if (code.link != row.link || code.primes != row.primes || code.dataId != row.data.id || code.tailId != row.tail.id)
+        throw cRuntimeError("Table 4 parameter mismatch on Link %d", row.link);
+    const int total = k * row.blocks;
+    std::vector<uint8_t> frame((total + 7) / 8);
     for (unsigned i = 0; i < frame.size(); ++i)
         frame[i] = static_cast<uint8_t>(0x8e + 0x5d * i + i / 8);
-    VdesTransmissionBits::ConstituentTrace trace;
-    const VdesTransmissionBits model(mode, frame, false, &trace);
-    const VdesTransmissionBits ordinary(mode, frame, false);
-    const auto& coded = model.getScramblerInput();
-    const auto& untraced = ordinary.getScramblerInput();
-    if (trace.size() != size_t(row.blocks * (2 * k + 6)) || coded.getSize() != untraced.getSize())
-        throw cRuntimeError("Wrong trace or coded length on Link %d", row.link);
+    if (changed)
+        frame.back() ^= 1; // ASM Links 4–7 all end at a byte boundary.
+    inet::BitVector input;
+    for (int i = 0; i < total; ++i)
+        input.appendBit((frame[i / 8] >> (7 - i % 8)) & 1);
+    Model::ConstituentTrace trace;
+    const auto result = Model::encodeTurbo(row.link, input, &trace);
+    const auto& coded = result.coded;
+    if (trace.size() != size_t(row.blocks * (2 * k + 6)) || result.interleaved.getSize() != input.getSize())
+        throw cRuntimeError("Wrong trace or interleaver length on Link %d", row.link);
 
+    const int configured[] = {4, 5, 6, 7, 11, 17, 19, 20, 21, 25, 28, 32};
+    const bool burst = std::find(std::begin(configured), std::end(configured), row.link) != std::end(configured);
+    if (burst) {
+        const auto& mode = getVdesPhyMode(row.link);
+        Model::ConstituentTrace observed;
+        const Model model(mode, frame, false, &observed);
+        const Model ordinary(mode, frame, false);
+        auto expected = coded;
+        if (row.link == 19)
+            expected.appendBit(false, 8); // Table 8 channel fill follows the code
+        if (model.getScramblerInput() != expected || ordinary.getScramblerInput() != expected ||
+            model.getInterleavedBits() != result.interleaved || ordinary.getInterleavedBits() != result.interleaved ||
+            observed.size() != trace.size() || !std::equal(observed.begin(), observed.end(), trace.begin(), matches))
+            throw cRuntimeError("Frame encoding mismatch on Link %d", row.link);
+        if (!changed)
+            ++modes;
+    }
     unsigned index = 0, bit = 0;
     for (int block = 0; block < row.blocks; ++block) {
         Bits u;
         for (int i = block * k; i < (block + 1) * k; ++i)
             u.push_back((frame[i / 8] >> (7 - i % 8)) & 1);
         const auto permuted = permute(row, u);
+        for (int i = 0; i < k; ++i)
+            if (result.interleaved.getBit(block * k + i) != permuted[i])
+                throw cRuntimeError("Wrong permutation on Link %d block %d bit %d", row.link, block, i);
         const auto first = reference(u, Branch::FIRST);
         const auto second = reference(permuted, Branch::SECOND);
         if (u == permuted || std::equal(u.begin(), u.end(), u.rbegin()) ||
-            first[k - 1].state == Triple{} || second[k - 1].state == Triple{} ||
-            first[k - 1].state == second[k - 1].state)
+            (burst && !changed && (first[k - 1].state == Triple{} || second[k - 1].state == Triple{} ||
+            first[k - 1].state == second[k - 1].state)))
             throw cRuntimeError("Indistinct stimulus on Link %d block %d", row.link, block);
 
         auto checkClock = [&](const Clock& expected, int period) {
@@ -143,7 +204,7 @@ for (const auto& row : rows) {
             for (char symbol : symbols) {
                 const auto position = std::string_view("xyzXYZ").find(symbol);
                 const bool expected = position < 3 ? upper.at(position) : lower.at(position - 3);
-                if (bit >= coded.getSize() || coded.getBit(bit) != expected || untraced.getBit(bit) != expected)
+                if (bit >= coded.getSize() || coded.getBit(bit) != expected)
                     throw cRuntimeError("Rate adaptation mismatch on Link %d block %d bit %u", row.link, block, bit);
                 ++bit;
             }
@@ -151,7 +212,7 @@ for (const auto& row : rows) {
         for (int i = 0; i < k; ++i) {
             checkClock(first[i], i);
             checkClock(second[i], i);
-            checkPattern(row.data.at(i % row.data.size()), first[i].output, second[i].output);
+            checkPattern(row.data.clocks.at(i % row.data.clocks.size()), first[i].output, second[i].output);
         }
         // Pattern 6a discards the first Y1. Its mutation must still fail
         // the pre-puncture comparison even though the coded bits agree.
@@ -164,19 +225,37 @@ for (const auto& row : rows) {
         for (int i = 0; i < 6; ++i) {
             const auto& expected = i < 3 ? first[k + i] : second[k + i - 3];
             checkClock(expected, k + i);
-            checkPattern(row.tail.at(i), first[k + i % 3].output, second[k + i % 3].output);
+            checkPattern(row.tail.clocks.at(i), first[k + i % 3].output, second[k + i % 3].output);
         }
-        ++checked;
+        if (row.link == 34 && bit != unsigned((block + 1) * 12480))
+            throw cRuntimeError("Unexpected tail at Link 34 block %d", block);
+        if (!changed)
+            ++checked;
     }
-    if (row.link == 19)
-        bit += 8; // Table 8 channel fill follows the code
     if (index != trace.size() || bit != coded.getSize())
         throw cRuntimeError("Incomplete constituent comparison on Link %d", row.link);
-}
-if (checked != 15)
-    throw cRuntimeError("Expected 15 independently terminated blocks, checked %u", checked);
+    return result;
+};
 
-EV << "Constituent clocks and rate adaptation match on 15 VDES blocks\n";
+// A3-3.7. Last-bit perturbations have a single known destination under
+// the Table 4 permutation. Check both complete codewords above.
+const int destination[] = {46, 98, 454, 34};
+int link = 4;
+for (const auto& row : rows) {
+    if (row.link != link++)
+        throw cRuntimeError("Missing or repeated Table 4 row");
+    auto original = verify(row, false);
+    if (row.link <= 7) {
+        const auto changed = verify(row, true);
+        original.interleaved.toggleBit(destination[row.link - 4]);
+        if (original.interleaved != changed.interleaved || original.coded == changed.coded)
+            throw cRuntimeError("Wrong ASM one-bit response on Link %d", row.link);
+    }
+}
+if (checked != 98 || modes != 12 || link != 35)
+    throw cRuntimeError("Incomplete Table 4 or configured mode comparison");
+
+EV << "Constituent clocks and rate adaptation match on 98 VDES blocks and four ASM perturbations\n";
 
 %contains: stdout
-Constituent clocks and rate adaptation match on 15 VDES blocks
+Constituent clocks and rate adaptation match on 98 VDES blocks and four ASM perturbations

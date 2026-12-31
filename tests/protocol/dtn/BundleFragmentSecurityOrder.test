@@ -1,7 +1,7 @@
 %description:
 Check two fragments carrying a BIB copied from a fragmentable whole bundle.
-Compare the model's receive boundary with a reference check of the original
-primary and complete payload after test-side reconstruction.
+Compare the model's receive boundary with reference checks of the original
+and modified payloads reconstructed from serialized fragments.
 
 %includes:
 #include <algorithm>
@@ -93,8 +93,12 @@ const auto prefix = fromHex(std::string("9f8a07010082028202018202820100820100821
                             "860101000241aa446c831d64ff");
 const auto suffix = fromHex(std::string("9f8a07010082028202018202820100820100821903e8071901000103") + bibHex +
                             "860101000242bbcc44704bfee1ff");
+// Change cc to cd and independently recompute CRC-32C over the serialized
+// payload block with the four checksum bytes zeroed. Retain the original BIB.
+const auto modifiedSuffix = fromHex(std::string("9f8a07010082028202018202820100820100821903e8071901000103") + bibHex +
+                                    "860101000242bbcd449f7b95f8ff");
 ReferenceBib acceptor;
-for (const auto *fragment : {&suffix, &prefix}) {
+for (const auto *fragment : {&suffix, &modifiedSuffix, &prefix}) {
     const auto decoded = BundleEncoding::decode(*fragment, creationMs, BundleEncoding::MAX_BUNDLE_BYTES, true);
     if (decoded.status != BundleDecodeStatus::UNSUPPORTED_UNVALIDATED ||
         BundleEncoding::openProtected(*fragment, creationMs, acceptor) || acceptor.verificationCalls != 0)
@@ -102,8 +106,9 @@ for (const auto *fragment : {&suffix, &prefix}) {
 }
 
 const Bytes bib(prefix.begin() + 1 + fragmentPrimarySize, prefix.begin() + payloadFieldOffset - 5);
-if (!std::equal(bib.begin(), bib.end(), suffix.begin() + 1 + fragmentPrimarySize))
-    throw omnetpp::cRuntimeError("The two fragments carry different serialized BIBs");
+if (!std::equal(bib.begin(), bib.end(), suffix.begin() + 1 + fragmentPrimarySize) ||
+    !std::equal(suffix.begin(), suffix.begin() + payloadFieldOffset + 2, modifiedSuffix.begin()))
+    throw omnetpp::cRuntimeError("The fragments differ before the modified payload byte");
 
 // Restore the original canonical fields for these two literal, disjoint
 // extents. The live bundle agent has no protected reassembly path.
@@ -111,17 +116,21 @@ const Bytes fragmentPrimary(prefix.begin() + 1, prefix.begin() + 1 + fragmentPri
 Bytes primary(fragmentPrimary.begin(), fragmentPrimary.end() - 2);
 primary[0] = 0x88;
 primary[2] &= ~1;
-std::array<uint8_t, 3> adu{};
-for (const auto *fragment : {&suffix, &prefix}) {
-    const auto offset = (*fragment)[fragmentPrimarySize - 1];
-    const auto total = (*fragment)[fragmentPrimarySize];
-    const auto length = (*fragment)[payloadFieldOffset] - 0x40;
-    if (total != adu.size() || offset > total || length <= 0 || length > total - offset)
-        throw omnetpp::cRuntimeError("Unexpected reference fragment extent");
-    std::copy_n(fragment->begin() + payloadFieldOffset + 1, length, adu.begin() + offset);
-}
-Bytes payloadField{0x43};
-payloadField.insert(payloadField.end(), adu.begin(), adu.end());
+const auto reconstructPayloadField = [&prefix](const Bytes& tail) {
+    std::array<uint8_t, 3> adu{};
+    for (const auto *fragment : {&tail, &prefix}) {
+        const auto offset = (*fragment)[fragmentPrimarySize - 1];
+        const auto total = (*fragment)[fragmentPrimarySize];
+        const auto length = (*fragment)[payloadFieldOffset] - 0x40;
+        if (total != adu.size() || offset > total || length <= 0 || length > total - offset)
+            throw omnetpp::cRuntimeError("Unexpected reference fragment extent");
+        std::copy_n(fragment->begin() + payloadFieldOffset + 1, length, adu.begin() + offset);
+    }
+    Bytes field{0x43};
+    field.insert(field.end(), adu.begin(), adu.end());
+    return field;
+};
+const auto payloadField = reconstructPayloadField(suffix);
 if (primary != fromHex(originalPrimaryHex) || payloadField != fromHex("43aabbcc") ||
     verifyTargets(acceptor, primary, bib, payloadField) != std::array{true, true})
     throw omnetpp::cRuntimeError("The restored original bundle did not match both retained results");
@@ -131,8 +140,9 @@ if (verifyTargets(acceptor, fragmentPrimary, bib, payloadField) != std::array{fa
 const Bytes shortPayload(prefix.begin() + payloadFieldOffset, prefix.begin() + payloadFieldOffset + 2);
 if (verifyTargets(acceptor, primary, bib, shortPayload) != std::array{true, false})
     throw omnetpp::cRuntimeError("Incomplete payload unexpectedly matched the retained BIB");
-payloadField.back() ^= 1;
-if (verifyTargets(acceptor, primary, bib, payloadField) != std::array{true, false})
+const auto modifiedPayloadField = reconstructPayloadField(modifiedSuffix);
+if (modifiedPayloadField != fromHex("43aabbcd") ||
+    verifyTargets(acceptor, primary, bib, modifiedPayloadField) != std::array{true, false})
     throw omnetpp::cRuntimeError("Modified reassembled payload unexpectedly matched the retained BIB");
 
 EV << "Retained BIB security order checks passed\n";

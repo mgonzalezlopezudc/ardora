@@ -2,6 +2,7 @@
 Compare the six punctured turbo termination clocks for the implemented
 M.2092-2 coded modes. Repeat each comparison after flipping the final data
 bit of the checked block. Link 28 checks each constituent block boundary.
+Exercise every Table 6 row independently at the puncturer input.
 
 %includes:
 #include <array>
@@ -77,6 +78,63 @@ for (const auto& reference : vectors) {
         }
     }
 }
+
+// Table 6, PDF p. 21. Read each clock in X,Y0,Y1 order on its active
+// branch. Plain 0, 1 and 2 have no Link ID in Table 4. In particular,
+// substituting 2a for 2 would silently lose one X per clock.
+struct Selection {
+    std::string_view id;
+    Tail clocks;
+};
+const Selection selections[] = {
+    {"0", {"xxxyz", "xxxyz", "xxxyz", "xxxyz", "xxxyz", "xxxyz"}},
+    {"1", {"xxxyz", "xxxyz", "xxyz", "xxyz", "xxyz", "xxxyz"}},
+    {"2", {"xxyz", "xxyz", "xxyz", "xxyz", "xxyz", "xxyz"}},
+    {"2a", {"xyz", "xyz", "xyz", "xyz", "xyz", "xyz"}},
+    {"2b", {"xyz", "xyz", "xy", "xyz", "xyz", "xy"}},
+    {"2c", {"xy", "xy", "xy", "xy", "xy", "xy"}},
+    {"2d", {"xy", "x", "x", "xy", "x", "x"}},
+    {"2e", {"xxyz", "xxyz", "xxy", "xxyz", "xxyz", "xx"}},
+    {"3", {"xyz", "xxyz", "xxyz", "xxyz", "xyz", "xyz"}},
+    {"4", {"xxy", "xxy", "xxy", "xxy", "xxy", "xxy"}},
+    {"4a", {"xxy", "xxy", "xx", "xxy", "xxy", "y"}},
+    {"5", {"xyz", "xyz", "xz", "xyz", "xyz", "xz"}},
+    {"6", {"xy", "xy", "xy", "xy", "xy", "xy"}},
+    {"6a", {"xy", "xy", "x", "xy", "xy", "x"}},
+    {"6b", {"xy", "x", "x", "xy", "x", "x"}},
+    {"7", {"x", "xz", "xz", "x", "xz", "x"}},
+    {"7a", {"xy", "x", "x", "xy", "x", "x"}},
+    {"7b", {"xy", "xy", "xy", "xy", "xy", "xy"}},
+    {"8", {"xz", "xz", "xz", "xz", "xz", "xz"}},
+    {"8a", {"xz", "xz", "xz", "xz", "xz", "x"}},
+    {"8b", {"xz", "xz", "x", "xz", "xz", "x"}},
+    {"9", {"xy", "x", "x", "xy", "x", "x"}},
+};
+
+// A single set bit at each of the 18 inputs distinguishes every retained,
+// repeated or omitted position, even when adjacent outputs normally agree.
+unsigned checked = 0;
+for (const auto& selection : selections)
+    for (unsigned source = 0; source < 18; ++source) {
+        VdesTransmissionBits::TailSymbols symbols{};
+        symbols[source / 3][source % 3] = true;
+        inet::BitVector output;
+        VdesTransmissionBits::appendTurboTail(output, selection.id, symbols);
+        unsigned position = 0;
+        for (unsigned clock = 0; clock < 6; ++clock)
+            for (char symbol : selection.clocks[clock]) {
+                const bool expected = source == 3 * clock + std::string_view("xyz").find(symbol);
+                if (position >= output.getSize() || output.getBit(position) != expected)
+                    throw cRuntimeError("Tail %s input %u clock %u mismatch at bit %u",
+                        selection.id.data(), source, clock + 1, position);
+                ++position;
+            }
+        if (position != output.getSize())
+            throw cRuntimeError("Unexpected extra symbols in tail %s", selection.id.data());
+        ++checked;
+    }
+if (checked != 396)
+    throw cRuntimeError("Incomplete Table 6 comparison");
 
 EV << "All turbo tail clocks match both input vectors for the 15 constituent block cases\n";
 

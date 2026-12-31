@@ -18,6 +18,9 @@ module VdesTransmitter extends TransmitterBase like ITransmitter
         // ASM and VDE-TER only. Retain the ideal symbols and pulse-shaped
         // complex envelope from training through data. Implies encodeBits.
         bool encodeBaseband = default(false);
+        // Add phase modulation to the separate baseband rise trace.
+        // Has no effect unless encodeBaseband is enabled.
+        bool modulateRamp = default(false);
         int satelliteSpreadingCode = default(0); // SS0 or SS1 for satellite training sequences.
         @class(VdesTransmitter);
         @display("i=ardora/block/rf_tx");

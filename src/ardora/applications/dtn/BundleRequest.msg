@@ -41,6 +41,24 @@ message BundleRequestResult
     uint64_t sequence;
 }
 
+// The originating producer may cancel an outbound whole bundle before
+// the first convergence-layer commitment. Copy the identity from BundleRequestResult.
+message BundleCancellation
+{
+    string producerId;
+    uint64_t requestId;
+    string source;
+    uint64_t creationMs;
+    uint64_t sequence;
+}
+
+message BundleCancellationResult
+{
+    uint64_t requestId;
+    bool canceled;
+    uint8_t reasonCode; // 3 (Transmission canceled) on deletion, zero otherwise.
+}
+
 message BundleRegistration
 {
     string endpoint;

@@ -54,7 +54,7 @@ const ITransmission *VdesTransmitter::createTransmission(const IRadio *radio, co
 
     std::unique_ptr<VdesBaseband> symbols;
     if (baseband)
-        symbols = std::make_unique<VdesBaseband>(mode, *bits);
+        symbols = std::make_unique<VdesBaseband>(mode, *bits, par("modulateRamp").boolValue());
 
     const auto duration = mode.getDuration();
     const auto mobility = radio->getAntenna()->getMobility();

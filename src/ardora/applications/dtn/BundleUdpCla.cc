@@ -570,14 +570,14 @@ void BundleUdpCla::serviceContact()
         if (!data) {
             refusals.insert(marker);
             ++refusedAge;
-            agent->recordUdpDisposition(false);
+            agent->recordUdpDisposition(candidate->identity, false);
             continue;
         }
         const auto wireBytes = data->getByteArraySize() + (spray ? CREDIT_HEADER_BYTES : 0);
         if (wireBytes > limit) {
             refusals.insert(marker);
             ++refusedSize;
-            agent->recordUdpDisposition(false);
+            agent->recordUdpDisposition(candidate->identity, false);
             continue;
         }
         submittedBytes += wireBytes;
@@ -589,7 +589,7 @@ void BundleUdpCla::serviceContact()
             submissions.insert(marker);
         }
         ++submitted;
-        agent->recordUdpDisposition(true);
+        agent->recordUdpDisposition(candidate->identity, true);
         advancePacing();
         break;
     }
@@ -626,7 +626,7 @@ void BundleUdpCla::serviceScheduledContact()
     advancePacing();
     ++submitted;
     submittedBytes += candidate->wireBytes;
-    agent->recordUdpDisposition(true);
+    agent->recordUdpDisposition(candidate->identity, true);
     scheduleContact();
     if (observation) {
         BundleScheduledSubmission details(candidate->route);

@@ -62,8 +62,8 @@ simple BundleProtocolAgent extends SimpleModule
         @display("i=ardora/block/dtn_agent");
         @lifecycleSupport;
     gates:
-        input producerIn[]; // Bundle requests from local applications.
-        output producerOut[]; // Admission results returned to the corresponding producer.
+        input producerIn[]; // BundleRequest or BundleCancellation from the configured producer.
+        output producerOut[]; // Admission or cancellation results for that producer.
         input registrationIn[]; // Local endpoint registrations from consumers.
         output consumerOut[]; // Deliver accepted payloads to registered consumers.
         input bundleIn @loose; // Complete serialized bundle, after convergence layer validation.

@@ -576,18 +576,21 @@ size_t BundleProtocolAgent::countUdpAttemptedRecords() const
     });
 }
 
-void BundleProtocolAgent::recordUdpDisposition(bool submitted)
+void BundleProtocolAgent::recordUdpDisposition(const BundleIdentity& identity, bool submitted)
 {
     Enter_Method_Silent();
-    if (submitted)
+    if (submitted) {
+        forwardingRecords.at(identity).cancelingProducerGate.reset();
         ++udpSubmitted;
+    }
     else
         ++udpRefused;
 }
 
-void BundleProtocolAgent::recordLtpSubmission()
+void BundleProtocolAgent::recordLtpSubmission(const BundleIdentity& identity)
 {
     Enter_Method_Silent();
+    forwardingRecords.at(identity).cancelingProducerGate.reset();
     ltpSubmitted = true;
 }
 
@@ -604,6 +607,35 @@ void BundleProtocolAgent::sendResult(const BundleRequest& request, BundleRequest
     else
         ++refused;
     send(result, "producerOut", request.getArrivalGate()->getIndex());
+}
+
+void BundleProtocolAgent::handleCancellation(const BundleCancellation& request, std::optional<uint64_t> nowMs)
+{
+    const int index = request.getArrivalGate()->getIndex();
+    const BundleIdentity identity{request.getSource(), request.getCreationMs(), request.getSequence()};
+    const auto record = forwardingRecords.find(identity);
+    const bool cancel = nowMs && producerIds.at(index) == request.getProducerId() &&
+        record != forwardingRecords.end() && record->second.cancelingProducerGate == index;
+    constexpr auto reason = BundleStatusReason::TRANSMISSION_CANCELED;
+    if (cancel) {
+        // RFC 9171 §§5.12 and 5.10. Only uncommitted outbound whole bundles
+        // have a producer gate. Their sole remaining hold is Forward pending.
+        store->setConstraint(identity, BundleStore::Constraint::FORWARD_PENDING, false);
+        const auto wire = store->release(identity, *nowMs);
+        if (!wire)
+            throw cRuntimeError("Cannot discard a canceled originating bundle");
+        forwardingRecords.erase(record);
+        if (enableDeletionReports) {
+            const auto subject = BundleEncoding::decode(*wire, *nowMs);
+            if (subject.primary.requestDeletionReport)
+                generateStatusReport(subject.primary, BundleStatusAssertion::DELETION, *nowMs, std::nullopt, reason);
+        }
+    }
+    auto result = new BundleCancellationResult("bundle cancellation result");
+    result->setRequestId(request.getRequestId());
+    result->setCanceled(cancel);
+    result->setReasonCode(cancel ? static_cast<uint8_t>(reason) : 0);
+    send(result, "producerOut", index);
 }
 
 void BundleProtocolAgent::handleRequest(const BundleRequest& request, uint64_t nowMs)
@@ -701,8 +733,13 @@ void BundleProtocolAgent::handleRequest(const BundleRequest& request, uint64_t n
     const auto creditExpiry = initialCredits ?
         SimTime::fromRaw((primary.creationMs + primary.lifetimeMs + 1 - epochOffsetMs) * ticksPerMs) : SIMTIME_ZERO;
     handleAccepted(*result.acceptedIdentity, primary.destination, nowMs, decoded.ageBlock, initialCredits, creditExpiry, decoded.hopCountBlock);
-    if (auto record = forwardingRecords.find(*result.acceptedIdentity); record != forwardingRecords.end())
+    if (auto record = forwardingRecords.find(*result.acceptedIdentity); record != forwardingRecords.end()) {
         record->second.originatedHere = true;
+        // Queue export preserves unsent records only. A successful cancellation
+        // would leave duplicate history that this file format cannot transfer.
+        if (!*par("exportQueueFile").stringValue())
+            record->second.cancelingProducerGate = index;
+    }
 }
 
 void BundleProtocolAgent::originateFragments(const BundleRequest& request, const BundlePrimaryBlock& primary, uint64_t nowMs)
@@ -1017,6 +1054,7 @@ void BundleProtocolAgent::recordTcpProgress(const BundleIdentity& identity, TcpP
         return;
     auto& record = it->second;
     if (progress == TcpProgress::STARTED) {
+        record.cancelingProducerGate.reset();
         ++record.activeTcpTransfers;
         ++record.tcpTransfersWithUnsentData;
     }
@@ -1575,8 +1613,12 @@ void BundleProtocolAgent::handleMessageWhenUp(cMessage *msg)
     purgeExpired(nowMs);
     if (msg != expiryTimer) {
         const std::unique_ptr<cMessage> owner(msg);
-        if (msg->arrivedOn("producerIn"))
-            handleRequest(*check_and_cast<BundleRequest *>(msg), nowMs);
+        if (msg->arrivedOn("producerIn")) {
+            if (auto cancellation = dynamic_cast<BundleCancellation *>(msg))
+                handleCancellation(*cancellation, nowMs);
+            else
+                handleRequest(*check_and_cast<BundleRequest *>(msg), nowMs);
+        }
         else if (msg->arrivedOn("registrationIn"))
             handleRegistration(*check_and_cast<BundleRegistration *>(msg), nowMs);
         else if (msg->arrivedOn("bundleIn"))
@@ -1592,7 +1634,10 @@ void BundleProtocolAgent::handleMessageWhenDown(cMessage *msg)
 {
     if (msg->arrivedOn("producerIn")) {
         const std::unique_ptr<cMessage> owner(msg);
-        sendResult(*check_and_cast<BundleRequest *>(msg), BUNDLE_DOWN);
+        if (auto cancellation = dynamic_cast<BundleCancellation *>(msg))
+            handleCancellation(*cancellation, std::nullopt);
+        else
+            sendResult(*check_and_cast<BundleRequest *>(msg), BUNDLE_DOWN);
     }
     else if (msg->arrivedOn("bundleIn")) {
         ++refused;

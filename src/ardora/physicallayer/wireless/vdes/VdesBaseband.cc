@@ -41,7 +41,7 @@ double pulse(double t, double beta)
 
 } // namespace
 
-VdesBaseband::VdesBaseband(const VdesPhyMode& mode, const VdesTransmissionBits& bits) :
+VdesBaseband::VdesBaseband(const VdesPhyMode& mode, const VdesTransmissionBits& bits, bool modulateRamp) :
     TransmissionSymbolModel(43, mode.symbolRate, mode.symbols - 43 - 2 * (mode.symbolRate / 2400),
         mode.symbolRate, nullptr, nullptr, nullptr)
 {
@@ -53,6 +53,19 @@ VdesBaseband::VdesBaseband(const VdesPhyMode& mode, const VdesTransmissionBits& 
     const auto& input = *bits.getAllBits();
     if (bits.getHeaderLength() != b(86) || input.getSize() != 86 + dataWidth * dataSymbolLength)
         throw cRuntimeError("VDES bit count does not fill the selected symbol format");
+
+    // A2-1.2.3.1 and A2-1.2.3.7 specify power levels and times. Use
+    // linear interpolation in dB. Optional alternating phase excursions
+    // exercise A3-4.4.3.2 without consuming a single training symbol.
+    const int intervals = (mode.symbols - count) * SAMPLES_PER_SYMBOL / 2;
+    rampUp.reserve(intervals + 1);
+    rampDown.reserve(intervals + 1);
+    for (int i = 0; i <= intervals; ++i) {
+        const double t = double(i) / intervals;
+        const double phase = modulateRamp ? M_PI / 4 * std::sin(M_PI * i / SAMPLES_PER_SYMBOL) : 0;
+        rampUp.push_back(std::polar(std::pow(10.0, (-50 + 48.5 * t) / 20), phase));
+        rampDown.emplace_back(std::pow(10.0, -50 * t / 20), 0);
+    }
 
     constexpr int half = SPAN_EACH_SIDE * SAMPLES_PER_SYMBOL;
     std::array<double, 2 * half + 1> taps;

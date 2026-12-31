@@ -83,6 +83,33 @@ class BasebandProbe : public cSimpleModule, public cListener
         return std::polar(1.0, octants[index % 2][label] * M_PI / 4);
     }
 
+    void checkRamps(const Burst& burst, const VdesTransmissionBits& bits, const VdesBaseband& model)
+    {
+        const int steps = burst.rate == 9600 ? 32 : burst.rate == 19200 ? 64 : 256;
+        const auto& up = model.getRampUp();
+        const auto& down = model.getRampDown();
+        if (int(up.size()) != steps + 1 || int(down.size()) != steps + 1)
+            throw cRuntimeError("Ramp sample count mismatch on Link %d", burst.link);
+        const double durationUs = 1e6 * steps / (8 * burst.rate);
+        if (!(durationUs > 416 && durationUs <= 417))
+            throw cRuntimeError("Ramp duration outside Table 7 or 8");
+        // Compare power, not amplitude. Check both crossing samples and
+        // their neighbours before counting any training interval.
+        for (int j = 0; j <= steps; ++j) {
+            double rise = 10 * std::log10(std::norm(up[j]));
+            double fall = 10 * std::log10(std::norm(down[j]));
+            if (!(std::abs(rise - (-50 + 48.5 * j / steps)) < 1e-10 &&
+                  std::abs(fall + 50.0 * j / steps) < 1e-10))
+                throw cRuntimeError("Ramp power mismatch on Link %d sample %d", burst.link, j);
+        }
+        // A3-4.4.3.2. The two rise traces must actually differ, while
+        // the complete sequence beginning at training must be identical.
+        VdesBaseband plain(getVdesPhyMode(burst.link), bits);
+        if (!(std::abs(std::arg(up[4]) - M_PI / 4) < 1e-12 && std::arg(plain.getRampUp()[4]) == 0) ||
+            model.getEnvelope() != plain.getEnvelope())
+            throw cRuntimeError("Ramp modulation changed the training or data on Link %d", burst.link);
+    }
+
     void initialize() override
     {
         getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
@@ -130,6 +157,7 @@ class BasebandProbe : public cSimpleModule, public cListener
             int(model->getAllSymbols()->size()) != burst.symbols || int(samples.size()) != burst.symbols * 8)
             throw cRuntimeError("VDES baseband dimensions differ for Link %d", burst.link);
 
+        checkRamps(burst, *bits, *model);
         static const auto asmPulse = referencePulse(0.35);
         static const auto terPulse = referencePulse(0.30);
         const auto& pulse = burst.link < 11 ? asmPulse : terPulse;
@@ -221,6 +249,7 @@ ned-path = .;../../fixture
 sim-time-limit = 46s
 cmdenv-event-banners = false
 *.radio.transmitter.encodeBaseband = true
+*.radio.transmitter.modulateRamp = true
 *.scriptedMobility.initFromDisplayString = false
 *.scriptedMobility.initialX = 0m
 *.scriptedMobility.initialY = 0m

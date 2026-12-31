@@ -59,7 +59,8 @@ bool validStatusReason(BundleStatusAssertion assertion, uint64_t reason, bool fr
         return reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNINTELLIGIBLE) ||
                reason == static_cast<uint8_t>(BundleStatusReason::LIFETIME_EXPIRED) ||
                reason == static_cast<uint8_t>(BundleStatusReason::BLOCK_UNSUPPORTED) ||
-               (!fragment && (reason == static_cast<uint8_t>(BundleStatusReason::NO_KNOWN_ROUTE) ||
+               (!fragment && (reason == static_cast<uint8_t>(BundleStatusReason::TRANSMISSION_CANCELED) ||
+                              reason == static_cast<uint8_t>(BundleStatusReason::NO_KNOWN_ROUTE) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::NO_TIMELY_CONTACT) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::HOP_LIMIT_EXCEEDED) ||
                               reason == static_cast<uint8_t>(BundleStatusReason::TRAFFIC_PARED)));

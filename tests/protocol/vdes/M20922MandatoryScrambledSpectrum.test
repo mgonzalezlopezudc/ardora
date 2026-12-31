@@ -1,0 +1,79 @@
+%description:
+Compare the constellation and symbol-rate periodogram of repetitive ASM
+user data against independent scrambled and unscrambled references.
+Exercise the most significant bit first with a non-palindromic octet.
+
+%includes:
+#include <array>
+#include "ardora/linklayer/vdes/asm/AsmFrameCodec.h"
+#include "ardora/physicallayer/wireless/vdes/VdesBaseband.h"
+#include "inet/physicallayer/wireless/common/modulation/ApskSymbol.h"
+
+%activity:
+using namespace inet;
+using namespace inet::physicallayer;
+using IQ = std::complex<double>;
+using Window = std::array<IQ, 128>;
+
+// Figure 9 first 15 output bits. Subsequent outputs are the binary
+// recurrence with delays 14 and 15, independent of register layout.
+std::array<int, 328> mask{0,0,0,0,0,0,1,1,1,1,1,1,0,1,1};
+for (size_t i = 15; i < mask.size(); ++i)
+    mask[i] = mask[i - 14] ^ mask[i - 15];
+const auto point = [](int symbol, int label) {
+    constexpr int octant[][4] = {{5, 3, 7, 1}, {4, 2, 6, 0}};
+    return std::polar(1.0, octant[symbol % 2][label] * M_PI / 4);
+};
+const auto power = [](const Window& window, int bin) {
+    IQ sum{};
+    for (size_t n = 0; n < window.size(); ++n)
+        sum += window[n] * std::polar(1.0, -2 * M_PI * bin * n / window.size());
+    return std::norm(sum / double(window.size()));
+};
+
+const auto& mode = getVdesPhyMode(1);
+for (int octet : {0x00, 0xaa, 0xb3}) {
+    auto message = makeShared<vdes::asm_::AsmBroadcastMessage>();
+    message->setMessageId(2);
+    message->setSourceId(123456789);
+    message->setApplicationId(0x4ca7);
+    message->setPayloadBitsArraySize(272);
+    for (size_t j = 0; j < 272; ++j)
+        message->setPayloadBits(j, (octet & (0x80 >> (j % 8))) != 0);
+    message->setChunkLength(b(344));
+    const auto frame = vdes::asm_::encodeAsmFrame(1, message);
+    const VdesTransmissionBits bits(mode, frame->getBytes(), true);
+    const VdesBaseband model(mode, bits);
+    Window measured{}, scrambled{}, plain{};
+    for (int n = 0; n < 128; ++n) {
+        // Table 28 has 72 bits before the application payload. Training
+        // and Link ID occupy 43 symbols, outside the scrambler.
+        const int symbol = 43 + 36 + n;
+        const int offset = 72 + 2 * n;
+        const int input = (octet >> (6 - 2 * (n % 4))) & 3;
+        const int expected = input ^ (2 * mask[offset] + mask[offset + 1]);
+        measured[n] = *check_and_cast<const ApskSymbol *>(model.getAllSymbols()->at(symbol));
+        scrambled[n] = point(symbol, expected);
+        plain[n] = point(symbol, input);
+        if (!(std::abs(measured[n] - scrambled[n]) < 1e-12))
+            throw cRuntimeError("Scrambled ASM label mismatch at payload symbol %d", n);
+    }
+    double peak = 0, control = 0;
+    for (int k = 0; k < 128; ++k) {
+        const double bin = power(measured, k);
+        if (!(std::abs(bin - power(scrambled, k)) < 1e-12))
+            throw cRuntimeError("ASM spectrum mismatch at bin %d", k);
+        peak = std::max(peak, bin);
+        control = std::max(control, power(plain, k));
+    }
+    if (!(peak < control))
+        throw cRuntimeError("The unscrambled peak did not exceed the scrambled peak");
+    EV << "ASM octet " << octet << " peak " << peak << " control " << control << endl;
+}
+
+%contains: stdout
+ASM octet 0 peak
+%contains: stdout
+ASM octet 170 peak
+%contains: stdout
+ASM octet 179 peak

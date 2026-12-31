@@ -52,6 +52,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
         // recovery opportunity attached to a different admission.
         std::string firstRelay;
         std::vector<std::string> onwardContacts;
+        std::optional<int> cancelingProducerGate; // Only until a CLA takes the bundle.
     };
 
     /** Retained bundle properties needed to compute a scheduled UDP route. */
@@ -226,6 +227,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     void startStoredDispatch(const BundleIdentity& identity);
     void sendResult(const BundleRequest& request, BundleRequestOutcome outcome, const BundleIdentity *identity = nullptr);
     void handleRequest(const BundleRequest& request, uint64_t nowMs);
+    void handleCancellation(const BundleCancellation& request, std::optional<uint64_t> nowMs);
     void originateFragments(const BundleRequest& request, const BundlePrimaryBlock& primary, uint64_t nowMs);
     void handleRegistration(const BundleRegistration& registration, uint64_t nowMs);
     void handleIncoming(Packet& packet, uint64_t nowMs);
@@ -290,8 +292,8 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     void markUdpAttempt(const BundleIdentity& identity, const std::string& firstRelay = {},
                         const std::vector<std::string>& onwardContacts = {});
     size_t countUdpAttemptedRecords() const;
-    void recordUdpDisposition(bool submitted);
-    void recordLtpSubmission();
+    void recordUdpDisposition(const BundleIdentity& identity, bool submitted);
+    void recordLtpSubmission(const BundleIdentity& identity);
     bool hasRetentionConstraint(const BundleIdentity& identity, BundleStore::Constraint constraint) const;
     /** A receive procedure is active even when the primary block cannot identify its subject. */
     bool hasPendingReception() const { return reception != nullptr; }

@@ -9,7 +9,7 @@ The initial paired native campaign provided scoped evidence for 59 of 69 mandato
 - Independent vectors exercise the DTN and IPN endpoint forms, RFC 9758's unsigned components, the three standard extension types, and Hop Count shape and width. A relay advances Age and Hop Count while replacing or stripping Previous Node. The origin suppresses Previous Node with attachment configured.
 - The delivery and contact experiments distinguish a registered local consumer, unavailable consumer, incomplete fragment coverage, successful handoff and a declared forwarding failure. The no-timely-contact fixture separates expiry from earlier deletion for reasons 6 and 7, and checks that deleting one subject preserves the other.
 - The damaged-block and private-extension controls check exact reason 8 and 11 reports, rejection and removal. The [malformed-block comparison](origination.md#malformed-blocks-and-deletion-reports) also verifies reason 8 when the primary is intact.
-- Complete return-contact vectors check administrative record structure, fragment offsets and lengths, and the UDP pacing interval. The TCP residence probe checks the named forwarding constraint around a successful final acknowledgement and the forwarding and segmentation constraints at expiry. The TCP reconnect probe checks the reason-zero forwarding report only on acknowledged transfer. The protected receive experiment proves selected integrity verification.
+- Complete return-contact vectors check administrative record structure, fragment offsets and lengths, and the UDP pacing interval. The TCP residence probe checks the named forwarding constraint around a successful final acknowledgement and the forwarding and segmentation constraints at expiry. The [adapter comparison](profile-review.md#age-hop-count-and-forwarding) observes reason zero after a full acknowledgement and after a final refusal without retry. The protected receive experiment proves selected integrity verification.
 
 The [origination and endpoint checks](origination.md) extend the initial review to three fixed BPSec profiles, equivalent IPN representations and all four modeled status report defaults. The default controls establish the behavior of the agent. BP5-006 still requires a deployment assessment of the traffic risk when reports are enabled.
 
@@ -20,7 +20,7 @@ The [clock and registration cases](origination.md#local-clock-accuracy) cover BP
 - The [endpoint review](profile-review.md#wire-format-and-endpoint-identity) identifies the registered specifications for the two supported schemes. BP4-052 covers the registry references for these two schemes. For BP4-077, three distinct configured administrative EIDs reached their intended nodes. A deployment must still ensure unique allocation.
 - The [lifecycle checks](lifecycle.md) observe Dispatch pending at creation and the transition to Forward pending (BP5-012, BP5-020 and BP5-021). They also observe pending reception before decoding (BP5-055), the byte-zero carrier (BP5-092) and release of the modeled holds (BP5-096). BP5-017 and BP5-018 need a post-local-delivery forwarding path that can detect loss of membership and exclusion of self.
 - BP5-047 needs a failure that occurs while the agent remains a member of the destination. BP5-098 needs a cancellation request and a retained originating bundle.
-- Partial observations leave uncovered suitable-adapter selection between alternatives, final failure without retry, and full TCPCL and BPSec capabilities.
+- The bounded adapter and report comparisons leave wider TCPCL interoperability and BPSec capabilities open.
 
 ## TCPCLv4
 
@@ -60,7 +60,7 @@ between a retained copy and a pending transfer.
 
 ## Paired TLS evidence
 
-The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 44 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
+The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 82 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
 
 | Decisions | Observed result and boundary |
 |---|---|
@@ -80,14 +80,16 @@ See the [qualification report](tcpclv4-qualification.md#independent-tcpclv4-wire
 The [certificate comparisons](tcpclv4-qualification.md#certificate-path-and-subject-controls)
 verify both subject forms in TC4-067. TC4-063 remains partial pending a
 review of the remaining applicable PKIX rules and updates for this trust
-policy. TC4-066 still requires older certificate versions.
+policy. The [version and purpose controls](tcpclv4-qualification.md#certificate-version-and-negotiated-parameters)
+verify TC4-066 for both roles and add role-specific usage checks to TC4-063.
 
 For TC4-080 the [RFC Editor’s BCP 195 index](https://www.rfc-editor.org/info/bcp195/)
 lists RFCs 8996, 9325 and 9852. [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325.html)
 replaces the RFC 7525 text cited in RFC 9174. [RFC 9852](https://www.rfc-editor.org/rfc/rfc9852.html)
 addresses new protocols. Here the endpoint sets TLS 1.3 as its minimum
-and the peer checks the negotiated version. A successful exchange does
-not inventory permitted cipher suites and key exchange settings.
+and the peer checks the negotiated version, suite and group. Compare the
+remaining enabled combinations with the effective library policy before
+closing TC4-080.
 
 TC4-114, TC4-122 and TC4-125 depend on optional negotiation policies.
 The fixed-peer configuration requires the expected node and accepts a

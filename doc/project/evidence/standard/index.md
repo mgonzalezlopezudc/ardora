@@ -6,6 +6,11 @@ A dash means there is no corresponding record here.
 
 | Family | Edition | Sources | Catalog | Requirement rows | Related records |
 | --- | --- | --- | --- | ---: | --- |
+| ieee | [1363-2000](ieee/1363-2000/) | [Pins](ieee/1363-2000/sources.csv) | — | — | — |
+| ieee | [754-2019](ieee/754-2019/) | [Pins](ieee/754-2019/sources.csv) | — | — | — |
+| ieee | [802157-2018](ieee/802157-2018/) | [Pins](ieee/802157-2018/sources.csv) | — | — | — |
+| ieee | [802157a-2024](ieee/802157a-2024/) | [Pins](ieee/802157a-2024/sources.csv) | — | — | [Dependencies](ieee/802157a-2024/dependencies.csv) |
+| ieee | [p3324-d5-7](ieee/p3324-d5-7/) | [Pins](ieee/p3324-d5-7/sources.csv) | — | — | — |
 | imo | [msc-593-111](imo/msc-593-111/) | [Pins](imo/msc-593-111/sources.csv) | [Statements](imo/msc-593-111/catalog.md) | [2](imo/msc-593-111/requirements) | — |
 | itu | [r-m1084-5](itu/r-m1084-5/) | [Pins](itu/r-m1084-5/sources.csv) | — | — | — |
 | itu | [r-m1371-5](itu/r-m1371-5/) | [Pins](itu/r-m1371-5/sources.csv) | — | — | — |

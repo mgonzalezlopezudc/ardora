@@ -195,6 +195,7 @@ bpv7,BP-C-WIRE,tests/protocol/dtn/BundleOriginOptions.test,0–4
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFlagAdmission.test,0
 bpv7,BP-C-FRAGMENTS,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleProtectedCrc.test,0–6
+bpv7,BP-C-WIRE,tests/protocol/dtn/BundleDeterministicCbor.test,0
 bpv7,BP-C-WIRE,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFormat.test,21–51
 bpv7,BP-C-IPN,tests/protocol/dtn/BundleFormat.test,4
@@ -203,6 +204,7 @@ bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleOriginOptions.test,0–4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleCreationLifetime.test,0
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleLocalClock.test,0–1
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleRegistrationPolicy.test,0–1
+bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleAdapterChoice.test,0–8
 bpv7,BP-C-FORWARD,tests/module/BundleAgent_1.test,0–4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleTcpHopCount.test,0–3
 bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundleReassembly.test,0–29
@@ -212,6 +214,7 @@ bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundlePrivateFragmentRelay.test,0–5
 bpv7,BP-C-REPORT,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleDeliveryReport.test,0–22
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleReportDefaults.test,0–5
+bpv7,BP-C-REPORT,tests/protocol/dtn/BundleAdapterChoice.test,0–8
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleTcpReconnect.test,0–7
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleHopLimitReport.test,0–38
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleNoTimelyContactReport.test,0–13
@@ -310,7 +313,7 @@ vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPriority.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRac.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,0–4
 bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpSession.test,0–52
-bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–67
+bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–81
 bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls.py,0–7
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–5
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–3
@@ -396,5 +399,6 @@ vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesTransmissionBits.test,0–1
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerAllocationSlots.test,0–15
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRetryIndependent.test,0–5
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatFragmentBoundaries.test,0–7
+vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatReallocationField.test,0–2
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRelay.test,0–2
 janus,J4-TIMING,tests/protocol/janus/JanusWakeTones.test,3

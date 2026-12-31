@@ -37,7 +37,10 @@ TLS_CASES = {
                                    'path-length-exceeded', 'dns-name-allowed', 'dns-name-excluded',
                                    'noncritical-extension', 'critical-extension', 'not-yet-valid'))
               + tuple(f'{role}-{case}' for role in ('active', 'passive')
-                      for case in ('empty-subject', 'subject-without-cn')),
+                      for case in ('empty-subject', 'subject-without-cn'))
+              + tuple(f'{role}-{case}' for role in ('active', 'passive')
+                      for case in ('cert-v3', 'cert-v1', 'cert-v2', 'role-purpose', 'opposite-purpose',
+                                   'group-p256', 'group-x25519')),
 }
 TLS_INPUTS = {
     TLS_PAIR: ('tests/protocol/dtn/BundleTcpSession.test',),

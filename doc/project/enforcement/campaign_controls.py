@@ -69,6 +69,19 @@ TRANSFER_CONTROLS = (
      'abandonOnFailureEids = "dtn://node/other"', 'Unknown or duplicate abandonment service EID'),
 )
 
+FORWARDING_CONTROLS = (
+    ('dtn/BundleAdapterChoice', '"receiver 9030 256 sensor 9010 256"',
+     '"receiver 9030 68 sensor 9010 256"', 'Expected 1 application deliveries, got 0'),
+    ('dtn/BundleAdapterChoice', 'report.reason != BundleStatusReason::NO_ADDITIONAL_INFORMATION',
+     'report.reason != BundleStatusReason::NO_KNOWN_ROUTE', 'Wrong forwarding report on reserved contact'),
+    ('dtn/BundleAdapterChoice', 'retireOnTcpNotAcceptable = ${case} == 3 || ${case} >= 5',
+     'retireOnTcpNotAcceptable = ${case} >= 5', 'Unexpected post-contact forwarding state'),
+    ('dtn/BundleDeterministicCbor', '{24, "5818"}',
+     '{24, "590018"}', 'Plain payload length (24): CBOR differs at byte 51'),
+    ('vdes/M20922VdeSatReallocationField', 'at(SimTime(114500, SIMTIME_MS), SUBMIT_OTHER);',
+     'at(SimTime(123000, SIMTIME_MS), SUBMIT_OTHER);', 'Type 13 report 2 resource reallocation was 1, expected 0'),
+)
+
 
 def run(directory, controls=CONTROLS):
     directory.mkdir(parents=True, exist_ok=False)
@@ -100,8 +113,8 @@ def run(directory, controls=CONTROLS):
                 print(f'{mode} {name}: rejected as expected', flush=True)
 
 
-def run_transfer_controls(directory):
-    for index, control in enumerate(TRANSFER_CONTROLS):
+def run_transfer_controls(directory, controls=TRANSFER_CONTROLS):
+    for index, control in enumerate(controls):
         run(directory / str(index), [control])
 
 
@@ -112,3 +125,4 @@ if __name__ == '__main__':
     run(directory)
     run(directory / 'profiles', PROFILE_CONTROLS)
     run_transfer_controls(directory / 'transfers')
+    run_transfer_controls(directory / 'forwarding', FORWARDING_CONTROLS)

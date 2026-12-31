@@ -21,7 +21,10 @@ For V5S-036 the [two-satellite profile](../../model/vdes/qualification.md#coordi
 requires the network to prevent indistinguishable competing grants.
 Visible satellites have distinct SS0 and SS1 assignments for bulletins
 and allocations. This assumption limits the assessment of addressed
-sessions under Annex 5 §3.13.
+sessions under Annex 5 §3.13. In the [single-satellite comparison](../../model/vdes/qualification.md#cancellation-and-replacement-with-outstanding-data),
+a late competing request can move the original Link 21 transfer to a new
+channel. Message 12 announces the replacement before Message 13 ends
+the old allocation.
 
 ## Segment transfers
 

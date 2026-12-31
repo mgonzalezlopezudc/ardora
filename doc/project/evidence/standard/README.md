@@ -16,6 +16,16 @@ sections, objects, references and applicability. Consult the
 [conformance campaign](../../audit/campaign/README.md) for observations
 and remaining work. A decision count cannot establish conformance.
 
+## IEEE source records
+
+Five IEEE documents are indexed for reference. The [2018 base standard](ieee/802157-2018/sources.csv)
+and its [2024 amendment](ieee/802157a-2024/dependencies.csv) have separate
+records. The [P3324 source](ieee/p3324-d5-7/sources.csv) is draft D5.7
+with revision marks. Check the original before interpreting changes.
+These three sources, [IEEE 754](ieee/754-2019/sources.csv) and
+[IEEE 1363](ieee/1363-2000/sources.csv) have no assessed requirements in
+this campaign.
+
 ## Reproduce the inventory
 
 The paths in each `sources.csv` resolve from the ARDORA archive. Each

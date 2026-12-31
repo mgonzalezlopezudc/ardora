@@ -4,11 +4,11 @@ The [campaign](../../audit/campaign/README.md) contains **4,663 decisions**. Eac
 
 | Dimension | Register counts |
 | --- | --- |
-| Applicability | conditional 1,462 · informative 359 · outside 719 · selected 2,101 · undetermined 22 |
+| Applicability | conditional 1,460 · informative 359 · outside 719 · selected 2,103 · undetermined 22 |
 | Sources | pinned 4,663 |
-| Evidence | none 2,562 · observation 928 · related 1,173 |
-| Execution | recorded 928 · unlinked 3,735 |
-| Verdict | partial 98 · unassessed 3,735 · verified 830 |
+| Evidence | none 2,560 · observation 930 · related 1,173 |
+| Execution | recorded 930 · unlinked 3,733 |
+| Verdict | partial 94 · unassessed 3,733 · verified 836 |
 
 A recorded execution means the campaign links the decision to an observation. A mapped decision can still await review. Related checks alone supply no verdict.
 
@@ -43,7 +43,7 @@ The group follows the local register. Run links count rows with at least one mat
 | Group | Rows | Selected | Run links | Local status |
 | --- | ---: | ---: | ---: | --- |
 | ais | 2012 | 839 | 245 | conditional / conditional 541 · informative / informative 115 · mapped / partial 61 · mapped / pending review 594 · mapped / verified 184 · outside / outside profile 509 · review / pending review 1 · unresolved / source question 7 |
-| bpv7 | 355 | 216 | 199 | conditional / conditional 88 · informative / informative 23 · mapped / partial 14 · mapped / pending review 17 · mapped / verified 185 · outside / outside profile 28 |
+| bpv7 | 355 | 216 | 199 | conditional / conditional 88 · informative / informative 23 · mapped / partial 10 · mapped / pending review 17 · mapped / verified 189 · outside / outside profile 28 |
 | janus | 271 | 205 | 78 | conditional / conditional 53 · informative / informative 7 · mapped / partial 5 · mapped / pending review 127 · mapped / verified 73 · outside / outside profile 3 · unresolved / source question 3 |
 | msc593 | 2 | 2 | 2 | mapped / partial 2 |
 | rfc9172 | 15 | 10 | 10 | mapped / verified 10 · outside / outside profile 5 |
@@ -51,8 +51,8 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc9713 | 4 | 4 | 4 | mapped / verified 4 |
 | rfc9758 | 13 | 10 | 7 | conditional / conditional 3 · mapped / pending review 3 · mapped / verified 7 |
 | rr18 | 2 | 2 | 2 | mapped / verified 2 |
-| tcpcl | 301 | 138 | 109 | conditional / conditional 100 · informative / informative 33 · mapped / partial 3 · mapped / pending review 29 · mapped / verified 106 · outside / outside profile 29 · unresolved / source question 1 |
-| vdes | 1678 | 665 | 267 | conditional / conditional 677 · informative / informative 181 · mapped / partial 8 · mapped / pending review 398 · mapped / verified 259 · outside / outside profile 145 · review / pending review 1 · unresolved / source question 9 |
+| tcpcl | 301 | 139 | 110 | conditional / conditional 99 · informative / informative 33 · mapped / partial 3 · mapped / pending review 29 · mapped / verified 107 · outside / outside profile 29 · unresolved / source question 1 |
+| vdes | 1678 | 666 | 268 | conditional / conditional 676 · informative / informative 181 · mapped / partial 8 · mapped / pending review 398 · mapped / verified 260 · outside / outside profile 145 · review / pending review 1 · unresolved / source question 9 |
 
 ## Reproduce
 

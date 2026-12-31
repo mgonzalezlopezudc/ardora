@@ -66,6 +66,8 @@ assigns distinct training codes to the two downlinks. When both use SS0
 and their paths coincide the ship can still accept a rival grant.
 The [fragment comparisons](../model/vdes/qualification.md#satellite-fragment-boundaries)
 isolate both two-fragment boundaries on one addressed uplink and downlink.
+[Live grants](../model/vdes/qualification.md#cancellation-and-replacement-with-outstanding-data)
+separate cancellation from replacement while uplink data is outstanding.
 
 ## JANUS
 
@@ -93,7 +95,9 @@ default suppression with [opt-in reporting](../model/dtn/origination.md#reserved
 for three and four reserved opportunities and shorten each contact by one tick. BP5-006 also
 requires a deployment decision about traffic risk and return capacity. The
 [profile review](../model/dtn/profile-review.md) identifies missing
-origination and disposition cases. Use the RFC 9713 administrative
+origination and disposition cases. It includes preferred CBOR width
+comparisons and [one next hop](../model/dtn/profile-review.md#age-hop-count-and-forwarding)
+with two adapters, plus a final refusal on a single selected path. Use the RFC 9713 administrative
 record update and the RFC 9758 IPN rules where applicable. Earlier
 codec-only exclusions in the C1 record describe that historical stage.
 
@@ -106,6 +110,8 @@ the peer identity on each new connection (TC4-058). The
 [qualification report](../model/dtn/tcpclv4-qualification.md) distinguishes
 independent wire observations from tests using two ARDORA endpoints.
 The restart comparison now covers a new active connection. The [path controls](../model/dtn/tcpclv4-qualification.md#certificate-path-and-subject-controls)
-check selected certificate constraints. The remaining PKIX review and
+check selected certificate constraints. [Peer exchanges](../model/dtn/tcpclv4-qualification.md#certificate-version-and-negotiated-parameters)
+also check the leaf version, role purpose and negotiated TLS parameters.
+The remaining PKIX and BCP 195 reviews and
 partial writes stay open. RFC 9174 governs this
 profile and distinguishes it from the version 3 protocol in RFC 7242.

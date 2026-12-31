@@ -209,6 +209,25 @@ for flags in (4, 0x24, 0x4006):
 
 In the golden bundle the primary CRC is `c1dee542` and the payload CRC is `6c831d64`. The CRC-32C standard check value for `123456789` is `e3069283`. The native unit test includes the full byte vectors, legal inner indefinite arrays, missing BIB and Bundle Age, exact length bounds, truncation, CRC corruption and lifetime boundaries. [BundleEncoding_1.test](../../../../../tests/unit/BundleEncoding_1.test).
 
+## Final TCPCL refusal
+
+A relay can decide that one TCPCL transfer is the last opportunity to
+forward a bundle. Set `retireOnTcpNotAcceptable` on its bundle agent only
+when TCPCL is the sole selected path for the subject. The default is
+false. Under this policy a matching [Not Acceptable refusal](https://www.rfc-editor.org/rfc/rfc9174.html#section-5.2.4)
+(code 4) ends the attempt without retry. After the last active transfer
+releases its holds, the relay discards the stored bytes and keeps the
+identity until expiry. A duplicate cannot restart forwarding. No Resources
+(code 2) leaves the bytes available for a later opportunity.
+
+Under [RFC 9171 §5.4 step 5](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.4),
+the same forwarding assertion can follow a final refusal or a full
+acknowledgement. In either case it carries reason zero. To observe it,
+enable `enableForwardingReports`, request a forwarding report on the
+subject and reserve a return contact. The [relay comparison](../../../../../tests/protocol/dtn/BundleAdapterChoice.test)
+uses a UDP return window from 2.3 to 2.5 seconds. Reporting stays off by
+default. The simulation makes no deployment recommendation.
+
 ## Scheduled UDP forwarding
 
 [RFC 9171 §5.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.4)

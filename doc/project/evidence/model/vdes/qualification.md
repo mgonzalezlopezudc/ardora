@@ -818,7 +818,7 @@ ID against the data bursts and compares every delivered byte.
 
 | Destination | Outside shore coverage | Inside controlled simplex coverage |
 |---|---|---|
-| Broadcast | The ship combines Messages 90 and 4 in one RAC burst. | The ship sends Message 90 on RAC and shore replies with Message 4 on the announcement signalling channel (ASC). |
+| Broadcast | The ship combines Messages 90 and 4 in one RAC burst. | The ship sends Message 90 on RAC and shore replies with Message 4 on the announcement signaling channel (ASC). |
 | Second ship | The recipient returns Message 4 on RAC after the sender’s Message 90. | Shore grants the first hop on ASC, then announces and allocates the second hop on ASC. |
 
 The probe compares each complete control burst with its permitted slot.
@@ -1078,6 +1078,32 @@ The satellite delivers no incomplete payload. The earlier reallocation
 fixture covers transfer of the channel to a different ship or session.
 Together they verify V5A-027 under A5-3.2 (p. 126). The socket result is
 ARDORA's way of reporting the interruption.
+
+### Cancellation and replacement with outstanding data
+
+The satellite now rechecks channel availability just before sending
+Message 13. A second ship can reserve an unpromised window in the random
+access channel (RAC) after the first ship’s feedback has been queued.
+A decision made only at queue time could renew the same resource for
+both ships.
+
+In [three Link 21 runs](../../../../../tests/protocol/vdes/M20922VdeSatReallocationField.test),
+the first ship sends a 3,000-byte segment on logical channel 7. The
+satellite misses the second window, leaving 12 fragments outstanding.
+The fixture reads field 5 directly from the second Message 13 and follows
+the remaining bursts through delivery.
+
+| Run | Allocation at the announcement signaling channel (ASC) | Field 5 | Observed outcome |
+|---|---|---:|---|
+| 0 | Channel 7 remains available. | 1 | The ship retransmits there and completes the segment. |
+| 1 | The missed-window limit is reached. | 0 | Transmission ends without delivery. |
+| 2 | The other ship requests channel access at 114.500 s. Message 12 assigns channel 6 to the original session before Message 13. | 0 | The first ship retransmits only on channel 6. The second uses channel 7. Both deliver. |
+
+For V5W-095, zero ends the old allocation. A separately announced
+replacement survives. Moving the request to 123 s leaves channel 7 free
+when the satellite sends feedback at 122.398 s, restoring field 5 to one.
+The replacement requires a free channel and an additional ASC opportunity.
+The coordinated profile still excludes indistinguishable rival grants.
 
 ## Satellite fragment boundaries
 

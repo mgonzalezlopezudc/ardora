@@ -262,11 +262,13 @@ tests/protocol/ais/M13716AisUnusedSlotAging.test,0,16,exception+stdout
 tests/protocol/ais/M13716AisUtcPayload.test,0,7,exception+stdout
 tests/protocol/ais/M13716AisUtcService.test,0,18,exception+stdout
 tests/protocol/ais/M13716AisVhfFraming.test,0,26,exception+stdout
+tests/protocol/dtn/BundleAdapterChoice.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleAdministrativeRegistry.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleBlindReplication.test,0,11,exception+file+stdout
 tests/protocol/dtn/BundleContacts.test,0,30,exception+file+stdout
 tests/protocol/dtn/BundleCreationLifetime.test,0,7,exception+file
 tests/protocol/dtn/BundleDeliveryReport.test,0,19,exception+file+stdout
+tests/protocol/dtn/BundleDeterministicCbor.test,0,13,exception+stdout
 tests/protocol/dtn/BundleFlagAdmission.test,0,4,exception+file
 tests/protocol/dtn/BundleFormat.test,0,20,exception+file+stdout
 tests/protocol/dtn/BundleHopLimitReport.test,0,15,exception+file+stdout
@@ -438,6 +440,7 @@ tests/protocol/vdes/M20922VdeSatRacDraw.test,0,2,exception+postrun+stdout
 tests/protocol/vdes/M20922VdeSatRacLimit.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatRacRetries.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatReallocation.test,0,0,stdout
+tests/protocol/vdes/M20922VdeSatReallocationField.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatRelay.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatRetry.test,0,0,stdout
 tests/protocol/vdes/M20922VdeSatRetryIndependent.test,0,1,exception+stdout

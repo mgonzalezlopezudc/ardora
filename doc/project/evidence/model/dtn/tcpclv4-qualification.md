@@ -287,6 +287,31 @@ for the selected build mode.
 .agents/skills/ardora-simulation/scripts/with-ardora uv run --with cryptography python3 doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py --mode release
 ```
 
+### Certificate version and negotiated parameters
+
+[RFC 9174 §4.4.2](https://www.rfc-editor.org/rfc/rfc9174.html#section-4.4.2)
+requires version 3 end certificates. In [peer cases](verify_tcpcl_tls_peer.py)
+68–74 ARDORA opens the session. In 75–81 it listens. Each sequence starts
+with a successful v3 exchange. The test authority signs v1 and v2 leaves
+for the same key and subject. OpenSSL checks their version and verifies
+each path for the intended role before the connection. Each legacy leaf
+elicits `bad_certificate` before SESS_INIT. The leaf callback checks the
+version explicitly. Both older formats also lack the required BundleEID
+extension, so the alert cannot distinguish those two checks.
+
+For v3, the peer next presents the bundleSecurity extended key usage with
+the correct TLS role and then with the opposite role. Only the matching
+role completes a session. The last two exchanges constrain the peer to
+P-256 and X25519 in turn. The driver reads the selected group from the
+final ServerHello and checks the session version and suite against the
+TLS 1.3 choices in [RFC 8446 §9.1](https://www.rfc-editor.org/rfc/rfc8446.html#section-9.1),
+as referenced by [RFC 9325 §4.3](https://www.rfc-editor.org/rfc/rfc9325.html#section-4.3).
+Both roles negotiated TLS 1.3 with `TLS_AES_256_GCM_SHA384` in the
+measured environment. The default group was 0x11ec and the constrained
+groups were 0x0017 and 0x001d. These observations cover three negotiated
+combinations. Other library defaults and the remaining certificate policy
+rules still need review.
+
 ### Native cleartext interoperability with HDTN
 
 The production module also exchanged bundles with the pinned HDTN

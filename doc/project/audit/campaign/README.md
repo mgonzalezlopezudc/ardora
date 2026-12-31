@@ -6,7 +6,14 @@ about another station class, a different access method or the performance
 of a physical radio. Start with the [observations](observations.csv) to
 find the decision, scenario and comparison behind each verdict.
 
-The [current assessment](qualification-3c6d125b.md) verifies five further
+The [current assessment](qualification-a1d4a9a2.md) verifies five more
+mandatory decisions. A late uplink request now triggers a channel check
+before the satellite renews a grant. The BPv7 tests compare deterministic
+encoding, adapter selection and final refusal. Both TCPCL roles reject
+older end certificates. The [selection](qualification-a1d4a9a2.csv)
+records 225 runs per build.
+
+The [previous assessment](qualification-3c6d125b.md) verifies five further
 mandatory decisions. Two concern BPv7 age and delivery policy. Three
 cover satellite fragment boundaries and terrestrial segment headers.
 The [selection](qualification-3c6d125b.csv) records the paired runs.
@@ -43,9 +50,9 @@ The [AIS follow-up](ais-follow-up.csv) records a scope and a proposed
 check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
-The [observation ledger](observations.csv) covers 928 decisions across
-228 native fixtures and two TLS drivers. Of these decisions, 830 have a verified observation within the stated
-scope and 98 have partial evidence. Other decisions may have evidence in
+The [observation ledger](observations.csv) covers 930 decisions across
+231 native fixtures and two TLS drivers. Of these decisions, 836 have a verified observation within the stated
+scope and 94 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
@@ -115,9 +122,9 @@ specific next check for every mandatory decision in either group.
 The [exclusion review](exclusions.csv) records when each excluded
 decision should return to the test plan.
 
-Of the 746 mandatory decisions, **555 have verified observations** and
-13 have partial evidence. Another 118 fall outside the current profiles.
-The [remaining checks](mandatory-checks.csv) describe the 60 conditional
+Of the 746 mandatory decisions, **560 have verified observations** and
+10 have partial evidence. Another 118 fall outside the current profiles.
+The [remaining checks](mandatory-checks.csv) describe the 58 conditional
 decisions. Each appears in the exported
 register under `next_check`.
 
@@ -227,7 +234,7 @@ evaluating that published version.
 | 6. BPv7 and TCPCLv4 | The [DTN report](../../evidence/model/dtn/campaign.md) covers the original 52 decisions. Later checks cover [BPSec origination](../../evidence/model/dtn/origination.md) and [mutual TLS](../../evidence/model/dtn/mandatory.md#paired-tls-evidence). | Exercise opaque record transfer across a simulated link, then qualify optional transport and security profiles individually. |
 | 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 53 conditional entries and test adaptive background estimation with changing noise. |
 | 8. VDES | [Footprint, allocation and sharing tests](../../evidence/model/vdes/campaign.md) distinguish power-mask compliance from delivery. The [paired sensitivity analysis](../../evidence/model/vdes/sharing-sensitivity.md) explains why V55 remains partial. | Repeat across traffic loads and receiver margins. At 3.125 W the two weakest links each lost 16 of 192 messages. |
-| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,462 conditional entries by configuration. |
+| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,460 conditional entries by configuration. |
 | 10. Maintain traceability | Public checks validate each observation and CI exports a per-decision register. Private checks verify archive pins, locators and generated mappings. | Repeat native measurements after relevant changes, retain the two build records and review the scope before updating a verdict. |
 
 ## Read a decision
@@ -262,9 +269,9 @@ make check-standards
 ```
 
 Use `profiles.csv` to select the next configuration. Its 121 rows group
-the 1,462 conditional decisions by source and applicability rationale,
+the 1,460 conditional decisions by source and applicability rationale,
 starting with the groups containing the most mandatory decisions. The
-60 mandatory entries apply only when their conditions hold. For example,
+58 mandatory entries apply only when their conditions hold. For example,
 the first group contains 34 mandatory VDES decisions among 100 entries. Look up each ID in `decisions.csv` to match station role,
 channel and session before selecting stimuli. A shared rationale can span
 several configurations, so a single run may cover only part of a group.

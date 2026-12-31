@@ -29,8 +29,8 @@ case 4, a Class B CS receiver acknowledged a two-slot safety message
 without delivering it to the application. In case 5 the application
 received the shorter text, including the requested sequence, destination
 and message type. Case 6 omitted the valid request and observed neither
-a transmission nor a delivery. That control completes I1-011. A separate
-application acknowledgment remains untested for I2N-158.
+a transmission nor a delivery. That control completes I1-011. The [drill service](qualification.md#application-receipts)
+adds a distinct processing receipt for I2N-158 and A7E-278.
 
 The [fixture ledger](coverage.md) also distinguishes the first Class A
 manufacturer report from its next daily transmission. Five cases meet

@@ -25,7 +25,8 @@ bracket the limit at adjacent encoded latitudes and compare one- and
 two-minute reservations in the next frame. Exact equality, the expiry
 instant and the full clock transition matrix remain open.
 The [switching checks](../model/ais/qualification.md#switching-between-channels)
-cover one to three slots on both channels.
+cover one to three slots on both channels. The [drill service](../model/ais/qualification.md#application-receipts)
+separates application confirmation from link success.
 Use M.1371-6 for this profile. Earlier editions cited by VDES do not
 replace the Class A rules here.
 
@@ -79,6 +80,8 @@ Cargo and physical modem performance have separate scope.
 
 For the [RFC 9171 profile](../protocol/bpv7/standards.md), follow each
 bundle identity through dispatch, forwarding, reassembly and expiry.
+The [origin cases](../model/dtn/origination.md#whole-bundle-wire-options)
+compare X-25 output and repeated age and hop updates through expiry.
 Leave a gap for one identity while completing another. Check each retention
 constraint and the delivered bytes (BP5-069, BP5-092 and BP5-093). Compare
 default suppression with [opt-in reporting](../model/dtn/origination.md#reserved-return-capacity)
@@ -97,6 +100,7 @@ interrupted transfers and reconnection. Repeat with mutual TLS and verify
 the peer identity on each new connection (TC4-058). The
 [qualification report](../model/dtn/tcpclv4-qualification.md) distinguishes
 independent wire observations from tests using two ARDORA endpoints.
-The restart comparison now covers a new active connection. PKIX
-constraints and partial writes remain open. RFC 9174 governs this
+The restart comparison now covers a new active connection. The [path controls](../model/dtn/tcpclv4-qualification.md#certificate-path-and-subject-controls)
+check selected certificate constraints. The remaining PKIX review and
+partial writes stay open. RFC 9174 governs this
 profile and distinguishes it from the version 3 protocol in RFC 7242.

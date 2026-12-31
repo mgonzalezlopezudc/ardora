@@ -9,6 +9,37 @@ same protected bytes with a different key. Separate checks verified IPN
 endpoint matching across packed and separate component encodings, and
 showed that all four modeled status report types are disabled by default.
 
+## Whole-bundle wire options
+
+[BundleOriginOptions](../../../../../tests/protocol/dtn/BundleOriginOptions.test)
+submits plain data at 1 s with a 256 ms lifetime. Runs 0 and 4 request
+`useCrc16` for the primary and payload. The mutable extension blocks keep
+CRC-32C. In the separate [codec test](../../../../../tests/unit/BundleEncoding_1.test)
+the complete X-25 items are `42 31 5d` and `42 e6 0e`. The initial
+`42` is the CBOR header for two bytes. It participates in the checksum
+while the two value bytes are zero.
+
+Runs 1, 2 and 4 carry one Bundle Age block. Run 1 uses the configured
+clock. Run 2 sets `zeroCreationTime` without asking for an Age block.
+Run 4 also requests one explicitly. In both zero-time runs the next
+request, one millisecond later, gets sequence 1. The timestamped runs
+use sequence 0 at the new millisecond.
+
+The probe passes the prepared bytes directly to the next agent at 23 ms
+and 24 ms after creation. Transit time is zero. At 256 ms all three
+agents prepare the same Age value. For the last agent the value is
+24 ms received plus 232 ms of residence. Repeated preparation leaves
+the stored initial value unchanged. The first identity expires at 257 ms
+and the second at 258 ms. The [UDP cases](../../../../../tests/protocol/dtn/BundleFormat.test)
+separately observe actual adapter submissions.
+
+Before the first valid request the producer tries hop limits 0 and 256.
+Neither occupies a queue entry or consumes a sequence number. In run 3
+the next relay declines to forward again at limit 1. In run 4 the limit
+stays at 255 as successive handoffs carry counts 1, 2 and 3. The wire
+options apply to plain whole data without scheduled routing, replication
+or queue export. Existing producers retain the default CRC-32C format.
+
 ## Security blocks at origination
 
 At 1 s the producer requests delivery of one byte, `aa` in hexadecimal.
@@ -135,7 +166,19 @@ request volume and reverse-contact capacity.
 | --- | --- |
 | BP5-017, BP5-018, BP5-047 | An exact local endpoint match takes delivery or deferral. Exercising disavowal of membership and exclusion of self during subsequent forwarding requires a model that can forward after a local delivery procedure. Final forwarding failure while still a destination member is also unevaluated. |
 | BP5-098 | The bundle producer interface has no application cancellation request for a retained bundle. The deletion procedure for reason 3 is therefore unexercised. |
-| BP5-058, BP5-060 | A malformed canonical block is refused, but the explicit reason-8 branch requires a CRC mismatch and a trustworthy primary. The refusal alone establishes neither a reason-8 deletion for a structurally malformed block with a valid primary nor that each intervening reception step is skipped. |
+
+## Malformed blocks and deletion reports
+
+In [BundleHopLimitReport](../../../../../tests/protocol/dtn/BundleHopLimitReport.test)
+run 24 a private block requests reporting and deletion. The enabled relay
+returns two reports with reason 11. In runs 35 and 36 an invalid CBOR
+type precedes or follows that block. The same relay submits only the
+reason-8 deletion report at 0.6 s. The retained subject, data submission
+and application delivery counts are all zero. Run 34 checks a payload
+numbered zero. A damaged primary in run 37 leaves no trustworthy
+report destination, and run 38 disables deletion reporting. Neither
+elicits a response. These observations cover plain whole bundles with
+a supported nonzero creation timestamp.
 
 See the [lifecycle checks](lifecycle.md) for reception, deletion and reassembly.
 

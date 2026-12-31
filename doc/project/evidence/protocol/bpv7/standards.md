@@ -7,12 +7,12 @@ The U9-C1 codec implements a restricted wire profile for INET research. The foll
 | Requirement | Profile behavior and evidence |
 |---|---|
 | [RFC 9171 §4.1](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.1) | Mandatory indefinite outer array, primary first, exactly one payload last, unique block numbers and shortest unsigned integers and definite lengths. The decoder consumes the entire input. Inner indefinite arrays in the selected grammar are structurally checked and refused as outside the profile. |
-| [§§4.2.1–4.2.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.1), [§§4.3.1–4.3.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.3.1) | The codec emits CRC-32C and accepts X-25 CRC-16 on the primary and payload blocks of plain whole data bundles. Both wire CRCs use network byte order. The calculation keeps the CBOR byte-string head and zeroes only the value bytes, as clarified by [verified erratum 8043](https://errata.rfc-editor.org/id/8043). |
+| [§§4.2.1–4.2.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.1), [§§4.3.1–4.3.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.3.1) | The codec defaults to CRC-32C and supports X-25 CRC-16 in both directions on the primary and payload blocks of plain whole data bundles. Both wire CRCs use network byte order. The calculation keeps the CBOR byte-string head and zeroes only the value bytes, as clarified by [verified erratum 8043](https://errata.rfc-editor.org/id/8043). |
 | [§§4.2.3–4.2.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.3) | Local encoding emits the must-not-fragment bundle flag and zero payload flags. Decoding ignores unrecognized flags for decisions and returns their raw values as metadata. Bundle bit 21 and block bit 7 are unassigned in the [IANA registries](https://www.iana.org/assignments/bundle/bundle.xhtml). Administrative records requesting a reception report receive a malformed disposition. Application acknowledgement requests are recognized and refused by policy. |
 | [§4.2.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.5) | Bounded lowercase ASCII `dtn://node/` source and `dtn://node/service` destination coexist with numeric routable `ipn` endpoints. The report-to address is Null. See the [IPN endpoint profile](#ipn-endpoint-profile). |
 | [§§4.2.6–4.2.7](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.2.6), [§5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.5) | Decode checks an accurate nonzero creation time against caller-supplied DTN time. For a zero timestamp it uses the one required Bundle Age block. Age equal to lifetime remains eligible. A later age expires. |
 | [§§4.2.8 and 4.3.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.3.2) | The opaque ADU uses an untagged definite-length byte string. An indefinite payload string is malformed under §4.3.2. The parser distinguishes a CBOR tag 24 wrapper outside the selected profile from the selected plain encoding. [Reported erratum 8645](https://errata.rfc-editor.org/id/8645) discusses the relationship between the block bytes and their content. |
-| [§4.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4) | The bounded profile advances a CRC-32C Bundle Age block at convergence-layer handoff. Opt-in static forwarding advances Hop Count. Static forwarding removes an incoming Previous Node block and may attach the current relay's ID. On reception of ordinary whole data bundles, the reader validates canonical fields and CRCs before applying [§5.6 step 4](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.6). An unknown block is retained, removed or causes deletion with reason 11. Deletion takes precedence over removal. The agent can return a requested deletion report. The optional block-specific reception report is outside this profile. |
+| [§4.4](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4) | The bounded profile advances a CRC-32C Bundle Age block at convergence-layer handoff. Opt-in static forwarding advances Hop Count. Static forwarding removes an incoming Previous Node block and may attach the current relay's ID. On reception of ordinary whole data bundles, the reader validates canonical fields and CRCs before applying [§5.6 step 4](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.6). An unknown block is retained, removed or causes deletion with reason 11. Deletion takes precedence over removal. The agent can return a requested deletion report. An enabled relay can also report reception of an unprocessable block that requests this action. |
 | [§§5–8](https://www.rfc-editor.org/rfc/rfc9171.html#section-5) | Registration, forwarding and retention require later work. Full BPv7 processing, fragmentation, BPSec, interoperability and administrative records remain outside C1. [RFC 9713](https://www.rfc-editor.org/rfc/rfc9713.html) updates administrative record registry usage. Verified errata 8525 and 7337 address status reports and Appendix B presentation. |
 
 ## Status report generation
@@ -21,6 +21,11 @@ Reports are disabled by default. The [opt-in simulation](../../model/dtn/origina
 reserves one return opportunity per report at 100 ms intervals on a
 dedicated UDP path. BP5-006 still requires a deployment assessment of
 the risk of excessive traffic under RFC 9171 §5.1.
+
+The status information array in RFC 9171 §6.1.1 contains at least four
+items. The sender writes four. The receiver checks the shape of additional
+items and preserves the first four meanings. An extra position alone
+cannot trigger a known indication.
 
 ## Administrative reception
 
@@ -63,8 +68,12 @@ input.
 
 ## Bundle Age profile
 
-The existing local producer continues to use the configured accurate
-clock. An incoming CRC-32C Age block carries one shortest-form CBOR
+The producer uses the configured accurate clock by default. A request
+with `includeBundleAge` adds an Age block initialized to zero. An origin
+configured with `zeroCreationTime` always adds that block and increments
+the sequence across clock ticks. Local expiry still uses simulation time.
+This mode excludes security, fragmentation at source, reports, queue
+transfer, scheduled routing and replication. See the [handoff tests](../../model/dtn/origination.md#whole-bundle-wire-options). An incoming CRC-32C Age block carries one shortest-form CBOR
 unsigned value in milliseconds. There can be only one Age block even
 when the bundle uses different canonical block numbers. A nonzero
 creation time supplies expiry on the configured accurate clock. When
@@ -84,6 +93,12 @@ checks exact relay bytes and independently confirms one sink delivery
 through two real wired links. [RFC 9171 §§4.4.2, 5.4 and 5.5](https://www.rfc-editor.org/rfc/rfc9171.html#section-4.4.2)
 
 ## Hop Count forwarding profile
+
+The producer may request `hopLimit` from 1 to 255. The default −1 omits
+the block. An invalid limit returns `BUNDLE_INVALID` without consuming an
+identity. A valid block starts at count zero. The first handoff copy
+carries count one.
+
 
 The bundle agent's `forwardHopCount` option admits nonlocal, unprotected
 whole data bundles with a CRC-32C Hop Count block when the count is
@@ -143,7 +158,7 @@ replication and credit transfers require separate Previous Node policies.
 
 ## Independent wire vectors
 
-The receive-only X-25 CRC-16 control uses the standard reflected CCITT
+The X-25 CRC-16 control uses the standard reflected CCITT
 polynomial with initialization and final XOR of `0xffff`. The golden
 primary and payload checksums are `315d` and `e60e` respectively.
 They were generated by reflecting the input and result around Python's

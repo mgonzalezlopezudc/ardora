@@ -2,7 +2,12 @@
 
 > **Kind:** reference · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [VDES standards](../../protocol/vdes/standards.md), [Source questions](../../../audit/campaign/source-questions.csv), [Mandatory checks](../../../audit/campaign/mandatory-checks.csv)
 
-Seven of the 55 conditional mandatory decisions have a trigger in the
+The [current encoder checks](qualification.md#how-is-each-encoder-stage-checked)
+cover V2E-056, V2E-098, V3L-069, V3L-130 and V3W-011 in the selected
+modes. This leaves 50 mandatory VDES decisions conditional. The table
+below preserves the earlier classification.
+
+Seven of the original 55 conditional mandatory decisions have a trigger in the
 packet model. Another 23 have at least one observable step when the
 optional bit encoder runs. Thirteen require waveform observations and
 twelve need a different mode, station or configuration. These counts

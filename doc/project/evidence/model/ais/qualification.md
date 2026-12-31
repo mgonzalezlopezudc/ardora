@@ -95,11 +95,28 @@ separately checks an hour of transmissions for opposite-channel conflicts.
   the threshold reaches 100%. For counts above 100 the
   increment given by A2-3.3.4.2.2 Table 14 falls below its printed
   minimum of one percentage point. ARDORA follows the expression.
-- **I2N-158 and A7E-278.** [The service-frame fixture](../../../../../tests/protocol/ais/AisServiceFrames.test)
-  verifies VHF link acknowledgments for Message 6 and Message 12,
-  including a Message 13 that succeeds without application delivery.
-  An application protocol that acknowledges processing separately
-  requires its own test.
+
+## Application receipts
+
+[I2N-158 and A7E-278](source-review.md) distinguish a link acknowledgment
+from confirmation that an application processed a message.
+[The service-frame test](../../../../../tests/protocol/ais/AisServiceFrames.test)
+already observes Message 13 without application delivery. In the
+[drill service](../../../../../tests/protocol/ais/M13716AisApplicationReceipt.test)
+two Class A stations exchange drill number 42. A matching Message 7
+completes the Message 6 transaction in runs 0–4. A matching Message 13
+completes the Message 12 transaction in runs 5–9.
+
+| Runs | Receiving application | What the sender learns |
+|---|---|---|
+| 0, 5 | Records 42 after 10 s and sends a receipt. | Processing is confirmed by 155 s. |
+| 1, 6 | Waits 35 s before recording and replying. | Only link success is known at 155 s. Confirmation arrives later. |
+| 2, 7 | Receives the request without recording it. | Only link success. |
+| 3, 8 | Records 42 and suppresses the receipt. | Only link success, just as in 2 and 7. |
+| 4, 9 | Records 42 and sends a receipt for 43. | The receipt arrives but cannot confirm drill 42. |
+
+This service has one outstanding request. Its Message 8 payload is a
+simulation convention with no allocated application identifier.
 
 ## Source interpretations
 

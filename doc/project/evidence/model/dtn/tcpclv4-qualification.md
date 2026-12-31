@@ -223,7 +223,7 @@ The bridge does not interpret contact headers, TLS records, or bundles.
 The Python peer validates the CA chain during the handshake and reads the
 certificate's BundleEID SAN independently from the TCPCL node ID.
 
-The independent driver runs 21 cases per role and two active reconnect cases per build. The
+The independent driver runs 33 cases per role and two active reconnect cases per build. The
 matched certificate case and the case with an equivalent explicit-allocator
 IPN identity each complete a three-segment transfer over mutual TLS
 1.3, followed by SESS_TERM and TLS closure alerts. Both roles reject a
@@ -248,6 +248,26 @@ different trusted identity on the second connection instead yields
 `bad_certificate`, one successful session and one failure. These
 observations cover adapter restart, without asserting automatic
 reconnection after an established session fails.
+
+### Certificate path and subject controls
+
+In cases 44–63 the peer first checks each chain with OpenSSL for its
+intended role, then presents it to the simulated endpoint. Both roles
+accept an authorized issuer and reject a non-CA or an issuer lacking
+certificate-signing usage. One extra intermediate is accepted with a
+path limit of one and rejected at zero. A permitted DNS name succeeds
+and an excluded one fails while the BundleEID stays fixed. An unknown
+extension changes from accepted to rejected when marked critical. A
+future validity start also causes rejection. Each rejected chain yields
+`bad_certificate` and TCP closure before session establishment.
+
+Cases 64–67 use a critical matching subject alternative name (SAN) with
+an empty Subject or an organization-only Subject without a Common Name.
+Both roles complete the bundle transfer in both cases. This covers
+[RFC 9174 §4.4.2](https://www.rfc-editor.org/rfc/rfc9174.html#section-4.4.2)
+for these forms under the [RFC 5280 SAN rule](https://www.rfc-editor.org/rfc/rfc5280.html#section-4.2.1.6).
+The DNS controls exercise DNS subtrees only. The local trust anchor and
+selected chains leave other PKIX policies open.
 
 The first certificate-policy run showed that a leaf restricted to key
 agreement could reach SESS_INIT. With the new signature usage check it

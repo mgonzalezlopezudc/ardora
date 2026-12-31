@@ -31,7 +31,13 @@ TLS_CASES = {
                                  'wrong-session', 'missing-session', 'no-tls', 'wrong-certificate', 'non-node-uri',
                                  'missing-name', 'wrong-string', 'bad-uri', 'service', 'missing-intermediate',
                                  'expired', 'wrong-purpose', 'wrong-usage', 'both-incorrect', 'invalid-signature'))
-              + ('active-smaller-mru', 'active-changed-credential'),
+              + ('active-smaller-mru', 'active-changed-credential')
+              + tuple(f'{role}-{case}' for role in ('active', 'passive')
+                      for case in ('path-authorized', 'path-non-ca', 'path-no-cert-sign', 'path-length-allowed',
+                                   'path-length-exceeded', 'dns-name-allowed', 'dns-name-excluded',
+                                   'noncritical-extension', 'critical-extension', 'not-yet-valid'))
+              + tuple(f'{role}-{case}' for role in ('active', 'passive')
+                      for case in ('empty-subject', 'subject-without-cn')),
 }
 TLS_INPUTS = {
     TLS_PAIR: ('tests/protocol/dtn/BundleTcpSession.test',),

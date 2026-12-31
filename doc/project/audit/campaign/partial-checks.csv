@@ -1,29 +1,16 @@
 decision,next_check
-A7E-278,Exercise a service with a separate application receipt for addressed binary or safety data. Hold Message 7 or 13 constant and vary whether the receiving application processes and acknowledges the message.
 BP4-003,Compare production output against deterministic CBOR vectors for every supported block and administrative record field. Exercise preferred unsigned widths and byte-string lengths at transitions and keep legal container encodings distinct from the profile's receive restrictions.
-BP4-019,Select CRC type 1 for production primary and payload output. Compare the entire checksum item against an independently encoded two-byte CBOR byte string.
-BP4-021,Choose an asymmetric CRC-16 on a production block and compare the emitted high and low octets with an independent checksum in network byte order.
 BP4-077,Audit administrative endpoint allocation for the deployment. Compare exact and canonically equivalent duplicate configuration against distinct allocator and service controls if configuration validation is provided.
 BP4-090,Exercise a fragment whose primary block is protected by a primary-targeted BIB with CRC type zero. Independently check the ten-element primary array and the absence of a checksum item.
-BP4-109,"Originate a CRC-16 primary and compare every wire byte with a reference checksum retaining the CBOR byte-string head and zeroing only the CRC value. If an indefinite primary array becomes supported, include the inner break in its independent receive vector."
-BP4-117,"Originate a CRC-16 canonical block and check the exact serialized value and field presence. If an indefinite canonical array becomes supported, compare independent receive vectors that include and exclude the inner break from checksum coverage."
-BP4E-014,Originate with an inaccurate-clock setting that writes creation time zero. Independently decode the output and require exactly one Bundle Age block with the initial age.
-BP4E-016,Compare zero and nonzero creation timestamps on production output when Bundle Age construction or relay rewriting is enabled. Count type 7 blocks after repeated forwarding through two nodes.
-BP4E-018,Exercise a configured Hop Count originator with limits 0/1/255/256. Require independent wire output at both inclusive bounds and no production output at either invalid setting.
 BP5-006,"Keep production defaults disabled. For deployment, obtain an operator assessment of the enabled report mix, bursts, return capacity, overhead, loss and competing traffic."
 BP5-025,Give a selected next hop two production CLA choices with only one eligible for the bundle. Reverse eligibility and then make neither eligible. Observe actual submission or the contraindicated disposition.
 BP5-026,Qualify production TCPCLv4 over TCP with an independent implementation against the remaining applicable RFC 9174 wire and lifecycle requirements. Correlate a successful BP transfer and acceptance at the receiving BPA.
-BP5-033,Originate a bundle with Bundle Age and independently advance simulation time before its contact. Compare the emitted Age with exact elapsed time since creation and verify no extra residence is applied.
 BP5-038,Drive a terminal unsuccessful CLA outcome without retry and enable and request forwarding reporting. If a forwarding report is emitted require the exact no-additional-information reason on the return contact.
 BP5-051,Receive a nonzero timestamp from a source marked inaccurate and give the bundle an Age block that disagrees with subtraction. Set the two inferred ages on opposite sides of lifetime and require the block to govern disposition.
-BP5-058,Send a structurally malformed canonical block with valid primary and requested deletion reporting. Decode the returned reason-8 report and require no forwarding or delivery for that subject.
-BP5-060,"Place a reporting, removable or deleting unprocessable block after an independently malformed block. Observe rejection and suppression of the later block action, forwarding and delivery for the same subject."
 BP5-074,Offer a passive registration configured to abandon and a second configured to defer. Reactivate both and require delivery only for the deferred subject under the expected queue order.
-BP6-009,Send a status record with independently encoded fourth and additional registered status items. Compare recognized indications and field order with the four-item baseline and malformed-short control.
 BP6-048,Qualify each additional BPSec target and policy claimed by the supported profile. Use independently encoded protected vectors and paired acceptance and refusal controls for the selected roles and target combinations.
 I2C-073,Obtain authoritative clarification of the Table 14 minimum versus its expression for more than 100 candidates. Preserve the 4–150 candidate comparisons.
-I2N-158,"Select an application service with its own processing receipt. Delay or suppress that receipt while preserving the link acknowledgment, then check that the sender distinguishes transport success from application processing."
-TC4-063,"Exercise path constraints, invalid intermediate authorities, validity bounds, name constraints and critical extensions against the applicable PKIX profile."
+TC4-063,Reconcile the remaining applicable RFC 5280 certificate rules and updates for this trust policy. Include policy constraints and handling of revocation information where configured.
 TC4-080,"Use the BCP 195 review in model/dtn/mandatory.md. Compare permitted TLS versions, cipher suites and key exchange settings against accepted handshakes."
 TC5-065,"Pause a local writer mid-segment, deliver refusal before the final write and verify completion of the current segment without starting the next one."
 V5S-004,Obtain a normative distinction between required Type 29 reception status and an actionable request after N retries. The independent peer sees the final loss and its history but no separate ship request field.

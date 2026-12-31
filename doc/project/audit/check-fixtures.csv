@@ -189,6 +189,7 @@ janus,J4-BASELINE,tests/unit/JanusExternalCodec_1.test,1
 janus,J4-CARGO,tests/unit/JanusExternalCodec_1.test,1
 janus,Private experiment,tests/protocol/janus/JanusReliableChat.test,6
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFormat.test,0–1
+bpv7,BP-C-WIRE,tests/protocol/dtn/BundleOriginOptions.test,0–4
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFlagAdmission.test,0
 bpv7,BP-C-FRAGMENTS,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleProtectedCrc.test,0–6
@@ -196,6 +197,7 @@ bpv7,BP-C-WIRE,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFormat.test,21–51
 bpv7,BP-C-IPN,tests/protocol/dtn/BundleFormat.test,4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleFormat.test,5–10
+bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleOriginOptions.test,0–4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleCreationLifetime.test,0
 bpv7,BP-C-FORWARD,tests/module/BundleAgent_1.test,0–4
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleTcpHopCount.test,0–3
@@ -207,7 +209,7 @@ bpv7,BP-C-REPORT,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleDeliveryReport.test,0–22
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleReportDefaults.test,0–5
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleTcpReconnect.test,0–7
-bpv7,BP-C-REPORT,tests/protocol/dtn/BundleHopLimitReport.test,0–33
+bpv7,BP-C-REPORT,tests/protocol/dtn/BundleHopLimitReport.test,0–38
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleNoTimelyContactReport.test,0–13
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleTrafficPared.test,0–18
 bpv7,BP-C-REGISTRY,tests/protocol/dtn/BundleAdministrativeRegistry.test,0–1
@@ -259,6 +261,7 @@ vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerShortData.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerAutonomousShortData.test,0–1
 ais,AIS-C-CONTROL,tests/protocol/ais/M13716AisShoreChannelManagement.test,0–9
 ais,AIS-C-CARRIER-SENSE,tests/protocol/ais/M13716AisSlotEnvelope.test,0–3
+ais,AIS-C-ADDRESSED,tests/protocol/ais/M13716AisApplicationReceipt.test,0–9
 ais,AIS-C-ADDRESSED,tests/protocol/ais/AisServiceFrames.test,0–6
 bpv7,BP-C-TCP,tests/protocol/dtn/TcpclMandatoryWireFlags.test,0–3
 bpv7,BP-C-IPN,tests/unit/BundleEncoding_1.test,0
@@ -266,7 +269,7 @@ bpv7,BP-C-FORWARD,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleFormat.test,6–10
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleFormat.test,14–20
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleContacts.test,0
-bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleHopLimitReport.test,0–33
+bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleHopLimitReport.test,0–38
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleContacts.test,0–13
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleNoTimelyContactReport.test,0–13
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleTcpResidenceExpiry.test,0–7
@@ -303,7 +306,7 @@ vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPriority.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRac.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,0–4
 bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpSession.test,0–52
-bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–43
+bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–67
 bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls.py,0–7
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–5
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–3

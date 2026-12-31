@@ -296,7 +296,7 @@ one-byte ASM or terrestrial VDE Link ID selects the mode and never enters the CR
 The receiver still makes its decision from packet-level signal quality.
 
 The [departure fixture](../../../../../tests/protocol/vdes/M20922VdesTransmissionBits.test)
-sends the same 15 bursts with this option disabled and enabled. Both
+sends the same 20 bursts with this option disabled and enabled. Both
 runs check packet bytes and airtime at a fixed test frequency. In the
 enabled run every information bit must match the [independent vectors](../../../../../tests/protocol/vdes/VdesInformationVectors.h),
 most significant bit first, including each CRC octet (V2E-041, V2E-042,
@@ -340,9 +340,27 @@ records the protected input, the interleaved input to the second turbo
 encoder, the bits entering the scrambler and the final output. The
 [Python reference](../../../../../tests/protocol/vdes/vdes_bits.py)
 reconstructs the stages from the protected bits and the Link ID.
-It compares 116,601 output bits across 15 transmissions, including
+It compares 120,459 output bits across 20 transmissions, including
 the Table 3 codewords for ASM and terrestrial VDE. The published Link 5
 fingerprint remains an independent check on the reference calculation.
+
+**Information and check sequence.** The twelve selected turbo modes
+take their data, any padding and the checksum most significant bit
+first (V2E-056). Link 20 uses a 16-bit checksum. Annex 2 §1.2.5
+cites ETSI Part 2 without a version. The independent register follows
+[ETSI EN 301 545-2 V1.4.1 §7.3.4, Figure 7-10](https://www.etsi.org/deliver/etsi_en/301500_301599/30154502/01.04.01_60/en_30154502v010401p.pdf#page=145).
+A seven-byte paging response padded with three `23` octets yields
+`7131`. The ten-byte short uplink ending in `96` needs no fill and
+yields `6bd4`. These hexadecimal values match the transmitted check
+sequences on single information blocks (V2E-098).
+
+**Uncoded terrestrial ASM.** For Links 1–3 two different inputs per
+link end in ten zero termination bits after the CRC and before scrambling
+(V3L-130, V3W-011). The checker starts the scrambler afresh for each
+packet and compares every output bit. A repeat of the first Link 1
+input immediately after its alternate also matches (V3L-069). These
+checks stop before symbol mapping. They do not test an unused satellite
+termination field.
 
 **Interleaving.** Equal input bits can hide a swap. For example, swapping
 two zeros in a padded message leaves the entire encoded packet unchanged.

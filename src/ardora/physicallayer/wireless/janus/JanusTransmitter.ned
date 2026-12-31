@@ -11,6 +11,7 @@ import inet.physicallayer.wireless.common.contract.packetlevel.ITransmitter;
 module JanusTransmitter extends TransmitterBase like ITransmitter
 {
     parameters:
+        bool referenceV3 = default(false); // Reference modem v3 trailing-zero framing, including class 016-00 raw cargo.
         bool tukeyWindow = default(false); // ANEP-87 A v2 §2.1.9 amplitude taper in the transmitted symbol model.
         double bandwidth @unit(Hz) = default(parent.bandwidth); // The containing radio's supported bandwidth, used to derive baseline timing.
         @class(JanusTransmitter);

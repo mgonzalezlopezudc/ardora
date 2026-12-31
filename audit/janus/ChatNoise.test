@@ -1,0 +1,41 @@
+%description:
+Count false plaintext decisions conditional on a correct one-character
+chat header and independent Gaussian cargo metrics.
+
+%includes:
+#include <fstream>
+#include <random>
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+
+%activity:
+using namespace inet::janus;
+std::mt19937 engine(20270107);
+std::normal_distribution<double> gaussian;
+std::vector<double> metrics(64);
+int ordinary = 0, recovered = 0;
+auto accepted = [](const std::vector<uint8_t>& bytes) {
+    return bytes.size() == 3 && bytes[0] && bytes[0] < 128 &&
+           janusCargoCrc(bytes.data(), 1) == (bytes[1] << 8 | bytes[2]);
+};
+constexpr int trials = 20000;
+for (int i = 0; i < trials; ++i) {
+    for (double& value : metrics)
+        value = gaussian(engine);
+    const auto original = decodeJanusSoftBlock(metrics);
+    const auto retry = decodeJanusSoftChat(metrics);
+    if (accepted(original) && retry != original)
+        throw cRuntimeError("A valid survivor changed");
+    ordinary += accepted(original);
+    recovered += accepted(retry);
+}
+if (auto path = getenv("JANUS_CHAT_NOISE_REPORT")) {
+    std::ofstream output(path);
+    output << "trials,ordinary,recovery\n" << trials << "," << ordinary << "," << recovered << std::endl;
+    if (!output)
+        throw cRuntimeError("Could not write decision counts");
+}
+EV << "JANUS noise decisions " << trials << " ordinary " << ordinary << " recovery " << recovered << "\n";
+
+%contains: stdout
+JANUS noise decisions 20000 ordinary

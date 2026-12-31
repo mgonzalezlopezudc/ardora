@@ -102,7 +102,7 @@ std::vector<Packet *> JanusSampleStream::detect()
             it = pending.erase(it);
             continue;
         }
-        const bool chat = bytes[1] == 11 && (bytes[2] >> 2) == 2;
+        const bool chat = !options.referenceV3 && bytes[1] == 11 && (bytes[2] >> 2) == 2;
         const int64_t onset = it->first + std::llround(result.onset);
         const bool duplicate = std::any_of(delivered.begin(), delivered.end(), [&](const Delivery& frame) {
             return std::abs(frame.onset - onset) < 2 * chip && frame.bytes == bytes;
@@ -112,14 +112,15 @@ std::vector<Packet *> JanusSampleStream::detect()
             it = pending.erase(it);
             continue;
         }
-        if (chat && it->chips == janus::baselineChips) {
-            const int length = janus::janusChatLength(bytes[3] & 3, bytes[4] >> 3);
+        const int v3Length = options.referenceV3 ? janus::janusV3CargoSize(bytes) : -1;
+        if ((chat || v3Length > 0) && it->chips == janus::baselineChips) {
+            const int length = chat ? janus::janusChatLength(bytes[3] & 3, bytes[4] >> 3) : v3Length;
             it->chips += 16 * (length + 1);
             it->due = it->first + int64_t(std::ceil(it->lock.onset + double(it->chips) * chip / it->lock.scale)) + chip;
             continue;
         }
         // A CRC-valid prefix can reserve airtime even if the cargo fails.
-        // Cancellation is restricted to fully validated frames.
+        // Chat cancellation requires its CRC; v3 raw cargo has no cargo CRC.
         const auto duration = SimTime(176.0 * chip / options.grid.rate());
         auto packet = new Packet("JANUS sample detection", makeShared<BytesChunk>(bytes));
         const bool valid = !chat || (bytes.size() > 8 && janus::validateJanusChat(*packet, duration, true));

@@ -26,6 +26,27 @@ using namespace units::values;
 
 namespace {
 constexpr uint64_t observationMask = (1ULL << 26) - 1;
+
+// Reference v3 class 016-00 cargo is raw and has no independent CRC.
+// Its indexed length and baseline CRC must agree with the complete packet.
+Ptr<const JanusHeader> validateV3RawCargo(const Packet& packet)
+{
+    const auto protocol = packet.findTag<PacketProtocolTag>();
+    if (packet.hasBitError() || !protocol || protocol->getProtocol() != &janusProtocol ||
+        packet.getDataLength() <= B(8) || packet.getDataLength() != B(packet.getDataLength().get<B>()))
+        return nullptr;
+    try {
+        const auto bytes = packet.peekDataAsBytes()->getBytes();
+        const int length = janusV3CargoSize(bytes);
+        if (length <= 0 || bytes.size() != size_t(8 + length))
+            return nullptr;
+        auto header = packet.peekAtFront<JanusHeader>(b(64));
+        return header->getScheduleFlag() ? nullptr : header;
+    }
+    catch (const cRuntimeError&) {
+        return nullptr;
+    }
+}
 }
 
 Define_Module(JanusMac);
@@ -320,6 +341,8 @@ void JanusMac::acquirePacket()
         auto request = packet->findTag<JanusScheduleReq>();
         if (!singleRepeatService || !request) {
             auto header = decodeJanusHeader(*packet);
+            if (!header && par("enableV3RawCargo") && par("transmitLegacy"))
+                header = validateV3RawCargo(*packet);
             if (!header && (par("enableChatCargo") || par("enableAnnexD")) && !packet->hasBitError()) {
                 auto protocol = packet->findTag<PacketProtocolTag>();
                 if (protocol && protocol->getProtocol() == &janusProtocol) {
@@ -329,6 +352,10 @@ void JanusMac::acquirePacket()
                         header = validateJanusChat(*packet, baselineDuration, true);
                 }
             }
+            if (header && par("enableV3RawCargo") && header->getVersion() == 3 &&
+                header->getClassUserId() == 16 && header->getApplicationType() == 0 &&
+                (header->getApplicationData() & 63) != 0 && packet->getDataLength() == B(8))
+                header = nullptr; // The declared cargo must accompany the baseline.
             if (header && (header->getVersion() == janusPacketVersion ||
                     (header->getVersion() == 3 && par("transmitLegacy") && computeJanusCrc(*header) == header->getCrc()))) {
                 pendingPacket = provider.pullPacket();
@@ -577,7 +604,7 @@ bool JanusMac::needsWakeTones() const
     if (!wakeTimer || !pendingPacket)
         return false;
     if (pendingPacket->getDataLength() > b(64))
-        return true; // Validated reservation with cargo.
+        return !validateV3RawCargo(*pendingPacket); // Raw class 016-00 has no reservation.
     auto header = decodeJanusHeader(*pendingPacket);
     auto schedule = header ? decodeReceivedJanusSchedule(*header, par("transmitLegacy")) : std::nullopt;
     return schedule && !schedule->repeat;
@@ -633,7 +660,7 @@ void JanusMac::sendWakePart()
     }
     auto packet = pendingPacket;
     pendingPacket = nullptr;
-    if (packet->getDataLength() > b(64)) {
+    if (packet->getDataLength() > b(64) && !validateV3RawCargo(*packet)) {
         const auto tones = encodeJanusTones(packet->peekDataAsBytes()->getBytes());
         packet->eraseAll();
         packet->insertAtBack(makeShared<BytesChunk>(tones));
@@ -740,8 +767,16 @@ void JanusMac::handleReceivedPacket(Packet *packet)
             }
         }
     }
-    else if (protocol && protocol->getProtocol() == &janusProtocol)
+    else if (protocol && protocol->getProtocol() == &janusProtocol) {
         header = decodeJanusHeader(*packet);
+        if (!header && par("enableV3RawCargo") && par("acceptLegacy"))
+            header = validateV3RawCargo(*packet);
+        // A decoded baseline cannot stand in for cargo that failed decoding.
+        if (header && par("enableV3RawCargo") && header->getVersion() == 3 &&
+            header->getClassUserId() == 16 && header->getApplicationType() == 0 &&
+            (header->getApplicationData() & 63) != 0 && packet->getDataLength() == B(8))
+            header = nullptr;
+    }
     else {
         discardPacket(packet, NO_PROTOCOL_FOUND);
         return;

@@ -9,6 +9,9 @@ module JanusSamplePropagation extends ConstantSpeedPropagation
 {
     parameters:
         double tailDuration @unit(s) = default(0s); // Additional receiver echo/FIR headroom.
+        string soundSpeedProfile = default(""); // CSV depth_m,speed_m_s; straight-line travel time.
+        string frequencyAttenuation = default(""); // CSV frequency_hz,attenuation_db_per_km.
+        string importedRays = default(""); // CSV delay_s,frequency_hz,gain; absolute path delays.
         bool continuousMotion = default(false); // Evaluate evolving ray geometry throughout the frame.
         double sourceAccelerationX = default(0); // m/s^2; OMNeT++ has no built-in acceleration unit.
         double sourceAccelerationY = default(0); // m/s^2; OMNeT++ has no built-in acceleration unit.

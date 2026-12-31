@@ -15,6 +15,7 @@ simple JanusMac extends SimpleModule
         bool enableAnnexD = default(false); // Validate and transport published application cargo.
         bool transmitLegacy = default(false); // Permit version 3 transmissions.
         bool acceptLegacy = default(false); // Accept CRC-valid v3 baselines and local v3 generic chat extension using Annex E.
+        bool enableV3RawCargo = default(false); // Class 016-00 raw cargo; requires the corresponding legacy switch and reference-v3 radio framing.
         bool transmitOnly = default(false); // Keep energy sensing, suppress decoding and schedule learning.
         bool enableChatCargo = default(false); // Band A, Annex D 011-02 with unencrypted 8-bit text.
         bool singleRepeatService = default(false); // Baseline repeat service; each frame announces at most one next occurrence.

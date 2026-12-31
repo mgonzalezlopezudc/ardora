@@ -35,6 +35,13 @@ const ITransmissionSymbolModel *JanusTransmitter::createSymbols(const IRadio *ra
     const double rate = janus::preambleChips / preambleDuration.dbl();
     const auto velocity = radio->getAntenna()->getMobility()->getCurrentVelocity();
     const bool encoded = packet->getTag<PacketProtocolTag>()->getProtocol() == &janus::janusToneProtocol;
+    if (par("referenceV3").boolValue()) {
+        if (encoded || bytes->getBytes().size() < 8 || (bytes->getBytes()[0] >> 4) != 3)
+            throw cRuntimeError("JANUS reference v3 framing requires a version 3 packet");
+        const auto tones = bytes->getBytes().size() == 8 ? janus::encodeJanusV3BaselineTones(bytes->getBytes()) :
+                janus::encodeJanusV3Tones(bytes->getBytes());
+        return new JanusSymbols(tones, rate, par("tukeyWindow"), velocity);
+    }
     return new JanusSymbols(encoded ? bytes->getBytes() : janus::encodeJanusTones(bytes->getBytes()),
             rate, par("tukeyWindow"), velocity);
 }
@@ -69,6 +76,18 @@ const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, c
             chips % 16 || packet->getDataLength() != B(chips))
             throw cRuntimeError("Invalid JANUS cargo chip count");
         const auto data = chipMultiplier * janus::janusChipDuration(Hz(par("bandwidth")), chips - janus::preambleChips);
+        std::unique_ptr<const ITransmissionAnalogModel> analog(getAnalogModel()->createAnalogModel(
+            preambleDuration, SIMTIME_ZERO, data, Hz(NaN), Hz(NaN), power));
+        return new GenericTransmission(radio, packet, startTime, startTime + preambleDuration + data,
+            preambleDuration, SIMTIME_ZERO, data, position, position, orientation, orientation,
+            nullptr, nullptr, createSymbols(radio, packet), nullptr, analog.release());
+    }
+    if (par("referenceV3").boolValue() && protocol && protocol->getProtocol() == &janus::janusProtocol && packet->getDataLength() > B(8)) {
+        const auto bytes = packet->peekDataAsBytes()->getBytes();
+        const int length = janus::janusV3CargoSize(bytes);
+        if (length <= 0 || bytes.size() != size_t(8 + length))
+            throw cRuntimeError("Invalid JANUS v3 class 016-00 cargo length");
+        const auto data = chipMultiplier * janus::janusChipDuration(Hz(par("bandwidth")), janus::encodedDataChips + 16 * (length + 1));
         std::unique_ptr<const ITransmissionAnalogModel> analog(getAnalogModel()->createAnalogModel(
             preambleDuration, SIMTIME_ZERO, data, Hz(NaN), Hz(NaN), power));
         return new GenericTransmission(radio, packet, startTime, startTime + preambleDuration + data,

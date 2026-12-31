@@ -1,15 +1,18 @@
 %description:
 Version 3 baseline and Generic Text Chat require transmit opt-in; receivers
 require legacy opt-in. The chat reservation uses Annex E and covers its cargo.
+Also exchange a reference-framed v3 baseline and four raw cargo bytes through native sample radios, including autonomous extraction and cancellation.
 
-%extraargs: -r 0..5 --check-signals=true
+%extraargs: -r 0..9 --check-signals=true
 
 %file: observer.cc
 #include "JanusCheck.h"
 #include "ardora/linklayer/janus/JanusHeaderSerializer.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
+#include "ardora/linklayer/janus/JanusScheduleReq_m.h"
 #include "ardora/physicallayer/wireless/janus/JanusCargo.h"
 #include "inet/common/Simsignals.h"
+#include "inet/common/ProtocolTag_m.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
 
@@ -21,12 +24,42 @@ class LegacyOnAirProbe : public cSimpleModule, public cListener
 {
     using cListener::finish;
     int sent = 0, received = 0, dropped = 0, chats = 0;
+    std::vector<uint8_t> sampleBaseline;
+    int rawReceived = 0;
     void initialize() override {
+        if (par("raw").boolValue())
+            scheduleAt(SimTime(1), new cMessage("send raw"));
         auto source = getParentModule()->getSubmodule("source");
         getParentModule()->getSubmodule("sink")->getSubmodule("app")->subscribe("chatReceived", this);
         source->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
         source->getSubmodule("mac")->subscribe(packetDroppedSignal, this);
         getParentModule()->getSubmodule("sink")->getSubmodule("app")->subscribe("baselineReceived", this);
+    }
+    void handleMessage(cMessage *msg) override {
+        if (msg->isSelfMessage()) {
+            delete msg;
+            auto header = makeShared<JanusHeader>();
+            header->setVersion(3);
+            header->setClassUserId(16);
+            header->setApplicationType(0);
+            header->setApplicationData(3); // Index 3 declares four raw bytes.
+            header->setCrc(computeJanusCrc(*header));
+            Packet baseline("baseline", header);
+            sampleBaseline = baseline.peekDataAsBytes()->getBytes();
+            sampleBaseline.insert(sampleBaseline.end(), {0x00, 0x7f, 0x80, 0xff});
+            auto packet = new Packet("raw cargo", makeShared<BytesChunk>(sampleBaseline));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
+            send(packet, "rawOut");
+        }
+        else {
+            auto packet = check_and_cast<Packet *>(msg);
+            JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == sampleBaseline);
+            JANUS_CHECK(packet->getTag<PacketProtocolTag>()->getProtocol() == &janusProtocol);
+            auto acquisition = packet->findTag<JanusAcquisitionInd>();
+            JANUS_CHECK(acquisition && acquisition->getMatchedChips() > 15);
+            ++rawReceived;
+            delete packet;
+        }
     }
     void receiveSignal(cComponent *, simsignal_t, const char *text, cObject *) override {
         JANUS_CHECK(std::string(text) == "OK");
@@ -65,6 +98,8 @@ class LegacyOnAirProbe : public cSimpleModule, public cListener
             else {
                 auto header = decodeJanusHeader(*packet);
                 JANUS_CHECK(header && header->getVersion() == 3 && header->getCrc() == computeJanusCrc(*header));
+                if (par("referenceV3").boolValue())
+                    sampleBaseline = packet->peekDataAsBytes()->getBytes();
             }
             ++sent;
         }
@@ -72,10 +107,19 @@ class LegacyOnAirProbe : public cSimpleModule, public cListener
             auto packet = check_and_cast<const Packet *>(obj);
             auto header = packet->peekAtFront<JanusHeader>(b(64));
             JANUS_CHECK(header->getVersion() == 3 && header->getCrc() == computeJanusCrc(*header));
+            if (par("referenceV3").boolValue()) {
+                JANUS_CHECK(sampleBaseline.size() == 8 && packet->peekDataAsBytes()->getBytes() == sampleBaseline);
+                auto acquisition = packet->findTag<JanusAcquisitionInd>();
+                JANUS_CHECK(acquisition && acquisition->getMatchedChips() > 15);
+            }
             ++received;
         }
     }
     void finish() override {
+        if (par("raw").boolValue()) {
+            JANUS_CHECK(rawReceived == 1);
+            return;
+        }
         const bool transmit = par("transmit");
         const bool accept = par("accept");
         JANUS_CHECK(sent == int(transmit) && dropped == int(!transmit));
@@ -88,8 +132,10 @@ Define_Module(LegacyOnAirProbe);
 %file: test.ned
 import ardora.node.janus.JanusNode;
 import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.janus.JanusRadio;
 simple LegacyOnAirProbe {
-    parameters: bool transmit; bool accept; bool chat; @class(::LegacyOnAirProbe);
+    parameters: bool transmit; bool accept; bool chat; bool referenceV3; bool raw; @class(::LegacyOnAirProbe);
+    gates: input rawIn; output rawOut;
 }
 network LegacyOnAirTest {
     submodules:
@@ -97,6 +143,11 @@ network LegacyOnAirTest {
         source: JanusNode;
         sink: JanusNode;
         probe: LegacyOnAirProbe;
+        rawSource: JanusRadio { parameters: antenna.mobilityModule = "^.^.source.mobility"; }
+        rawSink: JanusRadio { parameters: antenna.mobilityModule = "^.^.sink.mobility"; }
+    connections allowunconnected:
+        probe.rawOut --> rawSource.upperLayerIn;
+        rawSink.upperLayerOut --> probe.rawIn;
 }
 
 %inifile: omnetpp.ini
@@ -105,9 +156,29 @@ network = LegacyOnAirTest
 simtime-resolution = ns
 sim-time-limit = 10s
 seed-set = 0
-*.probe.chat = ${chat=false,true}
-*.probe.transmit = ${transmit=false,true,true}
-*.probe.accept = ${accept=false,false,true ! transmit}
+description = "${case=0..9}"
+output-scalar-file = "case-${case}.sca"
+*.probe.chat = ${chat=false,false,false,true,true,true,false,false,false,false ! case}
+*.probe.transmit = ${transmit=false,true,true,false,true,true,true,false,false,false ! chat}
+*.probe.accept = ${accept=false,false,true,false,false,true,true,false,false,false ! chat}
+*.probe.referenceV3 = ${referenceV3=false,false,false,false,false,false,true,false,false,false ! chat}
+*.probe.raw = ${raw=false,false,false,false,false,false,false,true,true,true ! chat}
+*.rawSource.initialRadioMode = "transmitter"
+*.rawSource.transmitter.referenceV3 = true
+*.rawSink.initialRadioMode = ${rawMode="off","off","off","off","off","off","off","receiver","receiver","receiver" ! chat}
+*.radioMedium.propagation.typename = ${prop="ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","JanusSamplePropagation","JanusSamplePropagation" ! chat}
+*.radioMedium.analogModel.typename = ${analog="DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel" ! chat}
+*.rawSink.receiver.sampleAutonomous = ${case} >= 8
+*.rawSink.receiver.sampleCancellation = ${case} == 9
+*.rawSink.receiver.sampleBlind = true
+*.rawSink.receiver.sampleDecoding = true
+*.rawSink.receiver.sampleReferenceV3 = true
+*.rawSource.transmitter.analogModel.power = 1uW
+*.rawSink.receiver.analogModel.defaultSensitivity = -90dBm
+*.rawSink.receiver.snirThreshold = 3dB
+*.source.radio.transmitter.referenceV3 = ${referenceV3}
+*.sink.radio.receiver.sampleDecoding = ${referenceV3}
+*.sink.radio.receiver.sampleReferenceV3 = ${referenceV3}
 *.source.mac.transmitLegacy = ${transmit}
 *.sink.mac.acceptLegacy = ${accept}
 **.mac.enableChatCargo = true
@@ -115,7 +186,7 @@ seed-set = 0
 *.source.app.sendChat = ${chat}
 *.source.app.chatText = "OK"
 *.source.app.chatStationId = 17
-*.source.app.startTime = 0s
+*.source.app.startTime = ${start=0s,0s,0s,0s,0s,0s,0s,100s,100s,100s ! chat}
 *.source.app.sendInterval = 100s
 *.sink.app.startTime = 100s
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
@@ -130,6 +201,10 @@ seed-set = 0
 **.mobility.initFromDisplayString = false
 
 %contains: stdout
-Run statistics: total 6, successful 6
+Run statistics: total 10, successful 10
+%contains: case-8.sca
+scalar LegacyOnAirTest.rawSink.receiver "sample cancellations" 0
+%contains: case-9.sca
+scalar LegacyOnAirTest.rawSink.receiver "sample cancellations" 1
 %not-contains: stderr
 undisposed object:

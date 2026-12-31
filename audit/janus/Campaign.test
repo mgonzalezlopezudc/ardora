@@ -1,0 +1,53 @@
+%description:
+Compare two native receivers on the same bounded JANUS recordings.
+
+%includes:
+#include <fstream>
+#include <iomanip>
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+
+%activity:
+using namespace inet::physicallayer;
+if (!getenv("JANUS_CAMPAIGN_INPUT") || !getenv("JANUS_CAMPAIGN_OUTPUT"))
+    throw cRuntimeError("Run through campaign.py");
+std::ifstream input(getenv("JANUS_CAMPAIGN_INPUT"), std::ios::binary);
+std::ofstream output(getenv("JANUS_CAMPAIGN_OUTPUT"));
+if (!input || !output)
+    throw cRuntimeError("Cannot open campaign exchange files");
+const bool recovery = getenv("JANUS_CAMPAIGN_RECOVERY") != nullptr;
+uint32_t count, first, spacing, multipath;
+while (input.read(reinterpret_cast<char *>(&count), sizeof(count))) {
+    if (!input.read(reinterpret_cast<char *>(&first), sizeof(first)) ||
+        !input.read(reinterpret_cast<char *>(&spacing), sizeof(spacing)) ||
+        !input.read(reinterpret_cast<char *>(&multipath), sizeof(multipath)) || multipath > 1 || count < 19200 || count > 1000000)
+        throw cRuntimeError("Invalid campaign record");
+    std::vector<double> samples(count);
+    if (!input.read(reinterpret_cast<char *>(samples.data()), count * sizeof(double)))
+        throw cRuntimeError("Incomplete campaign record");
+    for (int mode = 0; mode < 2; ++mode) {
+        JanusSampleOptions options;
+        options.grid = {static_cast<int>(first), static_cast<int>(spacing), 1};
+        if (recovery && mode) {
+            options.coherent = true;
+            options.motionSearch = true;
+            options.sparseChannel = true;
+        }
+        else if ((recovery && !mode) || (!recovery && mode)) {
+            options.coherent = true;
+            options.adaptive = true;
+            options.equalize = multipath;
+            options.channelTracking = multipath;
+        }
+        auto result = receiveJanusSamples(samples, 0, options);
+        output << (result.bytes.empty() ? "-" : "");
+        for (auto byte : result.bytes)
+            output << std::hex << std::setfill('0') << std::setw(2) << int(byte);
+        output << std::dec << " " << result.onset << " " << result.scale << " " << result.hits << "\n";
+    }
+}
+if (!input.eof() || !output)
+    throw cRuntimeError("Campaign exchange failed");
+EV << "JANUS campaign completed\n";
+
+%contains: stdout
+JANUS campaign completed

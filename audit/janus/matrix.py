@@ -52,9 +52,12 @@ def recording(first, spacing, name, snr, variation, echo, interference, seed):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--adaptive', action='store_true', help='use adaptive three-peak staged acquisition')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--adaptive', action='store_true', help='use adaptive three-peak staged acquisition')
+    modes.add_argument('--coherent', action='store_true', help='use adaptive stream acquisition with coherent processing and pilot validation')
     args = parser.parse_args()
-    work = WORK / 'adaptive' if args.adaptive else WORK
+    mode = 'coherent' if args.coherent else 'adaptive' if args.adaptive else 'reference'
+    work = WORK / mode if mode != 'reference' else WORK
     work.mkdir(parents=True, exist_ok=True)
     source, output = work / 'samples.bin', work / 'decisions.txt'
     cases = []
@@ -68,18 +71,23 @@ def main():
                     cases.append((band, first, spacing, name, seed, onset))
     env = dict(os.environ, MODE='release', JANUS_MATRIX_INPUT=str(source), JANUS_MATRIX_OUTPUT=str(output))
     env.pop('JANUS_MATRIX_ADAPTIVE', None)
-    if args.adaptive:
+    env.pop('JANUS_MATRIX_COHERENT', None)
+    if mode == 'adaptive':
         env['JANUS_MATRIX_ADAPTIVE'] = '1'
+    elif mode == 'coherent':
+        env['JANUS_MATRIX_COHERENT'] = '1'
     subprocess.run([ROOT / 'tests/run-test', ROOT / 'audit/janus/Matrix.test'], check=True, env=env)
-    write_decisions(cases, output.read_text().splitlines(), args.adaptive)
+    write_decisions(cases, output.read_text().splitlines(), mode)
 
 
-def write_decisions(cases, lines, adaptive):
+def write_decisions(cases, lines, mode):
     """Validate all decisions before publishing the comparison."""
 
     if len(lines) != len(cases):
         raise RuntimeError(f'Expected {len(cases)} decisions, received {len(lines)}')
-    path = Path(__file__).with_name('matrix-adaptive.csv' if adaptive else 'matrix-results.csv')
+    path = Path(__file__).with_name({'reference': 'matrix-results.csv',
+                                    'adaptive': 'matrix-adaptive.csv',
+                                    'coherent': 'matrix-coherent.csv'}[mode])
     temporary = path.with_suffix('.csv.tmp')
     with temporary.open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')

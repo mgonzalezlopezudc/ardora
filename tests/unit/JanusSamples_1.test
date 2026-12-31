@@ -3,6 +3,7 @@ Band A native samples from six external codewords. Exercise fractional
 onsets, timing recovery, missing cargo and invalid CRC.
 
 %includes:
+#include <random>
 #include "JanusExternalVectors.h"
 #include "ardora/linklayer/janus/JanusAnnexD.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -82,6 +83,131 @@ for (const auto& reference : janus_vectors::vectors) {
     render(1, 0);
     auto clean = receiveJanusSamples(samples, bins.size(), {});
     JANUS_CHECK(clean.bytes == bytes && clean.hits == 32 && std::abs(clean.onset - start) < 5);
+    JanusSampleOptions coherent;
+    coherent.coherent = true;
+    coherent.pilotValidation = true;
+    auto aligned = receiveJanusSamples(samples, bins.size(), coherent);
+    JANUS_CHECK(aligned.bytes == bytes && aligned.coherence > .99);
+    if (count == 0) {
+        // Paired weak-signal recordings at -18 dB relative to an
+        // untapered unit-peak carrier. Require a net gain across seeds.
+        int gainCount = 0;
+        for (int seed = 0; seed < 8; ++seed) {
+            std::mt19937 engine(seed);
+            std::normal_distribution<double> noise(0, std::sqrt(.5 * std::pow(10., 1.8)));
+            auto weak = samples;
+            for (double& value : weak)
+                value += noise(engine);
+            gainCount += receiveJanusSamples(weak, bins.size(), coherent).bytes == bytes;
+            gainCount -= receiveJanusSamples(weak, bins.size(), {}).bytes == bytes;
+        }
+        JANUS_CHECK(gainCount > 0);
+        // A variable clock breaks the fixed-phase data integration.
+        // Exercise both signs with the same noise in each paired decode.
+        JanusSampleOptions fixed;
+        fixed.coherent = true;
+        auto moving = fixed;
+        moving.motionSearch = true;
+        for (double excursion : {-.004, .005}) {
+            int recovered = 0;
+            for (int seed = 0; seed < 3; ++seed) {
+                std::vector<double> recording(samples.size());
+                addJanusSamples(recording, symbols, std::vector<double>(bins.size(), 1), start, 1, excursion);
+                std::mt19937 engine(50 + seed);
+                std::normal_distribution<double> noise(0, 4.5);
+                for (double& value : recording)
+                    value += noise(engine);
+                const auto before = receiveJanusSamples(recording, 0, fixed);
+                const auto after = receiveJanusSamples(recording, 0, moving);
+                recovered += before.bytes.empty() && after.bytes == bytes;
+            }
+            JANUS_CHECK(recovered > 0);
+        }
+        // A non-periodic rate ramp changes the clock over the frame.
+        // Include a delayed replica and reverse the entire pressure trace.
+        std::vector<double> ramp(samples.size());
+        const int length = bins.size() * 300;
+        for (int i = 0; i < length; ++i) {
+            const double t = i + .003 * i * (double(i) / length - 1);
+            const int k = t / 300;
+            ramp[300 + i] = std::cos(2 * M_PI * (59 + bins[k]) * (t - k * 300 + 1) / 300);
+        }
+        auto dynamic = fixed;
+        dynamic.dynamicTracking = dynamic.sparseChannel = true;
+        for (double sign : {1., -1.}) {
+            auto mixture = ramp;
+            for (size_t i = 150; i < mixture.size(); ++i)
+                mixture[i] = sign * (ramp[i] + .55 * ramp[i-150]);
+            auto detected = receiveJanusSamples(mixture, 0, dynamic);
+            JANUS_CHECK(detected.bytes == bytes);
+        }
+        // Block integration should recover additional stationary frames
+        // using the same samples as the local coherent decoder.
+        auto extended = fixed;
+        extended.weakIntegration = true;
+        std::vector<double> rectangular(samples.size());
+        addJanusSamples(rectangular, JanusSymbols(bins, 160, false), std::vector<double>(bins.size(), 1), 330, 1, 0);
+        auto search = extended;
+        search.weakPilot = true;
+        int extra = 0;
+        for (int seed = 0; seed < 32; ++seed) {
+            auto weak = rectangular;
+            auto tapered = samples;
+            std::mt19937 engine(200 + seed);
+            std::normal_distribution<double> noise(0, 7.);
+            for (size_t i = 0; i < weak.size(); ++i) {
+                double n = noise(engine);
+                weak[i] += n;
+                tapered[i] += n;
+            }
+            const bool before = receiveJanusSamples(weak, 0, fixed).bytes == bytes;
+            const bool after = receiveJanusSamples(weak, 0, extended).bytes == bytes;
+            JANUS_CHECK(!before || after);
+            extra += after && !before;
+            if (seed < 10 && receiveJanusSamples(tapered, 0, fixed).bytes == bytes)
+                JANUS_CHECK(receiveJanusSamples(tapered, 0, extended).bytes == bytes);
+        }
+        JANUS_CHECK(extra > 0);
+        // The stronger pilot has inconsistent phase across chips. The
+        // energy detector locks two chips late, but only the original
+        // pilot remains coherent across the entire training sequence.
+        auto competing = rectangular;
+        for (int i = 0; i < 32 * 300; ++i)
+            competing[930 + i] += (i / 300 % 2 ? -1.6 : 1.6) * rectangular[330 + i];
+        const auto distracted = receiveJanusSamples(competing, 0, extended);
+        JANUS_CHECK(distracted.bytes.empty() && std::abs(distracted.onset - 930) < 60);
+        const auto recovered = receiveJanusSamples(competing, 0, search);
+        JANUS_CHECK(recovered.bytes == bytes && std::abs(recovered.onset - 330) < 5);
+        JANUS_CHECK(recovered.hits >= 22 && recovered.coherence >= .48);
+        JANUS_CHECK(receiveJanusSamples(std::vector<double>(samples.size()), 0, search).bytes.empty());
+        // Nearly all the pilot energy is concentrated in one quarter.
+        // Tone matches alone accept this recording.
+        std::vector<double> uneven(samples.size()), gain(bins.size(), 1);
+        std::fill(gain.begin() + 8, gain.begin() + 32, .01);
+        addJanusSamples(uneven, symbols, gain, start, 1, 0);
+        JANUS_CHECK(receiveJanusSamples(uneven, bins.size(), {}).bytes == bytes);
+        JANUS_CHECK(receiveJanusSamples(uneven, bins.size(), coherent).bytes.empty());
+    }
+    if (count == 3) {
+        auto echoes = samples;
+        for (size_t i = 150; i < samples.size(); ++i)
+            echoes[i] += samples[i-150] * (.3 + .25 * std::sin(i / 12000.0));
+        JanusSampleOptions tracking;
+        tracking.channelTracking = true;
+        auto tracked = receiveJanusSamples(echoes, bins.size(), tracking);
+        JANUS_CHECK(tracked.bytes == bytes && tracked.channelUpdates > int(bins.size()) / 32);
+        // The inverse can recover common phase even when the unfiltered
+        // pilot is distorted by the half-chip echo.
+        auto combined = coherent;
+        combined.channelTracking = true;
+        echoes = samples;
+        for (size_t i = 150; i < samples.size(); ++i)
+            echoes[i] += .6 * samples[i-150];
+        auto restored = receiveJanusSamples(echoes, bins.size(), combined);
+        JANUS_CHECK(restored.bytes == bytes && restored.channelUpdates > 0);
+        std::fill(echoes.begin() + 33 * 300, echoes.end(), 0);
+        JANUS_CHECK(receiveJanusSamples(echoes, bins.size(), tracking).channelUpdates == 0);
+    }
     if (count == 2) {
         // A clean preamble gives the static filter no evidence of the
         // five equally spaced echoes that grow during the data block.
@@ -103,6 +229,8 @@ for (const auto& reference : janus_vectors::vectors) {
         auto truncated = samples;
         truncated.resize(176 * 300 + 500);
         JANUS_CHECK(receiveJanusSamples(truncated, bins.size(), {}).bytes == std::vector<uint8_t>(bytes.begin(), bytes.begin()+8));
+        render(1, .005);
+        JANUS_CHECK(receiveJanusSamples(samples, bins.size(), coherent).bytes == bytes);
         render(1, 0.008);
         JANUS_CHECK(receiveJanusSamples(samples, bins.size(), {}).bytes == bytes);
         JANUS_CHECK(receiveJanusSamples(samples, bins.size(), {true, false, false}).bytes != bytes);

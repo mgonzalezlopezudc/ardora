@@ -11,6 +11,17 @@ module JanusReceiver extends SnirReceiverBase like IReceiver
     parameters:
         bool sampleAutonomous = default(false); // Run a continuous detector clock independent of packet reception events.
         bool sampleCancellation = default(false); // Subtract a validated decoded waveform and retry on the residual.
+        bool sampleReferenceV3 = default(false); // Decode reference v3 framing, including class 016-00 raw cargo.
+        bool sampleDynamicTracking = default(false); // Estimate a smoothly varying clock from the hopped tones.
+        bool sampleChatRecovery = default(false); // Check nearby end states for v4 plaintext chat cargo.
+        bool sampleWeakPilot = default(false); // Retry stationary acquisition using coherent preamble evidence.
+        int sampleMaxEchoes = default(1); // Maximum signed reflections for sampleSparseChannel (1 to 8).
+        bool sampleWeakIntegration = default(false); // Refine phase and rate using the whole data block.
+        bool sampleMotionSearch = default(false); // Search for a sinusoidal rate change after a weak decode fails.
+        bool sampleSparseChannel = default(false); // Estimate sparse echoes from pilot tones.
+        bool sampleCoherent = default(false); // Integrate pilot phase and combine tone pairs coherently.
+        bool samplePilotValidation = default(false); // Require phase agreement and distributed pilot hits.
+        bool sampleChannelTracking = default(false); // Confidence-weighted updates of the inverse channel.
         bool sampleAdaptiveDetection = default(false); // Estimate a local pilot threshold below the configured ceiling.
         bool sampleStagedSearch = default(false); // Screen a sparse time and Doppler grid before refinement.
         int sampleMaxHypotheses = default(1); // Distinct peaks per search, 1 to 8.

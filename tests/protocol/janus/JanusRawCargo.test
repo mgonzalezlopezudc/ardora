@@ -1,0 +1,144 @@
+%description:
+Exercise binary v3 class 016-00 cargo through the application, MAC and
+reference-framed radio. Cover indexed lengths, receiver legacy and raw-cargo
+gates, chat coexistence and autonomous sample reception.
+
+%extraargs: -r 0..7 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+using namespace inet;
+using namespace inet::janus;
+using namespace inet::physicallayer;
+
+class RawCargoProbe : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int sent = 0, sourceDrops = 0, sinkDrops = 0, delivered = 0, raw = 0, chats = 0;
+    cModule *sourceMac = nullptr;
+    cModule *sinkMac = nullptr;
+    std::vector<uint8_t> transmitted;
+
+    int length() const { return par("scenario").intValue() < 4 ? (1 << par("scenario").intValue()) : 4; }
+    void checkFrame(const Packet& packet) const {
+        const auto bytes = packet.peekDataAsBytes()->getBytes();
+        const std::vector<uint8_t> payload = {0x00, 0x7f, 0x80, 0xff, 0x01, 0xfe, 0x55, 0xaa};
+        JANUS_CHECK(bytes.size() == size_t(8 + length()));
+        JANUS_CHECK(std::equal(bytes.begin() + 8, bytes.end(), payload.begin()));
+        JANUS_CHECK(janusV3CargoSize(bytes) == length());
+        auto header = packet.peekAtFront<JanusHeader>(b(64));
+        JANUS_CHECK(header->getVersion() == 3 && header->getClassUserId() == 16 && header->getApplicationType() == 0);
+        JANUS_CHECK(!header->getScheduleFlag() && computeJanusCrc(*header) == header->getCrc());
+        JANUS_CHECK((header->getApplicationData() & ~63ULL) == 0x123400);
+        JANUS_CHECK(packet.getTag<PacketProtocolTag>()->getProtocol() == &janusProtocol);
+    }
+    void initialize() override {
+        auto source = getParentModule()->getSubmodule("source");
+        auto sink = getParentModule()->getSubmodule("sink");
+        sourceMac = source->getSubmodule("mac");
+        sinkMac = sink->getSubmodule("mac");
+        sourceMac->subscribe(packetDroppedSignal, this);
+        sinkMac->subscribe(packetDroppedSignal, this);
+        source->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        auto app = sink->getSubmodule("app");
+        app->subscribe("baselineReceived", this);
+        app->subscribe("v3RawCargoReceived", this);
+        app->subscribe("chatReceived", this);
+    }
+    void handleMessage(cMessage *msg) override { throw cRuntimeError("Unexpected message %s", msg->getName()); }
+    void receiveSignal(cComponent *source, simsignal_t id, const char *, cObject *) override {
+        if (id == cComponent::registerSignal("chatReceived"))
+            ++chats;
+    }
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *obj, cObject *) override {
+        if (id == packetDroppedSignal) {
+            if (source == sourceMac) ++sourceDrops;
+            else if (source == sinkMac) ++sinkDrops;
+            return;
+        }
+        if (id == transmissionStartedSignal) {
+            const auto tx = check_and_cast<const ITransmission *>(obj);
+            checkFrame(*tx->getPacket());
+            transmitted = tx->getPacket()->peekDataAsBytes()->getBytes();
+            // Band A uses 6.25 ms chips: 176 baseline chips and 16 per cargo byte plus termination.
+            JANUS_CHECK(tx->getDuration() == SimTime(1100 + 100 * (length() + 1), SIMTIME_MS));
+            ++sent;
+            return;
+        }
+        const auto packet = check_and_cast<const Packet *>(obj);
+        checkFrame(*packet);
+        JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == transmitted);
+        if (id == cComponent::registerSignal("baselineReceived")) ++delivered;
+        else if (id == cComponent::registerSignal("v3RawCargoReceived")) ++raw;
+    }
+    void finish() override {
+        const int scenario = par("scenario");
+        const bool receive = scenario != 5 && scenario != 6;
+        JANUS_CHECK(sent == 1 && sourceDrops == 0);
+        JANUS_CHECK(delivered == int(receive) && raw == int(receive));
+        JANUS_CHECK(sinkDrops == int(!receive));
+        JANUS_CHECK(chats == 0);
+    }
+};
+Define_Module(RawCargoProbe);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+simple RawCargoProbe {
+    parameters: int scenario; @class(::RawCargoProbe);
+}
+network RawCargoTest {
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        source: JanusNode;
+        sink: JanusNode;
+        probe: RawCargoProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = RawCargoTest
+simtime-resolution = ns
+sim-time-limit = 10s
+seed-set = 0
+*.probe.scenario = ${case=0..7}
+*.source.app.v3RawCargoHex = ${cargo="00","007f","007f80ff","007f80ff01fe55aa","007f80ff","007f80ff","007f80ff","007f80ff" ! case}
+*.source.app.packetVersion = 3
+*.source.app.applicationData = 0x123400
+*.source.app.startTime = 0s
+*.source.app.sendInterval = 100s
+*.sink.app.startTime = 100s
+*.source.mac.enableV3RawCargo = true
+*.source.mac.transmitLegacy = true
+*.sink.mac.enableChatCargo = ${case} == 4
+*.sink.mac.enableV3RawCargo = ${case} != 6
+*.sink.mac.acceptLegacy = ${case} != 5
+*.source.radio.transmitter.referenceV3 = true
+*.sink.radio.receiver.sampleDecoding = true
+*.sink.radio.receiver.sampleReferenceV3 = true
+*.sink.radio.receiver.sampleAutonomous = ${case} == 7
+*.sink.radio.receiver.sampleBlind = true
+*.radioMedium.propagation.typename = ${prop="ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","JanusSamplePropagation" ! case}
+*.radioMedium.analogModel.typename = ${analog="DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","JanusSampleMediumAnalogModel" ! case}
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+**.radio.receiver.snirThreshold = 3dB
+*.source.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 8, successful 8
+%not-contains: stderr
+undisposed object:

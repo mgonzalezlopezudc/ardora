@@ -21,6 +21,7 @@ namespace inet::janus {
 
 Define_Module(JanusApplication);
 
+simsignal_t JanusApplication::v3RawCargoReceivedSignal = registerSignal("v3RawCargoReceived");
 simsignal_t JanusApplication::baselineReceivedSignal = registerSignal("baselineReceived");
 simsignal_t JanusApplication::experimentAnnouncementSignal = registerSignal("experimentAnnouncement");
 simsignal_t JanusApplication::experimentDeliverySignal = registerSignal("experimentDelivery");
@@ -56,12 +57,44 @@ void JanusApplication::initialize(int stage)
         if (packetVersion == 3 && (par("announceSingleRepeat").boolValue() || experimentSender || experimentSink ||
                 par("annexRole").stdstringValue() != "off" || par("environmentalRole").stdstringValue() != "off" ||
                 par("reliableChat").boolValue()))
-            throw cRuntimeError("JANUS version 3 supports baseline and generic chat services only");
+            throw cRuntimeError("JANUS version 3 supports baseline, raw cargo and generic chat services only");
+        const auto rawHex = par("v3RawCargoHex").stdstringValue();
+        int rawLengthIndex = -1;
+        if (!rawHex.empty()) {
+            if (packetVersion != 3 || par("sendChat").boolValue() || rawHex.size() % 2 != 0 || rawHex.size() > 960)
+                throw cRuntimeError("JANUS raw cargo requires version 3, even-length hex and a dedicated sender");
+            auto nibble = [](char c) -> int {
+                if (c >= '0' && c <= '9') return c - '0';
+                if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+                if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+                return -1;
+            };
+            for (size_t i = 0; i < rawHex.size(); i += 2) {
+                int high = nibble(rawHex[i]), low = nibble(rawHex[i + 1]);
+                if (high < 0 || low < 0)
+                    throw cRuntimeError("JANUS raw cargo must contain only hexadecimal digits");
+                v3RawCargo.push_back((high << 4) | low);
+            }
+            const size_t size = v3RawCargo.size();
+            rawLengthIndex = size == 1 ? 1 : size == 2 ? 2 : size == 4 ? 3 :
+                    size >= 8 && size <= 480 && size % 8 == 0 ? 3 + size / 8 : -1;
+            if (rawLengthIndex < 0)
+                throw cRuntimeError("Unsupported JANUS v3 raw cargo length: %zu bytes", size);
+            auto mac = getModuleByPath("^.mac");
+            if (!mac || !mac->hasPar("enableV3RawCargo") || !mac->par("enableV3RawCargo").boolValue() ||
+                    !mac->hasPar("transmitLegacy") || !mac->par("transmitLegacy").boolValue())
+                throw cRuntimeError("JANUS raw cargo requires enableV3RawCargo and transmitLegacy in the MAC");
+        }
         auto header = makeShared<JanusHeader>();
         header->setVersion(packetVersion);
         header->setClassUserId(classUserId);
         header->setApplicationType(applicationType);
         header->setApplicationData(applicationData);
+        if (!v3RawCargo.empty()) {
+            header->setClassUserId(16);
+            header->setApplicationType(0);
+            header->setApplicationData((uint64_t(applicationData) & ~63ULL) | rawLengthIndex);
+        }
         auto role = par("environmentalRole").stdstringValue();
         environmentalStation = role == "station";
         environmentalRequester = role == "requester";
@@ -95,6 +128,7 @@ void JanusApplication::initialize(int stage)
                 throw cRuntimeError("JANUS reliable chat requires nonempty text");
         }
         auto mac = getModuleByPath("^.mac");
+        v3RawCargoEnabled = mac && mac->hasPar("enableV3RawCargo") && mac->par("enableV3RawCargo").boolValue();
         if (mac && mac->hasPar("enableChatCargo") && mac->par("enableChatCargo").boolValue()) {
             auto radio = getModuleByPath("^.radio");
             chatBaselineDuration = janusChipDuration(Hz(radio->par("bandwidth")), baselineChips);
@@ -191,6 +225,10 @@ void JanusApplication::handleMessage(cMessage *message)
             if (cargo >= 0)
                 enqueueExperimentFrame(experiment::cargo, id << 16 | uint64_t(cargo));
         }
+        else if (!v3RawCargo.empty()) {
+            enqueueV3RawCargo();
+            scheduleAfter(sendInterval, sendTimer);
+        }
         else if (chatSender) {
             enqueueChat(par("chatText").stdstringValue());
             scheduleAfter(sendInterval, sendTimer);
@@ -212,6 +250,14 @@ void JanusApplication::handleMessage(cMessage *message)
     else {
         auto packet = check_and_cast<Packet *>(message);
         emit(baselineReceivedSignal, packet);
+        if (v3RawCargoEnabled && !packet->hasBitError() && packet->getDataLength() > B(8) &&
+                packet->getDataLength() == B(packet->getDataLength().get<B>())) {
+            const auto bytes = packet->peekDataAsBytes()->getBytes();
+            const int size = janusV3CargoSize(bytes);
+            // Bit 2 of the first byte is the schedule flag; raw cargo is unscheduled.
+            if (size > 0 && !(bytes[0] & 0x04) && bytes.size() == size_t(8 + size))
+                emit(v3RawCargoReceivedSignal, packet);
+        }
         if (experimentSink)
             receiveExperimentFrame(*packet);
         if (annexEnabled)
@@ -285,6 +331,16 @@ void JanusApplication::selectEnvironmentalModem(const Packet& packet)
         previous->setRadioMode(physicallayer::IRadio::RADIO_MODE_OFF);
     selected->setRadioMode(physicallayer::IRadio::RADIO_MODE_RECEIVER);
     emit(registerSignal("environmentalModemSelection"), static_cast<intval_t>(request->phy));
+}
+
+void JanusApplication::enqueueV3RawCargo()
+{
+    auto packet = std::make_unique<Packet>("JANUS v3 raw cargo", baselineHeader);
+    packet->insertAtBack(makeShared<BytesChunk>(v3RawCargo));
+    packet->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
+    if (!consumer.canPushPacket(packet.get()))
+        throw cRuntimeError("JANUS application requires an accepting packet queue");
+    consumer.pushPacket(packet.release());
 }
 
 void JanusApplication::enqueueChat(const std::string& text)

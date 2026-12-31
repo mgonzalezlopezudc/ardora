@@ -10,6 +10,7 @@
 #include "ardora/linklayer/janus/JanusScheduleReq_m.h"
 #include "ardora/physicallayer/wireless/janus/JanusCargo.h"
 #include "ardora/physicallayer/wireless/janus/JanusSymbols.h"
+#include "inet/common/ProtocolTag_m.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/IPropagation.h"
@@ -92,21 +93,49 @@ struct Burst
         // Integrate in emitted frequency coordinates to preserve total power.
         lower = lower / frequencyScale;
         upper = upper / frequencyScale;
-        // Begin one chip early to include a rounded boundary. Clip both
-        // dimensions, including when interferers run at another chip rate.
-        int index = std::max(0, int((first - reception->getStartTime()) / reception->getDuration() * count) - 1);
-        double total = 0;
-        for (; index < count && boundary(index) < last; ++index) {
-            const auto begin = std::max(first, boundary(index));
-            const auto finish = std::min(last, boundary(index + 1));
-            const auto left = std::max(lower, lowerEdge(index));
-            const auto right = std::min(upper, lowerEdge(index) + width);
-            if (begin < finish && left < right) {
-                const auto duration = boundary(index + 1) - boundary(index);
-                const double factor = symbols->meanPowerFactor((begin - boundary(index)) / duration,
-                        (finish - boundary(index)) / duration);
-                total += 26 * factor * analog->getPower()->getIntegral({{simsec(begin), left}, {simsec(finish), right}, 3, 0, 0}).get();
+        // A broadband table describes a static channel with one direct-time
+        // reference for every path. Evaluate each delayed path on that timeline,
+        // then sum powers because unlike grids cannot be mixed coherently.
+        const bool broadband = timing && std::any_of(timing->rays.begin(), timing->rays.end(),
+                [](const JanusSampleRay& ray) { return !ray.frequencyGain.empty() || !ray.attenuation.empty(); });
+        auto integrate = [&](simtime_t directFirst, simtime_t directLast, const JanusSampleRay *ray) {
+            // Begin one chip early to include a rounded boundary. Clip both
+            // dimensions, including when interferers run at another chip rate.
+            int index = std::max(0, int((directFirst - reception->getStartTime()) /
+                    reception->getDuration() * count) - 1);
+            double sum = 0;
+            for (; index < count && boundary(index) < directLast; ++index) {
+                const auto left = std::max(lower, lowerEdge(index));
+                const auto right = std::min(upper, lowerEdge(index) + width);
+                if (left >= right)
+                    continue;
+                auto chipEnergy = [&](simtime_t begin, simtime_t finish) {
+                    const auto duration = boundary(index + 1) - boundary(index);
+                    const double factor = symbols->meanPowerFactor((begin - boundary(index)) / duration,
+                            (finish - boundary(index)) / duration);
+                    return 26 * factor * analog->getPower()->getIntegral(
+                            {{simsec(begin), left}, {simsec(finish), right}, 3, 0, 0}).get();
+                };
+                if (ray)
+                    sum += janusRayEnergy(*ray, first, last, boundary(index), boundary(index + 1),
+                            lowerEdge(index).get(), chipEnergy);
+                else {
+                    const auto begin = std::max(directFirst, boundary(index));
+                    const auto finish = std::min(directLast, boundary(index + 1));
+                    if (begin < finish)
+                        sum += chipEnergy(begin, finish);
+                }
             }
+            return sum;
+        };
+        if (!broadband)
+            return integrate(first, last, nullptr);
+        double total = 0;
+        for (const auto& ray : timing->rays) {
+            const auto directFirst = std::max(first - ray.delay, reception->getStartTime());
+            const auto directLast = std::min(last - ray.delay, reception->getEndTime() - tail);
+            if (directFirst < directLast)
+                total += integrate(directFirst, directLast, &ray);
         }
         return total;
     }
@@ -297,8 +326,11 @@ class JanusReceiver : public GenericReceiver, public cListener, public JanusSamp
                     continue;
                 }
                 auto path = amplitudes;
-                for (auto& amplitude : path)
-                    amplitude *= ray.amplitude;
+                for (size_t k = 0; k < path.size(); ++k) {
+                    const double frequency = (sampleOptions.grid.firstBin + burst.symbols->getBin(k)) *
+                            double(sampleOptions.grid.spacing);
+                    path[k] *= janusRayGain(ray, frequency);
+                }
                 const double start = onset + ray.delay.dbl() * sampleOptions.grid.rate() * clockRate;
                 addJanusSamples(samples, *burst.symbols, path, start, ray.scale / clockRate, variation, sampleOptions.grid);
             }
@@ -438,7 +470,9 @@ class JanusReceiver : public GenericReceiver, public cListener, public JanusSamp
         // INET associates this decision with a specific transmission. A
         // stronger neighbor's valid baseline must not inherit its identity.
         if ((overlap || continuous) && !result.bytes.empty()) {
-            const auto decoded = janus::encodeJanusTones(result.bytes);
+            const auto decoded = sampleOptions.referenceV3 ? (result.bytes.size() == 8 ? janus::encodeJanusV3BaselineTones(result.bytes) :
+                    janus::encodeJanusV3Tones(result.bytes)) :
+                    janus::encodeJanusTones(result.bytes);
             for (size_t i = janus::preambleChips; i < decoded.size(); ++i) {
                 if (decoded[i] == signal.symbols->getBin(i))
                     continue;
@@ -564,8 +598,14 @@ class JanusReceiver : public GenericReceiver, public cListener, public JanusSamp
             if ((freeRunning && (!sampleDecoding || !par("sampleContinuous").boolValue())) ||
                     (!freeRunning && par("sampleCancellation").boolValue()))
                 throw cRuntimeError("JANUS autonomous sampling requires sample decoding and buffering, cancellation requires autonomous sampling");
-            if (!sampleDecoding && (par("sampleContinuous").boolValue() || par("sampleBlind").boolValue() || par("sampleAdaptive").boolValue()))
-                throw cRuntimeError("JANUS continuous sampling, blind detection and adaptive equalization require sampleDecoding");
+            if (!sampleDecoding && (par("sampleContinuous").boolValue() || par("sampleBlind").boolValue() || par("sampleAdaptive").boolValue() ||
+                    par("sampleChatRecovery").boolValue() || par("sampleWeakPilot").boolValue() || par("sampleDynamicTracking").boolValue() || par("sampleWeakIntegration").boolValue() ||
+                    par("sampleReferenceV3").boolValue() || par("sampleMotionSearch").boolValue() || par("sampleSparseChannel").boolValue() ||
+                    par("sampleCoherent").boolValue() || par("samplePilotValidation").boolValue() || par("sampleChannelTracking").boolValue()))
+                throw cRuntimeError("JANUS sample processing options require sampleDecoding");
+            const auto maxEchoes = par("sampleMaxEchoes").intValue();
+            if (maxEchoes < 1 || maxEchoes > 8 || (maxEchoes > 1 && !par("sampleSparseChannel").boolValue()))
+                throw cRuntimeError("JANUS sampleMaxEchoes requires 1 to 8 paths and sampleSparseChannel for multiple echoes");
             if (sampleDecoding) {
                 auto radio = getParentModule();
                 if (chipDecoding || acquire || radio->par("separateReceptionParts").boolValue())
@@ -584,7 +624,24 @@ class JanusReceiver : public GenericReceiver, public cListener, public JanusSamp
                     throw cRuntimeError("JANUS continuous sampling requires interference");
                 sampleOptions.blind = continuous || par("sampleBlind").boolValue();
                 sampleOptions.adaptive = par("sampleAdaptive");
-                sampleOptions.equalize = sampleOptions.adaptive || par("sampleEqualization").boolValue();
+                sampleOptions.referenceV3 = par("sampleReferenceV3");
+                sampleOptions.motionSearch = par("sampleMotionSearch");
+                sampleOptions.sparseChannel = par("sampleSparseChannel");
+                sampleOptions.dynamicTracking = par("sampleDynamicTracking");
+                sampleOptions.maxEchoes = maxEchoes;
+                sampleOptions.chatRecovery = par("sampleChatRecovery");
+                sampleOptions.weakPilot = par("sampleWeakPilot");
+                if (sampleOptions.weakPilot && freeRunning)
+                    throw cRuntimeError("JANUS sampleWeakPilot requires a bounded recording");
+                sampleOptions.weakIntegration = par("sampleWeakIntegration");
+                if ((sampleOptions.sparseChannel || sampleOptions.motionSearch || sampleOptions.dynamicTracking || sampleOptions.weakIntegration || sampleOptions.weakPilot) && sampleOptions.grid.multiplier != 1)
+                    throw cRuntimeError("JANUS sample retries require the standard chip duration");
+                if ((sampleOptions.motionSearch || sampleOptions.dynamicTracking) && !sampleOptions.compensate)
+                    throw cRuntimeError("JANUS sample motion search requires Doppler compensation");
+                sampleOptions.coherent = par("sampleCoherent");
+                sampleOptions.pilotValidation = par("samplePilotValidation");
+                sampleOptions.channelTracking = par("sampleChannelTracking");
+                sampleOptions.equalize = sampleOptions.adaptive || sampleOptions.channelTracking || par("sampleEqualization").boolValue();
                 clockRate = 1 + par("sampleClockPpm").doubleValue() * 1e-6;
                 if (!(clockRate >= 0.98 && clockRate <= 1.02))
                     throw cRuntimeError("JANUS sampling clock must be within two percent of nominal");
@@ -680,7 +737,8 @@ class JanusReceiver : public GenericReceiver, public cListener, public JanusSamp
             indication->setMatchedChips(decision->acquisition.hits);
         }
         auto bytes = decision->decoded;
-        if (packet->getDataLength() > B(8)) {
+        if (packet->getDataLength() > B(8) && packet->findTag<PacketProtocolTag>() &&
+                packet->getTag<PacketProtocolTag>()->getProtocol() == &janus::janusToneProtocol) {
             bytes = janus::encodeJanusTones(bytes);
             bytes.resize(packet->getDataLength().get<B>(), 255);
         }

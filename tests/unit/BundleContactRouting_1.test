@@ -80,7 +80,8 @@ while (std::getline(input, line)) {
 REQUIRE(count == 4);
 // The second route starts with a different peer but would return to B.
 // A retained copy there could suppress the new arrival as a duplicate.
-const auto alternatives = Routing::parsePlan(
+// Reuse the same plan while the set of withdrawn contacts changes.
+const Routing::Plan alternatives(Routing::parsePlan(
     "contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s\n"
     "ab,dtn://a/,dtn://b/,0,1,800,0\n"
     "bc,dtn://b/,dtn://c/,1,2,800,0\n"
@@ -88,10 +89,10 @@ const auto alternatives = Routing::parsePlan(
     "ae,dtn://a/,dtn://e/,1,2,800,0\n"
     "eb,dtn://e/,dtn://b/,2,3,800,0\n"
     "bd,dtn://b/,dtn://d/,3,4,800,0\n"
-    "ad,dtn://a/,dtn://d/,5,6,800,0\n");
+    "ad,dtn://a/,dtn://d/,5,6,800,0\n"));
 const auto search = [&](int now, const std::set<std::string>& withdrawn, const std::string& avoid) {
-    return Routing::route(alternatives, "dtn://a/", "dtn://d/", SimTime(now), SimTime(7), 100,
-                          {}, SIMTIME_ZERO, {"ab", "ae", "ad"}, withdrawn, avoid);
+    return alternatives.route("dtn://a/", "dtn://d/", SimTime(now), SimTime(7), 100,
+                              {}, SIMTIME_ZERO, {"ab", "ae", "ad"}, withdrawn, avoid);
 };
 const auto original = search(0, {}, "");
 REQUIRE(original && original->firstContactId == "ab" && original->arrival == SimTime(3));
@@ -170,6 +171,21 @@ const auto tied = Routing::parsePlan(
 const auto tiedRoute = Routing::route(tied, "dtn://a/", "dtn://d/", SIMTIME_ZERO,
     SimTime(4), 100, {}, SIMTIME_ZERO, {"ab", "ac"});
 REQUIRE(tiedRoute && tiedRoute->firstContactId == "ab" && tiedRoute->arrival == SimTime(3));
+// The earlier contact reaches C at the same time that the later one reaches B.
+// The queue must settle B first by node name, regardless of insertion order.
+const Routing::Plan simultaneous(Routing::parsePlan(
+    "contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s\n"
+    "ac,dtn://a/,dtn://c/,0,1,800,1\n"
+    "ab,dtn://a/,dtn://b/,1,2,800,0\n"
+    "bd,dtn://b/,dtn://d/,2,3,800,0\n"
+    "cd,dtn://c/,dtn://d/,2,3,800,0\n"));
+const auto viaB = simultaneous.route("dtn://a/", "dtn://d/", SIMTIME_ZERO,
+    SimTime(4), 100, {}, SIMTIME_ZERO, {"ac", "ab"});
+REQUIRE(viaB && viaB->firstContactId == "ab" && viaB->onwardContacts == std::vector<std::string>{"bd"});
+REQUIRE(!simultaneous.route("dtn://a/", "dtn://d/", SIMTIME_ZERO,
+    SimTime(3), 100, {}, SIMTIME_ZERO, {"ac", "ab"}));
+REQUIRE(!simultaneous.route("dtn://a/", "dtn://missing/", SIMTIME_ZERO,
+    SimTime(4), 100, {}, SIMTIME_ZERO, {"ac", "ab"}));
 std::string maximum = "contact_id,from_node,to_node,open_s,close_s,rate_bps,owlt_s\n";
 for (int i = 0; i < 4096; ++i)
     maximum += "c" + std::to_string(i) + ",ipn:1.0,ipn:2.0," + std::to_string(i) + "," +

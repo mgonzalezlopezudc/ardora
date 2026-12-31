@@ -107,23 +107,32 @@ def predict_passes(position, gs, duration, step, threshold):
 def select_minutes(passes, positions, gs, duration, policy, rates, delays, quality=None):
     """Select at most one satellite in each complete simulation minute."""
     selected = [[] for _ in passes]
-    for start in range(0, duration - 59, 60):
-        candidates = []
-        for i, windows in enumerate(passes):
-            for first, last in windows:
-                if first <= start and start + 60 <= last:
-                    if policy == "quality" and quality[i][start // 60] == 0:
-                        break
-                    remaining = last - start
-                    score = {"elevation": lambda: elevation_deg(gs, positions[i](start + 30)),
-                             "remaining": lambda: remaining,
-                             "capacity": lambda: rates[i] * remaining,
-                             "delay": lambda: -delays[i],
-                             "quality": lambda: quality[i][start // 60]}[policy]()
-                    candidates.append((score, -i, i))
-                    break
-        if candidates:
-            selected[max(candidates)[2]].append((start, start + 60))
+    winners = {}
+    for i, windows in enumerate(passes):
+        seen = set()
+        for first, last in windows:
+            first_minute = max(0, math.ceil(first / 60))
+            end_minute = min(duration, math.floor(last)) // 60
+            for minute in range(first_minute, end_minute):
+                start = minute * 60
+                # The first containing window supplies the score, even if
+                # callers provide overlapping or unordered windows.
+                if start in seen:
+                    continue
+                seen.add(start)
+                if policy == "quality" and quality[i][minute] == 0:
+                    continue
+                remaining = last - start
+                score = {"elevation": lambda: elevation_deg(gs, positions[i](start + 30)),
+                         "remaining": lambda: remaining,
+                         "capacity": lambda: rates[i] * remaining,
+                         "delay": lambda: -delays[i],
+                         "quality": lambda: quality[i][minute]}[policy]()
+                choice = (score, -i, i)
+                if start not in winners or choice > winners[start]:
+                    winners[start] = choice
+    for start, choice in winners.items():
+        selected[choice[2]].append((start, start + 60))
     return [merge_windows(windows) for windows in selected]
 
 

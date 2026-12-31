@@ -34,7 +34,7 @@ AisSlotMap::Reception AisSlotMap::getReception(int frequency, int64_t slot) cons
 
 const AisSlotMap::Allocations *AisSlotMap::find(int frequency, int64_t slot) const
 {
-    const auto entry = slots.find({frequency, slot});
+    const auto entry = slots.find({slot, frequency});
     return entry == slots.end() ? nullptr : &entry->second;
 }
 
@@ -65,13 +65,13 @@ void AisSlotMap::addAllocation(const Key& key, const Allocation& allocation)
 void AisSlotMap::reserve(int frequency, int64_t first, int count, uint32_t mmsi, bool shore, bool recurring, bool fatdma)
 {
     for (int i = 0; i < count; ++i)
-        addAllocation({frequency, first + i}, {mmsi, shore, recurring, false, fatdma});
+        addAllocation({first + i, frequency}, {mmsi, shore, recurring, false, fatdma});
 }
 
 void AisSlotMap::updateSotdma(int frequency, int64_t currentSlot, uint32_t mmsi, unsigned timeout, unsigned submessage)
 {
     for (unsigned frame = 1; frame <= 3; ++frame) {
-        const Key key{frequency, currentSlot + frame * AIS_SLOTS_PER_FRAME};
+        const Key key{currentSlot + frame * AIS_SLOTS_PER_FRAME, frequency};
         if (frame <= timeout)
             addAllocation(key, {mmsi, false, true});
         else if (const auto entry = slots.find(key); entry != slots.end()) {
@@ -86,17 +86,13 @@ void AisSlotMap::updateSotdma(int frequency, int64_t currentSlot, uint32_t mmsi,
         }
     }
     if (timeout == 0 && submessage != 0)
-        addAllocation({frequency, currentSlot + submessage}, {mmsi, false, false, true});
+        addAllocation({currentSlot + submessage, frequency}, {mmsi, false, false, true});
 }
 
 void AisSlotMap::expireBefore(int64_t slot)
 {
-    for (auto entry = slots.begin(); entry != slots.end(); ) {
-        if (entry->first.second < slot)
-            entry = slots.erase(entry);
-        else
-            ++entry;
-    }
+    while (!slots.empty() && slots.begin()->first.first < slot)
+        slots.erase(slots.begin());
 }
 
 void AisSlotMap::shift(int64_t offset)
@@ -105,11 +101,11 @@ void AisSlotMap::shift(int64_t offset)
         return;
     decltype(slots) shifted;
     for (auto& entry : slots)
-        shifted.emplace(Key{entry.first.first, entry.first.second + offset}, std::move(entry.second));
+        shifted.emplace(Key{entry.first.first + offset, entry.first.second}, std::move(entry.second));
     slots.swap(shifted);
     decltype(receptions) shiftedReceptions;
     for (const auto& entry : receptions)
-        shiftedReceptions.emplace(std::make_pair(entry.first.first + offset, entry.first.second), entry.second);
+        shiftedReceptions.emplace(Key{entry.first.first + offset, entry.first.second}, entry.second);
     receptions.swap(shiftedReceptions);
 }
 

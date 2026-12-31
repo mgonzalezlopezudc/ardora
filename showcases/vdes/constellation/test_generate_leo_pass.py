@@ -75,6 +75,16 @@ class GeneratorTest(unittest.TestCase):
         self.assertEqual(result, [[(60, 180)], []])
         self.assertEqual(leo.merge_windows([(60, 120), (0, 60), (30, 90)]), [(0, 120)])
 
+    def test_partial_minutes_and_first_overlapping_window(self):
+        positions = [lambda t: (2, 0, 0)] * 2
+        passes = [[(1, 120), (0, 180)], [(0, 180)]]
+        self.assertEqual(leo.select_minutes(passes, positions, (1, 0, 0), 179,
+                                            "remaining", [1, 1], [0, 0]),
+                         [[(0, 60)], [(60, 120)]])
+        self.assertEqual(leo.select_minutes(passes, positions, (1, 0, 0), 179,
+                                            "quality", [1, 1], [0, 0], [[0, 1], [0, 1]]),
+                         [[(60, 120)], []])
+
     def test_horizon_and_no_pass(self):
         result = subprocess.run([sys.executable, str(SCRIPT), "--duration-s", "91",
                                  "--sample-step-s", "30", "--min-elevation-deg", "90"],

@@ -117,7 +117,7 @@ void BundleUdpCla::updateWithdrawals()
     // was first learned, even if the adapter was stopped in the meantime.
     std::set<std::string> early;
     size_t matched = 0;
-    for (const auto& contact : scheduledPlan) {
+    for (const auto& contact : scheduledPlan.getContacts()) {
         if (!next.count(contact.id))
             continue;
         ++matched;
@@ -185,9 +185,9 @@ void BundleUdpCla::loadConfiguration()
             blindReplication || spray || !routeFields.empty() || !contactFields.empty() ||
             *par("sprayPeerNodes").stringValue() || !agent->supportsScheduledUdpRouting())
             throw cRuntimeError("Invalid scheduled UDP routing configuration");
-        std::set<std::string> configured;
+        std::map<std::string, size_t> configured;
         for (size_t i = 0; i < nodes.size(); ++i) {
-            if (!BundleContactRouting::isCanonicalNode(nodes[i]) || nodes[i] == *own || !configured.insert(nodes[i]).second)
+            if (!BundleContactRouting::isCanonicalNode(nodes[i]) || nodes[i] == *own || !configured.emplace(nodes[i], i).second)
                 throw cRuntimeError("Invalid scheduled UDP peer node");
             peers[i].node = nodes[i];
         }
@@ -204,7 +204,7 @@ void BundleUdpCla::loadConfiguration()
             }
             if (!input.eof())
                 throw cRuntimeError("Cannot read scheduled contact plan");
-            scheduledPlan = BundleContactRouting::parsePlan(text);
+            scheduledPlan = BundleContactRouting::Plan(BundleContactRouting::parsePlan(text));
             savedPlanFile = planFile;
             savedPeerConfiguration = par("peers").stdstringValue();
             savedNodeConfiguration = configuredNodes;
@@ -215,19 +215,18 @@ void BundleUdpCla::loadConfiguration()
                  savedNodeConfiguration != configuredNodes || scheduledLocalNode != *own)
             throw cRuntimeError("Scheduled contact configuration changed on restart");
         bool localPresent = false;
-        std::set<std::string> neighbors;
-        for (const auto& contact : scheduledPlan) {
-            if (contact.from == *own) {
-                localPresent = true;
-                neighbors.insert(contact.to);
-            }
-            if (contact.to == *own) {
-                localPresent = true;
-                neighbors.insert(contact.from);
-            }
+        scheduledFirstHops.clear();
+        for (const auto& contact : scheduledPlan.getContacts()) {
+            if (contact.from != *own && contact.to != *own)
+                continue;
+            localPresent = true;
+            const auto peer = configured.find(contact.from == *own ? contact.to : contact.from);
+            if (peer == configured.end())
+                throw cRuntimeError("Scheduled contact plan and local peer bindings disagree");
+            if (contact.from == *own)
+                scheduledFirstHops.emplace(contact.id, Contact{peer->second, contact.open, contact.close});
         }
-        if (!localPresent || !std::includes(configured.begin(), configured.end(), neighbors.begin(), neighbors.end()) ||
-            !gate("socketOut")->isPathOK())
+        if (!localPresent || !gate("socketOut")->isPathOK())
             throw cRuntimeError("Scheduled contact plan and local peer bindings disagree");
     }
     updateWithdrawals();
@@ -266,12 +265,22 @@ void BundleUdpCla::loadConfiguration()
         const auto close = parseSeconds(contactFields[i + 2]);
         if (peerIndex >= peers.size() || open >= close)
             throw cRuntimeError("Invalid contact window");
-        for (const auto& other : contacts) {
-            if (other.peerIndex == peerIndex && other.open < close && open < other.close)
-                throw cRuntimeError("Overlapping contact windows for one peer");
-        }
         contacts.push_back({static_cast<size_t>(peerIndex), open, close});
     }
+    // Submission markers use the configured contact indices. Sort a copy only
+    // when the input is not already grouped by peer and opening time.
+    const auto byPeerAndTime = [](const Contact& a, const Contact& b) {
+        return std::tie(a.peerIndex, a.open) < std::tie(b.peerIndex, b.open);
+    };
+    std::vector<Contact> sorted;
+    if (!std::is_sorted(contacts.begin(), contacts.end(), byPeerAndTime)) {
+        sorted = contacts;
+        std::sort(sorted.begin(), sorted.end(), byPeerAndTime);
+    }
+    const auto& windows = sorted.empty() ? contacts : sorted;
+    for (size_t i = 1; i < windows.size(); ++i)
+        if (windows[i - 1].peerIndex == windows[i].peerIndex && windows[i - 1].close > windows[i].open)
+            throw cRuntimeError("Overlapping contact windows for one peer");
     waypointNextPeer.reset();
     if (const auto& destination = agent->getBpsecWaypointDestination(); !destination.empty()) {
         if (peers.size() != 2 || routes.size() != 1 || routes.begin()->first != destination ||
@@ -430,9 +439,9 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
 {
     if (!socket || !nextAllowed)
         return std::nullopt;
-    for (const auto& contact : scheduledPlan)
+    for (const auto& [id, contact] : scheduledFirstHops)
         if (contact.close <= simTime())
-            scheduledCursors.erase(contact.id);
+            scheduledCursors.erase(id);
     const auto& records = agent->getForwardingRecords();
     std::optional<ScheduledCandidate> best;
     for (const auto& [identity, record] : records) {
@@ -445,25 +454,16 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
         if (!snapshot || snapshot->wireBytes > maxBundleBytes)
             continue;
         std::set<std::string> firstContacts;
-        for (const auto& contact : scheduledPlan) {
-            if (contact.from != scheduledLocalNode)
-                continue;
-            const auto peer = std::find_if(peers.begin(), peers.end(), [&](const Peer& item) { return item.node == contact.to; });
-            if (peer != peers.end() && BundleContactRouting::fitsPeer(snapshot->wireBytes, maxBundleBytes, peer->pathMtu))
-                firstContacts.insert(contact.id);
-        }
-        const auto route = BundleContactRouting::route(scheduledPlan, scheduledLocalNode, snapshot->destination,
+        for (const auto& [id, contact] : scheduledFirstHops)
+            if (BundleContactRouting::fitsPeer(snapshot->wireBytes, maxBundleBytes, peers[contact.peerIndex].pathMtu))
+                firstContacts.insert(id);
+        const auto route = scheduledPlan.route(scheduledLocalNode, snapshot->destination,
             simTime(), snapshot->expiry, snapshot->wireBytes + IPV4_UDP_HEADER_BYTES,
             scheduledCursors, nextAllowed, firstContacts, withdrawnContacts, record.firstRelay);
         if (!route)
             continue;
-        const auto contact = std::find_if(scheduledPlan.begin(), scheduledPlan.end(), [&](const auto& item) {
-            return item.id == route->firstContactId;
-        });
-        ASSERT(contact != scheduledPlan.end());
-        const auto peer = std::find_if(peers.begin(), peers.end(), [&](const Peer& item) { return item.node == contact->to; });
-        ASSERT(peer != peers.end());
-        ScheduledCandidate candidate{identity, record.admissionTime, static_cast<size_t>(peer - peers.begin()),
+        const auto peerIndex = scheduledFirstHops.at(route->firstContactId).peerIndex;
+        ScheduledCandidate candidate{identity, record.admissionTime, peerIndex,
                                      snapshot->wireBytes, *route, recovery};
         if (!best || std::tie(candidate.route.start, candidate.admissionTime, candidate.identity) <
                      std::tie(best->route.start, best->admissionTime, best->identity))

@@ -34,11 +34,11 @@ class AisSlotMap
     using Allocations = std::vector<Allocation>;
 
   private:
-    using Key = std::pair<int, int64_t>;
+    using Key = std::pair<int64_t, int>; // Slot first so expired entries form a prefix across frequencies.
     std::map<Key, Allocations> slots;
 
     // Reception history has no effect on access at non-repeater stations.
-    std::map<std::pair<int64_t, int>, Reception> receptions;
+    std::map<Key, Reception> receptions;
 
     void addAllocation(const Key& key, const Allocation& allocation);
 

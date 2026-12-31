@@ -93,7 +93,10 @@ class INET_API BundleStore
                                  std::optional<uint64_t> expiryCap, bool trafficParing = false);
     std::optional<std::vector<uint8_t>> release(const BundleIdentity& identity, uint64_t nowMs, ReleaseDisposition disposition);
 
+    void includeExpiry(uint64_t expiryMs);
+
     std::map<BundleIdentity, Entry> entries;
+    std::optional<uint64_t> earliestExpiryMs; // Includes retired identities until duplicate suppression ends.
     size_t maxRecords, maxTombstones, maxBytes;
     size_t recordCount = 0;
     size_t byteCount = 0;

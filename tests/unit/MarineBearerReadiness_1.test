@@ -1,7 +1,8 @@
 %description:
-Check handoff mask bits, static backhaul preference and strictly future retry times.
+Check handoff mask bits, static backhaul preference and retry times across service windows.
 
 %includes:
+#include "ardora/applications/maritime/MarineObservationTiming.h"
 #include "ardora/applications/maritimevde/MarineBearerReadiness.h"
 
 #define REQUIRE(...) do { if (!(__VA_ARGS__)) throw omnetpp::cRuntimeError("Check failed at line %d: %s", __LINE__, #__VA_ARGS__); } while (false)
@@ -9,8 +10,25 @@ Check handoff mask bits, static backhaul preference and strictly future retry ti
 %activity:
 using namespace inet;
 using marineobservation::BearerId;
+using marineobservation::getNextServiceTime;
 using maritimevde::MarineBearerReadiness;
 const SimTime now(10);
+REQUIRE(getNextServiceTime(SimTime(9), now, {}) == now);
+REQUIRE(!getNextServiceTime(std::nullopt, now, {}));
+for (int count : {1, 2, 15, 16, 64}) {
+    std::vector<marineobservation::AvailabilityInterval> windows;
+    for (int i = 0; i < count; ++i)
+        windows.push_back({SimTime(10 + 3 * i), SimTime(12 + 3 * i)});
+    for (int i = 0; i < count; ++i) {
+        const auto start = SimTime(10 + 3 * i);
+        const auto end = start + SimTime(2);
+        const auto lastTick = SimTime::fromRaw(end.raw() - 1);
+        REQUIRE(getNextServiceTime(now, start, windows) == start);
+        REQUIRE(getNextServiceTime(lastTick, now, windows) == lastTick);
+        const auto next = getNextServiceTime(now, end, windows);
+        REQUIRE(i + 1 == count ? !next : next == end + SimTime(1));
+    }
+}
 const BearerId bearers[] = {BearerId::UDP, BearerId::TER, BearerId::SAT, BearerId::DTN};
 for (int mask = 0; mask < 16; ++mask) {
     auto timeFor = [&](int bit) -> std::optional<simtime_t> {

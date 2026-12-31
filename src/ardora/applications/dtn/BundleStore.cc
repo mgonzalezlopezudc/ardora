@@ -27,6 +27,12 @@ BundleStore::BundleStore(size_t maxRecords, size_t maxTombstones, size_t maxByte
         throw std::invalid_argument("bundle store capacities must be positive");
 }
 
+void BundleStore::includeExpiry(uint64_t expiryMs)
+{
+    if (!earliestExpiryMs || expiryMs < *earliestExpiryMs)
+        earliestExpiryMs = expiryMs;
+}
+
 bool BundleStore::hasCapacity(size_t wireBytes, size_t count) const
 {
     return count <= maxRecords - recordCount && count <= maxTombstones - entries.size() &&
@@ -95,6 +101,7 @@ BundleStore::AdmissionResult BundleStore::admitDecoded(std::vector<uint8_t>&& wi
     size_t size = wire.size();
     const auto originalExpiry = trafficParing && expires < decoded.expiryMs ? std::optional(decoded.expiryMs) : std::nullopt;
     entries.emplace(identity, Entry{expires, std::move(wire), previousNode, ReleaseDisposition::COMPLETED, originalExpiry});
+    includeExpiry(expires);
     recordCount++;
     byteCount += size;
     return {Admission::ACCEPTED, decoded.status, identity};
@@ -168,6 +175,8 @@ BundleStore::Admission BundleStore::admitFragmentSet(std::vector<std::vector<uin
             return Admission::FULL;
         staged.emplace(*parentIdentity, Entry{parent->expiryMs, std::nullopt});
     }
+    for (const auto& item : staged)
+        includeExpiry(item.second.expiryMs);
     entries.merge(staged);
     recordCount += stagedIdentities.size();
     byteCount += total;
@@ -223,16 +232,27 @@ std::optional<std::vector<uint8_t>> BundleStore::release(const BundleIdentity& i
     byteCount -= existing->second.wire->size();
     recordCount--;
     auto result = std::move(existing->second.wire);
+    // Retirement can replace the local residence limit with the longer BP lifetime.
+    const auto oldExpiry = existing->second.expiryMs;
     existing->second.retire(disposition);
+    if (earliestExpiryMs == oldExpiry && existing->second.expiryMs != oldExpiry) {
+        earliestExpiryMs.reset();
+        for (const auto& item : entries)
+            includeExpiry(item.second.expiryMs);
+    }
     return result;
 }
 
 size_t BundleStore::expire(uint64_t nowMs, std::vector<ExpiredReportSubject> *reportSubjects)
 {
+    if (!earliestExpiryMs || nowMs < *earliestExpiryMs)
+        return 0;
+    earliestExpiryMs.reset();
     size_t expiredRecords = 0;
     for (auto it = entries.begin(); it != entries.end();) {
         auto& entry = it->second;
         if (nowMs < entry.expiryMs) {
+            includeExpiry(entry.expiryMs);
             ++it;
             continue;
         }
@@ -252,6 +272,7 @@ size_t BundleStore::expire(uint64_t nowMs, std::vector<ExpiredReportSubject> *re
             if (entry.originalExpiryMs) {
                 entry.retire(ReleaseDisposition::TRAFFIC_PARED);
                 if (nowMs < entry.expiryMs) {
+                    includeExpiry(entry.expiryMs);
                     ++it;
                     continue;
                 }
@@ -264,17 +285,13 @@ size_t BundleStore::expire(uint64_t nowMs, std::vector<ExpiredReportSubject> *re
 
 std::optional<uint64_t> BundleStore::getNextExpiry() const
 {
-    std::optional<uint64_t> earliest;
-    for (const auto& entry : entries) {
-        if (!earliest || entry.second.expiryMs < *earliest)
-            earliest = entry.second.expiryMs;
-    }
-    return earliest;
+    return earliestExpiryMs;
 }
 
 void BundleStore::clear()
 {
     entries.clear();
+    earliestExpiryMs.reset();
     byteCount = recordCount = 0;
 }
 

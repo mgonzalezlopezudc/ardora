@@ -129,7 +129,8 @@ class INET_API BundleUdpCla : public ApplicationBase, public UdpSocket::ICallbac
     std::string savedPlanFile;
     std::string savedPeerConfiguration;
     std::string savedNodeConfiguration;
-    std::vector<BundleContactRouting::Contact> scheduledPlan;
+    BundleContactRouting::Plan scheduledPlan;
+    std::map<std::string, Contact> scheduledFirstHops;
     std::map<std::string, simtime_t> scheduledCursors;
     simtime_t pacing;
     size_t maxBundleBytes = 0;

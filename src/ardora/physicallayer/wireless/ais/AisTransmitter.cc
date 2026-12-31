@@ -2,6 +2,8 @@
 
 #include "ardora/physicallayer/wireless/ais/AisTransmitter.h"
 
+#include <array>
+
 #include "ardora/linklayer/ais/AisFrameCodec.h"
 #include "inet/mobility/contract/IMobility.h"
 #include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
@@ -24,15 +26,43 @@ AisGmskSamples::AisGmskSamples(const std::vector<bool>& levels, int rate, W powe
         taps.push_back(std::exp(-0.5 * j * j / (sigma * sigma)));
         sum += taps.back();
     }
-    double phase = 0;
-    envelope.reserve(getDataSampleLength());
-    for (int i = 0; i < getDataSampleLength(); ++i) {
-        envelope.push_back(std::polar(1.0, phase));
+    const int sampleCount = getDataSampleLength();
+    const auto phaseIncrement = [&](int i) {
         double frequency = 0;
         for (int j = -radius; j <= radius; ++j)
-            if (i + j >= 0 && i + j < getDataSampleLength())
+            if (i + j >= 0 && i + j < sampleCount)
                 frequency += taps[j + radius] * (levels[(i + j) / rate] ? 1 : -1);
-        phase += M_PI * 0.5 * frequency / (sum * rate);
+        return M_PI * 0.5 * frequency / (sum * rate);
+    };
+
+    // At BT = 0.4 the filter reaches at most two bits on either side.
+    // Reuse increments for identical five-bit patterns, keeping phase continuous.
+    std::array<std::vector<double>, 32> increments;
+    double phase = 0;
+    envelope.reserve(sampleCount);
+    for (int bit = 0; bit < static_cast<int>(levels.size()); ++bit) {
+        const int first = bit * rate;
+        if (bit < 2 || bit + 2 >= static_cast<int>(levels.size())) {
+            // The filter is truncated at the ends of the burst.
+            for (int i = first; i < first + rate; ++i) {
+                envelope.push_back(std::polar(1.0, phase));
+                phase += phaseIncrement(i);
+            }
+            continue;
+        }
+        unsigned pattern = 0;
+        for (int j = -2; j <= 2; ++j)
+            pattern = pattern * 2 + levels[bit + j];
+        auto& steps = increments[pattern];
+        if (steps.empty()) {
+            steps.reserve(rate);
+            for (int i = first; i < first + rate; ++i)
+                steps.push_back(phaseIncrement(i));
+        }
+        for (double step : steps) {
+            envelope.push_back(std::polar(1.0, phase));
+            phase += step;
+        }
     }
 }
 

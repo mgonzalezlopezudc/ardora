@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from network_study import available, earth_clear, position, received_power_dbm, simulate
+from network_study import available, earth_clear, position, received_power_dbm, select_route, simulate, slot_contacts
 from fleet_study import scenario
 
 
@@ -93,6 +93,54 @@ class NetworkStudyTest(unittest.TestCase):
         self.assertEqual(result["delivered"]["choice"], 5)
         event = result["events"][0]
         self.assertEqual(event["route"], ["vessel", "wifi", "shore"])
+
+    def test_route_ties_deadline_and_unusable_fallback(self):
+        config = scenario(2, 1, 240)
+        config["packets"] = config["packets"][:1]
+        packet = config["packets"][0]
+        # All routes have a permanently unavailable final link.
+        for edge in config["links"]:
+            if edge["to"] == "shore":
+                edge["windows"] = []
+        lookup = {(edge["from"], edge["to"]): edge for edge in config["links"]}
+        with patch("network_study.slot_contacts", wraps=slot_contacts) as contacts:
+            select_route(packet["routes"], packet, lookup, config["nodes"], 240, {})
+            contacts.assert_not_called()
+        result = simulate(config)
+        event = result["events"][0]
+        self.assertEqual((event["route"], event["forecast_arrival_s"]), (packet["routes"][0], None))
+
+        packet["routes"] = [["ship0", "sat0", "ground0", "shore"]] * 2
+        for edge in config["links"]:
+            edge["windows"] = [[0, 240]]
+        result = simulate(config)
+        arrival = result["events"][0]["forecast_arrival_s"]
+        self.assertIsNotNone(arrival)
+        self.assertEqual(result["events"][0]["route"], packet["routes"][0])
+        packet["deadline_s"] = arrival
+        self.assertIsNone(simulate(config)["events"][0]["forecast_arrival_s"])
+
+    def test_forecast_does_not_hide_invalid_geometry(self):
+        # A winning first route must not hide an error reached by a later route.
+        packet = {"id": "choice", "class": "observation", "created_s": 0,
+                  "deadline_s": 12, "bytes": 64,
+                  "routes": [["vessel", "shore"], ["vessel", "wifi", "shore"]]}
+        self.config["packets"] = [packet]
+        edge = next(e for e in self.config["links"] if e["from"] == "vessel" and e["to"] == "wifi")
+        edge["windows"] = [[0, 12]]
+        edge["beam"] = dict(latitude_deg=0, longitude_deg=0, half_angle_deg=10,
+                            interference_radius_deg=5, channel="A")
+        with self.assertRaisesRegex(ValueError, "beam requires"):
+            simulate(self.config)
+
+    def test_equal_forecasts_keep_first_distinct_route(self):
+        routes = [["a", "b", "d"], ["a", "c", "d"]]
+        lookup = {(a, b): {"windows": [[0, 10]], "bytes_per_slot": 64}
+                  for route in routes for a, b in zip(route, route[1:])}
+        packet = {"created_s": 0, "deadline_s": 10, "bytes": 64}
+        with patch("network_study.slot_contacts", return_value=lambda a, b: True):
+            self.assertEqual(select_route(routes, packet, lookup, {}, 10, {}), (2, routes[0]))
+            self.assertEqual(select_route(routes[::-1], packet, lookup, {}, 10, {}), (2, routes[1]))
 
     def test_population_study(self):
         counts = {}

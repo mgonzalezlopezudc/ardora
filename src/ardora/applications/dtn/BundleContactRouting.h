@@ -71,12 +71,37 @@ class INET_API BundleContactRouting
     static bool eligible(const BundleDecodeResult& decoded, bool rewritePending);
     /** Check the peer's bundle size limit and reserve 28 bytes of the path MTU for IPv4 and UDP. */
     static bool fitsPeer(size_t wireBytes, size_t maxBundleBytes, size_t pathMtu);
-    /**
-     * Find the earliest arrival strictly before expiry. The first hop must be eligible and respect
-     * the local pacing time and contact cursor. No pacing time means no route.
-     * Exclude withdrawn contacts throughout the path. A recovery search also
-     * avoids the first relay that may already have the bundle in its store.
-     */
+    /** An immutable contact plan indexed once for repeated searches. */
+    class INET_API Plan
+    {
+      private:
+        struct Edge {
+            size_t contact;
+            size_t destination;
+        };
+        std::vector<Contact> contacts;
+        std::map<std::string, size_t> nodeIds;
+        std::vector<std::vector<Edge>> outgoing;
+
+      public:
+        Plan() = default;
+        explicit Plan(std::vector<Contact> contacts);
+        const std::vector<Contact>& getContacts() const { return contacts; }
+
+        /**
+         * Find the earliest arrival strictly before expiry. The first hop must be eligible and
+         * respect the local pacing time and contact cursor. No pacing time means no route.
+         * Exclude withdrawn contacts throughout the path. A recovery search also avoids the
+         * first relay that may already have the bundle in its store.
+         */
+        std::optional<Route> route(const std::string& local, const std::string& destination,
+                                   simtime_t now, simtime_t expiry, size_t budgetBytes,
+                                   const std::map<std::string, simtime_t>& cursors, std::optional<simtime_t> pace,
+                                   const std::set<std::string>& eligibleFirstContacts,
+                                   const std::set<std::string>& withdrawn = {}, const std::string& avoidNode = {}) const;
+    };
+
+    /** One-off search. Keep a Plan to reuse its index across bundles. */
     static std::optional<Route> route(const std::vector<Contact>& contacts, const std::string& local,
                                       const std::string& destination, simtime_t now, simtime_t expiry,
                                       size_t budgetBytes, const std::map<std::string, simtime_t>& cursors,

@@ -115,6 +115,37 @@ def forecast(route, packet, lookup, nodes, duration, *, contacts=None):
     return time if time < packet["deadline_s"] and time < duration else None
 
 
+def select_route(routes, packet, lookup, nodes, duration, contacts, *, exhaustive=False):
+    """Advance competing routes one slot at a time, keeping input order for ties."""
+    if len(routes) == 1 or exhaustive:
+        forecasts = ((value, index, route) for index, route in enumerate(routes)
+                     if (value := forecast(route, packet, lookup, nodes, duration, contacts=contacts)) is not None)
+        arrival, _, route = min(forecasts, default=(None, None, routes[0]))
+        return arrival, route
+
+    limit = min(duration, packet["deadline_s"])
+    # An empty window or insufficient capacity makes the entire route unusable.
+    active = [(route, 0) for route in routes if all(
+        lookup[a, b]["windows"] and packet["bytes"] <= lookup[a, b]["bytes_per_slot"]
+        for a, b in zip(route, route[1:]))]
+    for time in range(packet["created_s"], limit - 1):
+        if not active:
+            break
+        if time not in contacts:
+            contacts[time] = slot_contacts(nodes, lookup, time)
+        following = []
+        for route, hop in active:
+            if time + len(route) - 1 - hop >= limit:
+                continue
+            if contacts[time](route[hop], route[hop + 1]):
+                hop += 1
+                if hop == len(route) - 1:
+                    return time + 1, route
+            following.append((route, hop))
+        active = following
+    return None, routes[0]
+
+
 def simulate(config):
     """Forward whole packets in one-second slots over explicit routes.
 
@@ -137,6 +168,7 @@ def simulate(config):
     capacities = config["resource_capacity"]
     if any(not isinstance(v, int) or v < 0 for v in capacities.values()):
         raise ValueError("invalid resource capacity")
+    exhaustive = False
     for edge in links:
         if edge["from"] not in nodes or edge["to"] not in nodes or edge["from"] == edge["to"]:
             raise ValueError("invalid link endpoint")
@@ -152,7 +184,15 @@ def simulate(config):
         if any(not math.isfinite(edge.get(field, 0)) for field in
                ("antenna_gain_db", "sea_gain_db", "terrain_loss_db", "min_elevation_deg")):
             raise ValueError("invalid link budget")
+        # Some errors are only raised when a link is actually in a window.
+        # Evaluate all forecasts in these cases so an early winner cannot mask them.
+        if not isinstance(edge.get("max_distance_m", 0), (float, int)):
+            exhaustive = True
         if "beam" in edge:
+            endpoints = (nodes[edge["from"]], nodes[edge["to"]])
+            satellites = [node for node in endpoints if node["type"] == "satellite"]
+            if len(satellites) != 1 or satellites[0]["altitude_km"] <= 0:
+                exhaustive = True
             beam = edge["beam"]
             if not (-90 <= beam["latitude_deg"] <= 90 and -180 <= beam["longitude_deg"] <= 180 and
                     0 < beam["half_angle_deg"] <= 90 and 0 <= beam["interference_radius_deg"] <= 180 and
@@ -181,10 +221,8 @@ def simulate(config):
                 isinstance(packet["deadline_s"], int) and packet["created_s"] < packet["deadline_s"] and
                 isinstance(packet["bytes"], int) and packet["bytes"] > 0):
             raise ValueError("invalid packet times or size")
-        forecasts = [(value, index, route) for index, route in enumerate(routes)
-                     if (value := forecast(route, packet, lookup, nodes, duration, contacts=contacts)) is not None]
-        # Keep the first route as a control even if the forecast sees no contact.
-        arrival, _, packet["route"] = min(forecasts, default=(None, None, routes[0]))
+        arrival, packet["route"] = select_route(routes, packet, lookup, nodes, duration, contacts,
+                                                 exhaustive=exhaustive)
         events.append(dict(time_s=packet["created_s"], packet=identity, event="route_selected",
                            route=packet["route"], forecast_arrival_s=arrival))
         offered[identity] = packet
@@ -192,6 +230,10 @@ def simulate(config):
 
     delivered, discarded = {}, {}
     for time in range(duration):
+        # Always evaluate the initial positions, even for an idle scenario.
+        if time > 0 and time not in arrivals and not any(queues.values()):
+            contacts.pop(time, None)
+            continue
         for node, queue in queues.items():
             alive = []
             for packet, hop in queue:

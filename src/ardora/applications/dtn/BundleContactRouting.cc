@@ -8,6 +8,7 @@
 #include <limits>
 #include <queue>
 #include <sstream>
+#include <utility>
 
 #include "ardora/applications/dtn/BundleContactTime.h"
 
@@ -143,33 +144,81 @@ bool BundleContactRouting::fitsPeer(size_t wireBytes, size_t maxBundleBytes, siz
            wireBytes <= pathMtu - IPV4_UDP_HEADER_BYTES;
 }
 
+BundleContactRouting::Plan::Plan(std::vector<Contact> contacts) : contacts(std::move(contacts))
+{
+    for (const auto& contact : this->contacts) {
+        nodeIds.emplace(contact.from, 0);
+        nodeIds.emplace(contact.to, 0);
+    }
+    // Numeric queue ties must follow the same lexical order as node names.
+    size_t index = 0;
+    for (auto& node : nodeIds)
+        node.second = index++;
+    outgoing.resize(nodeIds.size());
+    for (size_t i = 0; i < this->contacts.size(); ++i) {
+        const auto& contact = this->contacts[i];
+        outgoing[nodeIds.at(contact.from)].push_back({i, nodeIds.at(contact.to)});
+    }
+}
+
 std::optional<BundleContactRouting::Route> BundleContactRouting::route(
     const std::vector<Contact>& contacts, const std::string& local, const std::string& destination,
     simtime_t now, simtime_t expiry, size_t budgetBytes, const std::map<std::string, simtime_t>& cursors,
     std::optional<simtime_t> pace, const std::set<std::string>& eligibleFirstContacts,
     const std::set<std::string>& withdrawn, const std::string& avoidNode)
 {
-    if (!pace || local == destination || now >= expiry)
+    return Plan(contacts).route(local, destination, now, expiry, budgetBytes, cursors, pace,
+                                eligibleFirstContacts, withdrawn, avoidNode);
+}
+
+std::optional<BundleContactRouting::Route> BundleContactRouting::Plan::route(
+    const std::string& local, const std::string& destination, simtime_t now, simtime_t expiry,
+    size_t budgetBytes, const std::map<std::string, simtime_t>& cursors, std::optional<simtime_t> pace,
+    const std::set<std::string>& eligibleFirstContacts, const std::set<std::string>& withdrawn,
+    const std::string& avoidNode) const
+{
+    const auto source = nodeIds.find(local);
+    const auto target = nodeIds.find(destination);
+    if (!pace || source == target || source == nodeIds.end() || target == nodeIds.end() || now >= expiry)
         return std::nullopt;
-    struct Label { simtime_t arrival; std::optional<Route> route; };
-    std::map<std::string, Label> labels;
-    using QueueEntry = std::pair<simtime_t, std::string>;
+    struct Label {
+        simtime_t arrival;
+        size_t previous;
+        size_t contact;
+        simtime_t start;
+        simtime_t finish;
+    };
+    std::vector<Label> labels(nodeIds.size(), Label{expiry, 0, 0, SIMTIME_ZERO, SIMTIME_ZERO});
+    using QueueEntry = std::pair<simtime_t, size_t>;
     std::priority_queue<QueueEntry, std::vector<QueueEntry>, std::greater<QueueEntry>> queue;
-    labels.emplace(local, Label{now, std::nullopt});
-    queue.emplace(now, local);
+    labels[source->second].arrival = now;
+    queue.emplace(now, source->second);
+    const unsigned __int128 numerator = static_cast<unsigned __int128>(budgetBytes) * 8 * SimTime(1).raw();
     while (!queue.empty()) {
         const auto [at, node] = queue.top();
         queue.pop();
-        if (labels.at(node).arrival != at)
+        if (labels[node].arrival != at)
             continue;
-        if (node == destination)
-            return labels.at(node).route;
-        for (const auto& contact : contacts) {
-            if (contact.from != node || contact.to == avoidNode || withdrawn.count(contact.id) ||
-                (node == local && !eligibleFirstContacts.count(contact.id)))
+        if (node == target->second) {
+            // Recover only the winning path, in transmission order.
+            std::vector<std::string> onward;
+            auto hop = node;
+            while (labels[hop].previous != source->second) {
+                onward.push_back(contacts[labels[hop].contact].id);
+                hop = labels[hop].previous;
+            }
+            std::reverse(onward.begin(), onward.end());
+            const auto& first = labels[hop];
+            return Route{contacts[first.contact].id, first.start, first.finish, at, std::move(onward)};
+        }
+        const bool firstHop = node == source->second;
+        for (const auto& edge : outgoing[node]) {
+            const auto& contact = contacts[edge.contact];
+            if (contact.to == avoidNode || withdrawn.count(contact.id) ||
+                (firstHop && !eligibleFirstContacts.count(contact.id)))
                 continue;
             auto start = std::max(at, contact.open);
-            if (node == local) {
+            if (firstHop) {
                 start = std::max(start, *pace);
                 const auto cursor = cursors.find(contact.id);
                 if (cursor != cursors.end())
@@ -177,7 +226,6 @@ std::optional<BundleContactRouting::Route> BundleContactRouting::route(
             }
             if (start >= contact.close || contact.rate == 0)
                 continue;
-            const unsigned __int128 numerator = static_cast<unsigned __int128>(budgetBytes) * 8 * SimTime(1).raw();
             const auto ticks = numerator / contact.rate + (numerator % contact.rate != 0);
             if (ticks > static_cast<unsigned __int128>(SimTime::getMaxTime().raw() - start.raw()))
                 continue;
@@ -185,20 +233,12 @@ std::optional<BundleContactRouting::Route> BundleContactRouting::route(
             if (finish > contact.close || contact.owlt > SimTime::getMaxTime() - finish)
                 continue;
             const auto arrival = finish + contact.owlt;
-            if (arrival >= expiry)
+            // Unreached nodes start at expiry, which is an exclusive deadline.
+            auto& label = labels[edge.destination];
+            if (arrival >= label.arrival)
                 continue;
-            const auto previous = labels.find(contact.to);
-            if (previous != labels.end() && previous->second.arrival <= arrival)
-                continue;
-            auto result = labels.at(node).route;
-            if (!result)
-                result = Route{contact.id, start, finish, arrival, {}};
-            else {
-                result->onwardContacts.push_back(contact.id);
-                result->arrival = arrival;
-            }
-            labels.insert_or_assign(contact.to, Label{arrival, result});
-            queue.emplace(arrival, contact.to);
+            label = {arrival, node, edge.contact, start, finish};
+            queue.emplace(arrival, edge.destination);
         }
     }
     return std::nullopt;

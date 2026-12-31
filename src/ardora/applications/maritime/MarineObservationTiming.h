@@ -131,11 +131,12 @@ inline std::optional<simtime_t> getNextServiceTime(std::optional<simtime_t> next
     auto earliest = std::max(now, *nextEligible);
     if (availability.empty())
         return earliest;
-    for (const auto& interval : availability) {
-        if (earliest < interval.end)
-            return std::max(earliest, interval.start);
-    }
-    return std::nullopt;
+    // readAvailability produces disjoint, ordered intervals with exclusive ends.
+    const auto interval = std::upper_bound(availability.begin(), availability.end(), earliest,
+        [](simtime_t time, const AvailabilityInterval& window) { return time < window.end; });
+    if (interval == availability.end())
+        return std::nullopt;
+    return std::max(earliest, interval->start);
 }
 
 } // namespace inet::marineobservation

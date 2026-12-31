@@ -105,9 +105,9 @@ PROTOCOL_CHECK(older.acceptedIdentity && newer.acceptedIdentity && older.accepte
 const auto removed = shared.release(*older.acceptedIdentity, 3000);
 const auto duplicateAtLimit = admitFirst(shared, 3000);
 PROTOCOL_CHECK(removed == wire && duplicateAtLimit.outcome == Admission::DUPLICATE);
-PROTOCOL_CHECK(shared.getRecordCount() == 1 && shared.getTombstoneCount() == 2);
+PROTOCOL_CHECK(shared.getRecordCount() == 1 && shared.getTombstoneCount() == 2 && shared.getNextExpiry() == 3001);
 shared.expire(3001);
-PROTOCOL_CHECK(!shared.findWire(*older.acceptedIdentity) && shared.getRecordCount() == 1);
+PROTOCOL_CHECK(!shared.findWire(*older.acceptedIdentity) && shared.getRecordCount() == 1 && shared.getNextExpiry() == 3002);
 const auto remaining = shared.findWire(*newer.acceptedIdentity);
 PROTOCOL_CHECK(shared.getTombstoneCount() == 1 && remaining && *remaining == BundleEncoding::encode(second, {0xbb}));
 shared.expire(3002);
@@ -239,7 +239,7 @@ for (const auto badPrefix : {opaquePrefixABWrongCopy, opaquePrefixAX}) {
     std::vector<BundleIdentity> admittedChildren;
     const auto rejected = privateStore.admitFragmentSet(std::move(invalid), 1000, admittedChildren, &parent);
     PROTOCOL_CHECK(rejected == Admission::INVALID && admittedChildren.empty() && !privateStore.getByteCount() &&
-                   !privateStore.getRecordCount() && !privateStore.getTombstoneCount());
+                   !privateStore.getRecordCount() && !privateStore.getTombstoneCount() && !privateStore.getNextExpiry());
 }
 for (const bool fits : {false, true}) {
     BundleStore privateStore(3, 4, privateWireBytes - !fits);
@@ -249,6 +249,7 @@ for (const bool fits : {false, true}) {
     PROTOCOL_CHECK(privateStore.getByteCount() == (fits ? privateWireBytes : 0) &&
                    privateStore.getRecordCount() == (fits ? 3 : 0) &&
                    privateStore.getTombstoneCount() == (fits ? 4 : 0) &&
+                   privateStore.getNextExpiry() == (fits ? std::optional<uint64_t>(3001) : std::nullopt) &&
                    admittedChildren.size() == (fits ? 3 : 0));
     if (fits) {
         for (size_t i = 0; i < goodChildren.size(); ++i)
@@ -258,7 +259,8 @@ for (const bool fits : {false, true}) {
         const auto repeated = privateStore.admitFragmentSet(std::vector(goodChildren), 1001, admittedChildren, &parent);
         PROTOCOL_CHECK(repeated == Admission::DUPLICATE && privateStore.getByteCount() == privateWireBytes);
         const auto expired = privateStore.expire(3001);
-        PROTOCOL_CHECK(expired == 3 && !privateStore.getByteCount() && !privateStore.getTombstoneCount());
+        PROTOCOL_CHECK(expired == 3 && !privateStore.getByteCount() && !privateStore.getTombstoneCount() &&
+                       !privateStore.getNextExpiry());
     }
 }
 

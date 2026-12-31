@@ -68,8 +68,7 @@ Table 2 matrix modulo two. It compares all 32 result bits with the encoder
 before masking and checks the masked result against Table 3. At the radio
 medium it checks the actual word and recovers the mask by exclusive OR.
 A synthetic zero input isolates the mask without claiming a Link 0 radio
-mode. V2E-036 and V2E-037 cover these bit comparisons. V2E-030, V2E-031 and
-V2E-033 still require modulated symbols to establish phase and timing.
+mode. V2E-036 and V2E-037 cover these bit comparisons. The [baseband check](#ideal-baseband) follows the pairs into the modulated sequence for V2E-030, V2E-031 and V2E-033.
 
 ### Turbo termination
 
@@ -84,6 +83,54 @@ The ETSI table lacks the 3/4 rate, so the Recommendation supplies the
 applicable pattern. The vectors include rates outside the worked cases
 (V2E-083). Pattern 2e on Link 32 checks two copies. No configured pattern
 requires three, leaving V2E-079 partial.
+
+The [constituent comparison](constituents.md) separately checks both
+encoder branches. Its polynomial reference predicts register contents
+and the three outputs per branch before puncturing. The selected rows
+cover 37,928 paired input clocks and 90 termination clocks.
+
+## Ideal baseband
+
+Enable `encodeBaseband` on a [VDES transmitter](../../../../../src/ardora/physicallayer/wireless/vdes/VdesTransmitter.ned)
+to retain both bits and [complex samples](../../../../../src/ardora/physicallayer/wireless/vdes/VdesBaseband.cc)
+for ASM Links 1–7 or terrestrial VDE Links 11, 17 and 19. It defaults
+to false. The option rejects satellite VDE modes because those modes
+need additional pilot or spreading rules. Airtime, transmitted power
+and reception still follow the packet model.
+
+The [fixture](../../../../../tests/protocol/vdes/M20922MandatoryBaseband.test)
+observes ten departures at the radio medium. In each, symbol 0 is the
+first training symbol, symbol 27 starts the Link ID and symbol 43 starts
+the data. With the odd training length, the first Link ID symbol uses
+an axial point. Restarting on a diagonal point would shift the entire
+field. The reference uses the Figure 11 octant labels and the Table 3
+words. Across ten Link ID fields it sees every pair in both phases.
+These comparisons cover V2E-030, V2E-031, V2E-033, V2E-034, V2M-053
+and V2M-060. The reference then groups the scrambled bits most
+significant bit first and checks each point, including all 16 Figure 13
+labels for Link 19 (V2E-046, V2M-051 and V2M-066). The 16-QAM grid
+uses unit mean constellation energy. Every data block fills its last symbol.
+
+### How is the pulse checked?
+
+The transmitter evaluates the root-raised-cosine pulse at eight samples
+per symbol over 16 intervals on each side. Its roll-off is 0.35 for
+Table 7 and 0.30 for Table 8. The comparison independently integrates
+the square root of the raised-cosine frequency response using 1,024
+Simpson intervals on the transition band. It sums the resulting pulses
+over the actual finite symbol stream. The fixture checks every complex
+sample and the normalized spectrum at ±0.25, ±0.5 and ±0.75 times the
+symbol rate. The absolute numerical tolerance is 10⁻⁷. Substituting
+the other table's roll-off must move at least one sample by 0.01.
+These are ideal baseband checks (V2M-006 and V2M-012).
+
+A matched filter using the independent pulse checks all symbol centres
+where its full window fits, with complex distance below 0.1. This is
+smaller than the minimum half-spacing of either constellation. For
+V3L-008 the ASM waveform therefore carries the selected π/4-QPSK
+decisions. The comparisons exclude the ramps, burst-wide error vector
+magnitude, radiated spectrum and a physical receiver. They also leave
+the separate inter-burst phase recommendation open.
 
 ## ASM retries and satellite transfers
 

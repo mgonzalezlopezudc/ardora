@@ -107,6 +107,22 @@ WRITER_CONTROLS = (
 )
 
 
+BASEBAND_AND_BP_CONTROLS = (
+    ('vdes/M20922MandatoryBaseband', '0xd1ed0140',
+     '0x51ed0140', 'Constellation mismatch on Link 4 symbol 27'),
+    ('vdes/M20922MandatoryBaseband', '{5, 3, 7, 1}',
+     '{5, 3, 7, 0}', 'Constellation mismatch on Link 1 symbol 0'),
+    ('vdes/M20922MandatoryBaseband', 'asmPulse = referencePulse(0.35)',
+     'asmPulse = referencePulse(0.34)', 'RRC sample mismatch on Link 1'),
+    ('vdes/M20922MandatoryConstituents', '{4, 1, 4, 238,',
+     '{4, 1, 4, 237,', 'Table 4 block length mismatch on Link 4'),
+    ('dtn/BundleFragmentSecurityOrder', 'primary, bib, payloadField) != std::array{true, true}',
+     'fragmentPrimary, bib, payloadField) != std::array{true, true}', 'The restored original bundle did not match both retained results'),
+    ('dtn/BundleAdminPolicy', 'agentIndex == 0 || par("scenario").intValue() < 2',
+     'agentIndex == 0 || par("scenario").intValue() < 3', 'Wrong administrative local/remote classification at BPA 1'),
+)
+
+
 def run(directory, controls=CONTROLS):
     directory.mkdir(parents=True, exist_ok=False)
     for name, old, new, diagnostic in controls:
@@ -151,3 +167,4 @@ if __name__ == '__main__':
     run_transfer_controls(directory / 'transfers')
     run_transfer_controls(directory / 'forwarding', FORWARDING_CONTROLS)
     run_transfer_controls(directory / 'writer', WRITER_CONTROLS)
+    run_transfer_controls(directory / 'baseband-and-bp', BASEBAND_AND_BP_CONTROLS)

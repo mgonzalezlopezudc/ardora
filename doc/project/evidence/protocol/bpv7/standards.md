@@ -209,6 +209,21 @@ for flags in (4, 0x24, 0x4006):
 
 In the golden bundle the primary CRC is `c1dee542` and the payload CRC is `6c831d64`. The CRC-32C standard check value for `123456789` is `e3069283`. The native unit test includes the full byte vectors, legal inner indefinite arrays, missing BIB and Bundle Age, exact length bounds, truncation, CRC corruption and lifetime boundaries. [BundleEncoding_1.test](../../../../../tests/unit/BundleEncoding_1.test).
 
+## Certificate verification
+
+Both TCPCL roles process issuer policy constraints with the initial set
+`anyPolicy`. In a simulation requiring offline certificate revocation
+lists, supply the trust anchors and signed lists in `tlsCaFile` and set
+`tlsCheckCrl = true`. The peer and each intermediate require a current
+list from their issuer. A missing list stops session establishment.
+The switch defaults to false. The [policy review](../../model/dtn/tls-policy-review.md)
+records the exercised chains and remaining PKIX and TLS boundaries.
+
+The [administrative allocation and return policy](../../model/dtn/operating-policy.md)
+applies to the reserved simulation contact. The [retained security example](../../model/dtn/fragment-security-order.md)
+illustrates canonical reconstruction in a reference test. Protected
+fragment processing is still unsupported by the production adapter.
+
 ## TCPCL sender options
 
 By default the adapter submits a complete segment to TCP. To model a

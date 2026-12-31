@@ -38,7 +38,7 @@ load threshold and check the occupied-slot count, access draws and actual
 departure. Keep the fractional probability profile separate from the open
 interpretation of Table 19 (V3A-061). Annex 3 cites M.1371-5 for
 optional carrier sensing. The [source review](../model/vdes/source-review.md)
-identifies unresolved access and waveform boundaries. The [Link ID comparison](../model/vdes/qualification.md#training-and-link-identification) ends at the mapper input.
+identifies unresolved access and waveform boundaries. The [Link ID comparison](../model/vdes/qualification.md#training-and-link-identification) extends to [ideal symbols and baseband samples](../model/vdes/qualification.md#ideal-baseband) for selected modes. Ramps and radiated accuracy remain open.
 
 ## VDE-TER
 

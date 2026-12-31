@@ -314,6 +314,12 @@ rules still need review.
 
 ### Native cleartext interoperability with HDTN
 
+The [reproducible active comparison](hdtn-qualification.md)
+uses a 76-byte bundle, two segment limits and two local write policies.
+An additional run checks a service mismatch after TCPCL acknowledgment.
+The earlier exchanges below used a different bundle and included the
+passive role.
+
 The production module also exchanged bundles with the pinned HDTN
 build in both roles. A byte relay connected a native INET TCP socket
 to a local OS TCP socket. It forwarded the stream without parsing

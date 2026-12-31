@@ -66,7 +66,7 @@ between a retained copy and a pending transfer.
 
 ## Paired TLS evidence
 
-The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 89 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
+The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 107 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
 
 | Decisions | Observed result and boundary |
 |---|---|
@@ -100,7 +100,15 @@ closing TC4-080.
 The [TLS policy review](tls-policy-review.md) distinguishes default
 settings from forced TLS 1.3 suite choices. Both roles also reject a
 TLS-1.2-only peer that advertised TLS support. TC4-063 and TC4-080
-remain partial.
+remain partial. Cases 89–106 compare directory constraints, an
+explicit issuer policy, signed offline revocation lists and RSA
+credentials in both roles.
+
+The [allocation and capacity comparison](operating-policy.md) shows why
+an administrative IPN alias needs an inventory check and why submission
+time and delivered frame time differ. The [fragment security comparison](fragment-security-order.md)
+checks the retained results after reconstruction in the test. The
+production codec still refuses those fragments.
 
 An omitted local ID has length zero (TC4-114). A negotiated keepalive
 below the configured floor produces Contact Failure (TC4-125). A sender

@@ -6,7 +6,14 @@ about another station class, a different access method or the performance
 of a physical radio. Start with the [observations](observations.csv) to
 find the decision, scenario and comparison behind each verdict.
 
-The [current assessment](qualification-64f82dde.md) verifies nine more
+The [current assessment](qualification-cf910fa2.md) verifies fifteen
+more mandatory decisions for VDES encoder branches, symbol mapping and
+pulse shaping. It also checks TCPCL certificate policy, retained BPv7
+integrity results and report capacity. The [selection](qualification-cf910fa2.csv)
+records 237 runs per build. The separate [HDTN comparison](../../evidence/model/dtn/hdtn-qualification.md)
+checks five cleartext exchanges per build.
+
+The [earlier assessment](qualification-64f82dde.md) verifies nine more
 mandatory decisions. It covers TCPCL refusal and termination during
 local writes, session negotiation, transfer ID exhaustion and VDES
 coding. It also corrects the satellite ASM training sequence on Link 4.
@@ -57,9 +64,9 @@ The [AIS follow-up](ais-follow-up.csv) records a scope and a proposed
 check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
-The [observation ledger](observations.csv) covers 944 decisions across
-235 native fixtures and two TLS drivers. Of these decisions, 847 have a verified observation within the stated
-scope and 97 have partial evidence. Other decisions may have evidence in
+The [observation ledger](observations.csv) covers 961 decisions across
+239 native fixtures and two TLS drivers. Of these decisions, 865 have a verified observation within the stated
+scope and 96 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
@@ -116,7 +123,12 @@ remains a separate source question under V2E-112.
 Three further decisions cover [satellite ASM and antenna pointing](../../evidence/model/vdes/qualification.md#which-broadcast-can-use-satellite-asm)
 and [terrestrial allocation slots](../../evidence/model/vdes/qualification.md#which-signaling-slots-advance-a-session).
 The [coordinated grant tests](../../evidence/model/vdes/qualification.md#coordinated-satellite-grants)
-verify V5S-036 for two distinct fixed codes. The five partial mandatory VDES decisions concern the final loss report (V5S-004), [training and symbol placement](../../evidence/model/vdes/qualification.md#training-and-link-identification) and three-copy termination.
+verify V5S-036 for two distinct fixed codes.
+The [encoder](../../evidence/model/vdes/constituents.md) and
+[baseband](../../evidence/model/vdes/qualification.md#ideal-baseband)
+checks leave four mandatory VDES decisions partial. They concern the
+final loss report (V5S-004), coverage of Table 4 (V2E-065 and V2E-066)
+and three-copy termination (V2E-079).
 The [bitstream comparisons](../../evidence/model/vdes/qualification.md#how-is-each-encoder-stage-checked)
 verify twelve previously conditional decisions for the optional transmitter
 bit model.
@@ -128,9 +140,9 @@ specific next check for every mandatory decision in either group.
 The [exclusion review](exclusions.csv) records when each excluded
 decision should return to the test plan.
 
-Of the 746 mandatory decisions, **569 have verified observations** and
-13 have partial evidence. Another 118 fall outside the current profiles.
-The [remaining checks](mandatory-checks.csv) describe the 46 conditional
+Of the 746 mandatory decisions, **584 have verified observations** and
+12 have partial evidence. Another 117 fall outside the current profiles.
+The [remaining checks](mandatory-checks.csv) describe the 33 conditional
 decisions. Each appears in the exported
 register under `next_check`.
 
@@ -239,7 +251,7 @@ evaluating that published version.
 | 6. BPv7 and TCPCLv4 | The [DTN report](../../evidence/model/dtn/campaign.md) covers the original 52 decisions. Later checks cover [BPSec origination](../../evidence/model/dtn/origination.md) and [mutual TLS](../../evidence/model/dtn/mandatory.md#paired-tls-evidence). | Exercise opaque record transfer across a simulated link, then qualify optional transport and security profiles individually. |
 | 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 53 conditional entries and test adaptive background estimation with changing noise. |
 | 8. VDES | [Footprint, allocation and sharing tests](../../evidence/model/vdes/campaign.md) distinguish power-mask compliance from delivery. The [paired sensitivity analysis](../../evidence/model/vdes/sharing-sensitivity.md) explains why V55 remains partial. | Repeat across traffic loads and receiver margins. At 3.125 W the two weakest links each lost 16 of 192 messages. |
-| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,446 conditional entries by configuration. |
+| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,433 conditional entries by configuration. |
 | 10. Maintain traceability | Public checks validate each observation and CI exports a per-decision register. Private checks verify archive pins, locators and generated mappings. | Repeat native measurements after relevant changes, retain the two build records and review the scope before updating a verdict. |
 
 ## Read a decision
@@ -274,10 +286,10 @@ make check-standards
 ```
 
 Use `profiles.csv` to select the next configuration. Its 119 rows group
-the 1,446 conditional decisions by source and applicability rationale,
+the 1,433 conditional decisions by source and applicability rationale,
 starting with the groups containing the most mandatory decisions. The
-46 mandatory entries apply only when their conditions hold. For example,
-the first group contains 27 mandatory VDES decisions among 91 entries. Look up each ID in `decisions.csv` to match station role,
+33 mandatory entries apply only when their conditions hold. For example,
+the first group contains 15 mandatory VDES decisions among 79 entries. Look up each ID in `decisions.csv` to match station role,
 channel and session before selecting stimuli. A shared rationale can span
 several configurations, so a single run may cover only part of a group.
 

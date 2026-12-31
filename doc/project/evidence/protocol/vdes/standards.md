@@ -10,9 +10,7 @@ The [ITU Radio Regulations, 2024 edition](https://www.itu.int/pub/R-REG-RR-2024)
 
 The [training and Link ID comparison](../../model/vdes/qualification.md#training-and-link-identification)
 uses the Table 1 satellite syncword for ASM Link 4 and keeps the
-16-symbol Link ID field in Table 7. The bit model checks the input to
-the mapper. Establishing phase and radiated timing requires waveform
-evidence. The Table 62 bulletin detector has a separate role in
+16-symbol Link ID field in Table 7. The [baseband comparison](../../model/vdes/qualification.md#ideal-baseband) checks alternating phase at the mapper and in sampled pulses. The Table 62 bulletin detector has a separate role in
 satellite VDE grant selection.
 
 For CRC-32, ARDORA follows M.2092-2 §A2-1.2.5 and H.222.0 Annex A.
@@ -63,13 +61,13 @@ For shared VDE-SAT Link 28, the [footprint check](../../model/vdes/qualification
 uses peak transmit antenna gain with the declared minimum range and
 elevation. The separate operator power ceiling applies to conducted power.
 
-The ASM and satellite VDE radios use packet-level reception and represent each supported Link ID by its information capacity, bandwidth, symbol rate and burst duration. They model band, power, interference and successful or failed packet reception. The optional `encodeBits` setting adds [transmitter bit sequences](../../model/vdes/qualification.md#what-bits-reach-the-transmitter) without changing airtime or reception. The following limits apply to waveform conformance.
+The ASM and satellite VDE radios use packet-level reception and represent each supported Link ID by its information capacity, bandwidth, symbol rate and burst duration. They model band, power, interference and successful or failed packet reception. The optional `encodeBits` setting adds [transmitter bit sequences](../../model/vdes/qualification.md#what-bits-reach-the-transmitter) without changing airtime or reception. The optional `encodeBaseband` setting also retains the ideal symbols and pulse-shaped samples for ASM and terrestrial VDE. It implies bit encoding and defaults to off.
 
 | Audit finding | Source and excluded behavior | Retained packet-level scope |
 | --- | --- | --- |
-| F19 (V01) | M.2092-2 A2-1.2.4, A3-3.5 and A3-3.7. The profile stops before modulation and waveform reception. | The [optional encoder](../../model/vdes/qualification.md#how-is-each-encoder-stage-checked) covers coded and uncoded ASM bit sequences, including the published Link 5 example. |
+| F19 (V01) | M.2092-2 A2-1.2.4, A3-3.5 and A3-3.7. The profile excludes ramps, radiated accuracy and waveform reception. | The [optional encoder](../../model/vdes/qualification.md#how-is-each-encoder-stage-checked) covers coded and uncoded ASM bit sequences, including the published Link 5 example. |
 | F20 (V64) | M.2092-2 A5-2.5.2 and A6-5. The recommended ability to detect multiple overlapping satellite bulletin waveforms using direct sequence spreading, with detection capability dependent on the satellite modulation and coding scheme. | Packet receptions under time and power overlap, bulletin identity and resource configuration after successful packet decoding. |
 
 The optional training detector uses the two sequences in §A5-2.5.2, Table 62. The [allocation comparison](../../model/vdes/qualification.md#can-another-satellite-change-an-active-transfer) assumes each satellite keeps one code across its bulletin and grants. A code mismatch can then exclude a grant after packet reception, although a match cannot establish satellite identity. The optional arrival-time check assumes synchronized slots and a known bound on propagation delay changes since the bulletin. Both checks default to off. The delay bound is a scenario choice.
 
-F19 concerns normative transmitter requirements. F20 concerns the recommended receiver detection capability. For F19, the next comparison follows the verified bit sequences into the transmitted symbols. For F20, it requires independently identified spread bulletin signals with controlled relative powers and offsets, observing each signal's detection before packet decoding and satellite selection. The [coverage ledger](../../model/vdes/coverage.md#physical-layer-exclusions-f19-and-f20) describes the implementation and evidence for the selected abstraction. Neither an encoded logical message nor a decoded bulletin establishes the excluded waveform behavior.
+F19 concerns normative transmitter requirements. F20 concerns the recommended receiver detection capability. For F19, the next comparison concerns the transmitted envelope during the ramps. For F20, it requires independently identified spread bulletin signals with controlled relative powers and offsets, observing each signal's detection before packet decoding and satellite selection. The [coverage ledger](../../model/vdes/coverage.md#physical-layer-exclusions-f19-and-f20) describes the implementation and evidence for the selected abstraction. Neither an encoded logical message nor a decoded bulletin establishes the excluded waveform behavior.

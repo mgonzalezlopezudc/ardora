@@ -57,7 +57,7 @@ class InventoryTest(unittest.TestCase):
         coverage = {r['statement']: r for r in records('catalog-coverage.csv')}
         self.assertEqual(coverage['RFC9713-REGISTRY']['distinct_fixtures'], '1')
         self.assertEqual(coverage['RFC9173-CONTEXT']['open_checks'], 'BP-C-BPSEC')
-        self.assertEqual(coverage['RFC9173-CONTEXT']['distinct_fixtures'], '3')
+        self.assertEqual(coverage['RFC9173-CONTEXT']['distinct_fixtures'], '4')
 
     def test_invalid_catalog_links(self):
         pair = dict(decision='I2D-011', statement='M13716-SYNC')

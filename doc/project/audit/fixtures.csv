@@ -271,6 +271,7 @@ tests/protocol/ais/M13716AisUtcPayload.test,0,7,exception+stdout
 tests/protocol/ais/M13716AisUtcService.test,0,18,exception+stdout
 tests/protocol/ais/M13716AisVhfFraming.test,0,26,exception+stdout
 tests/protocol/dtn/BundleAdapterChoice.test,0,10,exception+file+stdout
+tests/protocol/dtn/BundleAdminPolicy.test,0,5,exception+file+stdout
 tests/protocol/dtn/BundleAdministrativeRegistry.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleBlindReplication.test,0,11,exception+file+stdout
 tests/protocol/dtn/BundleContacts.test,0,30,exception+file+stdout
@@ -280,6 +281,7 @@ tests/protocol/dtn/BundleDeterministicCbor.test,0,13,exception+stdout
 tests/protocol/dtn/BundleFlagAdmission.test,0,4,exception+file
 tests/protocol/dtn/BundleFormat.test,0,20,exception+file+stdout
 tests/protocol/dtn/BundleFragmentPrimary.test,0,10,exception+stdout
+tests/protocol/dtn/BundleFragmentSecurityOrder.test,0,12,exception+stdout
 tests/protocol/dtn/BundleHopLimitReport.test,0,15,exception+file+stdout
 tests/protocol/dtn/BundleIpnEndpointMatching.test,0,8,exception+file+stdout
 tests/protocol/dtn/BundleLifecycle.test,0,18,exception+stdout
@@ -428,6 +430,8 @@ tests/protocol/vdes/M20922AsmShoreRandomAccess.test,0,0,stdout
 tests/protocol/vdes/M20922AsmSourceIdentity.test,0,25,exception+stdout
 tests/protocol/vdes/M20922AsmSpanConflict.test,0,11,exception+stdout
 tests/protocol/vdes/M20922AsmStandaloneLimits.test,0,0,stdout
+tests/protocol/vdes/M20922MandatoryBaseband.test,0,8,exception+stdout
+tests/protocol/vdes/M20922MandatoryConstituents.test,0,8,exception+stdout
 tests/protocol/vdes/M20922MandatoryLinkIdEncoding.test,0,9,exception+stdout
 tests/protocol/vdes/M20922MandatorySatAccess.test,0,0,stdout
 tests/protocol/vdes/M20922MandatorySatPairMap.test,0,4,exception+stdout

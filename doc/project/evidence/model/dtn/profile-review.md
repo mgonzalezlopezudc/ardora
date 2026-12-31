@@ -30,7 +30,7 @@ and [wire profile](../../protocol/bpv7/standards.md) define the supported subset
 | BP4E-014, BP4E-016 | The [origin tests](origination.md#whole-bundle-wire-options) preserve one Age block through two relays, with or without a timestamp. BundleFormat runs 34–36 check absent, duplicate and single blocks. | A zero timestamp requires an Age block even without an explicit request. |
 | BP4E-018 | [Origin tests](origination.md#whole-bundle-wire-options) reject limits 0 and 256 and preserve limits 1 and 255 at handoff. | The producer selects a limit. The default omits Hop Count. |
 | BP5-025 | [Adapter choice](../../../../../tests/protocol/dtn/BundleAdapterChoice.test) runs 0–2 reverse size eligibility between UDP and TCPCL for one sink. If neither can submit, the relay retains Forward pending until expiry. | The configured route and peer select the same node. This comparison leaves ranking between two simultaneously suitable paths open. |
-| BP5-026 | Production TCPCLv4 exists. The [TCPCL qualification](tcpclv4-qualification.md) records independent HDTN exchanges, including a 32-byte ADU delivery, and independent wire-peer checks. | Those exchanges do not establish every applicable RFC 9174 wire, session and lifecycle requirement. TCPCL over TCP remains a partial qualification, not an unrestricted interoperability claim. |
+| BP5-026 | Production TCPCLv4 exists. The [TCPCL qualification](tcpclv4-qualification.md) records independent HDTN exchanges, including a 32-byte ADU delivery. The [paced writer comparison](hdtn-qualification.md) distinguishes transfer acknowledgment from acceptance by the destination service. | Those exchanges do not establish every applicable RFC 9174 wire, session and lifecycle requirement. TCPCL over TCP remains a partial qualification, not an unrestricted interoperability claim. |
 | BP5-033 | [Repeated handoffs](origination.md#whole-bundle-wire-options) check local creation and relay residence. BundleFormat runs 5–10 cover UDP submission. | Transit delay outside the known residence intervals is excluded. |
 | BP5-037, BP5-038 | [Runs 3–8](../../../../../tests/protocol/dtn/BundleAdapterChoice.test) compare terminal refusal with a full ACK. Each produces a requested reason-zero forwarding report with the transfer outcome time at the remote report-to endpoint. | One selected TCPCL path with [opt-in retirement](../../protocol/bpv7/standards.md#final-tcpcl-refusal) and reserved return capacity. A forwarding report alone cannot prove delivery. |
 | BP5-051 | [Local clock accuracy](origination.md#local-clock-accuracy) compares conflicting timestamp and Age values. [BundleTrafficPared](../../../../../tests/protocol/dtn/BundleTrafficPared.test) 9–14 covers zero creation time. | The clock is a local configuration. The profile assumes that the supplied Age accounts for earlier transit. |
@@ -49,6 +49,12 @@ and [wire profile](../../protocol/bpv7/standards.md) define the supported subset
 | BP5-098 | [BundleRequest](../../../../../src/ardora/applications/dtn/BundleRequest.msg) supplies origination fields. The producer interface has no application cancellation request. | The retained-origin cancellation condition is unavailable in this profile. Deletion with reason 3 and the after-release control are not established. |
 
 ## Security and TCPCL acknowledgement flags
+
+The [retained BIB comparison](fragment-security-order.md) starts with
+a fragmentable original and compares verification inputs before and
+after reassembly. BP4-090 and BP6-048 still require production support
+for the combined path. The [administrative policy check](operating-policy.md)
+also distinguishes a canonical IPN alias from a separate allocation.
 
 **Security and fragmentation.** [RFC 9172 §5.2](https://www.rfc-editor.org/rfc/rfc9172.html#section-5.2)
 prohibits adding an integrity or confidentiality block to a bundle already

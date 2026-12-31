@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include <algorithm>
+#include <charconv>
 #include <memory>
 #include <set>
 #include <stdexcept>
@@ -21,7 +22,7 @@ constexpr uint8_t SEGMENT = 1, ACK = 2, REFUSE = 3, KEEPALIVE = 4, TERM = 5, REJ
 constexpr uint8_t END = 1, START = 2, REPLY = 1;
 constexpr uint8_t COMPLETED = 1, NO_RESOURCES = 2, NOT_ACCEPTABLE = 4, EXTENSION_FAILURE = 5;
 constexpr uint8_t SESSION_TERMINATING = 6;
-constexpr uint8_t CONTACT_FAILURE = 4;
+constexpr uint8_t CONTACT_FAILURE = 4, RESOURCE_EXHAUSTION = 5;
 constexpr uint8_t IDLE_TIMEOUT = 1;
 constexpr uint8_t CAN_TLS = 1;
 constexpr size_t EXTENSION_LIMIT = 1024;
@@ -65,6 +66,17 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     cMessage *keepaliveTimer = nullptr;
     cMessage *idleTimer = nullptr;
     cMessage *transferExpiryTimer = nullptr;
+    cMessage *writeTimer = nullptr;
+    size_t segmentWriteSize = 0;
+    simtime_t segmentWriteInterval;
+    struct SegmentWrite {
+        std::vector<uint8_t> bytes;
+        size_t payloadLength;
+        size_t offset = 0;
+        std::optional<uint8_t> refusal;
+        std::vector<uint8_t> replies;
+    };
+    std::optional<SegmentWrite> segmentWrite;
     std::string nodeId, peerNodeId;
     bool active = false;
     bool allowBundleFragments = false;
@@ -104,6 +116,8 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     void handleCrashOperation(LifecycleOperation *operation) override { reset(); }
     void finish() override;
 
+    void writeSegmentChunk();
+    bool writeBytes(const std::vector<uint8_t>& bytes);
     bool sendBytes(const std::vector<uint8_t>& bytes);
     void sendTransport(const std::vector<uint8_t>& bytes);
     void sendContact();
@@ -148,6 +162,7 @@ BundleTcpCla::~BundleTcpCla()
     cancelAndDelete(keepaliveTimer);
     cancelAndDelete(idleTimer);
     cancelAndDelete(transferExpiryTimer);
+    cancelAndDelete(writeTimer);
 }
 
 void BundleTcpCla::initialize(int stage)
@@ -171,13 +186,22 @@ void BundleTcpCla::initialize(int stage)
     const auto readLimit = par("readSize").intValue();
     const auto configuredPort = par("port").intValue();
     const auto configuredKeepalive = par("keepaliveInterval").intValue();
+    const auto minimum = par("minSessionKeepalive").intValue();
+    const auto writeSize = par("segmentWriteSize").intValue();
+    segmentWriteInterval = par("segmentWriteInterval");
+    if (writeSize < 0 || writeSize > BundleEncoding::MAX_BUNDLE_BYTES + 35 ||
+        segmentWriteInterval < SIMTIME_ZERO || (writeSize == 0) != (segmentWriteInterval == SIMTIME_ZERO))
+        throw cRuntimeError("Set both segmentWriteSize and segmentWriteInterval to positive values or leave both zero");
+    segmentWriteSize = writeSize;
+    if (!par("advertiseNodeId").boolValue() && par("requireTls").boolValue())
+        throw cRuntimeError("Mutual TLS requires an advertised node ID");
     const auto outboundLimit = par("maxOutboundTransfers").intValue();
     active = par("active");
     allowBundleFragments = par("allowBundleFragments");
     connectDelay = par("connectDelay");
     sessionTimeout = par("sessionTimeout");
     if (!own || !peer || own == peer || configuredPort < 1 || configuredPort > 65535 ||
-        configuredKeepalive < 0 || configuredKeepalive > UINT16_MAX ||
+        configuredKeepalive < 0 || configuredKeepalive > UINT16_MAX || minimum < 0 || minimum > configuredKeepalive ||
         outboundLimit < 1 || outboundLimit > static_cast<int64_t>(MAX_SESSION_TRANSFERS) ||
         localLimit < 1 || localLimit > BundleEncoding::MAX_BUNDLE_BYTES ||
         segmentLimit < 1 || segmentLimit > localLimit || readLimit < 1 || readLimit > BundleEncoding::MAX_BUNDLE_BYTES ||
@@ -200,6 +224,7 @@ void BundleTcpCla::initialize(int stage)
     keepaliveTimer->setSchedulingPriority(1);
     idleTimer = new cMessage("TCPCL idle timeout");
     idleTimer->setSchedulingPriority(1);
+    writeTimer = new cMessage("TCPCL segment write");
     transferExpiryTimer = new cMessage("TCPCL transfer expiry");
     transferExpiryTimer->setSchedulingPriority(1);
 }
@@ -216,6 +241,11 @@ void BundleTcpCla::handleStartOperation(LifecycleOperation *)
         throw cRuntimeError("TCPCL TLS requires the BundleTcpclTls feature");
 #endif
     }
+    const auto seed = par("initialTransferId").stdstringValue();
+    const auto end = seed.data() + seed.size();
+    const auto parsed = std::from_chars(seed.data(), end, outboundId);
+    if (parsed.ec != std::errc{} || parsed.ptr != end)
+        throw cRuntimeError("initialTransferId must be an unsigned 64-bit decimal integer");
     retriesLeft = par("maxConnectRetries").intValue();
     retryDelaySeconds = 1;
     socket = std::make_unique<TcpSocket>();
@@ -237,10 +267,12 @@ void BundleTcpCla::handleMessageWhenUp(cMessage *msg)
         scheduleAfter(sessionTimeout, timeoutTimer);
         socket->connect(L3AddressResolver().resolve(par("peerAddress").stringValue()), port);
     }
+    else if (msg == writeTimer)
+        writeSegmentChunk();
     else if (msg == timeoutTimer) {
         // The active timer also covers connect(). Only an established
         // connection can close with FIN on a missing contact (RFC 9174 §4.1).
-        if (phase == Phase::CONTACT && activeSessionInstance)
+        if ((phase == Phase::CONTACT && activeSessionInstance) || segmentWrite)
             closeSession(false);
         else
             fail();
@@ -254,7 +286,7 @@ void BundleTcpCla::handleMessageWhenUp(cMessage *msg)
         terminate(IDLE_TIMEOUT);
     }
     else if (msg == transferExpiryTimer) {
-        if (phase == Phase::ESTABLISHED && outgoing && !(lastFlags & END))
+        if (phase == Phase::ESTABLISHED && outgoing && (segmentWrite || !(lastFlags & END)))
             interruptTransfer();
     }
     else if (socket && socket->belongsToSocket(msg))
@@ -277,6 +309,21 @@ void BundleTcpCla::socketEstablished(TcpSocket *connected)
 }
 
 bool BundleTcpCla::sendBytes(const std::vector<uint8_t>& bytes)
+{
+    if (!segmentWrite)
+        return writeBytes(bytes);
+    // Responses to the other direction must follow the segment tail. Bound
+    // memory even if the peer keeps sending while our writer is paused.
+    auto& replies = segmentWrite->replies;
+    if (bytes.size() > BundleEncoding::MAX_BUNDLE_BYTES - replies.size()) {
+        closeSession(false);
+        return false;
+    }
+    replies.insert(replies.end(), bytes.begin(), bytes.end());
+    return true;
+}
+
+bool BundleTcpCla::writeBytes(const std::vector<uint8_t>& bytes)
 {
     if (tls && tls->isEstablished()) {
         if (!tls->write(bytes)) {
@@ -312,8 +359,10 @@ bool BundleTcpCla::sendSessionInit()
     appendUnsigned(bytes, keepaliveInterval, 2);
     appendUnsigned(bytes, segmentMru, 8);
     appendUnsigned(bytes, transferMru, 8);
-    appendUnsigned(bytes, nodeId.size(), 2);
-    bytes.insert(bytes.end(), nodeId.begin(), nodeId.end());
+    const bool advertise = par("advertiseNodeId");
+    appendUnsigned(bytes, advertise ? nodeId.size() : 0, 2);
+    if (advertise)
+        bytes.insert(bytes.end(), nodeId.begin(), nodeId.end());
     appendUnsigned(bytes, 0, 4);
     return sendBytes(bytes);
 }
@@ -395,7 +444,9 @@ void BundleTcpCla::receiveSessionInit(const std::vector<uint8_t>& bytes)
     const auto peer = BundleEncoding::normalizeEndpoint(advertised, true);
     const auto rxSegment = getUnsigned(bytes, 3, 8);
     const auto rxTransfer = getUnsigned(bytes, 11, 8);
+    const auto interval = std::min<uint64_t>(keepaliveInterval, getUnsigned(bytes, 1, 2));
     if (!peer || *peer != peerNodeId || !rxSegment || !rxTransfer ||
+        interval < static_cast<uint64_t>(par("minSessionKeepalive").intValue()) ||
         parseExtensions(bytes, 25 + nodeLength, bytes.size(), false)) {
         terminate(CONTACT_FAILURE);
         return;
@@ -406,7 +457,7 @@ void BundleTcpCla::receiveSessionInit(const std::vector<uint8_t>& bytes)
         return;
     ++started;
     phase = Phase::ESTABLISHED;
-    negotiatedKeepalive = std::min<uint64_t>(keepaliveInterval, getUnsigned(bytes, 1, 2));
+    negotiatedKeepalive = interval;
     if (negotiatedKeepalive) {
         scheduleAfter(SimTime(negotiatedKeepalive, SIMTIME_S), keepaliveTimer);
         scheduleAfter(SimTime(2 * negotiatedKeepalive, SIMTIME_S), idleTimer);
@@ -445,11 +496,14 @@ void BundleTcpCla::startSend()
 void BundleTcpCla::releaseTransfer()
 {
     if (outgoingIdentity) {
-        const auto progress = lastFlags & END ? BundleProtocolAgent::TcpProgress::COMPLETED :
-                                               BundleProtocolAgent::TcpProgress::ABORTED_BEFORE_END;
+        const bool endSent = !segmentWrite && (lastFlags & END);
+        const auto progress = endSent ? BundleProtocolAgent::TcpProgress::COMPLETED :
+                                        BundleProtocolAgent::TcpProgress::ABORTED_BEFORE_END;
         agent->recordTcpProgress(*outgoingIdentity, progress);
     }
     cancelEvent(transferExpiryTimer);
+    cancelEvent(writeTimer);
+    segmentWrite.reset();
     outgoing.reset();
     outgoingIdentity.reset();
     outgoingExpiry.reset();
@@ -464,13 +518,24 @@ void BundleTcpCla::completeSend(bool notAcceptable)
     releaseTransfer();
     if (refused)
         agent->recordTcpForwarding(*refused, BundleProtocolAgent::TcpOutcome::NOT_ACCEPTABLE);
+    if (outboundId == UINT64_MAX) {
+        terminate(RESOURCE_EXHAUSTION);
+        return;
+    }
     ++outboundId;
     startSend();
 }
 
 void BundleTcpCla::interruptTransfer()
 {
-    ASSERT(outgoing && outgoingIdentity && !(lastFlags & END));
+    ASSERT(outgoing && outgoingIdentity && (segmentWrite || !(lastFlags & END)));
+    if (segmentWrite) {
+        // Expiry cannot splice a termination message into a partial segment.
+        ++interrupted;
+        agent->recordTcpInterrupted(*outgoingIdentity);
+        closeSession(false);
+        return;
+    }
     const auto identity = *outgoingIdentity;
     releaseTransfer();
     ++interrupted;
@@ -501,14 +566,46 @@ void BundleTcpCla::sendSegment()
         appendUnsigned(bytes, 0, 4);
     appendUnsigned(bytes, length, 8);
     bytes.insert(bytes.end(), payload.begin() + written, payload.begin() + written + length);
-    if (!sendBytes(bytes))
+    segmentWrite = SegmentWrite{std::move(bytes), length};
+    writeSegmentChunk();
+}
+
+void BundleTcpCla::writeSegmentChunk()
+{
+    if (simTime() >= *outgoingExpiry) {
+        interruptTransfer();
         return;
-    written += length;
+    }
+    auto& segment = *segmentWrite;
+    const auto remaining = segment.bytes.size() - segment.offset;
+    const auto count = segmentWriteSize ? std::min(remaining, segmentWriteSize) : remaining;
+    const auto first = segment.bytes.begin() + segment.offset;
+    const bool sent = count == segment.bytes.size() ? writeBytes(segment.bytes) :
+                                                      writeBytes(std::vector<uint8_t>(first, first + count));
+    if (!sent)
+        return;
+    segment.offset += count;
+    if (segment.offset < segment.bytes.size()) {
+        cancelEvent(keepaliveTimer);
+        scheduleAfter(segmentWriteInterval, writeTimer);
+        return;
+    }
+    // Only the last socket submission completes the logical segment.
+    written += segment.payloadLength;
+    const auto refusal = segment.refusal;
+    auto replies = std::move(segment.replies);
+    segmentWrite.reset();
     if (lastFlags & END) {
         agent->recordTcpProgress(*outgoingIdentity, BundleProtocolAgent::TcpProgress::END_SENT);
         cancelEvent(transferExpiryTimer);
     }
     ++sentSegments;
+    if (!replies.empty() && !sendBytes(replies))
+        return;
+    if (refusal) {
+        ++rejected;
+        completeSend(*refusal == NOT_ACCEPTABLE);
+    }
 }
 
 bool BundleTcpCla::refuse(uint64_t id, uint8_t reason)
@@ -594,6 +691,10 @@ void BundleTcpCla::receiveMessage(const std::vector<uint8_t>& bytes)
     if (phase == Phase::ESTABLISHED && negotiatedKeepalive)
         rescheduleAfter(SimTime(2 * negotiatedKeepalive, SIMTIME_S), idleTimer);
     if (bytes[0] == TERM) {
+        if (segmentWrite) {
+            closeSession(false);
+            return;
+        }
         if (bytes[1] & REPLY) {
             if (phase != Phase::ENDING) {
                 fail();
@@ -638,7 +739,7 @@ void BundleTcpCla::receiveMessage(const std::vector<uint8_t>& bytes)
         receiveSessionInit(bytes);
     else if (phase == Phase::ESTABLISHED && bytes[0] == SEGMENT)
         receiveSegment(bytes);
-    else if (phase == Phase::ESTABLISHED && bytes[0] == ACK && outgoing &&
+    else if (phase == Phase::ESTABLISHED && bytes[0] == ACK && outgoing && !segmentWrite &&
              outgoingSession == activeSessionInstance &&
              getUnsigned(bytes, 2, 8) == outboundId && (bytes[1] & 3) == lastFlags &&
              getUnsigned(bytes, 10, 8) == written) {
@@ -653,8 +754,16 @@ void BundleTcpCla::receiveMessage(const std::vector<uint8_t>& bytes)
     else if (phase == Phase::ESTABLISHED && bytes[0] == REFUSE && outgoing &&
              outgoingSession == activeSessionInstance &&
              getUnsigned(bytes, 2, 8) == outboundId) {
-        ++rejected;
-        completeSend(bytes[1] == NOT_ACCEPTABLE);
+        // RFC 9174 §5.2.4 requires completion of the current segment
+        // before any further message, including a new transfer's START.
+        if (segmentWrite) {
+            if (!segmentWrite->refusal)
+                segmentWrite->refusal = bytes[1];
+        }
+        else {
+            ++rejected;
+            completeSend(bytes[1] == NOT_ACCEPTABLE);
+        }
     }
     else if (phase == Phase::ESTABLISHED && bytes[0] == KEEPALIVE) {
         if (negotiatedKeepalive)
@@ -720,6 +829,11 @@ void BundleTcpCla::socketDataArrived(TcpSocket *connected, Packet *packet, bool 
 
 void BundleTcpCla::terminate(uint8_t reason)
 {
+    if (segmentWrite) {
+        // RFC 9174 §6.1 requires TCP closure without SESS_TERM mid-message.
+        closeSession(false);
+        return;
+    }
     cancelEvent(keepaliveTimer);
     cancelEvent(idleTimer);
     phase = Phase::ENDING;

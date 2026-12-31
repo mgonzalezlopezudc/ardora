@@ -1,0 +1,209 @@
+%description:
+Compare the unmasked Reed–Muller words for all 64 Link IDs to ITU-R
+M.2092-2 Table 2. Compare the mask and Table 3 words in the packet-level
+transmitter bit model, including a synthetic zero-word control.
+
+%file: test.cc
+#include <array>
+#include <string_view>
+
+#include "VdesInformationVectors.h"
+#include "ardora/physicallayer/wireless/vdes/VdesModeReq_m.h"
+#include "ardora/physicallayer/wireless/vdes/VdesTransmissionBits.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/SignalTag_m.h"
+
+namespace inet::vdes::test {
+
+using namespace physicallayer;
+using namespace units::values;
+
+class LinkIdEncodingProbe : public cSimpleModule, public cListener
+{
+    // M.2092-2 (02/2026), A2-1.2.3.4, physical PDF pages 14–15.
+    static constexpr std::string_view matrix[] = {
+        "10000010111010011110100110010110",
+        "01000001110101011101010101010101",
+        "00100011101100110011001100110011",
+        "00010011000011111000111100001111",
+        "00001000011111110000000011111111",
+        "00000100000000000111111111111111",
+    };
+    static constexpr std::string_view mask = "11000010111000101000111001001111";
+    static constexpr uint32_t table3[] = {
+        0xc2e28e4f, 0xc6e2f1b0, 0xca9d8eb0, 0xce9df14f, 0xd1ed0140, 0xd5ed7ebf, 0xd99201bf, 0xdd927e40,
+        0xe151bd7c, 0xe551c283, 0xe92ebd83, 0xed2ec27c, 0xf25e3273, 0xf65e4d8c, 0xfa21328c, 0xfe214d73,
+        0x83375b1a, 0x873724e5, 0x8b485be5, 0x8f48241a, 0x9038d415, 0x9438abea, 0x9847d4ea, 0x9c47ab15,
+        0xa0846829, 0xa48417d6, 0xa8fb68d6, 0xacfb1729, 0xb38be726, 0xb78b98d9, 0xbbf4e7d9, 0xbff49826,
+        0x400b67d9, 0x440b1826, 0x48746726, 0x4c7418d9, 0x5304e8d6, 0x57049729, 0x5b7be829, 0x5f7b97d6,
+        0x63b854ea, 0x67b82b15, 0x6bc75415, 0x6fc72bea, 0x70b7dbe5, 0x74b7a41a, 0x78c8db1a, 0x7cc8a4e5,
+        0x01deb28c, 0x05decd73, 0x09a1b273, 0x0da1cd8c, 0x12d13d83, 0x16d1427c, 0x1aae3d7c, 0x1eae4283,
+        0x226d81bf, 0x266dfe40, 0x2a128140, 0x2e12febf, 0x31620eb0, 0x3562714f, 0x391d0e4f, 0x3d1d71b0,
+    };
+    // A2-1.2.3.2 and Tables 7–8 give 27 training labels before the Link ID.
+    static constexpr std::string_view terrestrialTraining = "1" "1111100110101" "0000011001010";
+    static constexpr std::string_view satelliteAsmTraining = "010001010010010000000110011";
+    static_assert(terrestrialTraining.size() == satelliteAsmTraining.size());
+    static constexpr unsigned trainingBits = 2 * terrestrialTraining.size();
+    static constexpr std::array links{1, 2, 3, 4, 5, 6, 7, 11, 17, 19, 20, 21, 25, 28, 32};
+    size_t departures = 0;
+
+    static bool wireBit(uint32_t word, unsigned column)
+    {
+        return (word >> (31 - column)) & 1;
+    }
+
+    static void checkCodewords()
+    {
+        for (int id = 0; id < 64; ++id) {
+            const auto codeword = VdesTransmissionBits::encodeLinkId(id);
+            for (unsigned column = 0; column < mask.size(); ++column) {
+                unsigned sum = 0;
+                for (unsigned row = 0; row < std::size(matrix); ++row)
+                    sum += (matrix[row][column] == '1') * ((id >> (5 - row)) & 1);
+                const bool expected = sum % 2;
+                if ((expected ^ (mask[column] == '1')) != wireBit(table3[id], column))
+                    throw cRuntimeError("M.2092-2 Tables 2 and 3 disagree for Link ID %d at wire bit %u", id, column);
+                if (wireBit(codeword, column) != expected)
+                    throw cRuntimeError("Reed-Muller codeword mismatch for Link ID %d at wire bit %u", id, column);
+            }
+        }
+    }
+
+    static void checkOutputWord(int id, const VdesTransmissionBits& bits)
+    {
+        const auto mapped = bits.getAllBits();
+        if (bits.getHeaderLength() != b(trainingBits + mask.size()) || !mapped ||
+            mapped->getSize() < trainingBits + mask.size())
+            throw cRuntimeError("Missing complete Link ID field in the mapper input for Link ID %d", id);
+
+        const auto codeword = VdesTransmissionBits::encodeLinkId(id);
+        for (unsigned column = 0; column < mask.size(); ++column) {
+            const bool actual = mapped->getBit(trainingBits + column);
+            if ((actual ^ wireBit(codeword, column)) != (mask[column] == '1'))
+                throw cRuntimeError("Link ID scrambling mask mismatch for Link ID %d at wire bit %u", id, column);
+            if (actual != wireBit(table3[id], column))
+                throw cRuntimeError("Mapper Link ID word differs from Table 3 for Link ID %d at wire bit %u", id, column);
+        }
+    }
+
+    void initialize() override
+    {
+        checkCodewords();
+        // Link ID zero is in Table 3 but has no supported waveform. Reuse an
+        // uncoded block's dimensions for a zero-word check through the bit model.
+        auto zeroMode = getVdesPhyMode(1);
+        zeroMode.linkId = 0;
+        const VdesTransmissionBits zeroWord(zeroMode, std::vector<uint8_t>(zeroMode.informationBytes + 1), true);
+        checkOutputWord(0, zeroWord);
+
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        int start = 1;
+        for (const int id : links) {
+            Ptr<BytesChunk> frame;
+            if (id == 5) {
+                auto ack = makeShared<asm_::AsmAcknowledgment>();
+                ack->setSourceId(123456789);
+                ack->setDestinationId(987654321);
+                ack->setSessionId(56);
+                ack->setSignalQuality(100);
+                frame = asm_::encodeAsmDeliveryFrame(id, ack);
+            }
+            else
+                frame = encodedFrame(id);
+            auto packet = new Packet("Link ID test", frame);
+            if (id >= 20)
+                packet->addTag<VdesModeReq>()->setLinkId(id);
+            packet->addTag<PacketProtocolTag>()->setProtocol(id >= 20 ? &sat::vdeSatProtocol :
+                id >= 11 ? &ter::vdeTerProtocol : &asm_::asmProtocol);
+            auto band = packet->addTag<SignalBandReq>();
+            band->setCenterFrequency(Hz(161950000));
+            band->setBandwidth(getVdesPhyMode(id).bandwidth);
+            packet->addTag<SignalPowerReq>()->setPower(W(12.5));
+            sendDelayed(packet, SimTime(start), "out");
+            start += 3;
+        }
+    }
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto id = links.at(departures++);
+        const auto packet = tx->getPacket();
+        const auto request = packet->findTag<VdesModeReq>();
+        const int actualId = request ? request->getLinkId() : packet->peekAtFront<BytesChunk>(B(1))->getByte(0);
+        if (actualId != id)
+            throw cRuntimeError("Expected departure on Link ID %d, received Link ID %d", id, actualId);
+        const auto model = check_and_cast<const VdesTransmissionBits *>(tx->getBitModel());
+        if (id >= 20) {
+            const auto mapped = model->getAllBits();
+            if (model->getHeaderLength() != b(0) || !mapped ||
+                mapped->getSize() != model->getScramblerInput().getSize())
+                throw cRuntimeError("Unexpected additional bits in the satellite data bit model for Link ID %d", id);
+            return;
+        }
+        checkOutputWord(id, *model);
+        const auto training = id == 4 ? satelliteAsmTraining : terrestrialTraining;
+        const auto mapped = model->getAllBits();
+        for (unsigned i = 0; i < trainingBits; ++i)
+            if (mapped->getBit(i) != (training[i / 2] == '1'))
+                throw cRuntimeError("Training label mismatch for Link ID %d at bit %u", id, i);
+    }
+
+    void finish() override
+    {
+        if (departures != links.size())
+            throw cRuntimeError("Expected %zu Link ID test departures, received %zu", links.size(), departures);
+        EV_INFO << "Reed-Muller words and transmitter Link ID masking match M.2092-2" << endl;
+    }
+};
+
+Define_Module(LinkIdEncodingProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple LinkIdEncodingProbe
+{
+    parameters:
+        @class(::inet::vdes::test::LinkIdEncodingProbe);
+    gates:
+        output out;
+}
+
+network LinkIdEncodingFixture
+{
+    submodules:
+        radioMedium: VdesRadioMedium {
+            mediumLimitCache.maxTransmissionDuration = 2400ms;
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        radio: ScriptedVdeTerRadio;
+        probe: LinkIdEncodingProbe;
+    connections allowunconnected:
+        probe.out --> radio.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = LinkIdEncodingFixture
+ned-path = .;../../fixture
+sim-time-limit = 46s
+cmdenv-event-banners = false
+*.radio.transmitter.encodeBits = true
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 0m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+
+%contains: stdout
+Reed-Muller words and transmitter Link ID masking match M.2092-2

@@ -156,6 +156,7 @@ PATH_CASES = {
 }
 SUBJECT_CASES = ("empty-subject", "subject-without-cn")
 LEGACY_CERTIFICATES = {"cert-v1": 1, "cert-v2": 2}
+TLS_SUITES = {"aes128": "TLS_AES_128_GCM_SHA256", "chacha20": "TLS_CHACHA20_POLY1305_SHA256"}
 ROLE_PURPOSES = {"role-purpose": None, "opposite-purpose": "unsuitable certificate purpose"}
 TLS_GROUPS = {"cert-v3": None, "group-p256": ("prime256v1", 0x0017), "group-x25519": ("X25519", 0x001d)}
 
@@ -307,16 +308,24 @@ def run_wire_peer(connection, context, inet_active, control, server_hello=None):
                           or PATH_CASES.get(control) is not None or ROLE_PURPOSES.get(control) is not None)
     try:
         with context.wrap_socket(connection, server_side=inet_active) as secured:
+            if control == "tls12-only":
+                raise AssertionError("Session accepted without TLS 1.3")
             if reject_certificate:
                 # The TLS 1.3 client may return from its handshake before the server alerts.
                 data = secured.recv(1)
                 raise AssertionError(f"Expected certificate alert, got {data!r}")
             else:
                 if server_hello is not None:
-                    verify_tls_parameters(secured, server_hello, TLS_GROUPS[control])
+                    verify_tls_parameters(secured, server_hello, TLS_GROUPS.get(control))
+                if control in TLS_SUITES:
+                    assert secured.cipher()[0] == TLS_SUITES[control], secured.cipher()
                 exchange(secured, inet_active, control)
     except ssl.SSLError as error:
-        if not reject_certificate or error.reason != "SSLV3_ALERT_BAD_CERTIFICATE":
+        if control == "tls12-only":
+            # The server detects the version mismatch. The client receives its alert.
+            expected = "UNSUPPORTED_PROTOCOL" if inet_active else "TLSV1_ALERT_PROTOCOL_VERSION"
+            assert error.reason == expected, error.reason
+        elif not reject_certificate or error.reason != "SSLV3_ALERT_BAD_CERTIFICATE":
             raise
         print(f"{control} alert {error.reason}", flush=True)
 
@@ -439,14 +448,14 @@ def wait_for_port(process, path, startup_timeout):
 def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     reconnect = control in ("smaller-mru", "changed-credential")
     path_checks = PATH_CASES | ROLE_PURPOSES
-    succeeded = (control in (*ACCEPTED, *SUBJECT_CASES, *TLS_GROUPS, "smaller-mru")
+    succeeded = (control in (*ACCEPTED, *SUBJECT_CASES, *TLS_GROUPS, *TLS_SUITES, "paced", "smaller-mru")
                  or (control in path_checks and path_checks[control] is None))
     role = "Active" if inet_active else "Passive"
     directory = work / f"{role.lower()}-{control}"
     directory.mkdir()
     peer = "sink" if inet_active else "source"
     certificate = peer
-    if not reconnect and control not in ("matched", "no-tls", *SESSION_FAILURES, *TLS_GROUPS):
+    if not reconnect and control not in ("matched", "no-tls", "paced", "tls12-only", *SESSION_FAILURES, *TLS_GROUPS, *TLS_SUITES):
         certificate = {"wrong-certificate": "wrong", "non-node-uri": "web",
                        "normalized-ipn": peer + "-explicit"}.get(control, f"{peer}-{control}")
     key = peer + "-chain" if control == "missing-intermediate" else certificate
@@ -458,13 +467,17 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     if control in (*path_checks, *SUBJECT_CASES, *LEGACY_CERTIFICATES, "cert-v3"):
         verify_path_control(work, certificate, inet_active, path_checks.get(control))
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if inet_active else ssl.PROTOCOL_TLS_CLIENT)
-    context.minimum_version = ssl.TLSVersion.TLSv1_3
+    if control == "tls12-only":
+        context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_2
+    else:
+        context.minimum_version = ssl.TLSVersion.TLSv1_3
     context.check_hostname = False
     context.verify_mode = ssl.CERT_REQUIRED
     context.load_verify_locations(work / "test-ca.pem")
     context.load_cert_chain(work / f"{certificate}.pem", work / f"{key}.key")
     group = TLS_GROUPS.get(control)
-    server_hello = record_tls_parameters(context, group[0] if group else None) if control in TLS_GROUPS else None
+    measure = control in TLS_GROUPS or control in TLS_SUITES
+    server_hello = record_tls_parameters(context, group[0] if group else None) if measure else None
     with socket.socket() as listener, (directory / "simulation.log").open("w") as log:
         arguments = [*binary, "-u", "Cmdenv", "-n", str(fixture),
                      "-f", str(fixture / "omnetpp.ini"), "-c", "Reconnect" if reconnect else role, "--cmdenv-express-mode=true",
@@ -477,7 +490,18 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
             listener.listen(1)
             listener.settimeout(startup_timeout)
             arguments.append(f"--*.relay.app[0].port={listener.getsockname()[1]}")
-        process = subprocess.Popen(arguments, cwd=directory, stdout=log, stderr=subprocess.STDOUT)
+        environment = os.environ.copy()
+        if control == "paced":
+            arguments.extend(["--*.node.app[0].cla.segmentWriteSize=11B",
+                              "--*.node.app[0].cla.segmentWriteInterval=1ms"])
+        if control in TLS_SUITES:
+            # Limit only this simulation process. The independent peer checks
+            # which suite was actually negotiated before exchanging bundles.
+            config = directory / "openssl.cnf"
+            config.write_text("openssl_conf = init\n[init]\nssl_conf = settings\n[settings]\n"
+                              "system_default = profile\n[profile]\nCiphersuites = " + TLS_SUITES[control] + "\n")
+            environment["OPENSSL_CONF"] = str(config.resolve())
+        process = subprocess.Popen(arguments, cwd=directory, env=environment, stdout=log, stderr=subprocess.STDOUT)
         try:
             if reconnect:
                 first, _ = listener.accept()
@@ -562,6 +586,11 @@ def main():
         issue_profile_controls(work)
         for inet_active in (True, False):
             for control in ("cert-v3", *LEGACY_CERTIFICATES, *ROLE_PURPOSES, "group-p256", "group-x25519"):
+                run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
+
+        run_case(work, binary, fixture, True, "paced", args.startup_timeout)
+        for inet_active in (True, False):
+            for control in (*TLS_SUITES, "tls12-only"):
                 run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
 
     if args.work_dir:

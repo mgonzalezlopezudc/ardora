@@ -90,14 +90,11 @@ void encodeBlock(BitVector& out, BitVector& interleaved, const BitVector& in, in
 
 void appendHeader(BitVector& out, uint8_t link)
 {
-    // Tables 1–3. Each training symbol uses two identical QPSK bits.
-    for (char bit : std::string_view("1" "1111100110101" "0000011001010"))
+    // Tables 1 and 7: Link 4 is ASM-SAT. Both 27-symbol sequences use 00/11 labels.
+    const std::string_view training = link == 4 ? "010001010010010000000110011" : "1" "1111100110101" "0000011001010";
+    for (char bit : training)
         out.appendBit(bit == '1', 2);
-    constexpr uint32_t rows[] = {0x82e9e996, 0x41d5d555, 0x23b33333, 0x130f8f0f, 0x087f00ff, 0x04007fff};
-    uint32_t word = 0xc2e28e4f;
-    for (int i = 0; i < 6; ++i)
-        if (link & (32 >> i))
-            word ^= rows[i];
+    const uint32_t word = VdesTransmissionBits::encodeLinkId(link) ^ 0xc2e28e4f;
     for (int i = 31; i >= 0; --i)
         out.appendBit((word >> i) & 1);
 }
@@ -114,6 +111,17 @@ BitVector unpack(const VdesPhyMode& mode, const std::vector<uint8_t>& frame, boo
 }
 
 } // namespace
+
+uint32_t VdesTransmissionBits::encodeLinkId(uint8_t linkId)
+{
+    // M.2092-2 Table 2, rows D0 through D5 in wire order.
+    constexpr uint32_t rows[] = {0x82e9e996, 0x41d5d555, 0x23b33333, 0x130f8f0f, 0x087f00ff, 0x04007fff};
+    uint32_t word = 0;
+    for (int i = 0; i < 6; ++i)
+        if (linkId & (32 >> i))
+            word ^= rows[i];
+    return word;
+}
 
 VdesTransmissionBits::Encoding VdesTransmissionBits::encodeData(int link, const BitVector& in)
 {

@@ -30,6 +30,9 @@ class INET_API VdesTransmissionBits : public TransmissionBitModel
     VdesTransmissionBits(const VdesPhyMode& mode, const BitVector& input, const Encoding& result);
 
   public:
+    // Encode the six-bit Link ID before scrambling, with the first wire bit at bit 31.
+    static uint32_t encodeLinkId(uint8_t linkId);
+
     VdesTransmissionBits(const VdesPhyMode& mode, const std::vector<uint8_t>& frame, bool hasLinkPrefix);
     // The second encoder branch is absent for uncoded ASM Links 1–3.
     const BitVector& getInterleavedBits() const { return encoding.interleaved; }

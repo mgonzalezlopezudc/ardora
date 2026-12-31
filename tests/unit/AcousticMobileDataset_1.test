@@ -9,6 +9,7 @@ Validate the version 2 acoustic dataset, check bounded file parsing and distingu
 #include "ardora/physicallayer/wireless/acousticimport/AcousticChannelData.h"
 #include "ardora/physicallayer/wireless/acousticimport/ChannelSha256.h"
 #include "ardora/physicallayer/wireless/acousticimport/ImportedAcousticPropagation.h"
+#include "ardora/physicallayer/wireless/acousticimport/ImportedAcousticPathLoss.h"
 
 %inifile: omnetpp.ini
 [General]
@@ -96,6 +97,7 @@ b,a,10,13600,0.00004,0.1,0
 %activity:
 using namespace inet;
 using namespace inet::physicallayer;
+using namespace inet::units::values;
 using channelimport::sha256;
 
 REQUIRE(sha256("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
@@ -227,6 +229,38 @@ for (const auto& [leftDelay, rightDelay, expected] : std::vector<std::tuple<int,
     snapshots[2].delay = SimTime::fromRaw(rightDelay);
     REQUIRE(std::get<Data::Snapshot>(interpolated.selectSnapshot("a", "b", midpoint, true)).delay.raw() == expected);
 }
+// Compare deferred single-frequency evaluation with the full interpolation, including
+// exact knots, interior points and both ends of a larger spectral grid.
+snapshots[1].samples.clear();
+snapshots[2].samples.clear();
+for (int i = 0; i <= 16; ++i) {
+    snapshots[1].samples.push_back({9440.0 + 260.0 * i, (i + 1) / 40.0});
+    snapshots[2].samples.push_back({9440.0 + 260.0 * i, (17 - i) / 50.0});
+}
+for (auto departure : {SimTime(5) + SimTime::fromRaw(1), midpoint, SimTime(10) - SimTime::fromRaw(1)}) {
+    auto selection = interpolated.selectSnapshot("a", "b", departure, true, true);
+    auto deferred = std::get_if<Data::SnapshotInterpolation>(&selection);
+    REQUIRE(deferred != nullptr);
+    const auto full = std::get<Data::Snapshot>(interpolated.selectSnapshot("a", "b", departure, true));
+    REQUIRE(deferred->delay == full.delay);
+    for (int i = 0; i <= 32; ++i) {
+        double frequency = 9440.0 + 130.0 * i;
+        REQUIRE(deferred->gainAt(frequency) == full.interpolateGain(frequency));
+    }
+    ImportedAcousticPathLoss::ReceptionPathLoss loss(*deferred);
+    REQUIRE(loss.computePathLoss(Hz(11520)) == full.interpolateGain(11520));
+    REQUIRE(loss.getSamples().size() == full.samples.size());
+    REQUIRE(loss.computePathLoss(Hz(9510)) == full.interpolateGain(9510));
+    auto materialized = deferred->materialize();
+    REQUIRE(materialized.samples.size() == full.samples.size());
+    for (size_t i = 0; i < full.samples.size(); ++i)
+        REQUIRE(materialized.samples[i].powerGain == full.samples[i].powerGain);
+    rejects([&] { deferred->gainAt(9439); }, "outside the channel snapshot");
+    rejects([&] { deferred->gainAt(13601); }, "outside the channel snapshot");
+}
+REQUIRE(std::holds_alternative<const Data::Snapshot *>(interpolated.selectSnapshot("a", "b", midpoint, false, true)));
+REQUIRE(std::holds_alternative<const Data::Snapshot *>(interpolated.selectSnapshot("a", "b", SimTime(5), true, true)));
+REQUIRE(std::holds_alternative<const Data::Snapshot *>(interpolated.selectSnapshot("a", "b", SimTime(4), true, true)));
 withIntervals(interval + "," + interval);
 rejects(load, "Duplicate interpolation interval");
 withIntervals(replace(interval, "\"5\"", "\"0\""));

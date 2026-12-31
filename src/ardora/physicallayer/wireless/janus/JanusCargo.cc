@@ -3,6 +3,8 @@
 #include "ardora/physicallayer/wireless/janus/JanusCargo.h"
 
 #include <algorithm>
+#include <array>
+#include <optional>
 
 #include "ardora/linklayer/janus/JanusAnnexD.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
@@ -87,6 +89,58 @@ int tonePair(int chip)
     return ((1 + row / 13) * column + row % 13 * column * column) % 13;
 }
 
+// Follow all paths consistent with the observed data. The forced prefix
+// contributes the same distance to every path. A tie rejects the block,
+// while no surviving path or too many alternatives requires full Viterbi.
+std::optional<std::vector<uint8_t>> decodeErasures(const std::vector<uint8_t>& coded)
+{
+    struct Path {
+        uint8_t state = 0;
+        std::vector<uint8_t> bytes;
+    };
+    std::array<Path, 8> paths;
+    size_t count = 1;
+    paths[0].bytes.reserve(coded.size() / 16 - 1);
+    for (size_t i = 16; i < coded.size(); i += 2) {
+        const auto first = coded[i], second = coded[i + 1];
+        if (first == 255 && second == 255) {
+            if (count > paths.size() / 2)
+                return std::nullopt;
+            for (size_t j = 0; j < count; ++j) {
+                paths[j].state <<= 1;
+                paths[j + count] = paths[j];
+                paths[j + count].state |= 1;
+            }
+            count *= 2;
+        }
+        else {
+            // Both generators have a unit constant term. Either surviving
+            // parity determines the next bit for a given state.
+            for (size_t j = 0; j < count;) {
+                const int shifted = paths[j].state << 1;
+                const int bit = first == 255 ? second ^ parity(shifted & generators[1])
+                                             : first ^ parity(shifted & generators[0]);
+                if (first != 255 && second != 255 && second != parity((shifted | bit) & generators[1])) {
+                    --count;
+                    if (j != count)
+                        paths[j] = std::move(paths[count]);
+                    continue;
+                }
+                paths[j++].state = (shifted | bit) & 255;
+            }
+            if (count == 0)
+                return std::nullopt;
+        }
+        // Keep distinct histories even if they reach the same encoder state.
+        if (i % 16 == 14)
+            for (size_t j = 0; j < count; ++j)
+                paths[j].bytes.push_back(paths[j].state);
+    }
+    if (count != 1)
+        return std::vector<uint8_t>{};
+    return std::move(paths[0].bytes);
+}
+
 } // namespace
 
 std::vector<uint8_t> encodeJanusTones(const std::vector<uint8_t>& frame)
@@ -162,10 +216,6 @@ std::vector<uint8_t> correctJanusFrame(const std::vector<uint8_t>& tones)
         else if (tones[i] != 255 && tones[i] / 2 != tonePair(i))
             return {};
     }
-    // The usual error-free path needs no trellis allocation.
-    auto clean = recoverJanusFrame(tones);
-    if (!clean.empty())
-        return clean;
     std::vector<uint8_t> bytes;
     auto decodeBlock = [&](int begin, int end) {
         const int length = end - begin;
@@ -173,33 +223,10 @@ std::vector<uint8_t> correctJanusFrame(const std::vector<uint8_t>& tones)
         std::vector<uint8_t> coded(length);
         for (int i = 0; i < length; ++i)
             coded[(i * stride) % length] = tones[begin + i] == 255 ? 255 : tones[begin + i] & 1;
-        // A surviving parity bit determines the input bit from the known state.
-        // If every data step is consistent, this is the unique minimum-metric path;
-        // the forced-zero prefix contributes the same metric to every path.
-        std::vector<uint8_t> direct((length - 16) / 16, 0);
-        int directState = 0;
-        bool unambiguous = true;
-        for (int i = 16; i < length && unambiguous; i += 2) {
-            const int shifted = directState << 1;
-            int bit = -1;
-            for (int j = 0; j < 2; ++j) {
-                if (coded[i + j] == 255)
-                    continue;
-                const int candidate = coded[i + j] ^ parity(shifted & generators[j]);
-                if (bit != -1 && bit != candidate)
-                    unambiguous = false;
-                bit = candidate;
-            }
-            if (bit == -1)
-                unambiguous = false;
-            if (unambiguous) {
-                directState = (shifted | bit) & 255;
-                const int step = (i - 16) / 2;
-                direct[step / 8] |= bit << (7 - step % 8);
-            }
-        }
-        if (unambiguous) {
-            bytes.insert(bytes.end(), direct.begin(), direct.end());
+        if (auto direct = decodeErasures(coded)) {
+            if (direct->empty())
+                return false;
+            bytes.insert(bytes.end(), direct->begin(), direct->end());
             return true;
         }
         // The first eight input bits are fixed to zero, hence their sixteen

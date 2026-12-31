@@ -22,7 +22,7 @@ for (const auto& frame : {
     erased[70] = 255;
     require(correctJanusFrame(erased) == frame, "single erased baseline tone");
     // Baseline has 144 coded bits interleaved at stride 13. Exercise both
-    // surviving parity outputs and force the trellis path with a double erasure.
+    // surviving parity outputs and branches with two erasures.
     auto chipFor = [](int codedBit) {
         for (int i = 0; i < 144; ++i)
             if ((i * 13) % 144 == codedBit)
@@ -37,7 +37,14 @@ for (const auto& frame : {
     }
     auto both = tones;
     both[chipFor(16)] = both[chipFor(17)] = 255;
-    require(correctJanusFrame(both) == frame, "double erasure uses trellis");
+    require(correctJanusFrame(both) == frame, "later parities resolve a double erasure");
+    auto overflow = tones;
+    for (int i = 16; i < 24; ++i)
+        overflow[chipFor(i)] = 255;
+    require(correctJanusFrame(overflow) == frame, "four unknown bits require full trellis");
+    auto tied = tones;
+    tied[chipFor(142)] = tied[chipFor(143)] = 255;
+    require(correctJanusFrame(tied).empty(), "unresolved final bit");
     auto prefix = tones;
     prefix[chipFor(0)] ^= 1;
     prefix[chipFor(16)] = 255;
@@ -64,6 +71,10 @@ for (const auto& frame : {
     invalid.pop_back();
     require(correctJanusFrame(invalid).empty(), "truncated codeword");
 }
+const std::vector<uint8_t> burstFrame(72, 0x5a);
+auto burst = encodeJanusTones(burstFrame);
+std::fill(burst.begin() + 200, burst.begin() + 470, 255);
+require(correctJanusFrame(burst) == burstFrame, "interleaved cargo erasure burst");
 EV << "JANUS correcting decoder passed\n";
 
 %contains: stdout

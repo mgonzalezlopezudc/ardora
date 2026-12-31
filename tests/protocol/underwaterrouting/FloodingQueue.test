@@ -33,6 +33,7 @@ class UnderwaterFloodingInjector : public ApplicationBase, public cListener
     size_t cursor = 0;
     std::vector<Offer> offers;
     std::vector<std::pair<simtime_t, int>> sent;
+    std::vector<std::pair<simtime_t, int>> delivered;
 
     void handleStartOperation(LifecycleOperation *) override
     {
@@ -43,6 +44,7 @@ class UnderwaterFloodingInjector : public ApplicationBase, public cListener
         socket.bind(5555);
         socket.setTimeToLive(1);
         getParentModule()->getParentModule()->getSubmodule("relay")->getSubmodule("app", 0)->subscribe(packetSentSignal, this);
+        getParentModule()->getParentModule()->getSubmodule("relay")->getSubmodule("app", 0)->subscribe(packetReceivedSignal, this);
         switch (scenario) {
             case 0:
             case 3:
@@ -56,6 +58,27 @@ class UnderwaterFloodingInjector : public ApplicationBase, public cListener
                 break;
             case 4:
                 offers = {{930, 10, 0}, {1230, 11, 0}, {1530, 11, 0}, {1830, 10, 0}};
+                break;
+            case 5:
+                // The second delivery expires first, freeing a slot at exactly 2.5 s.
+                offers = {{930, 10, 1000000000}, {1230, 11, 0}, {2430, 12, 2000000000},
+                          {3330, 10, 1000000000}, {3530, 10, 3000000000}};
+                break;
+            case 6:
+                // Cross the relay index threshold, evict the oldest, then test both
+                // a retained identity and the evicted identity.
+                for (int i = 0; i < 129; ++i)
+                    offers.push_back({930 + 300 * i, static_cast<uint8_t>(i), 0});
+                offers.push_back({39630, 1, 0});
+                offers.push_back({39930, 0, 0});
+                break;
+            case 7:
+                // Expiry removes half the indexed history at one deadline; the
+                // remainder stays live and returns to the small-history path.
+                for (int i = 0; i < 128; ++i)
+                    offers.push_back({930 + 300 * i, static_cast<uint8_t>(i), i < 64 ? 0u : 1000000000u});
+                offers.push_back({60230, 64, 1000000000});
+                offers.push_back({60530, 0, 60000000000});
                 break;
             default:
                 throw cRuntimeError("Invalid flooding queue scenario");
@@ -87,9 +110,13 @@ class UnderwaterFloodingInjector : public ApplicationBase, public cListener
             scheduleAt(SimTime(offers[cursor].sendMs, SIMTIME_MS), timer);
     }
 
-    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
     {
         auto bytes = check_and_cast<Packet *>(value)->peekDataAsBytes()->getBytes();
+        if (signal == packetReceivedSignal) {
+            delivered.emplace_back(simTime(), bytes.at(15));
+            return;
+        }
         if (bytes.size() != 35 || bytes[1] != 0 || bytes[3] != 0 || bytes[7] != 42 || bytes[34] != 'r')
             throw cRuntimeError("Relayed flooding record changed immutable fields or hop budget");
         sent.emplace_back(simTime(), bytes[15]);
@@ -97,6 +124,35 @@ class UnderwaterFloodingInjector : public ApplicationBase, public cListener
 
     void finish() override
     {
+        if (scenario == 5) {
+            const std::vector<std::pair<simtime_t, int>> expected = {
+                {SimTime(1000, SIMTIME_MS), 10}, {SimTime(1300, SIMTIME_MS), 11},
+                {SimTime(2500, SIMTIME_MS), 12}, {SimTime(3600, SIMTIME_MS), 10}};
+            if (delivered != expected || !sent.empty())
+                throw cRuntimeError("Unexpected sink expiry or capacity result");
+            std::cout << "Flooding queue passed scenario " << scenario << std::endl;
+            return;
+        }
+        if (scenario == 6) {
+            std::vector<std::pair<simtime_t, int>> expected;
+            for (int i = 0; i < 129; ++i)
+                expected.emplace_back(SimTime(1000 + 300 * i, SIMTIME_MS), i);
+            expected.emplace_back(SimTime(40000, SIMTIME_MS), 0);
+            if (sent != expected)
+                throw cRuntimeError("Unexpected indexed relay duplicate or eviction result");
+            std::cout << "Flooding queue passed scenario " << scenario << std::endl;
+            return;
+        }
+        if (scenario == 7) {
+            std::vector<std::pair<simtime_t, int>> expected;
+            for (int i = 0; i < 128; ++i)
+                expected.emplace_back(SimTime(1000 + 300 * i, SIMTIME_MS), i);
+            expected.emplace_back(SimTime(60600, SIMTIME_MS), 0);
+            if (sent != expected)
+                throw cRuntimeError("Unexpected relay expiry or index transition result");
+            std::cout << "Flooding queue passed scenario " << scenario << std::endl;
+            return;
+        }
         const auto firstDelay = SimTime::fromRaw(1791095845);
         const auto secondDelay = SimTime::fromRaw(2135392491);
         std::vector<std::pair<simtime_t, int>> expected;
@@ -156,10 +212,10 @@ network FloodingQueueFixture
 [General]
 network = FloodingQueueFixture
 simtime-resolution = ns
-sim-time-limit = 7s
+sim-time-limit = 62s
 num-rngs = 2
 seed-1-mt = 1
-*.scenarioManager.script = ${shutdown=false,false,false,true,false ! scenario} ? xml("<scenario><at t='1.5s'><shutdown module='relay'/></at><at t='3.5s'><startup module='relay'/></at></scenario>") : xml("<scenario/>")
+*.scenarioManager.script = ${shutdown=false,false,false,true,false,false,false,false ! scenario} ? xml("<scenario><at t='1.5s'><shutdown module='relay'/></at><at t='3.5s'><startup module='relay'/></at></scenario>") : xml("<scenario/>")
 *.configurator.addDefaultRoutes = false
 *.configurator.addStaticRoutes = false
 *.*.numWlanInterfaces = 1
@@ -171,16 +227,18 @@ seed-1-mt = 1
 *.injector.mobility.initialZ = -120m
 *.relay.mobility.initialZ = -90m
 *.injector.app[0].typename = "UnderwaterFloodingInjector"
-*.injector.app[0].scenario = ${scenario=0..4}
+*.injector.app[0].scenario = ${scenario=0..7}
 *.relay.app[0].typename = "UnderwaterFlooding"
 *.relay.app[0].originId = 43
 *.relay.app[0].depth = 90m
-*.relay.app[0].relay = true
+*.relay.app[0].relay = ${relay=true,true,true,true,true,false,true,true ! scenario}
+*.relay.app[0].sink = ${sink=false,false,false,false,false,true,false,false ! scenario}
+*.relay.app[0].sinkCapacity = 2
 *.relay.app[0].rng-0 = 1
-*.relay.app[0].jitterNs = ${jitter=2147483647,2147483647,2147483647,2147483647,0 ! scenario}
-*.relay.app[0].maxAge = ${age=30s,30s,2.5s,30s,30s ! scenario}
+*.relay.app[0].jitterNs = ${jitter=2147483647,2147483647,2147483647,2147483647,0,0,0,0 ! scenario}
+*.relay.app[0].maxAge = ${age=30s,30s,2.5s,30s,30s,2.5s,60s,60s ! scenario}
 *.relay.app[0].pendingCapacity = 1
-*.relay.app[0].historyCapacity = 1
+*.relay.app[0].historyCapacity = ${history=1,1,1,1,1,1,128,128 ! scenario}
 *.*.wlan[0].typename = "AcousticInterface"
 *.*.wlan[0].bitrate = 19600bps
 *.*.wlan[0].radio.transmitter.preambleDuration = 0.01s
@@ -193,8 +251,8 @@ seed-1-mt = 1
 **.arp.typename = "GlobalArp"
 **.checksumMode = "computed"
 
-%extraargs: -r 0..4
+%extraargs: -r 0..7
 %contains: stdout
-Flooding queue passed scenario 4
+Flooding queue passed scenario 7
 %contains: stdout
-Run statistics: total 5, successful 5
+Run statistics: total 8, successful 8

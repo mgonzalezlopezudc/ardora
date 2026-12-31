@@ -85,7 +85,9 @@ const IArrival *ImportedAcousticPropagation::computeArrival(const ITransmission 
     const auto& dataset = channelData->getDataset();
     if (!dataset.mobileTracks.empty() && transmission->getDuration() > dataset.maxPacketDuration)
         throw cRuntimeError("Dataset '%s': transmission exceeds the declared packet duration", dataset.id.c_str());
-    auto sample = channelData->selectSnapshot(transmission, mobility);
+    // Full-band attenuation requests the spectrum later. Center attenuation
+    // needs just the knots surrounding the carrier frequency.
+    auto sample = channelData->selectSnapshot(transmission, mobility, true);
     const auto& position = mobility->getCurrentPosition();
     channelData->validateDepartureGeometry(transmission, mobility, position);
     const auto& orientation = mobility->getCurrentAngularPosition();

@@ -112,6 +112,15 @@ def check():
             with h5py.File(paths[index], "r+") as data:
                 data[group].attrs[key] = original
 
+        # Fields in every timestamp must be validated even if its cell is never read.
+        with h5py.File(paths[2], "r+") as data:
+            group = data["SurfaceCurrent/SurfaceCurrent.01/Group_003"]
+            del group["values"]
+            group["values"] = np.zeros((3, 5), dtype=[("surfaceCurrentSpeed", "f4")])
+        reject("Missing coverage field")
+        fixture(paths[2], "111.2.0", "SurfaceCurrent", ["surfaceCurrentSpeed", "surfaceCurrentDirection"],
+                [(1, 90), (1, 270), (0, 0)])
+
         # The original synthetic inputs used dotted group names.
         for path, feature in zip(paths, ("BathymetryCoverage", "WaterLevel", "SurfaceCurrent"), strict=True):
             with h5py.File(path, "r+") as data:

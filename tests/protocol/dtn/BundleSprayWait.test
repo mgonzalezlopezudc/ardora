@@ -171,7 +171,8 @@ output-scalar-file = "case-${case}.sca"
 *.sensor.app[0].cla.sprayPeerNodes = "dtn://relay/"
 *.relay.app[0].cla.sprayPeerNodes = "dtn://sensor/ dtn://sink/"
 *.receiver.app[0].cla.sprayPeerNodes = "dtn://relay/"
-*.sensor.app[0].cla.contacts = "0 1 4"
+# A paced retry at 2 s must use the next window for the same peer.
+*.sensor.app[0].cla.contacts = "0 2 4 0 1 2"
 *.relay.app[0].cla.contacts = "1 1.4 4"
 *.relay.app[0].agent.maxStoredBytes = ${case} == 5 ? 1B : 1000B
 *.sensor.app[0].cla.sprayCopies = ${case} == 8 ? 65535 : ${case} == 9 ? -1 : ${case} == 10 ? 65536 : ${case} == 13 ? 0 : 4

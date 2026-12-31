@@ -267,8 +267,8 @@ void BundleUdpCla::loadConfiguration()
             throw cRuntimeError("Invalid contact window");
         contacts.push_back({static_cast<size_t>(peerIndex), open, close});
     }
-    // Keep configured indices for markers while sharing the ordered lists with
-    // validation and static route selection. Nonoverlap also orders closes.
+    // Keep configured indices for markers. Nonoverlap orders the closing
+    // times as well as the opening times within each peer's list.
     contactsByPeer.assign(peers.size(), {});
     for (size_t i = 0; i < contacts.size(); ++i)
         contactsByPeer[contacts[i].peerIndex].push_back(i);
@@ -364,14 +364,20 @@ std::vector<simtime_t> BundleUdpCla::forecastArrivals(const std::string& destina
     return arrivals;
 }
 
+std::vector<size_t>::const_iterator BundleUdpCla::firstUnclosedContact(size_t peerIndex, simtime_t earliest) const
+{
+    const auto& indices = contactsByPeer[peerIndex];
+    return std::upper_bound(indices.begin(), indices.end(), earliest,
+        [&](simtime_t time, size_t index) { return time < contacts[index].close; });
+}
+
 bool BundleUdpCla::hasTimelyContact(size_t peerIndex, simtime_t expiry) const
 {
     if (!nextAllowed)
         return false;
     const auto earliest = std::max(*nextAllowed, simTime());
-    return std::any_of(contacts.begin(), contacts.end(), [&](const Contact& contact) {
-        return contact.peerIndex == peerIndex && std::max(earliest, contact.open) < std::min(expiry, contact.close);
-    });
+    const auto it = firstUnclosedContact(peerIndex, earliest);
+    return it != contactsByPeer[peerIndex].end() && std::max(earliest, contacts[*it].open) < expiry;
 }
 
 std::optional<BundleUdpCla::Candidate> BundleUdpCla::findCandidate()
@@ -395,9 +401,10 @@ std::optional<BundleUdpCla::Candidate> BundleUdpCla::findCandidate()
     const auto order = [&](const Candidate& item) {
         return std::tuple(item.readyTime, item.admissionTime, item.identity, !item.direct, contacts[item.contactIndex].peerIndex);
     };
+    const bool replicate = spray || blindReplication;
     for (const auto& [identity, record] : records) {
         auto route = routes.find(record.destination);
-        if (!spray && !blindReplication && route == routes.end()) {
+        if (!replicate && route == routes.end()) {
             if (agent->deletesOnRoutingFailure(BundleStatusReason::NO_KNOWN_ROUTE) && record.routingDeletionExpiry)
                 return Candidate{identity, record.admissionTime, 0, simTime(), false, BundleStatusReason::NO_KNOWN_ROUTE};
             continue;
@@ -410,40 +417,34 @@ std::optional<BundleUdpCla::Candidate> BundleUdpCla::findCandidate()
         if (!nextAllowed)
             continue;
         const auto earliest = std::max(*nextAllowed, simTime());
-        if (!spray && !blindReplication) {
-            const auto& indices = contactsByPeer[route->second];
-            auto it = std::upper_bound(indices.begin(), indices.end(), earliest,
-                [&](simtime_t time, size_t index) { return time < contacts[index].close; });
-            for (; it != indices.end(); ++it) {
-                const auto i = *it;
-                if (refusals.count({identity, i}) || submissions.count({identity, i}))
-                    continue;
-                Candidate candidate{identity, record.admissionTime, i, std::max(earliest, contacts[i].open), false};
-                if (!best || order(candidate) < order(*best))
-                    best = std::move(candidate);
-                break;
-            }
-            continue;
-        }
-        for (size_t i = 0; i < contacts.size(); ++i) {
-            const auto& contact = contacts[i];
-            const auto readyTime = std::max(earliest, contact.open);
-            if (readyTime >= contact.close || refusals.count({identity, i}))
+        const auto firstPeer = replicate ? 0 : route->second;
+        const auto endPeer = replicate ? peers.size() : firstPeer + 1;
+        for (size_t peer = firstPeer; peer < endPeer; ++peer) {
+            const auto& indices = contactsByPeer[peer];
+            auto it = firstUnclosedContact(peer, earliest);
+            if (it == indices.end())
                 continue;
-            const bool direct = spray && BundleEncoding::isSameNode(record.destination, peers[contact.peerIndex].node);
+            // Offers belong to peers, whereas refusal and submission markers
+            // apply to individual contact windows.
+            const bool direct = spray && BundleEncoding::isSameNode(record.destination, peers[peer].node);
             if (spray) {
-                if (readyTime >= record.creditExpiry)
-                    continue;
-                const auto offer = offers.find({identity, contact.peerIndex});
+                const auto offer = offers.find({identity, peer});
                 if (offer == offers.end() ? (offers.size() >= sprayCapacity || record.credits < (direct ? 1 : 2)) :
                                            (offer->second.acknowledged || offer->second.attempts >= sprayAttempts))
                     continue;
             }
-            else if (submissions.count({identity, i}))
-                continue;
-            Candidate candidate{identity, record.admissionTime, i, readyTime, direct};
-            if (!best || order(candidate) < order(*best))
-                best = std::move(candidate);
+            for (; it != indices.end(); ++it) {
+                const auto i = *it;
+                const auto readyTime = std::max(earliest, contacts[i].open);
+                if (spray && readyTime >= record.creditExpiry)
+                    break;
+                if (refusals.count({identity, i}) || (!spray && submissions.count({identity, i})))
+                    continue;
+                Candidate candidate{identity, record.admissionTime, i, readyTime, direct};
+                if (!best || order(candidate) < order(*best))
+                    best = std::move(candidate);
+                break; // Later windows for this peer cannot improve the ready time.
+            }
         }
     }
     return best;

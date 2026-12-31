@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 
 import argparse
+from bisect import bisect_right
 from collections import defaultdict
 from functools import cache
 import json
@@ -49,9 +50,27 @@ def angular_separation(a, b):
     return math.degrees(math.acos(max(-1, min(1, sum(x*y for x, y in zip(a, b)) / denominator))))
 
 
+class _IndexedLink(dict):
+    """A simulation-local link with merged contact windows for binary search."""
+
+    def __init__(self, link):
+        super().__init__(link)
+        self.starts, self.ends = [], []
+        for start, end in sorted(link["windows"], key=lambda window: window[0]):
+            if self.ends and start <= self.ends[-1]:
+                self.ends[-1] = max(self.ends[-1], end)
+            else:
+                self.starts.append(start)
+                self.ends.append(end)
+
+
 def available(link, nodes, time, positions):
     """Return whether a configured contact and its instantaneous budget permit a transfer."""
-    if not any(start <= time < end for start, end in link["windows"]):
+    if isinstance(link, _IndexedLink):
+        index = bisect_right(link.starts, time) - 1
+        if index < 0 or time >= link.ends[index]:
+            return False
+    elif not any(start <= time < end for start, end in link["windows"]):
         return False
     src, dst = nodes[link["from"]], nodes[link["to"]]
     a, b = positions[link["from"]], positions[link["to"]]
@@ -201,11 +220,15 @@ def simulate(config):
         if any(not (isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= duration)
                for start, end in edge["windows"]):
             raise ValueError("invalid contact window")
+    # Avoid indexing overhead for the short window lists common in small studies.
+    lookup = {key: _IndexedLink(edge) if len(edge["windows"]) > 8 else edge
+              for key, edge in lookup.items()}
     contacts = {}
     queues = {node: [] for node in nodes}
     arrivals = defaultdict(list)
     events = []
     offered = {}
+    failed_forecasts = {}
     for original in config["packets"]:
         packet = dict(original)
         identity = packet["id"]
@@ -221,8 +244,21 @@ def simulate(config):
                 isinstance(packet["deadline_s"], int) and packet["created_s"] < packet["deadline_s"] and
                 isinstance(packet["bytes"], int) and packet["bytes"] > 0):
             raise ValueError("invalid packet times or size")
-        arrival, packet["route"] = select_route(routes, packet, lookup, nodes, duration, contacts,
-                                                 exhaustive=exhaustive)
+        # A forecast permits waiting, so a failed horizon also covers any
+        # later start and earlier deadline for the same routes and packet size.
+        key = (tuple(map(tuple, routes)), packet["bytes"])
+        failed = failed_forecasts.get(key)
+        if (not exhaustive and failed is not None and failed[0] <= packet["created_s"]
+                and packet["deadline_s"] <= failed[1]):
+            arrival, packet["route"] = None, routes[0]
+        else:
+            arrival, packet["route"] = select_route(routes, packet, lookup, nodes, duration, contacts,
+                                                     exhaustive=exhaustive)
+            if arrival is None and not exhaustive:
+                # Bound memory when a scenario contains many distinct route sets.
+                if key not in failed_forecasts and len(failed_forecasts) >= 256:
+                    del failed_forecasts[next(iter(failed_forecasts))]
+                failed_forecasts[key] = (packet["created_s"], packet["deadline_s"])
         events.append(dict(time_s=packet["created_s"], packet=identity, event="route_selected",
                            route=packet["route"], forecast_arrival_s=arrival))
         offered[identity] = packet

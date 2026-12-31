@@ -13,7 +13,9 @@ Define_Module(ImportedAcousticPathLoss);
 
 std::ostream& ImportedAcousticPathLoss::ReceptionPathLoss::printToStream(std::ostream& stream, int level, int evFlags) const
 {
-    return stream << "ImportedReceptionPathLoss at " << snapshot.time;
+    auto interpolation = std::get_if<AcousticChannelData::SnapshotInterpolation>(&path);
+    auto time = interpolation ? interpolation->departure : std::get<AcousticChannelData::Snapshot>(path).time;
+    return stream << "ImportedReceptionPathLoss at " << time;
 }
 
 void ImportedAcousticPathLoss::initialize(int stage)
@@ -27,8 +29,11 @@ Ptr<const IReceptionPathLoss> ImportedAcousticPathLoss::computeReceptionPathLoss
         const ITransmission *transmission, const IArrival *arrival) const
 {
     const auto *importedArrival = dynamic_cast<const ImportedAcousticArrival *>(arrival);
-    if (importedArrival && importedArrival->getChannelData() == channelData)
+    if (importedArrival && importedArrival->getChannelData() == channelData) {
+        if (auto path = importedArrival->getInterpolation())
+            return makeShared<ReceptionPathLoss>(*path);
         return makeShared<ReceptionPathLoss>(importedArrival->getSnapshot());
+    }
     if (channelData->par("interpolateSnapshots").boolValue())
         throw cRuntimeError("Interpolated acoustic attenuation requires an arrival from the same channel dataset");
     const auto& sample = channelData->lookup(transmission, receiverRadio->getAntenna()->getMobility());

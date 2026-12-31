@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <unordered_map>
 #include <vector>
 
 #include "inet/applications/base/ApplicationBase.h"
@@ -144,7 +145,17 @@ class INET_API UnderwaterForwarder : public ApplicationBase, public UdpSocket::I
     size_t sinkCapacity = 0;
     std::map<Identity, Pending> pending;
     std::deque<std::pair<Identity, simtime_t>> forwarded;
+    struct IdentityHash {
+        size_t operator()(const Identity& id) const noexcept
+        {
+            return std::hash<uint64_t>{}((uint64_t(id.first) << 32) ^ id.second);
+        }
+    };
+    // Only the deque determines eviction order. Index counts include repeated decisions.
+    std::unordered_map<Identity, size_t, IdentityHash> forwardedCounts;
+    std::optional<simtime_t> forwardedNextExpiry;
     std::map<Identity, Record> delivered;
+    std::multimap<simtime_t, Identity> deliveredDeadlines;
     int64_t sourceSubmitted = 0;
     int64_t relaySubmitted = 0;
     int64_t sinkUnique = 0;
@@ -174,6 +185,8 @@ class INET_API UnderwaterForwarder : public ApplicationBase, public UdpSocket::I
     simtime_t computeDbrHold(int64_t progressMm) const;
     simtime_t computeVbfHold(long double suitability, long double distanceMm) const;
     void rememberForwardingDecision(const Record& record);
+    bool wasForwarded(const Identity& id) const;
+    void removeForwardedCount(const Identity& id);
     void submit(const Record& record, uint16_t budget, uint32_t localDepthMm, const std::array<int64_t, 3>& localPositionMm);
     void loadDepthTrace();
     void applyDepthUpdates(simtime_t now);

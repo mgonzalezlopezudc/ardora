@@ -1,6 +1,7 @@
 """Convert aligned IHO regular grids into AIS reports for one site and a drifting aid."""
 import argparse
 import csv
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 import math
 import re
@@ -22,7 +23,9 @@ def text(value):
     return value.decode("ascii") if isinstance(value, bytes) else str(value)
 
 
+@contextmanager
 def read_grid(filename, feature):
+    """Validate every group and keep its datasets open for individual cell reads."""
     edition, fields = PRODUCTS[feature]
     with h5py.File(filename) as data:
         product = text(data.attrs["productSpecification"])
@@ -76,19 +79,21 @@ def read_grid(filename, feature):
             if (instance.attrs.get("numPointsLatitudinal", shape[0]) != shape[0]
                     or instance.attrs.get("numPointsLongitudinal", shape[1]) != shape[1]):
                 raise ValueError("Expected one array row per latitude and one column per longitude")
-            columns = tuple(values[field] for field in fields)
-            # Normalize water level to positive up before computing the
-            # water column and encoding the signed AIS measurement.
-            if feature == "WaterLevel" and data.attrs["verticalCS"] == 6498:
-                columns = (-columns[0],)
-            samples[stamp] = columns
+            if not all(field in (values.dtype.names or ()) for field in fields):
+                raise ValueError("Missing coverage field")
+            samples[stamp] = values
         if not samples:
             raise ValueError("No coverage groups")
-        return (grid, shape), datum, samples
+        yield (grid, shape), datum, samples
 
 
 def convert(paths, output, lon, lat, radius_m, delay_s):
-    depth, water, flow = [read_grid(path, feature) for path, feature in zip(paths, PRODUCTS, strict=True)]
+    with ExitStack() as stack:
+        grids = [stack.enter_context(read_grid(path, feature)) for path, feature in zip(paths, PRODUCTS, strict=True)]
+        return _convert_open_grids(*grids, output, lon, lat, radius_m, delay_s)
+
+
+def _convert_open_grids(depth, water, flow, output, lon, lat, radius_m, delay_s):
     if not depth[0] == water[0] == flow[0] or depth[1] != water[1]:
         raise ValueError("Coincident grids and a common vertical datum are required")
     if water[2].keys() != flow[2].keys():
@@ -106,8 +111,9 @@ def convert(paths, output, lon, lat, radius_m, delay_s):
     times = sorted(water[2])
     if len({t.replace(second=0) for t in times}) != len(times):
         raise ValueError("FI 31 needs distinct measurement minutes")
+    positive_down = water[2][times[0]].file.attrs["verticalCS"] == 6498
     site = cell(lon, lat)
-    bottom = float(depth[2][None][0][site])
+    bottom = float(depth[2][None][site]["depth"])
     if not -14 <= bottom <= 11050:  # S-102 Table 10-3, closed interval
         raise ValueError("No bathymetry at the station")
     east = north = 0.0
@@ -123,8 +129,11 @@ def convert(paths, output, lon, lat, radius_m, delay_s):
         x = lon + math.degrees(east / (6371000 * math.cos(math.radians(lat))))
         y = lat + math.degrees(north / 6371000)
         location = cell(x, y)
-        speed, bearing = [float(a[location]) for a in flow[2][stamp]]
-        level = float(water[2][stamp][0][site])
+        current = flow[2][stamp][location]
+        speed, bearing = (float(current[field]) for field in PRODUCTS["SurfaceCurrent"][1])
+        height = water[2][stamp][site]["waterLevelHeight"]
+        # Normalize the downward vertical axis to positive up.
+        level = float(-height if positive_down else height)
         if not (0 <= speed < 99 and 0 <= bearing <= 360 and -10 <= level <= 30):
             raise ValueError("Unavailable or out-of-profile water level or current")
         u = speed * 1852 / 3600 * math.sin(math.radians(bearing))

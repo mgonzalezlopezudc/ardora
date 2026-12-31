@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from network_study import available, earth_clear, position, received_power_dbm, select_route, simulate, slot_contacts
+from network_study import _IndexedLink, available, earth_clear, position, received_power_dbm, select_route, simulate, slot_contacts
 from fleet_study import scenario
 
 
@@ -141,6 +141,31 @@ class NetworkStudyTest(unittest.TestCase):
         with patch("network_study.slot_contacts", return_value=lambda a, b: True):
             self.assertEqual(select_route(routes, packet, lookup, {}, 10, {}), (2, routes[0]))
             self.assertEqual(select_route(routes[::-1], packet, lookup, {}, 10, {}), (2, routes[1]))
+
+    def test_indexed_contact_windows_match_linear_boundaries(self):
+        edge = self.config["links"][4].copy()
+        edge["windows"] = [[10, 12], [2, 4], [4, 6], [3, 5], [16, 18],
+                           [20, 21], [23, 24], [26, 27], [29, 30]]
+        indexed = _IndexedLink(edge)
+        nodes = self.config["nodes"]
+        for time in range(32):
+            positions = {name: position(node, time) for name, node in nodes.items()}
+            self.assertEqual(available(edge, nodes, time, positions),
+                             available(indexed, nodes, time, positions), time)
+        self.assertEqual(edge["windows"][0], [10, 12])
+
+    def test_failed_forecast_cache_respects_horizons_and_size(self):
+        self.config["links"][4]["windows"] = []
+        base = dict(id="0", **{"class": "AIS"}, created_s=0, deadline_s=8,
+                    bytes=64, route=["vessel", "shore"])
+        self.config["packets"] = [base, dict(base, id="1", created_s=1, deadline_s=7),
+                                  dict(base, id="2", created_s=1, deadline_s=9),
+                                  dict(base, id="3", created_s=1, deadline_s=7, bytes=65)]
+        with patch("network_study.select_route", wraps=select_route) as forecasts:
+            result = simulate(self.config)
+        self.assertEqual(forecasts.call_count, 3)
+        self.assertEqual([event["forecast_arrival_s"] for event in result["events"]
+                          if event["event"] == "route_selected"], [None] * 4)
 
     def test_population_study(self):
         counts = {}

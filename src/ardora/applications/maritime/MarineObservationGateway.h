@@ -41,6 +41,7 @@ class INET_API MarineObservationGateway : public ApplicationBase, public UdpSock
   private:
     std::deque<QueuedRecord> queue;
     int64_t queuedBytes = 0;
+    size_t recordsWithDeadline = 0;
     int64_t queueCapacity = 0;
     int64_t queueByteCapacity = 0;
 

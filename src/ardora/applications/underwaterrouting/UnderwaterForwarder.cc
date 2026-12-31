@@ -340,7 +340,10 @@ void UnderwaterForwarder::clearState()
     stoppedDiscards += noFixPackets.size();
     noFixPackets.clear();
     forwarded.clear();
+    forwardedCounts.clear();
+    forwardedNextExpiry.reset();
     delivered.clear();
+    deliveredDeadlines.clear();
 }
 
 void UnderwaterForwarder::updateLiveDepth(uint32_t newDepthMm, simtime_t exclusiveExpiry)
@@ -510,13 +513,45 @@ std::optional<UnderwaterForwarder::Record> UnderwaterForwarder::decode(const Pac
     return result;
 }
 
+// The index avoids repeated scans for dense histories while keeping small histories
+// on the simpler path. Hysteresis avoids rebuilding it around the crossover.
+static constexpr size_t FORWARDED_INDEX_HIGH = 128;
+static constexpr size_t FORWARDED_INDEX_LOW = 64;
+
+bool UnderwaterForwarder::wasForwarded(const Identity& id) const
+{
+    if (!forwardedCounts.empty())
+        return forwardedCounts.find(id) != forwardedCounts.end();
+    return std::any_of(forwarded.begin(), forwarded.end(), [&](const auto& entry) { return entry.first == id; });
+}
+
+void UnderwaterForwarder::removeForwardedCount(const Identity& id)
+{
+    auto it = forwardedCounts.find(id);
+    if (--it->second == 0)
+        forwardedCounts.erase(it);
+}
+
 void UnderwaterForwarder::rememberForwardingDecision(const Record& record)
 {
     if (forwarded.size() == historyCapacity) {
+        if (!forwardedCounts.empty())
+            removeForwardedCount(forwarded.front().first);
         forwarded.pop_front();
         historyEvictions++;
     }
     forwarded.emplace_back(record.id, record.expiry);
+    // Evicting the earliest entry can leave a conservative lower bound.
+    // The next expiry pass then refreshes it without expiring anything early.
+    if (!forwardedNextExpiry || record.expiry < *forwardedNextExpiry)
+        forwardedNextExpiry = record.expiry;
+    if (!forwardedCounts.empty())
+        ++forwardedCounts[record.id];
+    else if (forwarded.size() >= FORWARDED_INDEX_HIGH) {
+        forwardedCounts.reserve(forwarded.size());
+        for (const auto& entry : forwarded)
+            ++forwardedCounts[entry.first];
+    }
 }
 
 void UnderwaterForwarder::submit(const Record& record, uint16_t budget, uint32_t localDepthMm, const Position& localPositionMm)
@@ -569,11 +604,9 @@ void UnderwaterForwarder::expire()
         else
             ++it;
     }
-    for (auto it = delivered.begin(); it != delivered.end();) {
-        if (it->second.expiry <= now)
-            it = delivered.erase(it);
-        else
-            ++it;
+    while (!deliveredDeadlines.empty() && deliveredDeadlines.begin()->first <= now) {
+        delivered.erase(deliveredDeadlines.begin()->second);
+        deliveredDeadlines.erase(deliveredDeadlines.begin());
     }
     for (auto it = noFixPackets.begin(); it != noFixPackets.end();) {
         if (it->second.first <= now) {
@@ -583,8 +616,21 @@ void UnderwaterForwarder::expire()
         else
             ++it;
     }
-    forwarded.erase(std::remove_if(forwarded.begin(), forwarded.end(),
-        [now](const auto& entry) { return entry.second <= now; }), forwarded.end());
+    if (forwardedNextExpiry && *forwardedNextExpiry <= now) {
+        forwardedNextExpiry.reset();
+        forwarded.erase(std::remove_if(forwarded.begin(), forwarded.end(), [&](const auto& entry) {
+            if (entry.second <= now) {
+                if (!forwardedCounts.empty())
+                    removeForwardedCount(entry.first);
+                return true;
+            }
+            if (!forwardedNextExpiry || entry.second < *forwardedNextExpiry)
+                forwardedNextExpiry = entry.second;
+            return false;
+        }), forwarded.end());
+        if (!forwardedCounts.empty() && forwarded.size() <= FORWARDED_INDEX_LOW)
+            forwardedCounts.clear();
+    }
 }
 
 void UnderwaterForwarder::scheduleNext()
@@ -691,7 +737,7 @@ void UnderwaterForwarder::socketDataArrived(UdpSocket *, Packet *packet)
             wrongIngress++;
             return;
         }
-        if (std::any_of(forwarded.begin(), forwarded.end(), [&](const auto& entry) { return entry.first == record->id; })) {
+        if (wasForwarded(record->id)) {
             duplicate++;
             return;
         }
@@ -788,6 +834,7 @@ void UnderwaterForwarder::socketDataArrived(UdpSocket *, Packet *packet)
             return;
         }
         delivered.emplace(record->id, *record);
+        deliveredDeadlines.emplace(record->expiry, record->id);
         sinkUnique++;
         if (gate("observationOut")->isConnected())
             send(new UnderwaterObservationIndication(record->id.first, record->id.second, record->created,
@@ -802,7 +849,7 @@ void UnderwaterForwarder::socketDataArrived(UdpSocket *, Packet *packet)
         }
         return;
     }
-    if (std::any_of(forwarded.begin(), forwarded.end(), [&](const auto& entry) { return entry.first == record->id; }) ||
+    if (wasForwarded(record->id) ||
         (algorithm == UNDERWATER_FLOODING && pendingEntry != pending.end()) || (!relay && seenDelivery)) {
         duplicate++;
         return;

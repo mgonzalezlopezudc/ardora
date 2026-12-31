@@ -119,6 +119,7 @@ void MarineObservationGateway::stopAdmission()
     auto discarded = queue.size();
     queue.clear();
     queuedBytes = 0;
+    recordsWithDeadline = 0;
     recordEvent(DISCARDED_ON_STOP, discarded);
     emit(queueLengthSignal, 0L);
 }
@@ -154,11 +155,14 @@ void MarineObservationGateway::recordEvent(Event event, int64_t count)
 
 void MarineObservationGateway::expireDueRecords()
 {
+    if (recordsWithDeadline == 0)
+        return;
     int64_t expired = 0;
     for (auto it = queue.begin(); it != queue.end();) {
         if (it->deadline && *it->deadline <= simTime()) {
             queuedBytes -= it->data->getChunkLength().get<B>();
             it = queue.erase(it);
+            --recordsWithDeadline;
             expired++;
         }
         else
@@ -192,9 +196,11 @@ void MarineObservationGateway::rescheduleService()
     if (!accepting || queue.empty())
         return;
     auto next = getNextServiceTime();
-    for (const auto& record : queue) {
-        if (record.deadline && (!next || *record.deadline < *next))
-            next = record.deadline;
+    if (recordsWithDeadline != 0) {
+        for (const auto& record : queue) {
+            if (record.deadline && (!next || *record.deadline < *next))
+                next = record.deadline;
+        }
     }
     if (next)
         scheduleAt(*next, serviceTimer);
@@ -215,13 +221,15 @@ bool MarineObservationGateway::tryEnqueueRecord(QueuedRecord record)
         return false;
     queue.push_back(std::move(record));
     queuedBytes += bytes;
+    if (queue.back().deadline)
+        ++recordsWithDeadline;
     return true;
 }
 
 size_t MarineObservationGateway::selectQueuedRecord() const
 {
     ASSERT(!queue.empty());
-    if (submissionsUntilOldestFirst <= 1)
+    if (submissionsUntilOldestFirst <= 1 || recordsWithDeadline == 0)
         return 0;
     auto earliest = std::min_element(queue.begin(), queue.end(),
         [](const QueuedRecord& first, const QueuedRecord& second) {
@@ -239,6 +247,8 @@ MarineObservationGateway::QueuedRecord MarineObservationGateway::takeQueuedRecor
     auto record = std::move(*it);
     queue.erase(it);
     queuedBytes -= record.data->getChunkLength().get<B>();
+    if (record.deadline)
+        --recordsWithDeadline;
     return record;
 }
 

@@ -4,6 +4,7 @@
 #define __INET_ACOUSTICCHANNELDATA_H
 
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -49,8 +50,22 @@ class INET_API AcousticChannelData : public cSimpleModule, public cListener
         double interpolateGain(double frequencyHz) const;
     };
 
-    /** Refers to a stored snapshot or owns an interpolated value. */
-    using SnapshotSelection = std::variant<const Snapshot *, Snapshot>;
+    struct Dataset;
+
+    /** An approved interval. Simulation selections retain the dataset for cached path loss. */
+    struct SnapshotInterpolation {
+        const Snapshot *left;
+        const Snapshot *right;
+        simtime_t departure;
+        simtime_t delay;
+        double fraction;
+        std::shared_ptr<const Dataset> owner;
+
+        double gainAt(double frequencyHz) const;
+        Snapshot materialize() const;
+    };
+
+    using SnapshotSelection = std::variant<const Snapshot *, Snapshot, SnapshotInterpolation>;
 
     /** Keeps playback coordinates and exact simulation times for one moving endpoint. */
     struct Track {
@@ -94,16 +109,17 @@ class INET_API AcousticChannelData : public cSimpleModule, public cListener
         const Snapshot& lookup(const std::string& tx, const std::string& rx, simtime_t departure) const;
         /**
          * Interpolate only inside a validated interval when requested. Otherwise return a pointer
-         * to the stored sample selected by lookup(). Keep the dataset alive while using it.
+         * to the stored sample selected by lookup(). Deferred selections evaluate frequencies
+         * on demand. Keep this dataset alive while using a borrowed or deferred result.
          */
         SnapshotSelection selectSnapshot(const std::string& tx, const std::string& rx,
-                simtime_t departure, bool interpolate) const;
+                simtime_t departure, bool interpolate, bool deferSpectrum = false) const;
         /** Reject frequencies outside the dataset band before sampling the selected path. */
         double gainAt(const Snapshot& snapshot, double frequencyHz) const;
     };
 
   protected:
-    Dataset dataset;
+    std::shared_ptr<Dataset> dataset = std::make_shared<Dataset>();
     bool datasetLoaded = false;
     std::map<const IMobility *, std::string> endpointByMobility;
     std::set<const IRadio *> boundRadios;
@@ -128,9 +144,10 @@ class INET_API AcousticChannelData : public cSimpleModule, public cListener
     static Dataset readMobileDataset(const std::string& directory, const LoadLimits& limits);
     /** Resolve the track by endpoint identifier for mobility replay. */
     const Track& requireMobileTrack(const char *id);
-    const Dataset& getDataset() const { return dataset; }
+    const Dataset& getDataset() const { return *dataset; }
     const Snapshot& lookup(const ITransmission *transmission, const IMobility *receiverMobility) const;
-    SnapshotSelection selectSnapshot(const ITransmission *transmission, const IMobility *receiverMobility) const;
+    SnapshotSelection selectSnapshot(const ITransmission *transmission, const IMobility *receiverMobility,
+            bool deferSpectrum = false) const;
     /** Check the transmitter and receiver positions against the selected dataset at departure. */
     void validateDepartureGeometry(const ITransmission *transmission, const IMobility *receiverMobility,
             const Coord& receiverPosition) const;

@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <vector>
 
 #include "inet/applications/base/ApplicationBase.h"
 #include "ardora/applications/dtn/BundleContactRouting.h"
@@ -149,6 +150,7 @@ class INET_API BundleUdpCla : public ApplicationBase, public UdpSocket::ICallbac
     void loadConfiguration();
     void updateWithdrawals();
     void clearContactState();
+    std::vector<size_t>::const_iterator firstUnclosedContact(size_t peerIndex, simtime_t earliest) const;
     bool hasTimelyContact(size_t peerIndex, simtime_t expiry) const;
     std::optional<Candidate> findCandidate();
     std::optional<ScheduledCandidate> findScheduledCandidate();

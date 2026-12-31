@@ -237,7 +237,8 @@ cmdenv-express-mode = false
 *.relayB.app[0].peers = "receiver%ppp0 9040 93 sensor%ppp0 9010 93"
 *.relayC.app[0].peers = "receiver%ppp1 9040 93 sensor%ppp1 9010 93"
 *.receiver.app[0].peers = "relayB%ppp1 9020 93 relayC%ppp1 9030 93"
-*.sensor.app[0].contacts = "0 0.2 0.5 1 0.2 0.5 0 0.6 0.8 1 2.001 2.2"
+# Reverse the configuration order to check selection and per-window submission markers.
+*.sensor.app[0].contacts = "1 2.001 2.2 0 0.6 0.8 1 0.2 0.5 0 0.2 0.5"
 *.relayB.app[0].contacts = ${case} == 1 ? "0 1 1.2 1 0.35 0.4" : "0 1 1.2"
 *.relayC.app[0].contacts = "0 1.3 1.5"
 *.receiver.app[0].contacts = ""

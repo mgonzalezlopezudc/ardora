@@ -21,12 +21,25 @@ class INET_API ImportedAcousticPathLoss : public PathLossBase
     /** Evaluates frequency-dependent gain from the snapshot selected for this arrival. */
     class INET_API ReceptionPathLoss : public IReceptionPathLoss
     {
-        const AcousticChannelData::Snapshot snapshot;
+        mutable std::variant<AcousticChannelData::Snapshot, AcousticChannelData::SnapshotInterpolation> path;
 
       public:
-        explicit ReceptionPathLoss(const AcousticChannelData::Snapshot& snapshot) : snapshot(snapshot) {}
-        const std::vector<AcousticChannelData::FrequencySample>& getSamples() const { return snapshot.samples; }
-        double computePathLoss(Hz frequency) const override { return snapshot.interpolateGain(frequency.get()); }
+        explicit ReceptionPathLoss(const AcousticChannelData::Snapshot& snapshot) : path(snapshot) {}
+        explicit ReceptionPathLoss(const AcousticChannelData::SnapshotInterpolation& interpolation) : path(interpolation) {}
+
+        const std::vector<AcousticChannelData::FrequencySample>& getSamples() const
+        {
+            if (auto interpolation = std::get_if<AcousticChannelData::SnapshotInterpolation>(&path))
+                path = interpolation->materialize();
+            return std::get<AcousticChannelData::Snapshot>(path).samples;
+        }
+
+        double computePathLoss(Hz frequency) const override
+        {
+            if (auto interpolation = std::get_if<AcousticChannelData::SnapshotInterpolation>(&path))
+                return interpolation->gainAt(frequency.get());
+            return std::get<AcousticChannelData::Snapshot>(path).interpolateGain(frequency.get());
+        }
         std::ostream& printToStream(std::ostream& stream, int level, int evFlags) const override;
     };
 

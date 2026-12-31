@@ -598,7 +598,7 @@ double AcousticChannelData::Dataset::gainAt(const Snapshot& snapshot, double fre
 }
 
 AcousticChannelData::SnapshotSelection AcousticChannelData::Dataset::selectSnapshot(const std::string& tx,
-        const std::string& rx, simtime_t departure, bool interpolate) const
+        const std::string& rx, simtime_t departure, bool interpolate, bool deferSpectrum) const
 {
     const auto& left = lookup(tx, rx, departure);
     if (!interpolate || departure == left.time)
@@ -616,24 +616,49 @@ AcousticChannelData::SnapshotSelection AcousticChannelData::Dataset::selectSnaps
     const Wide twiceRemainder = 2 * (weightedDelay % span);
     if (twiceRemainder > span || (twiceRemainder == span && delay % 2 != 0))
         delay++;
-    Snapshot output {departure, SimTime::fromRaw(delay), std::nullopt, left.samples};
-    const double fraction = static_cast<double>(elapsed) / span;
+    SnapshotInterpolation path {&left, &right, departure, SimTime::fromRaw(delay), static_cast<double>(elapsed) / span, {}};
+    if (deferSpectrum)
+        return path;
+    return path.materialize();
+}
+
+AcousticChannelData::Snapshot AcousticChannelData::SnapshotInterpolation::materialize() const
+{
+    Snapshot output {departure, delay, std::nullopt, left->samples};
     for (size_t i = 0; i < output.samples.size(); ++i)
-        output.samples[i].powerGain = (1 - fraction) * left.samples[i].powerGain + fraction * right.samples[i].powerGain;
+        output.samples[i].powerGain = (1 - fraction) * left->samples[i].powerGain + fraction * right->samples[i].powerGain;
     return output;
 }
 
-double AcousticChannelData::Snapshot::interpolateGain(double frequencyHz) const
+// Interpolate in time at the surrounding knots before interpolating in frequency.
+// Reversing these operations can change rounding relative to the full spectrum.
+template<typename GainAtKnot>
+static double interpolateFrequency(const std::vector<AcousticChannelData::FrequencySample>& samples,
+        double frequencyHz, GainAtKnot gain)
 {
     if (!std::isfinite(frequencyHz) || frequencyHz < samples.front().frequencyHz || frequencyHz > samples.back().frequencyHz)
         throw cRuntimeError("Frequency %g Hz is outside the channel snapshot", frequencyHz);
     auto right = std::lower_bound(samples.begin(), samples.end(), frequencyHz,
-        [](const FrequencySample& sample, double frequency) { return sample.frequencyHz < frequency; });
+        [](const auto& sample, double frequency) { return sample.frequencyHz < frequency; });
+    const auto index = right - samples.begin();
     if (right->frequencyHz == frequencyHz)
-        return right->powerGain;
+        return gain(index);
     auto left = std::prev(right);
     auto fraction = (frequencyHz - left->frequencyHz) / (right->frequencyHz - left->frequencyHz);
-    return left->powerGain + fraction * (right->powerGain - left->powerGain);
+    auto leftGain = gain(index - 1);
+    return leftGain + fraction * (gain(index) - leftGain);
+}
+
+double AcousticChannelData::Snapshot::interpolateGain(double frequencyHz) const
+{
+    return interpolateFrequency(samples, frequencyHz, [&](size_t i) { return samples[i].powerGain; });
+}
+
+double AcousticChannelData::SnapshotInterpolation::gainAt(double frequencyHz) const
+{
+    return interpolateFrequency(left->samples, frequencyHz, [&](size_t i) {
+        return (1 - fraction) * left->samples[i].powerGain + fraction * right->samples[i].powerGain;
+    });
 }
 
 int AcousticChannelData::numInitStages() const
@@ -657,11 +682,11 @@ void AcousticChannelData::ensureDatasetLoaded()
                 throw cRuntimeError("Invalid mobile data limit '%s'", parameter);
             return static_cast<size_t>(value);
         };
-        dataset = readMobileDataset(directory, {limit("maxDatasetBytes"), limit("maxFrequencyRows"),
+        *dataset = readMobileDataset(directory, {limit("maxDatasetBytes"), limit("maxFrequencyRows"),
                 limit("maxEndpoints"), limit("maxDirectedLinks")});
     }
     else
-        dataset = readDataset(directory);
+        *dataset = readDataset(directory);
     datasetLoaded = true;
 }
 
@@ -670,9 +695,9 @@ const AcousticChannelData::Track& AcousticChannelData::requireMobileTrack(const 
     if (!par("preloadMobileTracks").boolValue())
         throw cRuntimeError("Mobile acoustic playback requires a version 2 dataset owner");
     ensureDatasetLoaded();
-    const auto track = dataset.mobileTracks.find(id);
-    if (track == dataset.mobileTracks.end())
-        throw cRuntimeError("Dataset '%s': unknown mobile endpoint '%s'", dataset.id.c_str(), id);
+    const auto track = dataset->mobileTracks.find(id);
+    if (track == dataset->mobileTracks.end())
+        throw cRuntimeError("Dataset '%s': unknown mobile endpoint '%s'", dataset->id.c_str(), id);
     return track->second;
 }
 
@@ -687,39 +712,39 @@ void AcousticChannelData::initialize(int stage)
         while (bindings >> binding) {
             auto equals = binding.find('=');
             if (equals == std::string::npos || equals == 0 || equals + 1 == binding.size())
-                throw cRuntimeError("Dataset '%s': invalid endpoint binding '%s'", dataset.id.c_str(), binding.c_str());
+                throw cRuntimeError("Dataset '%s': invalid endpoint binding '%s'", dataset->id.c_str(), binding.c_str());
             auto id = binding.substr(0, equals);
-            auto position = dataset.endpoints.find(id);
+            auto position = dataset->endpoints.find(id);
             auto module = findModuleByPath(binding.substr(equals + 1).c_str());
             auto radio = dynamic_cast<IRadio *>(module);
-            if (position == dataset.endpoints.end() || !ids.insert(id).second || !radio ||
+            if (position == dataset->endpoints.end() || !ids.insert(id).second || !radio ||
                 !boundRadios.insert(radio).second || !radio->getReceiver() || !radio->getAntenna())
-                throw cRuntimeError("Dataset '%s': invalid or duplicate radio binding '%s'", dataset.id.c_str(), binding.c_str());
+                throw cRuntimeError("Dataset '%s': invalid or duplicate radio binding '%s'", dataset->id.c_str(), binding.c_str());
             if (!medium)
                 medium = radio->getMedium();
             if (!medium || radio->getMedium() != medium ||
                 radio->getAntenna()->getGain()->getMinGain() != 1 ||
                 radio->getAntenna()->getGain()->getMaxGain() != 1)
-                throw cRuntimeError("Dataset '%s': endpoints require one medium and unity antenna gains", dataset.id.c_str());
+                throw cRuntimeError("Dataset '%s': endpoints require one medium and unity antenna gains", dataset->id.c_str());
             auto mobility = radio->getAntenna()->getMobility();
-            if (dataset.mobileTracks.empty()) {
+            if (dataset->mobileTracks.empty()) {
                 auto stationary = dynamic_cast<StationaryMobility *>(mobility);
                 if (!stationary || typeid(*stationary) != typeid(StationaryMobility) ||
                     stationary->par("initFromDisplayString").boolValue() ||
                     stationary->par("updateFromDisplayString").boolValue() ||
                     !endpointByMobility.emplace(mobility, id).second ||
-                    mobility->getCurrentPosition().distance(position->second) > dataset.positionToleranceM)
-                    throw cRuntimeError("Dataset '%s': invalid stationary endpoint '%s'", dataset.id.c_str(), id.c_str());
+                    mobility->getCurrentPosition().distance(position->second) > dataset->positionToleranceM)
+                    throw cRuntimeError("Dataset '%s': invalid stationary endpoint '%s'", dataset->id.c_str(), id.c_str());
             }
             else {
                 auto mobile = dynamic_cast<MobileAcousticMobility *>(mobility);
                 if (!mobile || !mobile->isBoundTo(this, id) || !endpointByMobility.emplace(mobile, id).second ||
-                    mobile->getCurrentPosition().distance(position->second) > dataset.positionToleranceM)
-                    throw cRuntimeError("Dataset '%s': invalid mobile endpoint '%s'", dataset.id.c_str(), id.c_str());
+                    mobile->getCurrentPosition().distance(position->second) > dataset->positionToleranceM)
+                    throw cRuntimeError("Dataset '%s': invalid mobile endpoint '%s'", dataset->id.c_str(), id.c_str());
             }
         }
-        if (ids.size() != dataset.endpoints.size())
-            throw cRuntimeError("Dataset '%s': endpoint bindings do not match the manifest", dataset.id.c_str());
+        if (ids.size() != dataset->endpoints.size())
+            throw cRuntimeError("Dataset '%s': endpoint bindings do not match the manifest", dataset->id.c_str());
         validateRadios();
         const_cast<cModule *>(check_and_cast<const cModule *>(medium))->subscribe(IRadioMedium::radioAddedSignal, this);
     }
@@ -732,12 +757,12 @@ void AcousticChannelData::handleMessage(cMessage *message)
 
 void AcousticChannelData::receiveSignal(cComponent *, simsignal_t, cObject *, cObject *)
 {
-    throw cRuntimeError("Dataset '%s': radio registration after endpoint binding is unsupported", dataset.id.c_str());
+    throw cRuntimeError("Dataset '%s': radio registration after endpoint binding is unsupported", dataset->id.c_str());
 }
 
 void AcousticChannelData::validateLookup(const ITransmission *transmission, const std::string& tx, const std::string& rx) const
 {
-    if (!dataset.mobileTracks.empty() && !par("mobileReplayEnabled").boolValue())
+    if (!dataset->mobileTracks.empty() && !par("mobileReplayEnabled").boolValue())
         throw cRuntimeError("Version 2 acoustic replay is unavailable in the reader-only configuration");
     validateRadios();
     auto analogModel = check_and_cast<const DimensionalSignalAnalogModel *>(transmission->getAnalogModel());
@@ -747,10 +772,10 @@ void AcousticChannelData::validateLookup(const ITransmission *transmission, cons
     double high = center + width / 2;
     const auto& departure = transmission->getStartTime();
     if (!std::isfinite(center) || !std::isfinite(width) || width <= 0 ||
-        low < dataset.lowFrequencyHz || high > dataset.highFrequencyHz)
+        low < dataset->lowFrequencyHz || high > dataset->highFrequencyHz)
         throw cRuntimeError("Dataset '%s': link %s to %s at %s has nominal band [%g,%g] Hz outside [%g,%g] Hz",
-            dataset.id.c_str(), tx.c_str(), rx.c_str(), departure.str().c_str(), low, high,
-            dataset.lowFrequencyHz, dataset.highFrequencyHz);
+            dataset->id.c_str(), tx.c_str(), rx.c_str(), departure.str().c_str(), low, high,
+            dataset->lowFrequencyHz, dataset->highFrequencyHz);
 }
 
 const AcousticChannelData::Snapshot& AcousticChannelData::lookup(const ITransmission *transmission,
@@ -759,33 +784,37 @@ const AcousticChannelData::Snapshot& AcousticChannelData::lookup(const ITransmis
     const auto& tx = getEndpoint(transmission->getTransmitterRadio()->getAntenna()->getMobility());
     const auto& rx = getEndpoint(receiverMobility);
     validateLookup(transmission, tx, rx);
-    return dataset.lookup(tx, rx, transmission->getStartTime());
+    return dataset->lookup(tx, rx, transmission->getStartTime());
 }
 
 AcousticChannelData::SnapshotSelection AcousticChannelData::selectSnapshot(const ITransmission *transmission,
-        const IMobility *receiverMobility) const
+        const IMobility *receiverMobility, bool deferSpectrum) const
 {
     const auto& tx = getEndpoint(transmission->getTransmitterRadio()->getAntenna()->getMobility());
     const auto& rx = getEndpoint(receiverMobility);
     validateLookup(transmission, tx, rx);
-    return dataset.selectSnapshot(tx, rx, transmission->getStartTime(), par("interpolateSnapshots").boolValue());
+    auto selection = dataset->selectSnapshot(tx, rx, transmission->getStartTime(),
+            par("interpolateSnapshots").boolValue(), deferSpectrum);
+    if (auto path = std::get_if<SnapshotInterpolation>(&selection))
+        path->owner = dataset;
+    return selection;
 }
 
 void AcousticChannelData::validateDepartureGeometry(const ITransmission *transmission, const IMobility *receiverMobility,
         const Coord& receiverPosition) const
 {
-    if (dataset.mobileTracks.empty())
+    if (dataset->mobileTracks.empty())
         return;
     const auto departure = transmission->getStartTime();
     if (departure != simTime())
-        throw cRuntimeError("Dataset '%s': mobile arrival must be registered at departure", dataset.id.c_str());
+        throw cRuntimeError("Dataset '%s': mobile arrival must be registered at departure", dataset->id.c_str());
     const auto& tx = getEndpoint(transmission->getTransmitterRadio()->getAntenna()->getMobility());
     const auto& rx = getEndpoint(receiverMobility);
     const auto checkPosition = [&](const std::string& endpoint, const Coord& position) {
-        const double difference = dataset.mobileTracks.at(endpoint).positionAt(departure).distance(position);
-        if (!std::isfinite(difference) || difference > dataset.positionToleranceM)
+        const double difference = dataset->mobileTracks.at(endpoint).positionAt(departure).distance(position);
+        if (!std::isfinite(difference) || difference > dataset->positionToleranceM)
             throw cRuntimeError("Dataset '%s': mobile endpoint '%s' disagrees with its track at departure %s",
-                    dataset.id.c_str(), endpoint.c_str(), departure.str().c_str());
+                    dataset->id.c_str(), endpoint.c_str(), departure.str().c_str());
     };
     checkPosition(tx, transmission->getStartPosition());
     checkPosition(rx, receiverPosition);
@@ -795,14 +824,14 @@ const std::string& AcousticChannelData::getEndpoint(const IMobility *mobility) c
 {
     auto it = endpointByMobility.find(mobility);
     if (it == endpointByMobility.end())
-        throw cRuntimeError("Dataset '%s': unknown endpoint mobility", dataset.id.c_str());
+        throw cRuntimeError("Dataset '%s': unknown endpoint mobility", dataset->id.c_str());
     return it->second;
 }
 
 void AcousticChannelData::validateRadios() const
 {
     if (!medium || !medium->getCommunicationCache())
-        throw cRuntimeError("Dataset '%s': missing radio medium or communication cache", dataset.id.c_str());
+        throw cRuntimeError("Dataset '%s': missing radio medium or communication cache", dataset->id.c_str());
     const auto cache = medium->getCommunicationCache();
     size_t index = 0;
     bool matches = radioSequenceVerified;
@@ -820,7 +849,7 @@ void AcousticChannelData::validateRadios() const
         sequence.push_back(radio);
     });
     if (registered != boundRadios)
-        throw cRuntimeError("Dataset '%s': registered radios do not match the endpoint bindings", dataset.id.c_str());
+        throw cRuntimeError("Dataset '%s': registered radios do not match the endpoint bindings", dataset->id.c_str());
     verifiedRadioSequence = std::move(sequence);
     radioSequenceVerified = true;
 }

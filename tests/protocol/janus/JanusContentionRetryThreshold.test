@@ -1,0 +1,149 @@
+%description:
+ANEP-87 A v2 §2.2.2. A busy observation forces contention. Controlled
+random draws exercise both sides of the probability threshold on real retries.
+
+%extraargs: -r 0..6
+
+%includes:
+#include "JanusCheck.h"
+#include <omnetpp/cmersennetwister.h>
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/Simsignals_m.h"
+#include "inet/common/packet/chunk/BitCountChunk.h"
+
+%global:
+using namespace inet;
+
+// Stream 1 belongs only to the MAC. For each contention count, the first
+// draw equals its specified probability and the second is just below it.
+class RetryRng : public cMersenneTwister
+{
+    int id = 0;
+    double threshold = 0;
+  public:
+    void initialize(int seedSet, int rngId, int numRngs, int proc, int partitions, cConfiguration *cfg) override {
+        id = rngId;
+        const double probabilities[] = {0, 2.0 / 3, 0.5, 1.0 / 3, 0.2, 0.2, 0.2, 0.2};
+        JANUS_CHECK(seedSet >= 1 && seedSet <= 7);
+        threshold = probabilities[seedSet];
+        cMersenneTwister::initialize(seedSet, rngId, numRngs, proc, partitions, cfg);
+    }
+    double doubleRand() override {
+        if (id != 1) return cMersenneTwister::doubleRand();
+        ++numDrawn;
+        if (numDrawn == 1) return threshold;
+        if (numDrawn == 2) return threshold - 0.001;
+        throw cRuntimeError("Unexpected retry draw");
+    }
+};
+Register_Class(RetryRng);
+
+class ScalingProbe : public cSimpleModule, public cListener
+{
+    int decisions = 0, departures = 0, count = 0;
+    void initialize() override {
+        count = par("count");
+        auto node = getParentModule()->getSubmodule("local");
+        node->getSubmodule("mac")->subscribe("accessBusy", this);
+        node->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        scheduleAt(SimTime(2110, SIMTIME_MS), new cMessage("pulse"));
+        for (int i = 0; i < count - 1; ++i)
+            scheduleAt(SimTime(2310 + 1100 * i, SIMTIME_MS), new cMessage("pulse"));
+    }
+    void handleMessage(cMessage *msg) override {
+        delete msg;
+        auto pulse = new Packet("energy", makeShared<BitCountChunk>(b(4)));
+        pulse->addTag<PacketProtocolTag>()->setProtocol(&Protocol::unknown);
+        send(pulse, "out");
+    }
+    void receiveSignal(cComponent *, simsignal_t signal, bool value, cObject *) override {
+        ++decisions;
+        JANUS_CHECK(signal == registerSignal("accessBusy"));
+        JANUS_CHECK(simTime() == SimTime(100 * decisions, SIMTIME_MS));
+        const bool injected = decisions == 22 ||
+                (decisions >= 24 && (decisions - 24) % 11 == 0 && (decisions - 24) / 11 < count - 1);
+        JANUS_CHECK(value == injected);
+    }
+    void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *) override {
+        JANUS_CHECK(signal == transmissionStartedSignal);
+        JANUS_CHECK(simTime() == SimTime(4500 + 1100 * (count - 1), SIMTIME_MS));
+        ++departures;
+    }
+    using cListener::finish;
+    void finish() override {
+        JANUS_CHECK(decisions == 45 + 11 * (count - 1) && departures == 1);
+        JANUS_CHECK(getEnvir()->getRNG(1)->getNumbersDrawn() == 2);
+        EV << "Contention retry threshold verified\n";
+    }
+};
+Define_Module(ScalingProbe);
+
+%activity:
+EV << "Scaling probe compiled\n";
+
+%file: test.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import inet.physicallayer.wireless.generic.GenericRadio;
+
+simple ScalingProbe
+{
+    parameters:
+        int count;
+    gates:
+        output out;
+}
+
+network ScalingNetwork
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        local: JanusNode;
+        sourcePosition: StationaryMobility;
+        interferer: GenericRadio {
+            antenna.mobilityModule = "^.^.sourcePosition";
+        }
+        probe: ScalingProbe;
+    connections allowunconnected:
+        probe.out --> interferer.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ScalingNetwork
+simtime-resolution = ns
+sim-time-limit = 13s
+*.probe.count = ${count=1..7}
+seed-set = ${count}
+rng-class = "JanusContentionRetryThreshold::RetryRng"
+num-rngs = 2
+*.local.mac.rng-0 = 1
+*.local.radio.band = "A"
+*.local.radio.receiver.analogModel.defaultSensitivity = -96dBm
+*.local.radio.receiver.snirThreshold = -6dB
+*.local.radio.transmitter.analogModel.power = 100pW
+*.local.app.startTime = 0s
+*.local.app.sendInterval = 30s
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 2.2s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+*.local.mac.backgroundPower = 1pW
+**.initFromDisplayString = false
+**.subjectModule = ""
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+*.interferer.initialRadioMode = "transmitter"
+*.interferer.signalAnalogRepresentation = "dimensional"
+*.interferer.transmitter.bitrate = 6250bps
+*.interferer.transmitter.analogModel.centerFrequency = 11520Hz
+*.interferer.transmitter.analogModel.bandwidth = 4160Hz
+*.interferer.transmitter.analogModel.power = 100pW
+*.interferer.receiver.analogModel.defaultSensitivity = -90dBm
+*.interferer.receiver.analogModel.defaultCenterFrequency = 11520Hz
+*.interferer.receiver.analogModel.defaultBandwidth = 4160Hz
+
+%contains: stdout
+Run statistics: total 7, successful 7

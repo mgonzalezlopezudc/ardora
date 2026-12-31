@@ -11,8 +11,10 @@ simple JanusMac extends SimpleModule
         string radioModule = default("^.radio"); // Path to the radio used for channel observations.
         double backgroundPower @unit(W) = default(1pW); // Fixed in-band background estimate for carrier sensing. Match it to the scenario's acoustic noise.
         string backgroundEstimationMode @enum("fixed","adaptive") = default("fixed"); // Use configured background power or adapt it from successive channel observations.
+        bool honorEmissionControl = default(false); // Apply 013-00 source-level reductions to permitted transmissions in the requested band.
         bool enableAnnexD = default(false); // Validate and transport published application cargo.
-        bool acceptLegacy = default(false); // Interpret CRC-valid v3 baselines with Annex E.
+        bool transmitLegacy = default(false); // Permit version 3 transmissions.
+        bool acceptLegacy = default(false); // Accept CRC-valid v3 baselines and local v3 generic chat extension using Annex E.
         bool transmitOnly = default(false); // Keep energy sensing, suppress decoding and schedule learning.
         bool enableChatCargo = default(false); // Band A, Annex D 011-02 with unencrypted 8-bit text.
         bool singleRepeatService = default(false); // Baseline repeat service; each frame announces at most one next occurrence.

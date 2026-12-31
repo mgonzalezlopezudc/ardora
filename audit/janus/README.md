@@ -1,5 +1,7 @@
 # JANUS version 4 qualification at ea273063
 
+See the [subsequent sample receiver and channel qualification](qualification.md) for the blind receiver, independent reference exchange, measured replay and additional native checks.
+
 **Use the chip receiver for studies of relative arrival time or narrowband interference.** In the Band A experiment below, the minimum signal-to-noise-and-interference ratio (SNIR) receiver lost every equal-power overlapping frame. The chip receiver delivered the first frame when the second started two chips later. The statistical receiver produced an intermediate result that depends on a synthetic table.
 
 This study covers ARDORA commit `ea273063052e82fe47e0ac8b7600e9f06fa6a9eb`, INET `d32fbda99f` and OMNeT++ 6.5.0. It uses NATO ANEP-87 Edition A Version 2. It establishes packet and symbol behavior for selected cases. Waveform interoperability, field performance and calibrated probabilities remain open.

@@ -1,0 +1,115 @@
+%description:
+ANEP-87 A v2 Tables XXV and XXVI. A supported BATHY request selects a
+preconfigured secondary receiver for JANUS Band C or E. Unsupported selectors
+and the default disabled mode leave both receivers off. The final case uses
+the Annex D peer rather than the environmental station.
+
+%extraargs: -r 0..4 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+
+class EnvironmentalModemObserver : public cSimpleModule, public cListener
+{
+    IRadio *bandC = nullptr, *bandE = nullptr;
+    int scenario = 0, selections = 0;
+    void initialize() override
+    {
+        scenario = par("scenario");
+        auto network = getParentModule();
+        bandC = check_and_cast<IRadio *>(network->getSubmodule("bandC")->getSubmodule("radio"));
+        bandE = check_and_cast<IRadio *>(network->getSubmodule("bandE")->getSubmodule("radio"));
+        network->getSubmodule("station")->getSubmodule("app")->subscribe("environmentalModemSelection", this);
+    }
+    void receiveSignal(cComponent *, simsignal_t, intval_t selection, cObject *) override
+    {
+        JANUS_CHECK(simTime() == SimTime(3.4));
+        JANUS_CHECK(selection == (scenario == 0 ? 12 : scenario == 1 || scenario == 4 ? 13 : -1));
+        JANUS_CHECK(bandC->getRadioMode() == (scenario == 0 ? IRadio::RADIO_MODE_RECEIVER : IRadio::RADIO_MODE_OFF));
+        JANUS_CHECK(bandE->getRadioMode() == (scenario == 1 || scenario == 4 ? IRadio::RADIO_MODE_RECEIVER : IRadio::RADIO_MODE_OFF));
+        ++selections;
+    }
+    using cListener::finish;
+    void finish() override
+    {
+        JANUS_CHECK(selections == (scenario == 3 ? 0 : 1));
+        if (scenario == 2 || scenario == 3) {
+            JANUS_CHECK(bandC->getRadioMode() == IRadio::RADIO_MODE_OFF);
+            JANUS_CHECK(bandE->getRadioMode() == IRadio::RADIO_MODE_OFF);
+        }
+        EV << "Environmental modem " << scenario << " verified\n";
+    }
+  public:
+    ~EnvironmentalModemObserver() override { unsubscribeAll(); }
+};
+Define_Module(EnvironmentalModemObserver);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+
+simple EnvironmentalModemObserver
+{
+    parameters:
+        int scenario;
+        @class(::EnvironmentalModemObserver);
+}
+
+network EnvironmentalModemFixture
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        requester: JanusNode;
+        station: JanusNode;
+        bandC: JanusNode;
+        bandE: JanusNode;
+        probe: EnvironmentalModemObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = EnvironmentalModemFixture
+simtime-resolution = ns
+sim-time-limit = 4s
+seed-set = 0
+*.probe.scenario = ${case=0..4}
+*.requester.app.environmentalRole = ${requestRole="requester","requester","requester","requester","off" ! case}
+*.requester.app.requestBathy = true
+*.requester.app.requestedPhy = ${phy=12,13,4,12,13 ! case}
+*.station.app.environmentalRole = ${stationRole="station","station","station","station","off" ! case}
+*.station.app.environmentalModemEnabled = ${enabled=true,true,true,false,true ! case}
+*.requester.app.annexRole = ${sendRole="off","off","off","off","sender" ! case}
+*.station.app.annexRole = ${peerRole="off","off","off","off","peer" ! case}
+*.requester.app.classUserId = 8
+*.requester.app.applicationType = 50
+*.requester.app.annexFields = "bathy=1 phy=13"
+*.requester.mac.enableAnnexD = true
+*.station.mac.enableAnnexD = true
+*.station.app.environmentalBandCRadio = "^.^.bandC.radio"
+*.station.app.environmentalBandERadio = "^.^.bandE.radio"
+*.bandC.radio.band = "C"
+*.bandE.radio.band = "E"
+*.bandC.radio.initialRadioMode = "off"
+*.bandE.radio.initialRadioMode = "off"
+*.bandC.app.startTime = 9s
+*.bandE.app.startTime = 9s
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 1.1s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.transmitter.analogModel.power = 1uW
+**.receiver.analogModel.defaultSensitivity = -90dBm
+**.receiver.snirThreshold = 3dB
+**.initFromDisplayString = false
+**.subjectModule = ""
+*.station.mobility.initialX = 150m
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+
+%contains: stdout
+Run statistics: total 5, successful 5
+%contains: stdout
+Environmental modem 4 verified

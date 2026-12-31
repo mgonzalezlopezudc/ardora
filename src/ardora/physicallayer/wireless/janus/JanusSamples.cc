@@ -1,0 +1,391 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+
+#include <array>
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+#include <complex>
+
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+#include "inet/common/checksum/Checksum.h"
+
+namespace inet::physicallayer {
+
+namespace {
+
+using Samples = std::vector<double>;
+using Complex = std::complex<double>;
+using Spectrum = std::vector<Complex>;
+// Two samples per Fourier bin in the coarse acquisition grid. Reuse
+// nominal oscillators on stretched chips because each base period repeats.
+const auto oscillators = [] {
+    std::array<std::array<Complex, janusSamplesPerChip>, 300> table;
+    for (int k = 0; k < 300; ++k)
+        for (int j = 0; j < janusSamplesPerChip; ++j)
+            table[k][j] = std::polar(1.0, -M_PI * k * j / janusSamplesPerChip);
+    return table;
+}();
+
+// Cubic interpolation maintains passband amplitude better than linear interpolation.
+double sample(const Samples& x, double time)
+{
+    if (time < 0 || time >= x.size())
+        return 0;
+    const size_t i = time;
+    if (i == 0 || i + 2 >= x.size())
+        return x[i];
+    const double a = time - i;
+    const double p = x[i-1], q = x[i], r = x[i+1], s = x[i+2];
+    return q + 0.5*a*(r-p + a*(2*p-5*q+4*r-s + a*(3*(q-r)+s-p)));
+}
+
+struct Match {
+    Complex first, last;
+    double power() const { return std::norm(first + last); }
+};
+
+Match correlate(const Samples& x, double start, double scale, int bin, JanusSampleGrid grid)
+{
+    const int chip = grid.chipSize();
+    Match m;
+    for (int j = 0; j < chip; ++j)
+        (j < chip / 2 ? m.first : m.last) += sample(x, start + j / scale) * oscillators[2*(grid.firstBin + bin)][j % janusSamplesPerChip];
+    return m;
+}
+
+struct PhaseSlope {
+    JanusSampleGrid grid;
+    Complex cross;
+    double sum = 0;
+    int count = 0;
+
+    void add(const Match& match, int bin)
+    {
+        cross += match.last * std::conj(match.first);
+        sum += grid.firstBin + bin;
+        ++count;
+    }
+
+    double error(double limit) const
+    {
+        const double drift = std::arg(cross) * count / (M_PI * grid.multiplier * sum);
+        return std::clamp(drift, -limit, limit);
+    }
+};
+
+bool acquire(const Samples& x, const JanusSampleOptions& options, JanusSampleResult& result)
+{
+    const auto grid = options.grid;
+    const int chip = grid.chipSize();
+    const int hop = chip / 6;
+    const bool compensate = options.compensate;
+    auto score = [&](double start, double scale, PhaseSlope *slope = nullptr) {
+        double energy = 0;
+        for (int i = 0; i < janus::preambleChips; ++i) {
+            const int bin = janus::janusPreambleBin(i);
+            auto m = correlate(x, start + i * chip / scale, scale, bin, grid);
+            energy += m.power();
+            if (slope)
+                slope->add(m, bin);
+        }
+        return energy;
+    };
+    // Match the offline 600-point periodogram on its 50-sample grid.
+    // Normalize each chip separately so a late, high-energy echo cannot
+    // dominate the onset score purely by raising the window power.
+    double best = 0;
+    const int limit = compensate ? 8 : 0;
+    const int last = options.blind ? int(x.size()) - 31 * chip : 4 * chip;
+    // Cache spectra only for the current tile. A long idle interval
+    // should not require a second recording-sized allocation.
+    constexpr int tile = 256;
+    for (int base = 0; base <= last; base += tile * hop) {
+        std::vector<double> cache((tile + 200) * 300, -1);
+        for (int step = -limit; step <= limit; ++step) {
+            const double scale = 1 + step * 0.0025;
+            for (int start = base; start <= last && start < base + tile * hop; start += hop) {
+                double power = 0;
+                for (int i = 0; i < janus::preambleChips; ++i) {
+                    const int offset = start + hop * int(std::nearbyint(i * chip / (hop * scale)));
+                    const int bin = std::nearbyint(2 * (grid.firstBin + janus::janusPreambleBin(i)) * scale);
+                    const int window = offset + (chip - janusSamplesPerChip) / 2;
+                    if (window > int(x.size()) - janusSamplesPerChip) {
+                        power = 0;
+                        break;
+                    }
+                    double& score = cache[((offset-base)/hop)*300 + bin];
+                    if (score < 0) {
+                        Complex sum = 0;
+                        double energy = 0;
+                        for (int j = 0; j < janusSamplesPerChip; ++j) {
+                            const double value = x[window+j];
+                            sum += value * oscillators[bin][j];
+                            energy += value * value;
+                        }
+                        score = energy > 0 ? 2 * std::norm(sum) / (janusSamplesPerChip * energy) : 0;
+                    }
+                    power += score;
+                }
+                if (power > best) {
+                    best = power;
+                    result.onset = start;
+                    result.scale = scale;
+                }
+            }
+        }
+    }
+    if (best < 0.015 * janus::preambleChips)
+        return false;
+    for (int step : {10 * grid.multiplier, 2 * grid.multiplier}) {
+        if (compensate) {
+            PhaseSlope slope{grid, {}, 0, 0};
+            score(result.onset, result.scale, &slope);
+            result.scale *= 1 + slope.error(0.003);
+        }
+        const double center = result.onset;
+        best = 0;
+        for (int lag = -chip/5; lag <= chip/5; lag += step) {
+            const double start = center + lag / result.scale;
+            const double power = score(start, result.scale);
+            if (power > best) {
+                best = power;
+                result.onset = start;
+            }
+        }
+    }
+    for (int i = 0; i < janus::preambleChips; ++i) {
+        const double start = result.onset + i * chip / result.scale;
+        const int bin = janus::janusPreambleBin(i);
+        if (correlate(x, start, result.scale, bin, grid).power() > correlate(x, start, result.scale, bin ^ 1, grid).power())
+            ++result.hits;
+    }
+    return true;
+}
+
+// In-place radix-2 transform for the two fixed equalizer window sizes.
+void transform(Spectrum& data, bool inverse)
+{
+    const int n = data.size();
+    for (int i = 1, j = 0; i < n; ++i) {
+        int bit = n / 2;
+        while (j & bit) {
+            j ^= bit;
+            bit >>= 1;
+        }
+        j ^= bit;
+        if (i < j)
+            std::swap(data[i], data[j]);
+    }
+    for (int width = 2; width <= n; width *= 2) {
+        const Complex step = std::polar(1.0, (inverse ? 2 : -2) * M_PI / width);
+        for (int base = 0; base < n; base += width) {
+            Complex phase = 1;
+            for (int i = base; i < base + width / 2; ++i) {
+                const Complex even = data[i], odd = phase * data[i + width / 2];
+                data[i] = even + odd;
+                data[i + width / 2] = even - odd;
+                phase *= step;
+            }
+        }
+    }
+    if (inverse)
+        for (auto& value : data)
+            value /= n;
+}
+
+Samples equalize(const Samples& x, double start, double scale, JanusSampleGrid grid, bool adaptive)
+{
+    const int pilotSize = grid.chipSize() * janus::preambleChips;
+    constexpr int n = 2048;
+    Samples aligned(std::ceil((x.size() - start) * scale));
+    for (size_t i = 0; i < aligned.size(); ++i)
+        aligned[i] = sample(x, start + i / scale);
+    if (aligned.size() < size_t(pilotSize))
+        return {};
+    Samples output(aligned.size());
+    auto estimateKernel = [&](int first) {
+        std::vector<uint8_t> bins;
+        for (int i = 0; i < janus::preambleChips; ++i) {
+            const int index = first + i;
+            if (index < janus::preambleChips)
+                bins.push_back(janus::janusPreambleBin(index));
+            else {
+                // Decisions use only completed chips from the previous block.
+                const int bin = 2 * janus::janusTonePair(index);
+                const int offset = index * grid.chipSize();
+                const auto zero = correlate(output, offset, 1, bin, grid).power();
+                const auto one = correlate(output, offset, 1, bin + 1, grid).power();
+                bins.push_back(bin + (one > zero));
+            }
+        }
+        Samples pilot(pilotSize);
+        addJanusSamples(pilot, JanusSymbols(bins, double(grid.spacing) / grid.multiplier, true), Samples(bins.size(), 1), 0, 1, 0, grid);
+        Samples window(n), weight(n);
+        for (int i = 0; i < n; ++i)
+            window[i] = 0.5 - 0.5 * std::cos(2 * M_PI * i / (n - 1));
+        Spectrum tx(n), rx(n), channel(n);
+        for (int base = 0; base + n <= pilotSize; base += 256) {
+            for (int i = 0; i < n; ++i) {
+                tx[i] = pilot[base+i] * window[i];
+                rx[i] = aligned[first * grid.chipSize() + base+i] * window[i];
+            }
+            transform(tx, false);
+            transform(rx, false);
+            for (int i = 0; i < n; ++i) {
+                weight[i] += std::norm(tx[i]);
+                channel[i] += rx[i] * std::conj(tx[i]);
+            }
+        }
+        const double floor = 0.001 * *std::max_element(weight.begin(), weight.end());
+        double peak = 0;
+        for (int i = 0; i < n; ++i) {
+            channel[i] /= weight[i] + floor;
+            peak = std::max(peak, std::norm(channel[i]));
+        }
+        for (auto& h : channel)
+            h = std::conj(h) / (std::norm(h) + std::max(0.04 * peak, 1e-24));
+        transform(channel, true);
+        // Shift the two-sided inverse to the center and use linear overlap-add.
+        Spectrum kernel(2*n);
+        for (int i = 0; i < n; ++i)
+            kernel[i] = window[i] * channel[(i + n/2) % n];
+        transform(kernel, false);
+        return kernel;
+    };
+    Spectrum kernel = estimateKernel(0), block(2*n);
+    int lastUpdate = 0;
+    for (int base = 0; base < int(aligned.size()); base += n) {
+        // The inverse is two-sided. The final half-window is still
+        // incomplete, so exclude it from decision-directed training.
+        const int first = (base - n/2) / grid.chipSize() - janus::preambleChips;
+        if (adaptive && first >= lastUpdate + 32) {
+            const auto update = estimateKernel(first);
+            for (int i = 0; i < 2*n; ++i)
+                kernel[i] = 0.5 * (kernel[i] + update[i]);
+            lastUpdate = first;
+        }
+        std::fill(block.begin(), block.end(), 0);
+        std::copy_n(aligned.begin() + base, std::min(n, int(aligned.size()) - base), block.begin());
+        transform(block, false);
+        for (int i = 0; i < 2*n; ++i)
+            block[i] *= kernel[i];
+        transform(block, true);
+        for (int i = 0; i < 2*n; ++i) {
+            const int index = base + i - n/2;
+            if (index >= 0 && index < int(output.size()))
+                output[index] += block[i].real();
+        }
+    }
+    return output;
+}
+
+struct Clock {
+    const Samples& x;
+    double cursor;
+    double scale;
+    bool track;
+    JanusSampleGrid grid;
+    int index = janus::preambleChips;
+
+    std::vector<uint8_t> read(int count)
+    {
+        const int chip = grid.chipSize();
+        Samples metrics;
+        while (count > 0) {
+            const int size = std::min(count, 12);
+            if (cursor + (size - 0.5) * chip / scale > x.size())
+                return {};
+            PhaseSlope slope{grid, {}, 0, 0};
+            double early = 0, late = 0;
+            for (int i = 0; i < size; ++i) {
+                const double time = cursor + i * chip / scale;
+                const int bin = 2 * janus::janusTonePair(index++);
+                const auto zero = correlate(x, time, scale, bin, grid);
+                const auto one = correlate(x, time, scale, bin + 1, grid);
+                metrics.push_back(one.power() - zero.power());
+                if (track) {
+                    const bool upper = metrics.back() > 0;
+                    slope.add(upper ? one : zero, bin + upper);
+                    early += correlate(x, time - 24 / scale, scale, bin + upper, grid).power();
+                    late += correlate(x, time + 24 / scale, scale, bin + upper, grid).power();
+                }
+            }
+            if (track) {
+                cursor += 42 * (late - early) / (late + early + 1e-30) / scale;
+                scale *= 1 + 0.72 * slope.error(0.002);
+            }
+            cursor += size * chip / scale;
+            count -= size;
+        }
+        return janus::decodeJanusSoftBlock(metrics);
+    }
+};
+
+} // namespace
+
+void JanusSampleGrid::validate() const
+{
+    const bool standard = (spacing == 160 && (firstBin == 59 || firstBin == 75)) ||
+            (spacing == 80 && firstBin == 62) || (spacing == 100 && firstBin == 84) ||
+            (spacing == 250 && firstBin == 99);
+    if (!standard || multiplier <= 0 || (multiplier & (multiplier - 1)) ||
+            multiplier > INT_MAX / (janusSamplesPerChip * janus::baselineChips * 2))
+        throw cRuntimeError("JANUS sample decoding requires a standard A-E grid and representable dyadic chip duration");
+}
+
+void addJanusSamples(Samples& samples, const JanusSymbols& symbols, const Samples& amplitudes,
+        double onset, double scale, double variation, JanusSampleGrid grid)
+{
+    grid.validate();
+    const int chip = grid.chipSize();
+    const double length = double(chip) * amplitudes.size();
+    if (!(std::abs(variation) < 1) || !(scale > 0) || samples.size() > INT_MAX || !std::isfinite(variation) || !std::isfinite(scale) || !std::isfinite(onset) ||
+            amplitudes.size() != size_t(symbols.getDataSymbolLength() + janus::preambleChips))
+        throw cRuntimeError("Invalid JANUS sample timing or amplitude count");
+    for (int i = std::max(0.0, std::min(double(samples.size()), std::ceil(onset))); i < int(samples.size()); ++i) {
+        const double time = (i - onset) * scale;
+        if (time >= length)
+            break;
+        // Integrate the scale perturbation. Each bin completes an integer
+        // number of cycles per chip, so phase is continuous across hops.
+        const double t = time + variation * length / (2*M_PI) * (1 - std::cos(2*M_PI*time/length));
+        const int k = t / chip;
+        const double j = t - k * chip;
+        const double envelope = symbols.amplitude(std::min(1.0, j / (chip - 1)));
+        samples[i] += amplitudes[k] * envelope * std::cos(2*M_PI*(grid.firstBin + symbols.getBin(k))*(j+1)/janusSamplesPerChip);
+    }
+}
+
+JanusSampleResult receiveJanusSamples(const Samples& samples, int chips, const JanusSampleOptions& options)
+{
+    JanusSampleResult result;
+    const auto grid = options.grid;
+    grid.validate();
+    const int pilotSize = grid.chipSize() * janus::preambleChips;
+    if ((chips != 0 && chips < janus::baselineChips) || chips > janus::baselineChips + 481*16 || chips % 16 ||
+            samples.size() > INT_MAX / 2 || samples.size() < size_t(pilotSize) * 2 || !acquire(samples, options, result))
+        return result;
+    Samples filtered;
+    if (options.equalize)
+        filtered = equalize(samples, result.onset, result.scale, grid, options.adaptive);
+    Clock clock{options.equalize ? filtered : samples, options.equalize ? 0 : result.onset,
+            options.equalize ? 1 : result.scale, options.track, grid};
+    clock.cursor += pilotSize / clock.scale;
+    auto header = clock.read(janus::encodedDataChips);
+    if (header.empty() || generic_crc8(header.data(), 7, 0x07, 0, false, false, 0) != header[7])
+        return result;
+    if (chips == 0 && header[1] == 11 && (header[2] >> 2) == 2) {
+        const int length = janus::janusChatLength(header[3] & 3, header[4] >> 3);
+        if (length < 3)
+            return result;
+        chips = janus::baselineChips + 16 * (length + 1);
+    }
+    result.bytes = std::move(header);
+    if (chips > janus::baselineChips) {
+        auto cargo = clock.read(chips - janus::baselineChips);
+        result.bytes.insert(result.bytes.end(), cargo.begin(), cargo.end());
+    }
+    result.finalScale = clock.scale * (options.equalize ? result.scale : 1);
+    return result;
+}
+
+} // namespace inet::physicallayer

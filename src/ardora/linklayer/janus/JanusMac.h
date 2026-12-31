@@ -121,6 +121,7 @@ class INET_API JanusMac : public SimpleModule, public queueing::IActivePacketSin
     bool overlapsOccupancy(simtime_t begin, simtime_t end) const;
     bool needsWakeTones() const;
     void sendWakePart();
+    void sendToRadio(Packet *packet);
     bool canTransmit() const;
     void removeExpiredOccupancy();
     void recordOccupancy(const Packet& packet, const JanusHeader& header);

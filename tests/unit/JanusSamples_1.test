@@ -1,0 +1,84 @@
+%description:
+Band A native samples from six external codewords. Exercise fractional
+onsets, timing recovery, missing cargo and invalid CRC.
+
+%includes:
+#include "JanusExternalVectors.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "../protocol/janus/JanusCheck.h"
+
+%activity:
+using namespace inet;
+using namespace inet::physicallayer;
+int count = 0;
+for (const auto& reference : janus_vectors::vectors) {
+    std::string hex = reference.hex;
+    std::vector<uint8_t> bytes, bins;
+    for (size_t i = 0; i < hex.size(); i += 2)
+        bytes.push_back(std::stoi(hex.substr(i, 2), nullptr, 16));
+    for (char ch : std::string(reference.bins))
+        bins.push_back(ch - 'A');
+    JanusSymbols symbols(bins, 160, true);
+    std::vector<double> samples(300 * bins.size() + 1200);
+    const double start = 107.25 + 71 * count;
+    auto render = [&](double scale, double variation) {
+        std::fill(samples.begin(), samples.end(), 0);
+        addJanusSamples(samples, symbols, std::vector<double>(bins.size(), 1), start, scale, variation);
+    };
+    render(1, 0);
+    auto clean = receiveJanusSamples(samples, bins.size(), {});
+    JANUS_CHECK(clean.bytes == bytes && clean.hits == 32 && std::abs(clean.onset - start) < 5);
+    if (count == 2) {
+        // A clean preamble gives the static filter no evidence of the
+        // five equally spaced echoes that grow during the data block.
+        std::vector<double> direct(80000);
+        addJanusSamples(direct, symbols, std::vector<double>(bins.size(), 1), 300, 1, 0);
+        auto varying = direct;
+        for (int i = 0; i < int(varying.size()); ++i)
+            for (int j = 1; j <= 5 && 150*j <= i; ++j)
+                varying[i] += direct[i-150*j] * std::clamp((i-9000) / 30000.0, 0.0, 1.0);
+        JanusSampleOptions options;
+        options.equalize = true;
+        JANUS_CHECK(receiveJanusSamples(varying, bins.size(), options).bytes != bytes);
+        options.adaptive = true;
+        JANUS_CHECK(receiveJanusSamples(varying, bins.size(), options).bytes == bytes);
+        options.blind = true;
+        direct.insert(direct.begin(), 36001, 0);
+        auto blind = receiveJanusSamples(direct, 0, options);
+        JANUS_CHECK(blind.bytes == bytes && std::abs(blind.onset - 36301) < 5);
+        auto truncated = samples;
+        truncated.resize(176 * 300 + 500);
+        JANUS_CHECK(receiveJanusSamples(truncated, bins.size(), {}).bytes == std::vector<uint8_t>(bytes.begin(), bytes.begin()+8));
+        render(1, 0.008);
+        JANUS_CHECK(receiveJanusSamples(samples, bins.size(), {}).bytes == bytes);
+        JANUS_CHECK(receiveJanusSamples(samples, bins.size(), {true, false, false}).bytes != bytes);
+        render(1.01, 0);
+        auto moving = receiveJanusSamples(samples, bins.size(), {});
+        JANUS_CHECK(moving.bytes == bytes && std::abs(moving.scale - 1.01) < 0.0005);
+        JANUS_CHECK(receiveJanusSamples(samples, bins.size(), {false, false, false}).bytes != bytes);
+        for (auto text : {std::string("\0\0", 2), std::string("\0A", 2), std::string("A\200", 2)}) {
+            auto invalid = bytes;
+            std::copy(text.begin(), text.end(), invalid.begin() + 8);
+            const auto crc = janus::janusCargoCrc(invalid.data() + 8, 2);
+            invalid[10] = crc >> 8;
+            invalid[11] = crc & 255;
+            Packet packet("invalid plaintext", makeShared<BytesChunk>(invalid));
+            JANUS_CHECK(!janus::validateJanusChat(packet, SimTime(1.1)));
+        }
+        bytes[7] ^= 1;
+        std::fill(samples.begin(), samples.end(), 0);
+        addJanusSamples(samples, JanusSymbols(janus::encodeJanusTones(bytes), 160),
+                std::vector<double>(bins.size(), 1), start, 1, 0);
+        JANUS_CHECK(receiveJanusSamples(samples, bins.size(), {}).bytes.empty());
+    }
+    ++count;
+}
+JANUS_CHECK(count == 6);
+JANUS_CHECK(receiveJanusSamples(std::vector<double>(54000), 176, {}).bytes.empty());
+EV << "JANUS native samples verified\n";
+
+%contains: stdout
+JANUS native samples verified

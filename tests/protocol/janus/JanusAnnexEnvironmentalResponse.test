@@ -1,0 +1,107 @@
+%description:
+Exercise the Annex D requester and peer with the opt-in private ARDORA-ENV1
+response. Cover BATHY, VELO, their combination and a mixed unsupported request.
+
+%extraargs: -r 0..3 --check-signals=true
+
+%file: observer.cc
+#include <omnetpp.h>
+#include <string>
+#include "JanusCheck.h"
+using namespace omnetpp;
+class AppObserver : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int scenario, chats = 0, responses = 0, bd = 0, bt = 0, vd = 0, vs = 0;
+    void initialize() override {
+        scenario = par("scenario");
+        auto app = getParentModule()->getSubmodule("requester")->getSubmodule("app");
+        for (auto name : {"chatReceived", "environmentalResponse", "bathyDepthReceived", "bathyTemperatureReceived", "veloDepthReceived", "veloSpeedReceived"})
+            app->subscribe(name, this);
+    }
+    void handleMessage(cMessage *msg) override { delete msg; }
+    void receiveSignal(cComponent *, simsignal_t id, const char *value, cObject *) override {
+        JANUS_CHECK(id == registerSignal("chatReceived"));
+        JANUS_CHECK(std::string(value).find("ARDORA-ENV1 ") == 0);
+        ++chats;
+    }
+    void receiveSignal(cComponent *, simsignal_t id, intval_t value, cObject *) override {
+        JANUS_CHECK(id == registerSignal("environmentalResponse"));
+        JANUS_CHECK(value == (scenario == 0 ? 8 : scenario == 1 ? 1 : 9));
+        ++responses;
+    }
+    void receiveSignal(cComponent *, simsignal_t id, double value, cObject *) override {
+        if (id == registerSignal("bathyDepthReceived")) { JANUS_CHECK(value == 37.5); ++bd; }
+        else if (id == registerSignal("bathyTemperatureReceived")) { JANUS_CHECK(value == 12.25); ++bt; }
+        else if (id == registerSignal("veloDepthReceived")) { JANUS_CHECK(value == 83.5); ++vd; }
+        else if (id == registerSignal("veloSpeedReceived")) { JANUS_CHECK(value == 1482.75); ++vs; }
+        else JANUS_CHECK(false);
+    }
+    void finish() override {
+        JANUS_CHECK(chats == (scenario != 3) && responses == (scenario != 3));
+        JANUS_CHECK(bd == (scenario == 0 || scenario == 2));
+        JANUS_CHECK(bt == bd);
+        JANUS_CHECK(vd == (scenario == 1 || scenario == 2));
+        JANUS_CHECK(vs == vd);
+    }
+  public:
+    ~AppObserver() override { unsubscribeAll(); }
+};
+Define_Module(AppObserver);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+simple AppObserver { parameters: int scenario; @class(::AppObserver); }
+network AppChatEnvironment {
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        requester: JanusNode;
+        station: JanusNode;
+        observer: AppObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AppChatEnvironment
+simtime-resolution = ns
+sim-time-limit = 35s
+seed-set = 0
+*.observer.scenario = ${case=0..3}
+*.requester.app.annexRole = "sender"
+*.requester.app.classUserId = 8
+*.requester.app.applicationType = 50
+*.requester.app.annexFields = ${fields="bathy=1","velo=1","bathy=1 velo=1","bathy=1 ais=1" ! case}
+*.requester.app.chatStationId = 3
+*.requester.app.chatDestinationId = 4
+*.requester.app.sendInterval = 100s
+*.station.app.startTime = 100s
+*.station.app.chatStationId = 4
+*.station.app.chatDestinationId = 3
+*.station.app.annexRole = "peer"
+*.station.app.annexRespond = true
+*.station.app.environmentalResponseEnabled = true
+*.station.app.bathyDepth = 37.5m
+*.station.app.bathyTemperature = 12.25
+*.station.app.veloDepth = 83.5m
+*.station.app.veloSpeed = 1482.75mps
+**.radio.receiver.chipDecoding = true
+**.radio.chipMultiplier = 2
+**.mac.enableChatCargo = true
+**.mac.enableAnnexD = true
+**.mac.reservationWakeTones = false
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+**.radio.receiver.snirThreshold = 3dB
+*.station.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 4, successful 4
+%not-contains: stderr
+undisposed object:

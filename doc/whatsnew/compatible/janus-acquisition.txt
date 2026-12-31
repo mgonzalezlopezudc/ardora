@@ -1,0 +1,5 @@
+JANUS chip receivers can estimate a Doppler shift
+
+Enable preambleAcquisition with chipDecoding to count matched preamble tones. With modelDoppler and compensateDoppler enabled, the receiver estimates a frequency scale from the preamble and applies it throughout the burst. The transmitter can taper each chip with tukeyWindow. Existing configurations retain their original reception model.
+
+Version 3 baseline transmission is available through packetVersion and transmitLegacy. The optional version 3 text format is a local extension. Dedicated Annex D peers can also exchange private environmental observations. See examples/janus/README.md for the settings and limitations.

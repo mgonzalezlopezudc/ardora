@@ -4,12 +4,15 @@
 #define __INET_JANUSAPPLICATION_H
 
 #include <map>
+#include <set>
+#include <vector>
 
 #include "inet/common/SimpleModule.h"
 #include "ardora/linklayer/janus/JanusHeader_m.h"
 #include "ardora/linklayer/janus/JanusAnnexD.h"
 #include "inet/queueing/common/PassivePacketSinkRef.h"
 #include "inet/queueing/contract/IActivePacketSource.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadio.h"
 
 namespace inet::janus {
 
@@ -28,18 +31,35 @@ class INET_API JanusApplication : public SimpleModule, public queueing::IActiveP
     simtime_t sendInterval;
     bool annexEnabled = false;
     bool annexSender = false;
-    bool awaitingNeighbourMask = false;
+    std::set<std::pair<int, int>> salsaNeighbours;
+    int salsaPendingMasks = 0;
+    uint32_t salsaOccupied = 0;
+    int salsaPhy = -1;
+    int salsaNetwork = -1;
+    bool salsaSelectionsAgree = true;
+    cMessage *salsaResponseTimer = nullptr;
+    JanusAnnexMessage salsaResponse;
+    uint32_t salsaResponseOccupied = 0;
+    bool salsaResponseBusy = false;
     bool annexPending = false;
     uint8_t requestCrc = 0;
     JanusAnnexMessage outgoing;
+    std::vector<std::string> annexChatMessages;
+    size_t annexChatNext = 0;
+    std::vector<int> annexChatPending;
+    struct ChatReceiveWindow { int next; std::set<int> received; };
+    std::map<std::pair<int, int>, ChatReceiveWindow> annexChatWindows;
     bool environmentalStation = false;
     bool environmentalRequester = false;
+    physicallayer::IRadio *environmentalBandC = nullptr;
+    physicallayer::IRadio *environmentalBandE = nullptr;
     bool chatSender = false;
     bool reliableChat = false;
     bool reliableDelivered = false;
     int reliableAttempts = 0;
     std::string reliablePrefix;
     bool awaitingResponse = false;
+    int annexEnvironmentalFlags = 0;
     simtime_t chatBaselineDuration;
     bool experimentSender = false;
     bool experimentSink = false;
@@ -52,8 +72,13 @@ class INET_API JanusApplication : public SimpleModule, public queueing::IActiveP
     virtual void initialize(int stage) override;
     virtual void handleMessage(cMessage *message) override;
     void initializeAnnex();
+    void initializeEnvironmentalModems();
+    void selectEnvironmentalModem(const Packet& packet);
+    void sendEnvironmentalResponse(int flags);
+    void consumeEnvironmentalResponse(const std::string& text, int expectedFlags);
     void submitAnnex(JanusAnnexMessage message, bool original = false);
     void receiveAnnex(const Packet& packet);
+    void submitSalsaResponse();
     void enqueueBaseline(const Ptr<const JanusHeader>& header, bool followUp = false);
     void enqueueChat(const std::string& text);
     void submitReliableChat();

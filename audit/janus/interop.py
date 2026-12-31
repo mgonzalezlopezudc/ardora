@@ -9,6 +9,7 @@ import tempfile
 import numpy as np
 
 import modem
+import tracking
 import waveform
 
 HERE = Path(__file__).resolve().parent
@@ -101,6 +102,8 @@ if __name__ == '__main__':
             slots = np.fromiter((ord(c) - 65 for c in actual), dtype=int)
             samples = np.pad(waveform.render(slots), (1247, waveform.CHIP))
             assert waveform.receive(samples, len(frame))[0] == frame
+            blind = tracking.receive(samples)
+            assert blind and blind.frame == frame and abs(blind.start - 1247) < 10
             # Table II lower edges and Table III presets. Compare the
             # toolkit offset formula to the modeled rectangular slots.
             for center, width in [(11520, 4160), (6000, 2080), (9700, 2600),

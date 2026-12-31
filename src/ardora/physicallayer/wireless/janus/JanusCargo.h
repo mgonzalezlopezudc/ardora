@@ -13,10 +13,17 @@ namespace inet::janus {
 extern INET_API const Protocol janusToneProtocol;
 
 /** Construct an addressed Table XXIX frame, including padding and the first sufficient reservation. */
-INET_API std::unique_ptr<Packet> makeJanusChat(const std::string& text, uint8_t station, uint8_t destination, bool mobile, simtime_t baselineDuration);
+INET_API std::unique_ptr<Packet> makeJanusChat(const std::string& text, uint8_t station, uint8_t destination, bool mobile, simtime_t baselineDuration, int version = janusPacketVersion);
 
-/** Validate a version 4, unencrypted, 8-bit Generic Text Chat frame (Annex D, 011-02). */
-INET_API Ptr<const JanusHeader> validateJanusChat(const Packet& packet, simtime_t baselineDuration);
+/** Validate an unencrypted, 8-bit Generic Text Chat frame (Annex D, 011-02). */
+INET_API Ptr<const JanusHeader> validateJanusChat(const Packet& packet, simtime_t baselineDuration, bool acceptLegacy = false);
+
+/** Decode one interleaved codeword from signed tone-energy differences (one minus zero). */
+INET_API std::vector<uint8_t> decodeJanusSoftBlock(const std::vector<double>& metrics);
+
+// Known to the receiver before demodulation.
+INET_API int janusTonePair(int chip);
+INET_API int janusPreambleBin(int chip);
 
 /** Encode the preamble, baseline and independent cargo block as contiguous frequency slots. */
 INET_API std::vector<uint8_t> encodeJanusTones(const std::vector<uint8_t>& frame);

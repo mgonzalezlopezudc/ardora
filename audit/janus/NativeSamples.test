@@ -1,0 +1,33 @@
+%description:
+Compare the compiled sample receiver with externally rendered Band A observations.
+
+%includes:
+#include <fstream>
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+
+%activity:
+using namespace inet::physicallayer;
+if (!getenv("JANUS_INPUT") || !getenv("JANUS_OUTPUT"))
+    throw cRuntimeError("Run through native_samples.py");
+std::ifstream input(getenv("JANUS_INPUT"), std::ios::binary);
+std::ofstream output(getenv("JANUS_OUTPUT"));
+const std::vector<uint8_t> expected{0x46,11,8,8,0x18,0x8f,0xf8,0x74,0x4f,0x4b,0xa3,0xbc};
+uint32_t count;
+while (input.read(reinterpret_cast<char *>(&count), sizeof(count))) {
+    if (count < 76800 || count > 90000)
+        throw cRuntimeError("Invalid sample count");
+    std::vector<double> samples(count);
+    if (!input.read(reinterpret_cast<char *>(samples.data()), count * sizeof(double)))
+        throw cRuntimeError("Incomplete recording");
+    for (int mode = 0; mode < 3; ++mode) {
+        auto result = receiveJanusSamples(samples, 256, {true, mode != 0, mode == 2});
+        output << (result.bytes == expected) << " " << result.onset << " " << result.scale << " " << result.hits << "\n";
+    }
+}
+if (!input.eof() || !output)
+    throw cRuntimeError("Native sample exchange failed");
+
+EV << "JANUS native sample comparison completed\n";
+
+%contains: stdout
+JANUS native sample comparison completed

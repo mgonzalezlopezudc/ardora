@@ -1,0 +1,128 @@
+%description:
+Band A-E native receiver clock, first and last arriving edge and blind
+baseline delivery. Exercise the scheduled channel tail and a moving source.
+
+%extraargs: -r 0..11 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "inet/common/Simsignals.h"
+#include "ardora/linklayer/janus/JanusScheduleReq_m.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+
+class StreamProbe : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int scenario, frames = 0, sent = 0;
+    simtime_t expected;
+    void initialize() override
+    {
+        scenario = par("scenario");
+        auto network = getParentModule();
+        network->getSubmodule("source")->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        network->getSubmodule("sink")->getSubmodule("app")->subscribe("baselineReceived", this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, cObject *value, cObject *) override
+    {
+        if (id == transmissionStartedSignal) {
+            auto tx = check_and_cast<const ITransmission *>(value);
+            const int chipUs[] = {6250, 12500, 10000, 6250, 4000};
+            const int duration = chipUs[scenario < 10 ? scenario % 5 : 0];
+            const int stretch = scenario < 5 || scenario == 10 ? 1 : scenario == 11 ? 4 : 2;
+            JANUS_CHECK(tx->getStartTime() == SimTime(352 * duration, SIMTIME_US));
+            JANUS_CHECK(tx->getDuration() == SimTime(176 * duration * stretch, SIMTIME_US));
+            // At 2.2 s the source approaching at 15 m/s has 117 m
+            // remaining. The direct burst lasts 1.1*(1-15/1500) seconds.
+            expected = scenario == 10 ? SimTime(3372, SIMTIME_MS) : tx->getEndTime() + SimTime(105, SIMTIME_MS);
+            ++sent;
+        }
+        else {
+            auto packet = check_and_cast<const Packet *>(value);
+            JANUS_CHECK(simTime() == expected);
+            JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == std::vector<uint8_t>({0x42,1,2,0,0,0,0,0x11}));
+            const auto indication = packet->getTag<janus::JanusAcquisitionInd>();
+            const double scale = (scenario == 10 ? 1.0 / 0.99 : 1.0) / 1.00008;
+            JANUS_CHECK(std::abs(indication->getFrequencyScale() - scale) < 0.001);
+            ++frames;
+        }
+    }
+
+    void finish() override
+    {
+        JANUS_CHECK(sent == 1 && frames == 1);
+    }
+};
+Define_Module(StreamProbe);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+
+simple StreamProbe
+{
+    parameters:
+        int scenario;
+        @class(::StreamProbe);
+}
+
+network ContinuousFixture
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        source: JanusNode;
+        sink: JanusNode;
+        probe: StreamProbe;
+}
+
+%file: impulse.csv
+time_s,delay_s,gain
+0,0,1
+0,0.005,0.15
+10,0,0.9
+10,0.005,-0.1
+%inifile: omnetpp.ini
+[General]
+network = ContinuousFixture
+simtime-resolution = ns
+sim-time-limit = 11s
+*.probe.scenario = ${s=0..11}
+*.radioMedium.propagation.typename = "JanusSamplePropagation"
+*.radioMedium.propagation.tailDuration = 5ms
+*.radioMedium.analogModel.typename = "JanusSampleMediumAnalogModel"
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 5s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.band = ${band="A","B","C","D","E","A","B","C","D","E","A","A" ! s}
+**.radio.chipMultiplier = ${s} < 5 || ${s} == 10 ? 1 : ${s} == 11 ? 4 : 2
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+*.source.radio.transmitter.tukeyWindow = true
+*.sink.radio.receiver.sampleDecoding = true
+*.sink.radio.receiver.sampleContinuous = true
+*.sink.radio.receiver.sampleClockPpm = 80
+*.sink.radio.receiver.sampleChannelFile = "impulse.csv"
+*.sink.radio.receiver.sampleAdaptive = true
+*.sink.radio.receiver.sampleNoiseColor = 0.3
+*.sink.radio.receiver.sampleAgcTarget = 0.15
+*.sink.radio.receiver.sampleFullScale = 1
+*.sink.radio.receiver.sampleAdcBits = 12
+*.source.app.applicationData = 8589934592
+*.source.app.sendInterval = 30s
+*.sink.app.startTime = 100s
+*.source.mobility.typename = "LinearMobility"
+*.source.mobility.speed = ${s} == 10 ? 15mps : 0mps
+*.source.mobility.initialMovementHeading = 180deg
+*.source.mobility.initialX = 150m
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+**.initFromDisplayString = false
+**.subjectModule = ""
+
+%contains: stdout
+Run statistics: total 12, successful 12
+%not-contains: stderr
+undisposed object:

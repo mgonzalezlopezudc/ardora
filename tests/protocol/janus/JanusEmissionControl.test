@@ -1,0 +1,97 @@
+%description:
+ANEP-87 A v2 Table XLIII. An emergency may bypass a reservation.
+Measure its actual source power for whole-band, intersecting, disjoint,
+disabled and expired requests. The reservation ends at exactly 5 s.
+
+%extraargs: -r 0..5 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/math/Functions.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalTransmissionAnalogModel.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+using namespace inet::units::values;
+
+class EmissionObserver : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int requests = 0;
+    int transmissions = 0;
+
+    void initialize() override {
+        auto peer = getParentModule()->getSubmodule("peer");
+        peer->subscribe("annexReceived", this);
+        peer->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+    }
+
+    void receiveSignal(cComponent *, simsignal_t id, cObject *value, cObject *) override {
+        if (id != transmissionStartedSignal) {
+            JANUS_CHECK(simTime() == SimTime(3400, SIMTIME_MS));
+            ++requests;
+            return;
+        }
+        using namespace inet::math;
+        const int scenario = par("scenario");
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto analog = check_and_cast<const DimensionalTransmissionAnalogModel *>(tx->getAnalogModel());
+        JANUS_CHECK(requests == 1 && tx->getStartTime() == SimTime(5) - SimTime(scenario == 4 ? 0 : 1, SIMTIME_NS));
+        auto watts = integrate<WpHz, Domain<simsec, Hz>, 0b10, W, Domain<simsec>>(analog->getPower());
+        const double measured = watts->getValue(Point<simsec>(simsec(simTime() + SimTime(1, SIMTIME_MS)))).get();
+        const double expected = scenario < 2 ? 1e-8 : 1e-6;
+        JANUS_CHECK(std::abs(measured / expected - 1) < 1e-9);
+        ++transmissions;
+    }
+
+    void finish() override {
+        JANUS_CHECK(requests == 1 && transmissions == 1);
+    }
+};
+Define_Module(EmissionObserver);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+simple EmissionObserver { parameters: int scenario; @class(::EmissionObserver); }
+network Exchange {
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        origin: JanusNode;
+        peer: JanusNode;
+        observer: EmissionObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = Exchange
+simtime-resolution = ns
+sim-time-limit = 8s
+*.observer.scenario = ${s=0..5}
+**.app.annexRole = "sender"
+*.origin.app.classUserId = 13
+*.origin.app.applicationType = 0
+*.origin.app.annexReservation = 8
+*.origin.app.annexFields = ${s} == 1 ? "lower=18 bandwidth=1 reduction=20" : (${s} == 2 ? "lower=28 bandwidth=1 reduction=20" : (${s} == 5 ? "lower=22 bandwidth=0 reduction=20" : "complete=1 reduction=20"))
+*.peer.app.startTime = ${s} == 4 ? 5s : 4999999999ns
+*.peer.app.classUserId = 0
+*.peer.app.applicationType = 6
+*.peer.mac.honorEmissionControl = ${s} != 3
+**.mac.enableAnnexD = true
+**.radio.receiver.chipDecoding = true
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+*.peer.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 6, successful 6
+%not-contains: stderr
+undisposed object:

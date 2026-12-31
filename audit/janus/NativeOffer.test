@@ -1,0 +1,31 @@
+%description:
+Render a version 4 offer from the installed JANUS encoder and verify local acquisition.
+
+%includes:
+#include <fstream>
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+
+%activity:
+using namespace inet;
+using namespace inet::physicallayer;
+if (!getenv("JANUS_OFFER") || !getenv("JANUS_RECORDING"))
+    throw cRuntimeError("Run through native_offer.py");
+std::string hex = getenv("JANUS_OFFER");
+std::vector<uint8_t> bytes;
+for (size_t i = 0; i < hex.size(); i += 2)
+    bytes.push_back(std::stoi(hex.substr(i, 2), nullptr, 16));
+auto bins = janus::encodeJanusTones(bytes);
+std::vector<double> samples(300 * bins.size() + 3000);
+addJanusSamples(samples, JanusSymbols(bins, 160, true), std::vector<double>(bins.size(), 1), 1500, 1, 0);
+JanusSampleOptions options;
+options.blind = true;
+if (receiveJanusSamples(samples, 0, options).bytes != bytes)
+    throw cRuntimeError("Native blind receive check failed for offer");
+std::ofstream output(getenv("JANUS_RECORDING"), std::ios::binary);
+if (!output.write(reinterpret_cast<const char *>(samples.data()), samples.size() * sizeof(double)).flush())
+    throw cRuntimeError("Cannot write native samples");
+EV << "JANUS offer rendered\n";
+
+%contains: stdout
+JANUS offer rendered

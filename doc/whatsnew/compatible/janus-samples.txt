@@ -1,0 +1,5 @@
+JANUS can demodulate samples during simulation
+
+Set radio.receiver.sampleDecoding to true for Band A–E passband processing. The SampleReceiver configuration in examples/janus demonstrates clock tracking and preamble equalization. ContinuousSamples adds buffered arrivals, scheduled echo tails, a varying channel, decision-directed equalization and a quantized receiver. The original receiver modes remain the defaults.
+
+Generic plaintext chat validation now rejects empty text, non-ASCII bytes and text after zero padding, even when the cargo CRC passes. This applies to every receiver mode.

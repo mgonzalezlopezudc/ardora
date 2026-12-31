@@ -1,0 +1,135 @@
+%description:
+Version 3 baseline and Generic Text Chat require transmit opt-in; receivers
+require legacy opt-in. The chat reservation uses Annex E and covers its cargo.
+
+%extraargs: -r 0..5 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "ardora/linklayer/janus/JanusHeaderSerializer.h"
+#include "ardora/linklayer/janus/JanusIntervals.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+
+using namespace inet;
+using namespace inet::janus;
+using namespace inet::physicallayer;
+
+class LegacyOnAirProbe : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int sent = 0, received = 0, dropped = 0, chats = 0;
+    void initialize() override {
+        auto source = getParentModule()->getSubmodule("source");
+        getParentModule()->getSubmodule("sink")->getSubmodule("app")->subscribe("chatReceived", this);
+        source->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
+        source->getSubmodule("mac")->subscribe(packetDroppedSignal, this);
+        getParentModule()->getSubmodule("sink")->getSubmodule("app")->subscribe("baselineReceived", this);
+    }
+    void receiveSignal(cComponent *, simsignal_t, const char *text, cObject *) override {
+        JANUS_CHECK(std::string(text) == "OK");
+        ++chats;
+    }
+    void receiveSignal(cComponent *, simsignal_t id, cObject *obj, cObject *) override {
+        if (id == packetDroppedSignal) {
+            ++dropped;
+            return;
+        }
+        if (id == transmissionStartedSignal) {
+            auto tx = check_and_cast<const ITransmission *>(obj);
+            auto packet = tx->getPacket();
+            if (par("chat").boolValue()) {
+                auto bytes = recoverJanusFrame(packet->peekDataAsBytes()->getBytes());
+                JANUS_CHECK(bytes.size() == 12);
+                Packet frame("legacy chat", makeShared<BytesChunk>(bytes));
+                auto header = validateJanusChat(frame, SimTime(1.1), true);
+                JANUS_CHECK(header && !validateJanusChat(frame, SimTime(1.1)));
+                auto schedule = decodeReceivedJanusSchedule(*header, true);
+                JANUS_CHECK(schedule && !schedule->repeat && schedule->index == 53 && schedule->interval == SimTime(518912660, SIMTIME_NS));
+                JANUS_CHECK(!decodeJanusSchedule(*header));
+                bytes.back() ^= 1;
+                Packet badCargo("bad cargo", makeShared<BytesChunk>(bytes));
+                JANUS_CHECK(!validateJanusChat(badCargo, SimTime(1.1), true));
+                bytes.back() ^= 1;
+                bytes[7] ^= 1;
+                Packet badHeader("bad header", makeShared<BytesChunk>(bytes));
+                JANUS_CHECK(!validateJanusChat(badHeader, SimTime(1.1), true));
+                auto anchor = makeShared<JanusHeader>();
+                anchor->setVersion(3);
+                anchor->setScheduleFlag(true);
+                anchor->setApplicationData(84ULL << 26);
+                JANUS_CHECK(decodeReceivedJanusSchedule(*anchor, true)->interval == SimTime(10));
+            }
+            else {
+                auto header = decodeJanusHeader(*packet);
+                JANUS_CHECK(header && header->getVersion() == 3 && header->getCrc() == computeJanusCrc(*header));
+            }
+            ++sent;
+        }
+        else {
+            auto packet = check_and_cast<const Packet *>(obj);
+            auto header = packet->peekAtFront<JanusHeader>(b(64));
+            JANUS_CHECK(header->getVersion() == 3 && header->getCrc() == computeJanusCrc(*header));
+            ++received;
+        }
+    }
+    void finish() override {
+        const bool transmit = par("transmit");
+        const bool accept = par("accept");
+        JANUS_CHECK(sent == int(transmit) && dropped == int(!transmit));
+        JANUS_CHECK(received == int(transmit && accept));
+        JANUS_CHECK(chats == int(transmit && accept && par("chat").boolValue()));
+    }
+};
+Define_Module(LegacyOnAirProbe);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+simple LegacyOnAirProbe {
+    parameters: bool transmit; bool accept; bool chat; @class(::LegacyOnAirProbe);
+}
+network LegacyOnAirTest {
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        source: JanusNode;
+        sink: JanusNode;
+        probe: LegacyOnAirProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = LegacyOnAirTest
+simtime-resolution = ns
+sim-time-limit = 10s
+seed-set = 0
+*.probe.chat = ${chat=false,true}
+*.probe.transmit = ${transmit=false,true,true}
+*.probe.accept = ${accept=false,false,true ! transmit}
+*.source.mac.transmitLegacy = ${transmit}
+*.sink.mac.acceptLegacy = ${accept}
+**.mac.enableChatCargo = true
+*.source.app.packetVersion = 3
+*.source.app.sendChat = ${chat}
+*.source.app.chatText = "OK"
+*.source.app.chatStationId = 17
+*.source.app.startTime = 0s
+*.source.app.sendInterval = 100s
+*.sink.app.startTime = 100s
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+**.radio.receiver.snirThreshold = 3dB
+*.source.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 6, successful 6
+%not-contains: stderr
+undisposed object:

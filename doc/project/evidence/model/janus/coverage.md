@@ -19,14 +19,14 @@ The original 17 fixtures passed in both modes. The additional wake-tone fixture 
 | JANUS-F-WAKE | J4-WAKE | Optional reservation prefix and power-gated decoder startup. |
 | JANUS-F-CARGO | J4-CARGO | Opt-in 011-02 chat. Continuous hopping, separate coding, length and reservation limits, and recovered text. |
 | JANUS-F-ENVIRONMENT | J4-ENVIRONMENT | Standard request flags and optional private observation replies over chat. |
-| JANUS-F-APPLICATIONS | J4-ANNEXD | All 25 layouts, selected fixed vectors and single-peer exchanges. |
-| JANUS-F-LEGACY | J4-LEGACY | Optional version 3 baseline and reservation timing. |
+| JANUS-F-APPLICATIONS | J4-ANNEXD | All 25 layouts, selected fixed vectors, single-peer exchanges and multi-neighbour SALSA. |
+| JANUS-F-LEGACY | J4-LEGACY | Opt-in version 3 transmission and reception, Annex E timing and local generic chat. |
 
 ## Physical-layer exclusion F16
 
 F16 delimits the earlier packet-level audit. The [current profile](../../protocol/janus/standards.md#physical-layer-profile-boundary) adds an ordered symbol model to each ordinary baseline. The [chip fixture](../../../../../tests/protocol/janus/JanusChipReception.test) compares the 176 slots for a literal eight-byte packet against a fixed vector. Its collision controls distinguish a preamble hit from interference in an adjacent slot and a correctable data erasure. These observations extend the evidence for J03, J04, J07 and J08b at symbol level. The audit counts describe the earlier build.
 
-The [receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusReceiver.cc) uses rectangular frequency slots and hard erasures when enabled. The [cargo fixture](../../../../../tests/protocol/janus/JanusCargoLoss.test) contrasts a valid header followed by lost cargo with a damaged header. A reservation begins at the baseline boundary, although the MAC learns about it at whole-frame delivery. Waveform acquisition, Doppler tracking and modem interoperability remain outside this evidence.
+The [receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusReceiver.cc) uses rectangular frequency slots and hard erasures when enabled. The [cargo fixture](../../../../../tests/protocol/janus/JanusCargoLoss.test) contrasts a valid header followed by lost cargo with a damaged header. A reservation begins at the baseline boundary, although the MAC learns about it at whole-frame delivery. The optional acquisition model now estimates a constant Doppler scale from known preamble tones at the supplied arrival time. Blind waveform acquisition, tracking within a burst and physical modem interoperability remain outside this evidence.
 
 ## Assertion review
 
@@ -35,7 +35,7 @@ The [receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusRecei
 | [JanusBaselineFormat_1](../../../../../tests/unit/JanusBaselineFormat_1.test) | 1 | J4-BASELINE | Class 1 wire bytes and CRC, damaged CRC preservation, field boundaries. |
 | [JanusContentionScaling](../../../../../tests/protocol/janus/JanusContentionScaling.test) | 2 | J4-ACCESS | Check every observation through congestion at 9 s in Band A and 18 s in Band B. |
 | [JanusApplicationBits_1](../../../../../tests/unit/JanusApplicationBits_1.test) | 1 | J4-BASELINE, J4-TIMING | Compare 35 inputs with independent byte and tone sequences. Check strict decoding and correction with altered flush bits. |
-| [JanusIntervals_1](../../../../../tests/unit/JanusIntervals_1.test) | 1 | J4-SCHEDULE | All version nibbles, both tables, exact tick overlap and overflow by one tick. |
+| [JanusIntervals_1](../../../../../tests/unit/JanusIntervals_1.test) | 1 | J4-SCHEDULE | All version nibbles, both v4 tables, exact tick overlap and overflow by one tick. |
 | [JanusBackgroundEstimation_1](../../../../../tests/unit/JanusBackgroundEstimation_1.test) | 1 | J4-SENSE | Synthetic observation sequences and estimator reset. |
 | [JanusContentionProbability_1](../../../../../tests/unit/JanusContentionProbability_1.test) | 1 | J4-ACCESS | Seven probabilities, one increment per busy slot and immediate abandonment at count 8. |
 | [JanusAcousticNoiseObservation_1](../../../../../tests/module/JanusAcousticNoiseObservation_1.test) | 2 | J4-SENSE | Integrated noise power in the listening band. |
@@ -70,3 +70,20 @@ The [receiver](../../../../../src/ardora/physicallayer/wireless/janus/JanusRecei
 | [JanusMandatoryCargo_1](../../../../../tests/unit/JanusMandatoryCargo_1.test) | 1 | J4-ANNEXD, J4-CARGO | Emergency cargo reservation boundaries and chat reply coding. Read the schedule flag, mode and index directly from ten encoded baselines. Compare capacity including encoder flush and reject the preceding shorter interval. |
 | [JanusChatReplyStatus](../../../../../tests/protocol/janus/JanusChatReplyStatus.test) | 6 | J4-ANNEXD | Both chat layouts deliver a matching negative reply as status zero and a positive reply as one. A received negative reply for another ID leaves the request unsettled. |
 | [JanusCarrierSenseBand](../../../../../tests/protocol/janus/JanusCarrierSenseBand.test) | 4 | J4-SENSE | Band A adaptive access measures 22 consecutive 16-chip windows. Four 40 Hz probes distinguish just-inside blockers at both band edges from just-outside controls that depart after exactly 352 chips. |
+| [JanusEmissionControl](../../../../../tests/protocol/janus/JanusEmissionControl.test) | 6 | J4-ANNEXD | Measure emergency transmission power for a whole-band request, partial overlap, disjoint or empty bands, disabled policy and expiry. Compare departures one nanosecond before the end and at the end. |
+| [JanusCumulativeChat](../../../../../tests/protocol/janus/JanusCumulativeChat.test) | 8 | J4-ANNEXD | For types 03 and 04, check automatic replies across IDs 30, 31 and 0. A single cumulative ACK for ID 0 settles all three messages. A specific ACK or a negative reply settles one. |
+| [JanusSalsaNeighbours](../../../../../tests/protocol/janus/JanusSalsaNeighbours.test) | 5 | J4-ANNEXD | Two staggered peers exercise combined address masks, conflicting proposals, duplicate identities, address exhaustion and a free proposed address. |
+| [JanusEnvironmentalModem](../../../../../tests/protocol/janus/JanusEnvironmentalModem.test) | 5 | J4-ANNEXD, J4-ENVIRONMENT | Check secondary radio modes on Band C and E requests, an unsupported selector, disabled selection and an Annex D peer. |
+| [JanusAcquisition](../../../../../tests/protocol/janus/JanusAcquisition.test) | 13 | J4-TIMING | Compare Tukey amplitude and energy, the 31/32 hit boundary, signed frequency estimates, common motion, uncompensated loss, search limits and an interference level that distinguishes the two envelopes. |
+| [JanusLegacyOnAir](../../../../../tests/protocol/janus/JanusLegacyOnAir.test) | 6 | J4-LEGACY | Transmit and receive controls for v3 baseline and local 011-02 chat, both CRCs and the first fitting Annex E interval. |
+| [JanusAnnexEnvironmentalResponse](../../../../../tests/protocol/janus/JanusAnnexEnvironmentalResponse.test) | 4 | J4-ENVIRONMENT | Check both private observation pairs separately and together. A mixed unsupported request yields no reply. |
+| [JanusAnnexBoundaries_1](../../../../../tests/unit/JanusAnnexBoundaries_1.test) | 1 | J4-LEGACY, J4-ANNEXD, J4-CARGO | All 256 Annex E selectors, Band C stretched cargo capacity, and the ten-bit OID password field. |
+| [JanusInitialEstimateOrder](../../../../../tests/protocol/janus/JanusInitialEstimateOrder.test) | 1 | J4-SENSE | Observe the updated estimate before the busy callback at 2.2 s. |
+| [JanusCarrierSenseInterior](../../../../../tests/protocol/janus/JanusCarrierSenseInterior.test) | 8 | J4-SENSE | Measure eight 40 Hz probes across the interior of Band A and require deferred access. |
+| [JanusContentionRetryThreshold](../../../../../tests/protocol/janus/JanusContentionRetryThreshold.test) | 7 | J4-ACCESS | Check actual retries on controlled draws at and below each contention threshold. |
+| [JanusCargoPaddingSweep_1](../../../../../tests/unit/JanusCargoPaddingSweep_1.test) | 1 | J4-ANNEXD, J4-CARGO | Verify 1,431 plaintext lengths across 011-02 through 011-04, including padding and first sufficient reservations. |
+| [JanusSamples_1](../../../../../tests/unit/JanusSamples_1.test) | 1 | J4-TIMING, J4-CARGO | Six Band A sample vectors, fractional and blind onset, Doppler, tracking, adaptive equalization, silence, baseline CRC, truncation and malformed plaintext. |
+| [JanusSampleRadio](../../../../../tests/protocol/janus/JanusSampleRadio.test) | 13 | J4-TIMING, J4-CARGO | Check 1.6 s chat transmission and delivery after 100 ms propagation, tracking, echoes, equalization and interference including a competing JANUS sender in event and continuous modes. |
+| [JanusContinuousSamples](../../../../../tests/protocol/janus/JanusContinuousSamples.test) | 12 | J4-TIMING | Check the emitted durations and delivered bytes on Bands A–E, with clock error, a moving source, stretched chips, a varying filter and scheduled tail. |
+| [JanusSampleChannel_1](../../../../../tests/unit/JanusSampleChannel_1.test) | 1 | J4-TIMING | Simulation controls for time-varying taps, fractional delays, endpoint holds, bypass and malformed files. |
+| [JanusFrontEnd_1](../../../../../tests/unit/JanusFrontEnd_1.test) | 1 | J4-TIMING | Simulation controls for white, colored and impulsive noise, RMS gain, clipping and quantization. |

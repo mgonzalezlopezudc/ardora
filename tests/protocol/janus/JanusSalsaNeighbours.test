@@ -1,0 +1,96 @@
+%description:
+ANEP-87 A v2 D.012.01–03: two staggered neighbours report address
+occupancy. Join only after both responses and their busy masks; test the union,
+conflicting layer selections, repeated neighbour identity and an exhausted mask.
+
+%extraargs: -r 0..4 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+
+using namespace inet;
+using namespace inet::janus;
+
+class SalsaObserver : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int scenario, responses = 0, masks = 0, joins = 0;
+    void initialize() override {
+        scenario = par("scenario");
+        getParentModule()->subscribe("annexReceived", this);
+        getParentModule()->subscribe("annexJoined", this);
+    }
+    void receiveSignal(cComponent *source, simsignal_t, cObject *value, cObject *) override {
+        if (!source->getParentModule()->isName("origin"))
+            return;
+        auto packet = check_and_cast<const Packet *>(value);
+        auto message = decodeAnnexD(*packet, SimTime(1.1));
+        JANUS_CHECK(message);
+        if (message->user == 12 && message->type == 1)
+            ++responses;
+        if (message->user == 12 && message->type == 2)
+            ++masks;
+    }
+    void receiveSignal(cComponent *source, simsignal_t, intval_t address, cObject *) override {
+        JANUS_CHECK(source->getParentModule()->isName("origin"));
+        JANUS_CHECK(responses == 2 && masks == (scenario == 4 ? 0 : 2));
+        JANUS_CHECK(address == (scenario == 4 ? 7 : 4));
+        ++joins;
+    }
+    void finish() override {
+        JANUS_CHECK(responses == 2);
+        JANUS_CHECK(masks == (scenario == 4 ? 0 : 2));
+        JANUS_CHECK(joins == (scenario == 0 || scenario == 4));
+    }
+};
+Define_Module(SalsaObserver);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+simple SalsaObserver { parameters: int scenario; @class(::SalsaObserver); }
+network SalsaNeighbours {
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        origin: JanusNode;
+        first: JanusNode;
+        second: JanusNode;
+        observer: SalsaObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SalsaNeighbours
+simtime-resolution = ns
+sim-time-limit = 80s
+*.observer.scenario = ${s=0..4}
+*.origin.app.annexRole = "sender"
+*.origin.app.classUserId = 12
+*.origin.app.applicationType = 0
+*.origin.app.annexFields = "fixed=2 dynamic=7 phyMask=12 netMask=6"
+*.origin.app.salsaExpectedNeighbours = 2
+*.first.app.annexRole = "peer"
+*.second.app.annexRole = "peer"
+*.first.app.annexRespond = true
+*.second.app.annexRespond = true
+*.second.app.salsaResponseDelay = 25s
+*.first.app.annexReplyFields = ${a="fixed=5 dynamic=0 occupied=130 phyMask=4 netMask=2","fixed=5 dynamic=0 occupied=130 phyMask=4 netMask=2","fixed=5 dynamic=0 occupied=130 phyMask=4 netMask=2","fixed=5 dynamic=0 occupied=4294967295 phyMask=4 netMask=2","fixed=5 dynamic=0 phyMask=4 netMask=2" ! s}
+*.second.app.annexReplyFields = ${b="fixed=6 dynamic=2 occupied=140 phyMask=4 netMask=2","fixed=6 dynamic=2 occupied=140 phyMask=8 netMask=2","fixed=5 dynamic=0 occupied=140 phyMask=4 netMask=2","fixed=6 dynamic=2 occupied=140 phyMask=4 netMask=2","fixed=6 dynamic=2 phyMask=4 netMask=2" ! s}
+**.mac.enableAnnexD = true
+**.radio.receiver.chipDecoding = true
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+*.first.mobility.initialX = 150m
+*.second.mobility.initialX = 300m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 5, successful 5
+%not-contains: stderr
+undisposed object:

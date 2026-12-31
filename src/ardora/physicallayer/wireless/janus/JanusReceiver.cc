@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
+#include <array>
+#include <random>
+#include "ardora/physicallayer/wireless/janus/JanusFrontEnd.h"
+#include "ardora/physicallayer/wireless/janus/JanusSampleChannel.h"
+#include "ardora/physicallayer/wireless/janus/JanusSampleArrival.h"
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+#include "ardora/linklayer/janus/JanusScheduleReq_m.h"
 #include "ardora/physicallayer/wireless/janus/JanusCargo.h"
 #include "ardora/physicallayer/wireless/janus/JanusSymbols.h"
+#include "inet/mobility/contract/IMobility.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IRadioMedium.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/IPropagation.h"
 #include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalNoise.h"
 #include "inet/physicallayer/wireless/common/analogmodel/dimensional/DimensionalReceptionAnalogModel.h"
 #include "inet/physicallayer/wireless/common/radio/packetlevel/ReceptionDecision.h"
@@ -24,17 +34,48 @@ struct Burst
     Hz width;
     Hz low;
 
-    explicit Burst(const IReception *rx) :
+    double frequencyScale = 1;
+    simtime_t tail;
+    bool timed = false;
+
+    Burst(const IReception *rx, bool modelDoppler) :
         reception(rx),
         analog(check_and_cast<const DimensionalReceptionAnalogModel *>(rx->getAnalogModel())),
         symbols(dynamic_cast<const JanusSymbols *>(rx->getTransmission()->getSymbolModel())),
         count(symbols ? janus::preambleChips + symbols->getDataSymbolLength() : 1),
         width(analog->getBandwidth() / 26.0),
-        low(analog->getCenterFrequency() - analog->getBandwidth() / 2.0) {}
+        low(analog->getCenterFrequency() - analog->getBandwidth() / 2.0)
+    {
+        if (!symbols)
+            return;
+        auto target = rx->getReceiverRadio();
+        if (auto timedArrival = dynamic_cast<const JanusSampleArrival *>(
+                target->getMedium()->getArrival(target, rx->getTransmission()))) {
+            timed = true;
+            frequencyScale = timedArrival->scale;
+            tail = timedArrival->tail;
+            return;
+        }
+        if (!modelDoppler)
+            return;
+        // Constant radial velocities in a stationary medium. INET retains
+        // ownership of arrival times. Only the frequency axis is transformed.
+        auto direction = rx->getStartPosition() - rx->getTransmission()->getStartPosition();
+        if (direction.length() == 0)
+            return;
+        direction.normalize();
+        auto radio = rx->getReceiverRadio();
+        const double c = radio->getMedium()->getPropagation()->getPropagationSpeed().get();
+        const double source = symbols->getSourceVelocity() * direction;
+        const double receiver = radio->getAntenna()->getMobility()->getCurrentVelocity() * direction;
+        if (!std::isfinite(c) || !(std::abs(source) < c && std::abs(receiver) < c))
+            throw cRuntimeError("JANUS Doppler requires finite subsonic radial velocities");
+        frequencyScale = (c - receiver) / (c - source);
+    }
 
     simtime_t boundary(int i) const
     {
-        return reception->getStartTime() + reception->getDuration() * (double(i) / count);
+        return reception->getStartTime() + (reception->getDuration() - tail) * (double(i) / count);
     }
 
     Hz lowerEdge(int i) const { return low + width * symbols->getBin(i); }
@@ -47,6 +88,9 @@ struct Burst
             return 0;
         if (!symbols)
             return analog->getPower()->getIntegral({{simsec(first), lower}, {simsec(last), upper}, 3, 0, 0}).get();
+        // Integrate in emitted frequency coordinates to preserve total power.
+        lower = lower / frequencyScale;
+        upper = upper / frequencyScale;
         // Begin one chip early to include a rounded boundary. Clip both
         // dimensions, including when interferers run at another chip rate.
         int index = std::max(0, int((first - reception->getStartTime()) / reception->getDuration() * count) - 1);
@@ -56,45 +100,302 @@ struct Burst
             const auto finish = std::min(last, boundary(index + 1));
             const auto left = std::max(lower, lowerEdge(index));
             const auto right = std::min(upper, lowerEdge(index) + width);
-            if (begin < finish && left < right)
-                total += 26 * analog->getPower()->getIntegral({{simsec(begin), left}, {simsec(finish), right}, 3, 0, 0}).get();
+            if (begin < finish && left < right) {
+                const auto duration = boundary(index + 1) - boundary(index);
+                const double factor = symbols->meanPowerFactor((begin - boundary(index)) / duration,
+                        (finish - boundary(index)) / duration);
+                total += 26 * factor * analog->getPower()->getIntegral({{simsec(begin), left}, {simsec(finish), right}, 3, 0, 0}).get();
+            }
         }
         return total;
     }
 };
 
+struct Acquisition
+{
+    double scale = 1;
+    int hits = 0;
+};
+
 struct JanusDecision : ReceptionDecision
 {
     const std::vector<uint8_t> decoded;
-    JanusDecision(const IReception *rx, bool possible, bool attempted, std::vector<uint8_t> bytes) :
-        ReceptionDecision(rx, IRadioSignal::SIGNAL_PART_WHOLE, possible, attempted, !bytes.empty()), decoded(std::move(bytes)) {}
+    const Acquisition acquisition;
+    JanusDecision(const IReception *rx, bool possible, bool attempted, std::vector<uint8_t> bytes, Acquisition acquisition) :
+        ReceptionDecision(rx, IRadioSignal::SIGNAL_PART_WHOLE, possible, attempted, !bytes.empty()),
+        decoded(std::move(bytes)), acquisition(acquisition) {}
 };
 
 } // namespace
 
-class JanusReceiver : public GenericReceiver
+class JanusReceiver : public GenericReceiver, public cListener
 {
   private:
     bool chipDecoding = false;
+    bool acquire = false;
+    bool modelDoppler = false;
+    bool compensate = false;
+    int minimumHits = 32;
 
-    std::vector<uint8_t> decode(const IReception *rx, const IInterference *interference) const
+    bool sampleDecoding = false;
+    JanusSampleOptions sampleOptions;
+    JanusSampleChannel channel;
+    JanusFrontEnd frontEnd;
+    double clockRate = 1;
+    double variation = 0;
+    int echoSpacing = 0;
+    std::vector<double> echoGains;
+
+    bool continuous = false;
+    struct Segment {
+        int id;
+        int64_t first;
+        std::vector<double> data;
+    };
+    std::vector<Segment> stream;
+
+    bool compatible(const Burst& other) const
     {
-        const Burst signal(rx);
+        const auto grid = sampleOptions.grid;
+        return other.symbols && other.width == Hz(grid.spacing) && other.low == Hz(grid.firstBin * grid.spacing) &&
+                other.reception->getTransmission()->getPreambleDuration() ==
+                janus::janusChipDuration(Hz(26 * grid.spacing), janus::preambleChips) * grid.multiplier;
+    }
+
+    void render(std::vector<double>& samples, const Burst& burst, double onset) const
+    {
+        std::vector<double> amplitudes(burst.count);
+        for (int i = 0; i < burst.count; ++i) {
+            const auto begin = burst.boundary(i), end = burst.boundary(i+1);
+            const auto low = burst.lowerEdge(i);
+            // The dimensional medium spreads power over 26 slots.
+            // Convert RMS power to peak amplitude before tapering.
+            const double energy = burst.analog->getPower()->getIntegral(
+                    {{simsec(begin), low}, {simsec(end), low + burst.width}, 3, 0, 0}).get();
+            amplitudes[i] = std::sqrt(52 * energy / (end - begin).dbl());
+        }
+        addJanusSamples(samples, *burst.symbols, amplitudes, onset, burst.frequencyScale / clockRate, variation, sampleOptions.grid);
+    }
+
+    void applyChannel(std::vector<double>& samples, double rate, double first) const
+    {
+        // Work backwards so each delayed path uses the original mixture.
+        for (int i = int(samples.size()) - 1; i >= echoSpacing && !echoGains.empty(); --i) {
+            int delay = echoSpacing;
+            for (double gain : echoGains) {
+                if (delay > i)
+                    break;
+                samples[i] += gain * samples[i-delay];
+                delay += echoSpacing;
+            }
+        }
+        channel.apply(samples, rate, first);
+    }
+
+    // Snapshot when the medium has installed the arrival. Never retain a
+    // borrowed reception after the communication cache removes its owner.
+    void receiveSignal(cComponent *, simsignal_t id, cObject *object, cObject *) override
+    {
+        auto tx = check_and_cast<const ITransmission *>(object);
+        if (id == IRadioMedium::signalRemovedSignal) {
+            stream.erase(std::remove_if(stream.begin(), stream.end(),
+                    [&](const Segment& segment) { return segment.id == tx->getId(); }), stream.end());
+            return;
+        }
+        auto radio = check_and_cast<const IRadio *>(getParentModule());
+        if (tx->getTransmitterRadioId() == radio->getId() || !dynamic_cast<const JanusSymbols *>(tx->getSymbolModel()))
+            return;
+        auto medium = radio->getMedium();
+        if (!medium->getArrival(radio, tx))
+            return;
+        Burst burst(medium->getReception(radio, tx), modelDoppler);
+        if (!compatible(burst))
+            return;
+        if (!burst.timed)
+            throw cRuntimeError("JANUS continuous sampling requires JanusSamplePropagation");
+        const double rate = sampleOptions.grid.rate() * clockRate;
+        const double arrival = burst.reception->getStartTime().dbl() * rate;
+        const double duration = burst.reception->getDuration().dbl() * rate;
+        if (!(duration > 0 && duration < INT_MAX/2 && arrival < double(INT64_MAX)/2))
+            throw cRuntimeError("JANUS continuous arrival exceeds sample index range");
+        const int64_t first = std::floor(arrival);
+        Segment segment{tx->getId(), first, std::vector<double>(std::ceil(duration + 1))};
+        render(segment.data, burst, arrival - first);
+        applyChannel(segment.data, rate, first / rate);
+        stream.push_back(std::move(segment));
+    }
+
+    std::vector<uint8_t> decodeSamples(const Burst& signal, const std::vector<Burst>& others,
+            const DimensionalNoise *background, Acquisition& estimate) const
+    {
+        const auto grid = sampleOptions.grid;
+        const double rate = grid.rate() * clockRate;
+        const int chip = grid.chipSize();
+        const auto start = signal.reception->getStartTime();
+        const double arrival = start.dbl() * rate;
+        const int lead = continuous ? 8 * chip : chip;
+        const double onset = lead + (arrival - std::floor(arrival));
+        // The optional sample propagation model schedules stretch and tail.
+        // Other media retain their own event times.
+        if (signal.frequencyScale < 0.95 || signal.frequencyScale > 1.05)
+            return {};
+        const double span = std::ceil(double(signal.count) * chip * clockRate / signal.frequencyScale);
+        const double tail = echoSpacing * echoGains.size() + std::ceil(rate * channel.tailSeconds());
+        if (signal.timed && signal.tail.dbl() * rate + 1 < tail)
+            throw cRuntimeError("Set JANUS propagation tailDuration to cover receiver echoes and FIR delay");
+        const double total = continuous ? std::ceil(onset + signal.reception->getDuration().dbl() * rate) :
+                span + 3*chip + std::max(tail, std::ceil(signal.tail.dbl() * rate));
+        if (!(total <= INT_MAX / 2))
+            throw cRuntimeError("JANUS sample recording exceeds native index range");
+        const int length = span;
+        std::vector<double> samples(total);
+        bool overlap = false;
+        if (continuous) {
+            // Assemble the observed time interval from the persistent
+            // passband stream. Idle gaps require no allocated samples.
+            const int64_t first = int64_t(std::floor(arrival)) - lead;
+            for (const auto& segment : stream) {
+                const int64_t offset = segment.first - first;
+                const int64_t end = std::min<int64_t>(samples.size(), offset + int64_t(segment.data.size()));
+                for (int64_t j = std::max<int64_t>(0, offset); j < end; ++j)
+                    samples[j] += segment.data[j-offset];
+            }
+        }
+        else {
+            render(samples, signal, onset);
+            if (!ignoreInterference)
+                for (const auto& other : others)
+                    if (compatible(other)) {
+                        render(samples, other, onset + (other.reception->getStartTime() - start).dbl() * rate);
+                        overlap = true;
+                    }
+            applyChannel(samples, rate, start.dbl() - onset / rate);
+        }
+        // Keep a repeated decision deterministic without advancing a global RNG.
+        const uint64_t ticks = start.raw();
+        std::seed_seq seed{uint32_t(par("sampleNoiseSeed").intValue()), uint32_t(getId()),
+                uint32_t(ticks), uint32_t(ticks >> 32)};
+        std::mt19937 engine(seed);
+        std::vector<double> deviations;
+        if (!ignoreInterference) {
+            deviations.resize(samples.size());
+            const auto upper = signal.low + signal.analog->getBandwidth();
+            for (int i = 0; i < signal.count; ++i) {
+                const auto begin = signal.boundary(i), end = signal.boundary(i+1);
+                double energy = background ? background->getPower()->getIntegral(
+                        {{simsec(begin), signal.low}, {simsec(end), upper}, 3, 0, 0}).get() : 0;
+                for (const auto& other : others)
+                    if (!compatible(other))
+                        energy += other.energy(begin, end, signal.low, upper);
+                // White real noise puts bandwidth / (rate/2) of its variance in band.
+                const double sigma = std::sqrt(energy / (end - begin).dbl() * rate / (52 * grid.spacing));
+                const int first = i == 0 ? 0 : std::min<int64_t>(samples.size(), lead + length * int64_t(i) / signal.count);
+                const int last = i+1 == signal.count ? int(samples.size()) : std::min<int64_t>(samples.size(), lead + length * int64_t(i+1) / signal.count);
+                for (int j = first; j < last; ++j)
+                    deviations[j] = sigma;
+            }
+        }
+        frontEnd.apply(samples, deviations, rate, engine);
+        auto result = receiveJanusSamples(samples, sampleOptions.blind ? 0 : signal.count, sampleOptions);
+        if (result.bytes.size() > 8 && janus::baselineChips + 16*(result.bytes.size()-7) != size_t(signal.count))
+            result.bytes.resize(8);
+        estimate = {result.scale, result.hits};
+        EV_DEBUG << "JANUS samples onset=" << result.onset << " scale=" << result.scale
+                 << " finalScale=" << result.finalScale << " hits=" << result.hits
+                 << " bytes=" << result.bytes.size() << "\n";
+        // INET associates this decision with a specific transmission. A
+        // stronger neighbor's valid baseline must not inherit its identity.
+        if ((overlap || continuous) && !result.bytes.empty()) {
+            const auto decoded = janus::encodeJanusTones(result.bytes);
+            for (size_t i = janus::preambleChips; i < decoded.size(); ++i) {
+                if (decoded[i] == signal.symbols->getBin(i))
+                    continue;
+                if (i < janus::baselineChips)
+                    return {};
+                // Two senders may use the same header with different text.
+                // Preserve the reservation without attributing another cargo.
+                result.bytes.resize(8);
+                break;
+            }
+        }
+        return result.bytes;
+    }
+
+    std::vector<uint8_t> decode(const IReception *rx, const IInterference *interference, Acquisition& estimate) const
+    {
+        const Burst signal(rx, modelDoppler);
         std::vector<Burst> others;
         for (auto arrival : *interference->getInterferingReceptions())
-            others.emplace_back(arrival);
+            others.emplace_back(arrival, modelDoppler);
         auto background = check_and_cast_nullable<const DimensionalNoise *>(interference->getBackgroundNoise());
+        if (sampleDecoding)
+            return decodeSamples(signal, others, background, estimate);
         std::vector<uint8_t> bins(signal.count);
-        for (int i = 0; i < signal.count; ++i) {
-            const auto start = signal.boundary(i);
-            const auto end = signal.boundary(i + 1);
-            const auto low = signal.lowerEdge(i);
-            const auto high = low + signal.width;
+        auto noiseEnergy = [&](simtime_t start, simtime_t end, Hz low, Hz high) {
+            if (ignoreInterference)
+                return 0.0;
             double noise = background ? background->getPower()->getIntegral({{simsec(start), low}, {simsec(end), high}, 3, 0, 0}).get() : 0;
             for (const auto& other : others)
                 noise += other.energy(start, end, low, high);
-            const double wanted = signal.energy(start, end, low, high);
-            bins[i] = ignoreInterference || wanted > noise * snirThreshold ? signal.symbols->getBin(i) : 255;
+            return noise;
+        };
+        if (acquire) {
+            // Search the known sequence independently of the simulated
+            // velocity. Energy outside the candidate slot counts as leakage.
+            double best = -1;
+            std::array<double, janus::preambleChips> energies;
+            for (int i = 0; i < janus::preambleChips; ++i)
+                energies[i] = signal.energy(signal.boundary(i), signal.boundary(i + 1), Hz(0), Hz(INFINITY));
+            const int limit = compensate ? 20 : 0;
+            for (int step = -limit; step <= limit; ++step) {
+                const double candidate = 1 + step * 0.001;
+                double score = 0;
+                int hits = 0;
+                for (int i = 0; i < janus::preambleChips; ++i) {
+                    const auto start = signal.boundary(i);
+                    const auto end = signal.boundary(i + 1);
+                    const auto low = (signal.low + signal.width * janus::janusPreambleBin(i)) * candidate;
+                    const auto high = low + signal.width * candidate;
+                    const double matched = signal.energy(start, end, low, high);
+                    const double total = energies[i];
+                    const double noise = noiseEnergy(start, end, low, high);
+                    if (matched > snirThreshold * (noise + std::max(0.0, total - matched)))
+                        ++hits;
+                    if (total + noise > 0)
+                        score += matched / (total + noise);
+                }
+                if (score > best) {
+                    best = score;
+                    estimate = {candidate, hits};
+                }
+            }
+            if (estimate.hits < minimumHits)
+                return {};
+            for (int i = 0; i < janus::preambleChips; ++i)
+                bins[i] = janus::janusPreambleBin(i);
+        }
+        for (int i = acquire ? janus::preambleChips : 0; i < signal.count; ++i) {
+            const auto start = signal.boundary(i);
+            const auto end = signal.boundary(i + 1);
+            if (acquire) {
+                const double scale = estimate.scale;
+                const int first = 2 * janus::janusTonePair(i);
+                const auto lower = (signal.low + signal.width * first) * scale;
+                const auto middle = lower + signal.width * scale;
+                const auto upper = middle + signal.width * scale;
+                const double zero = signal.energy(start, end, lower, middle);
+                const double one = signal.energy(start, end, middle, upper);
+                const double noise = one > zero ? noiseEnergy(start, end, middle, upper) : noiseEnergy(start, end, lower, middle);
+                const double total = signal.energy(start, end, Hz(0), Hz(INFINITY));
+                const double wanted = std::max(zero, one);
+                bins[i] = wanted > snirThreshold * (noise + std::max(0.0, total - wanted)) ? first + (one > zero) : 255;
+            }
+            else {
+                const auto low = signal.lowerEdge(i);
+                const auto high = low + signal.width;
+                const double wanted = signal.energy(start, end, low, high);
+                bins[i] = ignoreInterference || wanted > noiseEnergy(start, end, low, high) * snirThreshold ? signal.symbols->getBin(i) : 255;
+            }
         }
         auto bytes = janus::correctJanusFrame(bins);
         if (!bytes.empty() || signal.count == janus::baselineChips)
@@ -107,8 +408,64 @@ class JanusReceiver : public GenericReceiver
     void initialize(int stage) override
     {
         GenericReceiver::initialize(stage);
-        if (stage == INITSTAGE_LOCAL)
+        if (stage == INITSTAGE_LAST && continuous) {
+            auto radio = check_and_cast<IRadio *>(getParentModule());
+            auto medium = check_and_cast<cModule *>(const_cast<IRadioMedium *>(radio->getMedium()));
+            if (!medium->getSubmodule("propagation") || !medium->getSubmodule("propagation")->hasPar("tailDuration"))
+                throw cRuntimeError("JANUS continuous sampling requires JanusSamplePropagation");
+            medium->subscribe(IRadioMedium::signalAddedSignal, this);
+            medium->subscribe(IRadioMedium::signalRemovedSignal, this);
+        }
+        if (stage == INITSTAGE_LOCAL) {
             chipDecoding = par("chipDecoding");
+            acquire = par("preambleAcquisition");
+            modelDoppler = par("modelDoppler");
+            compensate = par("compensateDoppler");
+            minimumHits = par("minimumPreambleHits");
+            sampleDecoding = par("sampleDecoding");
+            if (!sampleDecoding && (par("sampleContinuous").boolValue() || par("sampleBlind").boolValue() || par("sampleAdaptive").boolValue()))
+                throw cRuntimeError("JANUS continuous sampling, blind detection and adaptive equalization require sampleDecoding");
+            if (sampleDecoding) {
+                auto radio = getParentModule();
+                if (chipDecoding || acquire || radio->par("separateReceptionParts").boolValue())
+                    throw cRuntimeError("JANUS sample decoding requires whole signals, chipDecoding and preambleAcquisition disabled");
+                const double spacing = Hz(radio->par("bandwidth")).get() / 26;
+                const double low = Hz(radio->par("centerFrequency")).get() - 13 * spacing;
+                if (!(spacing >= 80 && spacing <= 250 && low > 0 && low < 30000) ||
+                        spacing != std::round(spacing) || std::fmod(low, spacing) != 0)
+                    throw cRuntimeError("JANUS sample decoding requires a standard grid");
+                sampleOptions.grid = {int(low / spacing), int(spacing), janus::checkedChipMultiplier(radio->par("chipMultiplier"))};
+                sampleOptions.grid.validate();
+                sampleOptions.compensate = compensate;
+                sampleOptions.track = par("sampleTracking");
+                continuous = par("sampleContinuous");
+                if (continuous && ignoreInterference)
+                    throw cRuntimeError("JANUS continuous sampling requires interference");
+                sampleOptions.blind = continuous || par("sampleBlind").boolValue();
+                sampleOptions.adaptive = par("sampleAdaptive");
+                sampleOptions.equalize = sampleOptions.adaptive || par("sampleEqualization").boolValue();
+                clockRate = 1 + par("sampleClockPpm").doubleValue() * 1e-6;
+                if (!(clockRate >= 0.98 && clockRate <= 1.02))
+                    throw cRuntimeError("JANUS sampling clock must be within two percent of nominal");
+                channel.load(par("sampleChannelFile").stringValue());
+                if (par("sampleAdcBits").intValue() < 0 || par("sampleAdcBits").intValue() > 24)
+                    throw cRuntimeError("Invalid JANUS ADC resolution");
+                frontEnd = {par("sampleNoiseColor"), par("sampleImpulseRate"), par("sampleImpulseRms"),
+                        par("sampleGain"), par("sampleAgcTarget"), par("sampleFullScale"), int(par("sampleAdcBits").intValue())};
+                frontEnd.validate();
+                variation = par("sampleDopplerVariation");
+                echoSpacing = par("sampleEchoSpacing");
+                echoGains = cStringTokenizer(par("sampleEchoGains")).asDoubleVector();
+                if (!(std::abs(variation) <= 0.02) || echoSpacing <= 0 || echoSpacing > sampleOptions.grid.rate() ||
+                        echoGains.size() * echoSpacing > sampleOptions.grid.rate() ||
+                        !std::all_of(echoGains.begin(), echoGains.end(), [](double g) { return std::isfinite(g); }))
+                    throw cRuntimeError("Invalid JANUS sample channel: require at most 2 percent variation and finite echoes within one second");
+            }
+            else if ((acquire && !chipDecoding) || (modelDoppler && !acquire) || (compensate && !modelDoppler))
+                throw cRuntimeError("JANUS compensation requires Doppler, Doppler requires acquisition and acquisition requires chip decoding");
+            if (minimumHits < 1 || minimumHits > janus::preambleChips)
+                throw cRuntimeError("JANUS minimumPreambleHits must be in 1..32");
+        }
     }
 
   public:
@@ -128,13 +485,15 @@ class JanusReceiver : public GenericReceiver
     const IReceptionDecision *computeReceptionDecision(const IListening *listening, const IReception *rx,
             IRadioSignal::SignalPart part, const IInterference *interference, const ISnir *snir) const override
     {
-        if (!chipDecoding || !dynamic_cast<const JanusSymbols *>(rx->getTransmission()->getSymbolModel()))
+        if ((!chipDecoding && !sampleDecoding) || !dynamic_cast<const JanusSymbols *>(rx->getTransmission()->getSymbolModel()))
             return GenericReceiver::computeReceptionDecision(listening, rx, part, interference, snir);
         if (part != IRadioSignal::SIGNAL_PART_WHOLE)
             throw cRuntimeError("JANUS chip decoding requires whole-signal reception");
         const bool possible = computeIsReceptionPossible(listening, rx, part);
         const bool attempted = possible && computeIsReceptionAttempted(listening, rx, part, interference);
-        return new JanusDecision(rx, possible, attempted, attempted ? decode(rx, interference) : std::vector<uint8_t>{});
+        Acquisition estimate;
+        auto bytes = attempted ? decode(rx, interference, estimate) : std::vector<uint8_t>{};
+        return new JanusDecision(rx, possible, attempted, std::move(bytes), estimate);
     }
 
     const IReceptionResult *computeReceptionResult(const IListening *listening, const IReception *rx,
@@ -147,6 +506,11 @@ class JanusReceiver : public GenericReceiver
         // A unique path supplies the received bytes. The MAC still verifies
         // both CRCs. Keep a failed cargo block distinct from a short frame.
         auto packet = base->getPacket()->dup();
+        if (acquire || sampleDecoding) {
+            auto indication = packet->addTagIfAbsent<janus::JanusAcquisitionInd>();
+            indication->setFrequencyScale(decision->acquisition.scale);
+            indication->setMatchedChips(decision->acquisition.hits);
+        }
         auto bytes = decision->decoded;
         if (packet->getDataLength() > B(8)) {
             bytes = janus::encodeJanusTones(bytes);

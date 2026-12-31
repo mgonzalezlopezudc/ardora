@@ -1,0 +1,198 @@
+%description:
+Check native Band A sample delivery, timing recovery and interference.
+Send the same generic chat through the radio and the MAC in each run.
+
+%extraargs: -r 0..12 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "inet/common/ProtocolTag_m.h"
+#include "inet/common/Simsignals.h"
+#include "inet/physicallayer/wireless/common/contract/packetlevel/ITransmission.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "ardora/linklayer/janus/JanusScheduleReq_m.h"
+
+using namespace inet;
+using namespace inet::physicallayer;
+
+class SampleProbe : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int scenario, frames = 0, texts = 0, sent = 0, pulses = 0, neighbors = 0;
+    const std::vector<uint8_t> expected{0x46,11,8,8,0x18,0x8f,0xf8,0x74,0x4f,0x4b,0xa3,0xbc};
+
+    void initialize() override
+    {
+        scenario = par("scenario");
+        auto network = getParentModule();
+        auto app = network->getSubmodule("peer")->getSubmodule("app");
+        app->subscribe("baselineReceived", this);
+        app->subscribe("chatReceived", this);
+        network->getSubmodule("injector")->subscribe(transmissionStartedSignal, this);
+        network->getSubmodule("neighbor")->subscribe(transmissionStartedSignal, this);
+        network->getSubmodule("pulse")->subscribe(transmissionStartedSignal, this);
+        scheduleAt(SimTime(0.1), new cMessage("chat"));
+        if (scenario == 7 || scenario == 8 || scenario >= 11)
+            scheduleAt(SimTime(101, SIMTIME_MS), new cMessage("neighbor", 2));
+        if (scenario == 3)
+            scheduleAt(SimTime(1.2), new cMessage("collision", 1));
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        if (msg->getKind() == 2) {
+            delete msg;
+            // Same header, different valid payload. This arrival starts
+            // 48 samples after the target, during its first chip.
+            auto chat = janus::makeJanusChat("NO", 17, 255, false, SimTime(1.1));
+            const auto bytes = chat->peekDataAsBytes()->getBytes();
+            JANUS_CHECK(std::equal(bytes.begin(), bytes.begin()+8, expected.begin()) && bytes != expected);
+            auto packet = new Packet("neighbor", makeShared<BytesChunk>(janus::encodeJanusTones(bytes)));
+            packet->addTag<PacketProtocolTag>()->setProtocol(&janus::janusToneProtocol);
+            send(packet, "neighborOut");
+            return;
+        }
+        const bool pulse = msg->getKind();
+        delete msg;
+        auto packet = new Packet("samples", makeShared<BytesChunk>(pulse ?
+                std::vector<uint8_t>(49) : janus::encodeJanusTones(expected)));
+        packet->addTag<PacketProtocolTag>()->setProtocol(pulse ? &Protocol::unknown : &janus::janusToneProtocol);
+        send(packet, pulse ? "pulseOut" : "injectOut");
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t id, cObject *value, cObject *) override
+    {
+        if (id == transmissionStartedSignal) {
+            auto tx = check_and_cast<const ITransmission *>(value);
+            const bool pulse = source == getParentModule()->getSubmodule("pulse");
+            JANUS_CHECK(tx->getDuration() == SimTime(pulse ? 0.5 : 1.6));
+            if (source == getParentModule()->getSubmodule("neighbor"))
+                ++neighbors;
+            else
+                ++(pulse ? pulses : sent);
+        }
+        else {
+            auto packet = check_and_cast<const Packet *>(value);
+            JANUS_CHECK(packet->peekDataAsBytes()->getBytes() == expected);
+            auto ind = packet->getTag<janus::JanusAcquisitionInd>();
+            JANUS_CHECK(ind->getMatchedChips() > 15 && std::abs(ind->getFrequencyScale() - 1) < 0.01);
+            JANUS_CHECK(simTime() == SimTime(1.8));
+            ++frames;
+        }
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, const char *text, cObject *) override
+    {
+        JANUS_CHECK(std::string(text) == "OK");
+        ++texts;
+    }
+
+    void finish() override
+    {
+        EV << "sample scenario " << scenario << " frames " << frames << " texts " << texts << "\n";
+        JANUS_CHECK(sent == 1 && pulses == (scenario == 3));
+        JANUS_CHECK(neighbors == (scenario == 7 || scenario == 8 || scenario >= 11));
+        JANUS_CHECK(frames == texts && frames == (scenario == 0 || scenario == 2 || scenario == 4 ||
+                scenario == 6 || scenario == 7 || scenario == 9 || scenario == 10 || scenario == 11));
+    }
+};
+Define_Module(SampleProbe);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+import ardora.physicallayer.wireless.janus.JanusRadio;
+import inet.mobility.static.StationaryMobility;
+import inet.physicallayer.wireless.generic.GenericRadio;
+
+simple SampleProbe
+{
+    parameters:
+        @class(::SampleProbe);
+        int scenario;
+    gates:
+        output injectOut;
+        output pulseOut;
+        output neighborOut;
+}
+
+network SampleFixture
+{
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        peer: JanusNode;
+        position: StationaryMobility;
+        pulse: GenericRadio {
+            parameters:
+                antenna.mobilityModule = "^.^.position";
+        }
+        neighbor: JanusRadio {
+            parameters:
+                radioMediumModule = "^.radioMedium";
+                antenna.mobilityModule = "^.^.position";
+        }
+        injector: JanusRadio {
+            parameters:
+                radioMediumModule = "^.radioMedium";
+                antenna.mobilityModule = "^.^.position";
+        }
+        probe: SampleProbe;
+    connections allowunconnected:
+        probe.pulseOut --> pulse.upperLayerIn;
+        probe.neighborOut --> neighbor.upperLayerIn;
+        probe.injectOut --> injector.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = SampleFixture
+simtime-resolution = ns
+sim-time-limit = 3s
+cmdenv-express-mode = false
+seed-set = 0
+*.probe.scenario = ${s=0..12}
+*.radioMedium.propagation.typename = ${prop="ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","ConstantSpeedPropagation","JanusSamplePropagation","JanusSamplePropagation","JanusSamplePropagation" ! s}
+*.radioMedium.analogModel.typename = ${analog="DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","DimensionalMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel","JanusSampleMediumAnalogModel" ! s}
+*.peer.radio.receiver.sampleContinuous = ${s} >= 10
+*.peer.radio.receiver.sampleDecoding = true
+*.peer.radio.receiver.sampleTracking = ${s} != 1
+*.peer.radio.receiver.sampleDopplerVariation = ${s} == 1 || ${s} == 2 ? 0.008 : 0
+*.peer.radio.receiver.sampleEqualization = ${s} == 4 || ${s} == 6
+*.peer.radio.receiver.sampleEchoGains = ${s} == 5 || ${s} == 6 ? "0.99 0.98 0.94 0.89 0.88" : ""
+*.injector.transmitter.tukeyWindow = ${s} != 9
+*.pulse.initialRadioMode = "transmitter"
+*.pulse.signalAnalogRepresentation = "dimensional"
+*.pulse.transmitter.bitrate = 800bps
+*.pulse.transmitter.headerLength = 8b
+*.pulse.transmitter.preambleDuration = 0s
+*.pulse.transmitter.analogModel.centerFrequency = 11520Hz
+*.pulse.transmitter.analogModel.bandwidth = 4160Hz
+*.pulse.transmitter.analogModel.power = 1mW
+*.pulse.receiver.analogModel.defaultCenterFrequency = 11520Hz
+*.pulse.receiver.analogModel.defaultBandwidth = 4160Hz
+*.pulse.receiver.analogModel.defaultSensitivity = -90dBm
+*.peer.mac.enableChatCargo = true
+*.peer.mac.backgroundPower = 1pW
+*.peer.app.startTime = 100s
+*.neighbor.initialRadioMode = "transmitter"
+*.neighbor.transmitter.analogModel.power = ${s} == 7 || ${s} == 11 ? 1nW : 1mW
+*.neighbor.receiver.analogModel.defaultSensitivity = -90dBm
+*.injector.initialRadioMode = "transmitter"
+*.injector.transmitter.analogModel.power = 1uW
+*.peer.radio.transmitter.analogModel.power = 1uW
+*.peer.radio.receiver.analogModel.defaultSensitivity = -90dBm
+*.peer.radio.receiver.snirThreshold = 3dB
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.position.initialX = 150m
+**.initialX = 0m
+**.initialY = 0m
+**.initialZ = 0m
+**.subjectModule = ""
+**.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 13, successful 13
+
+%not-contains: stderr
+undisposed object:

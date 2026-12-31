@@ -59,8 +59,8 @@ def acquire(samples, n):
     return int(start), float(shift)
 
 
-def viterbi(soft):
-    """Maximize accumulated signed tone-energy differences, with zero prefix."""
+def viterbi(soft, *, suffix=False):
+    """Maximize accumulated signed tone-energy differences, with zero prefix or toolkit tail."""
     size = len(soft)
     metrics = soft[np.arange(size) * pow(stride_for(size), -1, size) % size].reshape(-1, 2)
     state = np.arange(256)
@@ -71,16 +71,17 @@ def viterbi(soft):
     scores = np.full(256, -np.inf)
     scores[0] = 0
     history = []
-    for metric in metrics[8:]:
+    for metric in (metrics if suffix else metrics[8:]):
         candidates = scores[previous] + (signs * metric).sum(axis=2)
         history.append(candidates.argmax(axis=0))
         scores = candidates.max(axis=0)
-    current = scores.argmax()
+    current = 0 if suffix else scores.argmax()
     bits = []
     for row in reversed(history):
         bits.append(current & 1)
         current = previous[row[current], current]
-    return np.packbits(bits[::-1]).tobytes()
+    decoded = np.packbits(bits[::-1]).tobytes()
+    return decoded[:-1] if suffix else decoded
 
 
 def receive(samples, length, multiplier=1):

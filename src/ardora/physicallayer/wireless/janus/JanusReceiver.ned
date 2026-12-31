@@ -5,11 +5,34 @@ package ardora.physicallayer.wireless.janus;
 import inet.physicallayer.wireless.common.base.packetlevel.SnirReceiverBase;
 import inet.physicallayer.wireless.common.contract.packetlevel.IReceiver;
 
-// Reuses generic reception decisions with a configurable minimum SNIR.
+// Select generic SNIR, chip energy, or real passband reception.
 module JanusReceiver extends SnirReceiverBase like IReceiver
 {
     parameters:
+        bool sampleDecoding = default(false); // Native passband receiver for A-E and dyadic chip durations.
+        bool sampleContinuous = default(false); // Buffer arriving waveforms on a common receiver clock and acquire blindly.
+        bool sampleBlind = default(false); // Search the entire sample buffer and infer baseline or generic chat length.
+        bool sampleAdaptive = default(false); // Refresh equalizer from recent tone decisions.
+        double sampleClockPpm = default(0); // Independent receiver sampling-clock error.
+        string sampleChannelFile = default(""); // Time-varying FIR snapshots, time_s,delay_s,gain.
+        double sampleNoiseColor = default(0);
+        double sampleImpulseRate @unit(Hz) = default(0Hz);
+        double sampleImpulseRms = default(0);
+        double sampleGain = default(1);
+        double sampleAgcTarget = default(0);
+        double sampleFullScale = default(0);
+        int sampleAdcBits = default(0);
+        bool sampleTracking = default(true); // Update sampling rate and timing after acquisition.
+        bool sampleEqualization = default(false); // Estimate a regularized inverse filter from the preamble.
+        double sampleDopplerVariation = default(0); // Peak fractional rate variation over one sinusoidal cycle.
+        int sampleEchoSpacing = default(120); // Delay between consecutive paths in samples.
+        string sampleEchoGains = default(""); // Signed amplitude ratios for successive echoes, space separated.
+        int sampleNoiseSeed = default(0); // Mixed with receiver ID and arrival time for repeatable noise.
         bool chipDecoding = default(false); // Compare per-chip energy in the active frequency slot and correct erasures.
+        bool preambleAcquisition = default(false); // Detect the known sequence at the medium's arrival time.
+        int minimumPreambleHits = default(30); // Required matched chips out of 32 when acquisition is enabled.
+        bool modelDoppler = default(false); // Shift arriving JANUS tone frequencies using radial motion.
+        bool compensateDoppler = default(sampleDecoding); // Search ±2 percent during acquisition.
         double energyDetection @unit(dBm) = default(-87dBm); // Received power threshold for declaring the listening band busy.
         snirThreshold = default(3dB);
         snirThresholdMode = "min";

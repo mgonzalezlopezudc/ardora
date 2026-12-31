@@ -475,6 +475,8 @@ std::unique_ptr<Packet> encodeAnnexD(const JanusAnnexMessage& input, simtime_t b
 {
     require(baseline.raw() >= 11 && input.text.size() <= 640 && input.opaque.size() <= 478, "input size or duration");
     JanusAnnexMessage message = input;
+    // Version 3 with the v2 011-02 layout is a local compatibility extension.
+    require(message.version == janusPacketVersion || (message.version == 3 && message.user == 11 && message.type == 2), "packet version");
     Layout layout{message, false, {}, 0, {}};
     layout.process();
     const bool cargo = hasCargo(message);
@@ -482,6 +484,7 @@ std::unique_ptr<Packet> encodeAnnexD(const JanusAnnexMessage& input, simtime_t b
     const bool sms = message.user == 11 && message.type == 1;
     const int width = scheduled ? 26 : 34;
     auto header = makeShared<JanusHeader>();
+    header->setVersion(message.version);
     header->setClassUserId(message.user);
     header->setApplicationType(message.type);
     header->setMobilityFlag(message.mobile);
@@ -498,7 +501,7 @@ std::unique_ptr<Packet> encodeAnnexD(const JanusAnnexMessage& input, simtime_t b
         int available = -1;
         for (int i = index < 0 ? 0 : index; i < 128; ++i) {
             header->setApplicationData(uint64_t(i) << 26);
-            auto schedule = decodeJanusSchedule(*header);
+            auto schedule = decodeReceivedJanusSchedule(*header, true);
             if (!schedule)
                 break;
             available = capacity(schedule->interval, baseline);
@@ -532,16 +535,19 @@ std::unique_ptr<Packet> encodeAnnexD(const JanusAnnexMessage& input, simtime_t b
     return packet;
 }
 
-std::optional<JanusAnnexMessage> decodeAnnexD(const Packet& packet, simtime_t baseline)
+std::optional<JanusAnnexMessage> decodeAnnexD(const Packet& packet, simtime_t baseline, bool acceptLegacy)
 {
     if (packet.hasBitError() || packet.getDataLength() < B(8) || packet.getDataLength() > B(488) ||
             packet.getDataLength().get<b>() % 8 || baseline.raw() < 11)
         return {};
     try {
         auto header = packet.peekAtFront<JanusHeader>(b(64));
-        if (header->getVersion() != 4 || header->getCrc() != computeJanusCrc(*header))
+        if ((header->getVersion() != janusPacketVersion &&
+                !(acceptLegacy && header->getVersion() == 3 && header->getClassUserId() == 11 && header->getApplicationType() == 2)) ||
+                header->getCrc() != computeJanusCrc(*header))
             return {};
         JanusAnnexMessage message;
+        message.version = header->getVersion();
         message.user = header->getClassUserId();
         message.type = header->getApplicationType();
         message.mobile = header->getMobilityFlag();
@@ -553,7 +559,7 @@ std::optional<JanusAnnexMessage> decodeAnnexD(const Packet& packet, simtime_t ba
         if (header->getScheduleFlag() != scheduled || (cargo ? size < 3 : size != 0))
             return {};
         if (scheduled) {
-            auto schedule = decodeJanusSchedule(*header);
+            auto schedule = decodeReceivedJanusSchedule(*header, true);
             if (!schedule || schedule->repeat || (cargo && capacity(schedule->interval, baseline) < size))
                 return {};
             if (message.user == 11 && message.type == 1 && capacity(schedule->interval, baseline) != size)

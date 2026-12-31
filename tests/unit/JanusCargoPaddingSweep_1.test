@@ -1,0 +1,65 @@
+%description:
+Exercise 8-bit plaintext chat lengths and each granularity transition for
+Annex D.011.02–04. Check padding and the first sufficient reservation.
+
+%includes:
+#include "../protocol/janus/JanusCheck.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%activity:
+using namespace inet;
+using namespace inet::janus;
+const auto baseline = SimTime(1100, SIMTIME_MS);
+// D.011.02 represents lengths 1..32 in octets, then even lengths
+// 34..96, multiples of four 100..224, and multiples of eight 232..480.
+std::vector<int> sizes;
+for (int n = 1; n <= 32; ++n) sizes.push_back(n);
+for (int n = 34; n <= 96; n += 2) sizes.push_back(n);
+for (int n = 100; n <= 224; n += 4) sizes.push_back(n);
+for (int n = 232; n <= 480; n += 8) sizes.push_back(n);
+int checks = 0;
+for (int type : {2, 3, 4}) {
+    for (int length = 1; length <= 480 - type; ++length) {
+        JanusAnnexMessage input{11, type, {}, std::string(length, 'A'), {}, -1};
+        const int required = length + type;
+        auto fit = std::lower_bound(sizes.begin(), sizes.end(), required);
+        JANUS_CHECK(fit != sizes.end());
+        const int octets = *fit;
+        // Annex B first sixteen entries advance by 160 ms; each following
+        // group doubles that increment. At 1.1 s the flush costs 100 ms.
+        int intervalMs = 320, incrementMs = 160, selector = 0;
+        while (intervalMs < 100 * (octets + 1)) {
+            ++selector;
+            intervalMs += incrementMs;
+            if (selector % 16 == 0) incrementMs *= 2;
+        }
+        auto packet = encodeAnnexD(input, baseline);
+        auto bytes = packet->peekDataAsBytes()->getBytes();
+        JANUS_CHECK(bytes.size() == size_t(8 + octets));
+        JANUS_CHECK((bytes[0] & 4) != 0);
+        JANUS_CHECK((((bytes[2] & 3) << 6) | (bytes[3] >> 2)) == selector);
+        auto decoded = decodeAnnexD(*packet, baseline, false);
+        JANUS_CHECK(decoded && decoded->text == input.text);
+        if (selector > 0) {
+            input.reservationIndex = selector - 1;
+            bool rejected = false;
+            try { encodeAnnexD(input, baseline); }
+            catch (const cRuntimeError& error) {
+                rejected = std::string(error.what()).find("insufficient reservation") != std::string::npos;
+            }
+            JANUS_CHECK(rejected);
+        }
+        ++checks;
+    }
+}
+JANUS_CHECK(checks == 1431);
+EV << "JANUS chat padding sweep passed\n";
+
+%inifile: omnetpp.ini
+[General]
+network = Test
+simtime-resolution = ns
+
+%contains: stdout
+JANUS chat padding sweep passed

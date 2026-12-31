@@ -16,6 +16,7 @@ struct JanusOccupiedInterval
 {
     simtime_t begin;
     simtime_t end;
+    int reductionDb = 0; // Local 013-00 policy for transmissions allowed during this interval.
 
     bool overlaps(simtime_t start, simtime_t finish) const { return begin < finish && start < end; }
 };
@@ -54,7 +55,7 @@ struct JanusSchedule
  */
 INET_API std::optional<JanusSchedule> decodeJanusSchedule(const JanusHeader& header);
 
-// Receive-side version policy. Transmitters still originate version 4.
+// Decode a v3 schedule only when explicitly permitted.
 INET_API std::optional<JanusSchedule> decodeReceivedJanusSchedule(const JanusHeader& header, bool acceptLegacy);
 
 } // namespace inet::janus

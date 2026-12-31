@@ -20,10 +20,11 @@ struct JanusAnnexMessage
     bool mobile = false;
     bool receive = true;
     bool forward = false;
+    int version = janusPacketVersion;
 };
 
 INET_API std::unique_ptr<Packet> encodeAnnexD(const JanusAnnexMessage& message, simtime_t baseline);
-INET_API std::optional<JanusAnnexMessage> decodeAnnexD(const Packet& packet, simtime_t baseline);
+INET_API std::optional<JanusAnnexMessage> decodeAnnexD(const Packet& packet, simtime_t baseline, bool acceptLegacy = false);
 INET_API uint16_t janusCargoCrc(const uint8_t *data, size_t length);
 INET_API int janusChatLength(int exponent, int count);
 INET_API int janusAisDepthCode(double metres);

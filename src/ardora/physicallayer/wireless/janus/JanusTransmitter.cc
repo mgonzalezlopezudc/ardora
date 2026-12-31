@@ -29,17 +29,23 @@ void JanusTransmitter::initialize(int stage)
     }
 }
 
-const ITransmissionSymbolModel *JanusTransmitter::createSymbols(const Packet *packet) const
+const ITransmissionSymbolModel *JanusTransmitter::createSymbols(const IRadio *radio, const Packet *packet) const
 {
     const auto bytes = packet->peekDataAsBytes();
     const double rate = janus::preambleChips / preambleDuration.dbl();
-    if (packet->getTag<PacketProtocolTag>()->getProtocol() == &janus::janusToneProtocol)
-        return new JanusSymbols(bytes->getBytes(), rate);
-    return new JanusSymbols(janus::encodeJanusTones(bytes->getBytes()), rate);
+    const auto velocity = radio->getAntenna()->getMobility()->getCurrentVelocity();
+    const bool encoded = packet->getTag<PacketProtocolTag>()->getProtocol() == &janus::janusToneProtocol;
+    return new JanusSymbols(encoded ? bytes->getBytes() : janus::encodeJanusTones(bytes->getBytes()),
+            rate, par("tukeyWindow"), velocity);
 }
 
 const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, const Packet *packet, simtime_t startTime) const
 {
+    W power(NaN);
+    if (auto request = packet->findTag<janus::JanusReductionReq>()) {
+        const W nominal(getSubmodule("analogModel")->par("power"));
+        power = nominal * std::pow(10.0, -request->getReductionDb() / 10.0);
+    }
     const auto mobility = radio->getAntenna()->getMobility();
     const auto position = mobility->getCurrentPosition();
     const auto orientation = mobility->getCurrentAngularPosition();
@@ -51,7 +57,7 @@ const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, c
         const auto frequency = center + bandwidth * ((tone->getIndex() - 1) / 2.0);
         const auto duration = janus::janusChipDuration(bandwidth, 4);
         auto analog = getAnalogModel()->createAnalogModel(SIMTIME_ZERO, SIMTIME_ZERO, duration,
-            frequency, bandwidth / 26.0, W(NaN));
+            frequency, bandwidth / 26.0, power);
         return new GenericTransmission(radio, packet, startTime, startTime + duration,
             SIMTIME_ZERO, SIMTIME_ZERO, duration, position, position, orientation, orientation,
             nullptr, nullptr, nullptr, nullptr, analog);
@@ -64,18 +70,18 @@ const ITransmission *JanusTransmitter::createTransmission(const IRadio *radio, c
             throw cRuntimeError("Invalid JANUS cargo chip count");
         const auto data = chipMultiplier * janus::janusChipDuration(Hz(par("bandwidth")), chips - janus::preambleChips);
         std::unique_ptr<const ITransmissionAnalogModel> analog(getAnalogModel()->createAnalogModel(
-            preambleDuration, SIMTIME_ZERO, data, Hz(NaN), Hz(NaN), W(NaN)));
+            preambleDuration, SIMTIME_ZERO, data, Hz(NaN), Hz(NaN), power));
         return new GenericTransmission(radio, packet, startTime, startTime + preambleDuration + data,
             preambleDuration, SIMTIME_ZERO, data, position, position, orientation, orientation,
-            nullptr, nullptr, createSymbols(packet), nullptr, analog.release());
+            nullptr, nullptr, createSymbols(radio, packet), nullptr, analog.release());
     }
     if (packet->getDataLength() != b(64) || protocol == nullptr || protocol->getProtocol() != &janus::janusProtocol)
         throw cRuntimeError("JANUS transmitter requires a tagged 64-bit baseline packet");
     auto header = janus::decodeJanusHeader(*packet);
-    if (!header || header->getVersion() != janus::janusPacketVersion)
-        throw cRuntimeError("JANUS transmitter requires packet version %d", janus::janusPacketVersion);
+    if (!header || (header->getVersion() != janus::janusPacketVersion && header->getVersion() != 3))
+        throw cRuntimeError("JANUS transmitter requires packet version 3 or %d", janus::janusPacketVersion);
     std::unique_ptr<const ITransmissionAnalogModel> analog(getAnalogModel()->createAnalogModel(
-        preambleDuration, SIMTIME_ZERO, dataDuration, Hz(NaN), Hz(NaN), W(NaN)));
+        preambleDuration, SIMTIME_ZERO, dataDuration, Hz(NaN), Hz(NaN), power));
     return createBaselineTransmission(radio, packet, startTime, position, orientation, std::move(analog));
 }
 
@@ -84,7 +90,7 @@ const ITransmission *JanusTransmitter::createBaselineTransmission(const IRadio *
 {
     return new GenericTransmission(radio, packet, startTime, startTime + preambleDuration + dataDuration,
         preambleDuration, SIMTIME_ZERO, dataDuration, position, position, orientation, orientation,
-        nullptr, nullptr, createSymbols(packet), nullptr, analog.release());
+        nullptr, nullptr, createSymbols(radio, packet), nullptr, analog.release());
 }
 
 } // namespace inet::physicallayer

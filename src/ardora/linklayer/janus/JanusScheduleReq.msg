@@ -17,3 +17,16 @@ class JanusWakeToneReq extends TagBase
 {
     int index; // 0 lower edge, 1 centre, 2 upper edge.
 }
+
+// Local source-level adjustment for a single acoustic emission.
+class JanusReductionReq extends TagBase
+{
+    int reductionDb;
+}
+
+// Receiver estimate for the preamble of a successfully decoded frame.
+class JanusAcquisitionInd extends TagBase
+{
+    double frequencyScale;
+    int matchedChips;
+}

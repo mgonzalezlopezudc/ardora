@@ -10,10 +10,10 @@ VECTORS = Path(__file__).resolve().parents[2] / "tests/unit/JanusExternalVectors
 ONSET = 1739
 
 
-def vectors():
+def vectors(limit=3):
     # Keep transmitter inputs independent of the demodulator's hop generator.
     strings = re.findall(r'\{\s*((?:"[0-9a-f]+"\s*)+),\s*((?:"[A-Z]+"\s*)+),\s*\}', VECTORS.read_text())
-    for data, tones in strings[:3]:
+    for data, tones in strings[:limit]:
         frame = bytes.fromhex("".join(re.findall(r'"(.*?)"', data)))
         bins = [ord(c) - ord("A") for c in tones if c.isupper()]
         yield frame, np.array(bins)

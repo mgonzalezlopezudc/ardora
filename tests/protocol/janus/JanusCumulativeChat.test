@@ -1,0 +1,109 @@
+%description:
+Exercise a sequence of acknowledged 011-03 and 011-04 messages over the
+acoustic path, including cumulative acknowledgement across ID wraparound.
+
+%extraargs: -r 0..7 --check-signals=true
+
+%file: observer.cc
+#include "JanusCheck.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+#include "inet/common/packet/Packet.h"
+
+using namespace inet;
+using namespace inet::janus;
+
+class CumulativeObserver : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    int mode, type, data = 0, acknowledgements = 0, resolved = 0;
+    void initialize() override {
+        type = par("type");
+        mode = par("mode");
+        getParentModule()->subscribe("annexReceived", this);
+        getParentModule()->subscribe("annexAcknowledged", this);
+    }
+    void receiveSignal(cComponent *source, simsignal_t, cObject *object, cObject *) override {
+        auto message = decodeAnnexD(*check_and_cast<Packet *>(object), SimTime(1.1));
+        JANUS_CHECK(message && message->user == 11 && message->type == type);
+        bool origin = source->getParentModule()->isName("origin");
+        const int expected[] = {30, 31, 0};
+        if (origin) {
+            JANUS_CHECK(acknowledgements < 3 && message->fields.at("ack") == 1);
+            JANUS_CHECK(message->fields.at("ackInfo") == (mode != 2));
+            JANUS_CHECK(message->fields.at("id") == (mode ? 0 : expected[acknowledgements]));
+            JANUS_CHECK(message->fields.at("coding") == (mode == 3));
+            JANUS_CHECK(!mode || data == 3);
+            ++acknowledgements;
+        }
+        else {
+            JANUS_CHECK(data < 3 && message->fields.at("ack") == 0);
+            JANUS_CHECK(message->fields.at("id") == expected[data]);
+            JANUS_CHECK(message->text == std::string(1, char('A' + data)));
+            ++data;
+        }
+    }
+    void receiveSignal(cComponent *, simsignal_t, intval_t value, cObject *) override {
+        JANUS_CHECK(value == (mode != 3));
+        ++resolved;
+    }
+    void finish() override {
+        JANUS_CHECK(data == 3 && acknowledgements == (mode ? 1 : 3));
+        JANUS_CHECK(resolved == (mode < 2 ? 3 : 1));
+    }
+};
+Define_Module(CumulativeObserver);
+
+%file: test.ned
+import ardora.node.janus.JanusNode;
+import ardora.physicallayer.wireless.acoustic.AcousticRadioMedium;
+simple CumulativeObserver { parameters: int type; int mode; @class(::CumulativeObserver); }
+network CumulativeChat {
+    submodules:
+        radioMedium: AcousticRadioMedium;
+        origin: JanusNode;
+        peer: JanusNode;
+        observer: CumulativeObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = CumulativeChat
+simtime-resolution = ns
+sim-time-limit = 70s
+*.observer.type = ${kind=3,4}
+*.origin.app.annexRole = "sender"
+*.origin.app.classUserId = 11
+*.origin.app.applicationType = ${kind}
+*.origin.app.annexFields = "ackInfo=1 id=30"
+*.origin.app.annexChatMessages = "A|B|C"
+*.origin.app.sendInterval = 15s
+*.origin.app.chatStationId = 17
+*.origin.app.chatDestinationId = 9
+# Wait for all three messages, then send just one ACK or NACK for ID 0.
+*.observer.mode = ${m=0..3}
+*.peer.app.annexRole = ${m} == 0 ? "peer" : "sender"
+*.peer.app.startTime = 45s
+*.peer.app.classUserId = 11
+*.peer.app.applicationType = ${kind}
+*.peer.app.chatDestinationId = 17
+*.peer.app.annexFields = ${m} == 2 ? "ack=1 id=0" : (${m} == 3 ? "ack=1 ackInfo=1 id=0 coding=1" : "ack=1 ackInfo=1 id=0")
+*.peer.app.annexRespond = true
+*.peer.app.annexCumulativeAck = true
+*.peer.app.annexChatStartId = 30
+*.peer.app.chatStationId = 9
+**.mac.enableAnnexD = true
+**.radio.receiver.chipDecoding = true
+*.radioMedium.mediumLimitCache.maxTransmissionDuration = 51s
+*.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
+**.radio.transmitter.analogModel.power = 1uW
+**.radio.receiver.analogModel.defaultSensitivity = -90dBm
+*.peer.mobility.initialX = 150m
+**.mobility.initialX = 0m
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+**.mobility.initFromDisplayString = false
+
+%contains: stdout
+Run statistics: total 8, successful 8
+%not-contains: stderr
+undisposed object:

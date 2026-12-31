@@ -1,0 +1,78 @@
+%description:
+ANEP-87 A v2 Annex E and selected Annex B and D interpretations.
+Check the legacy interval functions, scaled cargo and raw OID field.
+
+%includes:
+#include <map>
+#include "../protocol/janus/JanusCheck.h"
+#include "ardora/linklayer/janus/JanusIntervals.h"
+#include "ardora/linklayer/janus/JanusAnnexD.h"
+#include "inet/common/packet/chunk/BytesChunk.h"
+
+%activity:
+using namespace inet;
+using namespace inet::janus;
+JanusHeader header;
+header.setScheduleFlag(true);
+// Annex E, PDF p. 107. Evaluate directly from the last anchor with
+// exponentiation instead of multiplying once per preceding selector.
+header.setVersion(3);
+const std::map<int, long double> reservationAnchors = {
+    {0, 0.0033211L}, {60, 1}, {84, 10}, {103, 60}, {127, 600}};
+const std::map<int, long double> repeatAnchors = {
+    {0, 0.033211L}, {21, 1}, {35, 10}, {46, 60}, {71, 3600}, {91, 86400}, {127, 31557600}};
+for (int repeat = 0; repeat < 2; ++repeat) {
+    const auto& anchors = repeat ? repeatAnchors : reservationAnchors;
+    const auto ratio = repeat ? 1.176769793407883L : 1.1L;
+    for (int index = 0; index < 128; ++index) {
+        header.setApplicationData(uint64_t(repeat * 128 + index) << 26);
+        const auto anchor = std::prev(anchors.upper_bound(index));
+        const auto seconds = anchor->second * std::pow(ratio, index - anchor->first);
+        const auto schedule = decodeReceivedJanusSchedule(header, true);
+        JANUS_CHECK(!decodeReceivedJanusSchedule(header, false));
+        JANUS_CHECK(schedule && schedule->repeat == bool(repeat) && schedule->index == index);
+        JANUS_CHECK(schedule->interval.raw() == std::llround(seconds * 1e9L));
+    }
+}
+// Annex B, Band C at double chip duration. Dividing the tabulated
+// payload by two would incorrectly allow index 7 (1.44 s). Four bytes
+// plus eight flush inputs take 80 chips at 20 ms, exactly index 8.
+JanusAnnexMessage stretched{11, 2, {}, "OK"};
+auto slow = SimTime(3520, SIMTIME_MS);
+auto frame = encodeAnnexD(stretched, slow);
+const auto raw = frame->peekDataAsBytes()->getBytes();
+JANUS_CHECK(raw.size() == 12 && ((raw[2] & 3) << 6 | raw[3] >> 2) == 8);
+stretched.reservationIndex = 7;
+bool tooShort = false;
+try {
+    encodeAnnexD(stretched, slow);
+}
+catch (const cRuntimeError& error) {
+    tooShort = std::string(error.what()).find("insufficient reservation") != std::string::npos;
+}
+JANUS_CHECK(tooShort);
+// Table XVIII leaves the meaning open but allocates bits 47–56.
+JanusAnnexMessage request{0, 6, {{"password",1023}}};
+const auto wire = encodeAnnexD(request, SimTime(1.1));
+JANUS_CHECK(wire->peekDataAsBytes()->getBytes() ==
+        std::vector<uint8_t>({0x42,0,0x18,0,0,3,0xff,0x1b}));
+auto decoded = decodeAnnexD(*wire, SimTime(1.1));
+JANUS_CHECK(decoded && decoded->fields.at("password") == 1023);
+request.fields["password"] = 1024;
+bool outOfRange = false;
+try {
+    encodeAnnexD(request, SimTime(1.1));
+}
+catch (const cRuntimeError& error) {
+    outOfRange = std::string(error.what()).find("password") != std::string::npos;
+}
+JANUS_CHECK(outOfRange);
+EV << "JANUS Annex boundaries passed\n";
+
+%inifile: omnetpp.ini
+[General]
+network = Test
+simtime-resolution = ns
+
+%contains: stdout
+JANUS Annex boundaries passed

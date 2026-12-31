@@ -8,27 +8,38 @@ import inet.common.SimpleModule;
 simple JanusApplication extends SimpleModule
 {
     parameters:
+        int packetVersion = default(4); // Baseline packet version 3 or 4; v3 generic chat is a local compatibility extension.
         int classUserId = default(1); // Eight-bit JANUS class user identifier.
         int applicationType = default(0); // Six-bit application code within the selected class.
         int applicationData = default(0); // Unsigned 34-bit baseline application field before any scheduled repeat encoding.
-        string annexRole @enum("off","sender","peer") = default("off"); // Dedicated Annex D endpoint. Sender submits once.
+        string annexRole @enum("off","sender","peer") = default("off"); // Dedicated Annex D endpoint. Sender submits once by default.
         string annexFields = default(""); // Space-separated field=integer pairs in wire units.
         string annexOpaqueHex = default(""); // Externally encoded chat body before the CRC.
         int annexReservation = default(-1); // Automatic for cargo, explicit Annex B index for 013-00.
+        string annexChatMessages = default(""); // Optional | separated acknowledged chat messages, sent at sendInterval.
+        bool annexCumulativeAck = default(false); // Peer acknowledges a contiguous sequence from annexChatStartId.
+        int annexChatStartId = default(0); // First expected message ID for cumulative ACK, 0..31.
         bool annexForwarding = default(false); // Advertised forwarding capability.
         bool annexRespond = default(false); // Enable automatic responses on a peer.
         string annexReplyFields = default(""); // Local response values, including SALSA address and masks.
+        int salsaExpectedNeighbours = default(1); // Responses required before joining; busy responses also require a neighbour mask.
+        double salsaResponseDelay @unit(s) = default(0s); // Peer delay after receiving a first-contact request.
         @signal[annexReceived](type=inet::Packet);
         @signal[underwaterAisPosition](type=inet::Packet); // Projected Class A fields for a valid underwater contact.
         @statistic[underwaterAisPosition](source=underwaterAisPosition; record=count);
         @signal[annexFieldsReceived](type=string);
-        @signal[annexAcknowledged](type=long); // 1 ACK, 0 NACK for the pending message.
+        @signal[annexAcknowledged](type=long); // 1 ACK or 0 NACK per resolved message.
         @signal[annexJoined](type=long); // Selected SALSA address.
         @signal[requestedPhyReceived](type=long); // Table XXVI raw modem selector.
         @statistic[annexReceived](record=count);
         @statistic[annexAcknowledged](record=vector);
         @statistic[annexJoined](record=vector);
         string environmentalRole @enum("off","requester","station") = default("off"); // Band A, v4 008-50. Requester replaces the three generic baseline fields. Station responds only when environmentalResponseEnabled is set.
+        bool environmentalModemEnabled = default(false); // Select preconfigured secondary receivers on supported 008-50 requests.
+        string environmentalBandCRadio = default(""); // Module path to a dedicated Band C radio initially off.
+        string environmentalBandERadio = default(""); // Module path to a dedicated Band E radio initially off.
+        @signal[environmentalModemSelection](type=long); // 12 or 13 when selected, -1 if unavailable or unsupported.
+        @statistic[environmentalModemSelection](record=vector);
         bool requestBathy = default(false); // Select bathythermal observations (bit 29).
         bool requestVelo = default(false); // Select sound velocity profile (bit 32).
         int requestedPhy = default(0); // Table XXVI raw code 0..15. No change to baseline modulation.
@@ -39,7 +50,7 @@ simple JanusApplication extends SimpleModule
         @signal[unsupportedSelection](type=long); // Raw ten-bit flags of a valid request outside this profile.
         @statistic[environmentalSelection](record=count,vector);
         @statistic[unsupportedSelection](record=count,vector);
-        bool environmentalResponseEnabled = default(false); // Private ARDORA-ENV1 response over Generic Text Chat, not an ANEP-87 environmental response format.
+        bool environmentalResponseEnabled = default(false); // Enable private ARDORA-ENV1 responses on an environmental station or responding Annex peer. This is not an ANEP-87 environmental response format.
         double bathyDepth @unit(m) = default(0m); // Depth of the configured temperature observation.
         double bathyTemperature = default(0); // Configured temperature observation in degrees Celsius.
         double veloDepth @unit(m) = default(0m); // Depth of the configured sound-speed observation.

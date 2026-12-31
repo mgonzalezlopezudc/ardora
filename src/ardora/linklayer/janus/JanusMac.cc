@@ -323,13 +323,14 @@ void JanusMac::acquirePacket()
             if (!header && (par("enableChatCargo") || par("enableAnnexD")) && !packet->hasBitError()) {
                 auto protocol = packet->findTag<PacketProtocolTag>();
                 if (protocol && protocol->getProtocol() == &janusProtocol) {
-                    if (par("enableAnnexD") && decodeAnnexD(*packet, baselineDuration))
+                    if (par("enableAnnexD") && decodeAnnexD(*packet, baselineDuration, true))
                         header = packet->peekAtFront<JanusHeader>(b(64));
                     else if (par("enableChatCargo"))
-                        header = validateJanusChat(*packet, baselineDuration);
+                        header = validateJanusChat(*packet, baselineDuration, true);
                 }
             }
-            if (header && header->getVersion() == janusPacketVersion) {
+            if (header && (header->getVersion() == janusPacketVersion ||
+                    (header->getVersion() == 3 && par("transmitLegacy") && computeJanusCrc(*header) == header->getCrc()))) {
                 pendingPacket = provider.pullPacket();
                 break;
             }
@@ -578,7 +579,7 @@ bool JanusMac::needsWakeTones() const
     if (pendingPacket->getDataLength() > b(64))
         return true; // Validated reservation with cargo.
     auto header = decodeJanusHeader(*pendingPacket);
-    auto schedule = header ? decodeJanusSchedule(*header) : std::nullopt;
+    auto schedule = header ? decodeReceivedJanusSchedule(*header, par("transmitLegacy")) : std::nullopt;
     return schedule && !schedule->repeat;
 }
 
@@ -627,7 +628,7 @@ void JanusMac::sendWakePart()
         auto tone = new Packet("JANUS wake tone", makeShared<ByteCountChunk>(B(1)));
         tone->addTag<PacketProtocolTag>()->setProtocol(&janusProtocol);
         tone->addTag<JanusWakeToneReq>()->setIndex(nextTone++);
-        send(tone, "radioOut");
+        sendToRadio(tone);
         return;
     }
     auto packet = pendingPacket;
@@ -638,6 +639,19 @@ void JanusMac::sendWakePart()
         packet->insertAtBack(makeShared<BytesChunk>(tones));
         packet->getTagForUpdate<PacketProtocolTag>()->setProtocol(&janusToneProtocol);
     }
+    sendToRadio(packet);
+}
+
+void JanusMac::sendToRadio(Packet *packet)
+{
+    // Ordinary access still defers. An emergency may start inside several
+    // reservations. Honor the strongest applicable request without adding dB.
+    int reductionDb = 0;
+    for (const auto& slot : occupiedIntervals)
+        if (slot.begin <= simTime() && simTime() < slot.end)
+            reductionDb = std::max(reductionDb, slot.reductionDb);
+    if (reductionDb)
+        packet->addTag<JanusReductionReq>()->setReductionDb(reductionDb);
     send(packet, "radioOut");
 }
 
@@ -720,8 +734,8 @@ void JanusMac::handleReceivedPacket(Packet *packet)
                     packet->eraseAll();
                     packet->insertAtBack(makeShared<BytesChunk>(frame));
                     packet->getTagForUpdate<PacketProtocolTag>()->setProtocol(&janusProtocol);
-                    deliver = (par("enableAnnexD") && decodeAnnexD(*packet, baselineDuration).has_value()) ||
-                            (par("enableChatCargo") && validateJanusChat(*packet, baselineDuration) != nullptr);
+                    deliver = (par("enableAnnexD") && decodeAnnexD(*packet, baselineDuration, par("acceptLegacy")).has_value()) ||
+                            (par("enableChatCargo") && validateJanusChat(*packet, baselineDuration, par("acceptLegacy")) != nullptr);
                 }
             }
         }
@@ -732,8 +746,7 @@ void JanusMac::handleReceivedPacket(Packet *packet)
         discardPacket(packet, NO_PROTOCOL_FOUND);
         return;
     }
-    const bool legacy = header && header->getVersion() == 3 && par("acceptLegacy") &&
-            packet->getDataLength() == b(64);
+    const bool legacy = header && header->getVersion() == 3 && par("acceptLegacy");
     if (!header || (!legacy && header->getVersion() != janusPacketVersion) || computeJanusCrc(*header) != header->getCrc()) {
         discardPacket(packet, INCORRECTLY_RECEIVED);
         return;
@@ -784,8 +797,24 @@ void JanusMac::recordOccupancy(const Packet& packet, const JanusHeader& header)
         removeExpiredOccupancy();
     // Annex B reserves time following the baseline, including the cargo.
     const auto baselineEnd = packet.getDataLength() > b(64) ? timing->getStartTime() + baselineDuration : timing->getEndTime();
-    if (auto slot = schedule->occupancy(timing->getStartTime(), baselineEnd, baselineDuration))
+    if (auto slot = schedule->occupancy(timing->getStartTime(), baselineEnd, baselineDuration)) {
+        if (par("honorEmissionControl") && header.getClassUserId() == 13 && header.getApplicationType() == 0 &&
+                header.getVersion() == janusPacketVersion && !schedule->repeat && packet.getDataLength() == b(64)) {
+            if (auto request = decodeAnnexD(packet, baselineDuration)) {
+                const auto& fields = request->fields;
+                // Table XLIII uses 500 Hz steps. The model has one source
+                // level for the whole burst, so any positive overlap counts.
+                auto module = getModuleFromPar<cModule>(par("radioModule"), this);
+                const double center = module->par("centerFrequency").doubleValueInUnit("Hz");
+                const double halfWidth = module->par("bandwidth").doubleValueInUnit("Hz") / 2;
+                const double lower = fields.at("lower") * 500;
+                const double width = fields.at("bandwidth") * 500;
+                if (fields.at("complete") || (width > 0 && lower < center + halfWidth && lower + width > center - halfWidth))
+                    slot->reductionDb = fields.at("reduction");
+            }
+        }
         occupiedIntervals.push_back(*slot);
+    }
 }
 
 } // namespace inet::janus

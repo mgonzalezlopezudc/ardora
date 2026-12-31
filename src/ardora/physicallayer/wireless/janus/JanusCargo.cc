@@ -14,9 +14,10 @@ namespace inet::janus {
 
 const Protocol janusToneProtocol("janusTones", "JANUS frequency slots");
 
-std::unique_ptr<Packet> makeJanusChat(const std::string& text, uint8_t station, uint8_t destination, bool mobile, simtime_t baselineDuration)
+std::unique_ptr<Packet> makeJanusChat(const std::string& text, uint8_t station, uint8_t destination, bool mobile, simtime_t baselineDuration, int version)
 {
     JanusAnnexMessage message;
+    message.version = version;
     message.user = 11;
     message.type = 2;
     message.mobile = mobile;
@@ -27,7 +28,7 @@ std::unique_ptr<Packet> makeJanusChat(const std::string& text, uint8_t station, 
     return packet;
 }
 
-Ptr<const JanusHeader> validateJanusChat(const Packet& packet, simtime_t baselineDuration)
+Ptr<const JanusHeader> validateJanusChat(const Packet& packet, simtime_t baselineDuration, bool acceptLegacy)
 {
     if (packet.getDataLength() < B(11) || packet.getDataLength() > B(488) || packet.getDataLength().get<b>() % 8)
         return nullptr;
@@ -38,10 +39,10 @@ Ptr<const JanusHeader> validateJanusChat(const Packet& packet, simtime_t baselin
     catch (const cRuntimeError&) {
         return nullptr;
     }
-    if (header->getVersion() != janusPacketVersion || header->getClassUserId() != 11 ||
+    if ((header->getVersion() != janusPacketVersion && !(acceptLegacy && header->getVersion() == 3)) || header->getClassUserId() != 11 ||
         header->getApplicationType() != 2 || computeJanusCrc(*header) != header->getCrc())
         return nullptr;
-    const auto schedule = decodeJanusSchedule(*header);
+    const auto schedule = decodeReceivedJanusSchedule(*header, acceptLegacy);
     const auto data = header->getApplicationData();
     if (!schedule || schedule->repeat || (data & 7) || ((data >> 11) & 255) == 255)
         return nullptr;
@@ -51,6 +52,17 @@ Ptr<const JanusHeader> validateJanusChat(const Packet& packet, simtime_t baselin
     if (packet.getDataLength() != B(8 + size) || schedule->interval < baselineDuration / 11 * (size + 1))
         return nullptr;
     const auto bytes = packet.peekDataAsBytes();
+    // All-zero cargo has a valid CRC. Require nonempty ASCII followed only
+    // by optional zero padding, as in the Annex D plaintext decoder.
+    if (!bytes->getByte(8))
+        return nullptr;
+    bool padding = false;
+    for (int i = 8; i < 6 + size; ++i) {
+        const auto value = bytes->getByte(i);
+        if (value > 127 || (padding && value))
+            return nullptr;
+        padding = value == 0;
+    }
     const auto crc = janusCargoCrc(bytes->getBytes().data() + 8, size - 2);
     return bytes->getByte(6 + size) == (crc >> 8) && bytes->getByte(7 + size) == (crc & 255) ? header : nullptr;
 }
@@ -141,7 +153,89 @@ std::optional<std::vector<uint8_t>> decodeErasures(const std::vector<uint8_t>& c
     return std::move(paths[0].bytes);
 }
 
+// Signed reliability after deinterleaving. Positive values favor one.
+// Hard decisions have unit weight and erasures cost neither branch.
+std::vector<uint8_t> viterbi(const std::vector<double>& coded)
+{
+    // The first eight input bits are fixed to zero, hence their sixteen
+    // encoded bits contribute the same metric to every possible path.
+    const int steps = (coded.size() - 16) / 2;
+    constexpr int states = 256;
+    constexpr double infinity = INFINITY;
+    std::vector<double> metric(states, infinity), nextMetric(states);
+    std::vector<uint8_t> count(states, 0), nextCount(states);
+    std::vector<uint8_t> predecessor(size_t(steps) * states);
+    metric[0] = 0;
+    count[0] = 1;
+    for (int step = 0; step < steps; ++step) {
+        std::fill(nextMetric.begin(), nextMetric.end(), infinity);
+        std::fill(nextCount.begin(), nextCount.end(), 0);
+        for (int state = 0; state < states; ++state) {
+            if (!count[state])
+                continue;
+            for (int bit = 0; bit < 2; ++bit) {
+                const int full = (state << 1) | bit;
+                const int target = full & 255;
+                double distance = metric[state];
+                for (int j = 0; j < 2; ++j) {
+                    const auto observed = coded[16 + 2 * step + j];
+                    distance += parity(full & generators[j]) ? std::max(0.0, -observed) : std::max(0.0, observed);
+                }
+                if (distance < nextMetric[target]) {
+                    nextMetric[target] = distance;
+                    nextCount[target] = count[state];
+                    predecessor[size_t(step) * states + target] = state;
+                }
+                else if (distance == nextMetric[target])
+                    nextCount[target] = std::min(2, int(nextCount[target]) + int(count[state]));
+            }
+        }
+        metric.swap(nextMetric);
+        count.swap(nextCount);
+    }
+    double best = infinity;
+    int state = 0, paths = 0;
+    for (int candidate = 0; candidate < states; ++candidate) {
+        if (metric[candidate] < best) {
+            best = metric[candidate];
+            state = candidate;
+            paths = count[candidate];
+        }
+        else if (metric[candidate] == best)
+            paths = std::min(2, paths + int(count[candidate]));
+    }
+    if (paths != 1)
+        return {};
+    std::vector<uint8_t> decoded(steps / 8, 0);
+    for (int step = steps - 1; step >= 0; --step) {
+        decoded[step / 8] |= (state & 1) << (7 - step % 8);
+        state = predecessor[size_t(step) * states + state];
+    }
+    return decoded;
+}
+
 } // namespace
+
+std::vector<uint8_t> decodeJanusSoftBlock(const std::vector<double>& metrics)
+{
+    if (metrics.size() < 32 || metrics.size() > 481 * 16 || metrics.size() % 16)
+        return {};
+    std::vector<double> coded(metrics.size());
+    const int stride = depth(metrics.size());
+    for (size_t i = 0; i < metrics.size(); ++i)
+        coded[(i * stride) % metrics.size()] = metrics[i];
+    return viterbi(coded);
+}
+
+int janusTonePair(int chip)
+{
+    return tonePair(chip);
+}
+
+int janusPreambleBin(int chip)
+{
+    return 2 * tonePair(chip) + ((preamble >> (31 - chip)) & 1);
+}
 
 std::vector<uint8_t> encodeJanusTones(const std::vector<uint8_t>& frame)
 {
@@ -229,59 +323,12 @@ std::vector<uint8_t> correctJanusFrame(const std::vector<uint8_t>& tones)
             bytes.insert(bytes.end(), direct->begin(), direct->end());
             return true;
         }
-        // The first eight input bits are fixed to zero, hence their sixteen
-        // encoded bits contribute the same metric to every possible path.
-        const int steps = (length - 16) / 2;
-        constexpr int states = 256;
-        constexpr int infinity = 1000000000;
-        std::vector<int> metric(states, infinity), nextMetric(states);
-        std::vector<uint8_t> count(states, 0), nextCount(states);
-        std::vector<uint8_t> predecessor(size_t(steps) * states);
-        metric[0] = 0;
-        count[0] = 1;
-        for (int step = 0; step < steps; ++step) {
-            std::fill(nextMetric.begin(), nextMetric.end(), infinity);
-            std::fill(nextCount.begin(), nextCount.end(), 0);
-            for (int state = 0; state < states; ++state) {
-                if (!count[state])
-                    continue;
-                for (int bit = 0; bit < 2; ++bit) {
-                    const int full = (state << 1) | bit;
-                    const int target = full & 255;
-                    int distance = metric[state];
-                    for (int j = 0; j < 2; ++j) {
-                        const auto observed = coded[16 + 2 * step + j];
-                        distance += observed != 255 && observed != parity(full & generators[j]);
-                    }
-                    if (distance < nextMetric[target]) {
-                        nextMetric[target] = distance;
-                        nextCount[target] = count[state];
-                        predecessor[size_t(step) * states + target] = state;
-                    }
-                    else if (distance == nextMetric[target])
-                        nextCount[target] = std::min(2, int(nextCount[target]) + int(count[state]));
-                }
-            }
-            metric.swap(nextMetric);
-            count.swap(nextCount);
-        }
-        int best = infinity, state = 0, paths = 0;
-        for (int candidate = 0; candidate < states; ++candidate) {
-            if (metric[candidate] < best) {
-                best = metric[candidate];
-                state = candidate;
-                paths = count[candidate];
-            }
-            else if (metric[candidate] == best)
-                paths = std::min(2, paths + int(count[candidate]));
-        }
-        if (paths != 1)
+        std::vector<double> metrics(length);
+        for (int i = 0; i < length; ++i)
+            metrics[i] = coded[i] == 255 ? 0 : coded[i] ? 1 : -1;
+        auto decoded = viterbi(metrics);
+        if (decoded.empty())
             return false;
-        std::vector<uint8_t> decoded(steps / 8, 0);
-        for (int step = steps - 1; step >= 0; --step) {
-            decoded[step / 8] |= (state & 1) << (7 - step % 8);
-            state = predecessor[size_t(step) * states + state];
-        }
         bytes.insert(bytes.end(), decoded.begin(), decoded.end());
         return true;
     };

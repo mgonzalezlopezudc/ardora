@@ -1,0 +1,33 @@
+%description:
+Decode one externally supplied Band A recording using the blind native receiver.
+
+%includes:
+#include <fstream>
+#include <iomanip>
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+
+%activity:
+using namespace inet::physicallayer;
+if (!getenv("JANUS_WAV_SAMPLES") || !getenv("JANUS_WAV_RESULT"))
+    throw cRuntimeError("Run through external_wav.py");
+std::ifstream input(getenv("JANUS_WAV_SAMPLES"), std::ios::binary);
+std::ofstream output(getenv("JANUS_WAV_RESULT"));
+uint32_t count = 0;
+if (!input.read(reinterpret_cast<char *>(&count), sizeof(count)) || count < 52800 || count > 2880000)
+    throw cRuntimeError("Invalid sample count");
+std::vector<double> samples(count);
+if (!input.read(reinterpret_cast<char *>(samples.data()), count * sizeof(double)) || input.peek() != EOF)
+    throw cRuntimeError("Invalid sample payload");
+JanusSampleOptions options;
+options.blind = true;
+auto result = receiveJanusSamples(samples, 0, options);
+output << std::setprecision(17) << result.onset << " " << result.scale << " " << result.hits << "\n";
+for (auto byte : result.bytes)
+    output << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(byte);
+output << "\n";
+if (!output)
+    throw cRuntimeError("Cannot write result");
+EV << "External WAV decoded\n";
+
+%contains: stdout
+External WAV decoded

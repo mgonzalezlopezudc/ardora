@@ -14,4 +14,4 @@
 | JANUS-F-EMERGENCY | Optional permission | ANEP87-AV2-EMERGENCY |
 | JANUS-F-ENVIRONMENT | Optional 008-50 BATHY and VELO requests | ANEP87-AV2-008-50, ANEP87-AV2-BASELINE, ANEP87-AV2-CRC |
 | JANUS-F-APPLICATIONS | Optional Annex D message formats and selected exchanges | ANEP87-AV2-ANNEXD |
-| JANUS-F-LEGACY | Optional version 3 baseline reception | ANEP87-AV2-LEGACY |
+| JANUS-F-LEGACY | Optional version 3 baseline transmission and reception | ANEP87-AV2-LEGACY |

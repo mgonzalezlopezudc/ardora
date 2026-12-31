@@ -1,0 +1,81 @@
+%description:
+Check JANUS front-end defaults, noise statistics, gain, AGC, clipping and ADC boundaries.
+
+%includes:
+#include "../protocol/janus/JanusCheck.h"
+#include "ardora/physicallayer/wireless/janus/JanusFrontEnd.h"
+#include <cmath>
+#include <limits>
+
+%activity:
+using namespace inet::physicallayer;
+JanusFrontEnd front;
+std::mt19937 engine(42), reference(42);
+std::normal_distribution<double> normal;
+std::vector<double> samples(1000, 0.25), sigma(1000, 0.5);
+front.apply(samples, sigma, 48000, engine);
+for (double value : samples)
+    JANUS_CHECK(value == 0.25 + 0.5 * normal(reference));
+JANUS_CHECK(engine == reference);
+
+front.noiseColor = 0.8;
+samples.assign(200000, 0); sigma.assign(samples.size(), 1);
+engine.seed(17);
+front.apply(samples, sigma, 48000, engine);
+double variance = 0, lag = 0;
+for (size_t i = 1; i < samples.size(); ++i) {
+    variance += samples[i] * samples[i];
+    lag += samples[i] * samples[i-1];
+}
+variance /= samples.size()-1; lag /= samples.size()-1;
+JANUS_CHECK(std::abs(variance-1) < 0.03);
+JANUS_CHECK(std::abs(lag/variance-0.8) < 0.01);
+
+front.noiseColor = 0; front.impulseRate = 4800; front.impulseRms = 2;
+samples.assign(200000, 0); sigma.assign(samples.size(), 0);
+engine.seed(21);
+front.apply(samples, sigma, 48000, engine);
+size_t count = 0; double energy = 0;
+for (double value : samples) { if (value != 0) ++count; energy += value * value; }
+JANUS_CHECK(std::abs(double(count)/samples.size() - (1-std::exp(-0.1))) < 0.003);
+JANUS_CHECK(std::abs(energy/count - 4) < 0.15);
+
+front = JanusFrontEnd(); front.gain = 2; front.fullScale = 1; front.adcBits = 3;
+samples = {-1, -0.5, -0.08, 0, 0.08, 0.5, 1};
+front.apply(samples, {}, 48000, engine);
+JANUS_CHECK(samples[0] == -1 && samples[1] == -1 && samples[2] == 0);
+JANUS_CHECK(samples[3] == 0 && samples[4] == 0 && samples[5] == 1 && samples[6] == 1);
+samples = {-0.3, 0.3, 0.9};
+front.gain = 1;
+front.apply(samples, {}, 48000, engine);
+JANUS_CHECK(std::abs(samples[0] + 1.0/3) < 1e-14);
+JANUS_CHECK(std::abs(samples[1] - 1.0/3) < 1e-14 && samples[2] == 1);
+front = JanusFrontEnd(); front.gain = 2; front.agcTarget = 1;
+samples = {1, -1, 0, 0};
+front.apply(samples, {}, 48000, engine);
+JANUS_CHECK(std::abs(samples[0] - std::sqrt(2)) < 1e-14);
+JANUS_CHECK(samples[1] == -samples[0]);
+samples.assign(4, 0);
+front.apply(samples, {}, 48000, engine);
+JANUS_CHECK(samples[0] == 0);
+
+front = JanusFrontEnd(); front.impulseRate = 48000; front.impulseRms = 1;
+auto before = engine; samples.assign(4, 0);
+front.apply(samples, {}, 48000, engine);
+JANUS_CHECK(engine == before && samples[0] == 0);
+bool rejected = false;
+try { front.apply(samples, {1}, 48000, engine); } catch (const omnetpp::cRuntimeError&) { rejected = true; }
+JANUS_CHECK(rejected);
+front.noiseColor = 1; rejected = false;
+try { front.validate(); } catch (const omnetpp::cRuntimeError&) { rejected = true; }
+JANUS_CHECK(rejected);
+front.noiseColor = 0; front.adcBits = 3; rejected = false;
+try { front.validate(); } catch (const omnetpp::cRuntimeError&) { rejected = true; }
+JANUS_CHECK(rejected);
+front.fullScale = 1; front.gain = std::numeric_limits<double>::quiet_NaN(); rejected = false;
+try { front.validate(); } catch (const omnetpp::cRuntimeError&) { rejected = true; }
+JANUS_CHECK(rejected);
+EV << "JANUS front end verified\n";
+
+%contains: stdout
+JANUS front end verified

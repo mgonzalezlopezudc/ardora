@@ -20,6 +20,12 @@ berth, vehicle and sensor energy, report counts, delivery, threshold events,
 navigation controls and the 30-day cutoff. `differences.csv` uses matched
 seeds. `results.html` embeds all 72 trial rows needed for the interactive view.
 
+With `--study`, each policy and fleet size runs its eight seeds in one
+Cmdenv process. Each repetition builds a fresh network. Its run number and
+scalar filename suffix match the seed, so the scalar file for
+`Resilient-128-7` is `Resilient-#7.sca`. The process startup log is
+`Resilient-128.log` beside the run folders. Single controls still use run 0.
+
 For the recordings, set Qtenv to Fusion and reset its palette to Fusion colors.
 
 ```sh

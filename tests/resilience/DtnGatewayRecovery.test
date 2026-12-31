@@ -194,6 +194,11 @@ network = MarineDtnGatewayFixture
 sim-time-limit = 43200s
 simtime-resolution = ns
 output-scalar-file = "recovery.sca"
+# The recovery checks use packet events and final counters. Sampling idle links
+# every 100 ms would add 19.44 million rate samples over these twelve hours.
+**.*DataRate.statistic-recording = false
+**.eth[*].mac.throughput.statistic-recording = false
+**.eth[*].mac.utilization.statistic-recording = false
 cmdenv-event-banners = false
 *.monitor.cmdenv-log-level = info
 **.cmdenv-log-level = warn

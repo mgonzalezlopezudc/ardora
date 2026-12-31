@@ -43,4 +43,6 @@ Across the run, 24 transfers succeed and 12 expire. A stale grant, missing reque
 
 The probe compares original bytes and delivery order at both sinks. It expects four unique DTN deliveries and eight direct deliveries. The final scalar checks also require four suppressed duplicates, no outstanding admissions or stale results, an empty gateway queue and empty bundle stores at all three nodes.
 
+The fixture keeps packet and queue events but skips periodic queue and UDP data rates, Ethernet throughput and Ethernet utilization, including the corresponding MAC histograms. At one sample per 100 ms, those 45 vectors would record 19.44 million samples across the twelve hours, mostly while the links are idle.
+
 These deterministic scenarios exercise protocol state and application delivery under specific contact and failure schedules. They do not measure memory leaks, field reliability or recovery from arbitrary physical link faults.

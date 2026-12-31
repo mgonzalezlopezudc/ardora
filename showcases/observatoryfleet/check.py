@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Run matched fleet deployments and account for every task, record and joule."""
 import argparse
-from collections import deque
+from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
@@ -20,6 +20,7 @@ from ardora_jobs import add_jobs
 
 POLICIES = ("Periodic", "Adaptive", "Resilient")
 CONTROLS = (*POLICIES, "Healthy", "Blackout", "DeadReckoning", "PeerFix", "Isolated", "LowPower")
+SEEDS = range(8)
 HORIZON = 30 * 86400
 
 
@@ -79,8 +80,9 @@ def observe(folder, policy, n, seed):
     log = (folder / "run.log").read_text()
     require("Simulation time limit reached -- at t=2592000s" in log and "Calling finish()" in log and
             "<!> Warning:" not in log and "undisposed object" not in log, folder)
-    require(all(line in lines for line in (f"attr configname {policy}", "attr runnumber 0",
-                                           f"attr seedset {seed}", "attr network ObservatoryFleet")), folder)
+    require(all(line in lines for line in (f"attr configname {policy}", f"attr runnumber {seed}",
+                                           f"attr seedset {seed}", "attr network ObservatoryFleet",
+                                           f"par ObservatoryFleet trial {seed}", f"par ObservatoryFleet sites {n//4}")), folder)
     values = {}
     for line in lines:
         if line.startswith("scalar ObservatoryFleet."):
@@ -167,15 +169,27 @@ def observe(folder, policy, n, seed):
                 J_per_delivery=energy/delivered if delivered else None)
 
 
-def run(out, mode, case):
-    policy, n, seed = case
-    folder = out / f"{policy}-{n}-{seed}"
-    folder.mkdir()
-    with (folder / "run.log").open("w") as log:
-        subprocess.run(["ardora", "--"+mode, "-u", "Cmdenv", "-c", policy, "-r", "0", f"--seed-set={seed}",
-                        f"--*.trial={seed}", f"--*.sites={n//4}", f"--result-dir={folder}"],
-                       cwd=HERE, stdout=log, stderr=subprocess.STDOUT, check=True)
-    return observe(folder, policy, n, seed)
+def run(out, mode, policy, n, repetitions):
+    prefix = f"{policy}-{n}"
+    command = ["ardora", "--"+mode, "-u", "Cmdenv", "-c", policy, f"--*.sites={n//4}"]
+    if repetitions == 1:
+        folder = out / f"{prefix}-0"
+        folder.mkdir()
+        log_path = folder / "run.log"
+        command += ["-r", "0", "--seed-set=0", "--*.trial=0", f"--result-dir={folder}"]
+    else:
+        # Load the network definitions once. Cmdenv builds a fresh network and
+        # redirects the simulation log and both CSV traces for each repetition.
+        log_path = out / f"{prefix}.log"
+        command += [f"--repeat={repetitions}", "--seed-set=${repetition}", "--*.trial=${repetition}",
+                    f"--result-dir={out / prefix}-${{repetition}}", "--cmdenv-redirect-output=true",
+                    "--cmdenv-output-file=${resultdir}/run.log"]
+    with log_path.open("w") as log:
+        subprocess.run(command, cwd=HERE, stdout=log, stderr=subprocess.STDOUT, check=True)
+    if repetitions > 1:
+        startup = log_path.read_text()
+        require("<!> Warning:" not in startup and "undisposed object" not in startup, log_path)
+    return [observe(out / f"{prefix}-{seed}", policy, n, seed) for seed in range(repetitions)]
 
 
 def compare(rows):
@@ -183,7 +197,7 @@ def compare(rows):
     for n in (128, 256, 512):
         paired = {(r["seed"], r["policy"]): r for r in rows if r["stations"] == n}
         for a, b in zip(POLICIES, POLICIES[1:]):
-            pairs = [(paired[i, a], paired[i, b]) for i in range(8)]
+            pairs = [(paired[i, a], paired[i, b]) for i in SEEDS]
             require(all(left["fronts"] == right["fronts"] for left, right in pairs), n)
             for key in ("detection", "delivery", "coverage", "age_h", "rmse_C", "completion", "depleted", "J_per_delivery"):
                 differences = [right[key] - left[key] for left, right in pairs]
@@ -206,9 +220,13 @@ def main():
     out.mkdir(parents=True)
     cases = [(p, 512, 0) for p in CONTROLS]
     if args.study:
-        cases += [(p, n, i) for n in (128, 256, 512) for i in range(8) for p in POLICIES if n != 512 or i != 0]
+        cases += [(p, n, i) for n in (128, 256, 512) for i in SEEDS for p in POLICIES if n != 512 or i != 0]
+    repetitions = Counter((p, n) for p, n, _ in cases)
     with ThreadPoolExecutor(args.jobs) as executor:
-        rows = list(executor.map(lambda c: run(out, args.mode, c), cases))
+        batches = executor.map(lambda key: run(out, args.mode, *key, repetitions[key]), repetitions)
+        by_case = {(r["policy"], r["stations"], r["seed"]): r for batch in batches for r in batch}
+    # Keep the published table order and reuse the three 512-station controls.
+    rows = [by_case[case] for case in cases]
     controls = {r["policy"]: r for r in rows[:len(CONTROLS)]}
     require(controls["PeerFix"]["missions"] > controls["Isolated"]["missions"], "peer navigation")
     require(controls["Resilient"]["detection"] > controls["Periodic"]["detection"], "no effect of recovery")

@@ -46,7 +46,7 @@ and [wire profile](../../protocol/bpv7/standards.md) define the supported subset
 | BP6-009 | The [codec](../../../../../tests/unit/BundleEncoding_1.test) verifies four-, five- and six-item arrays and rejects three items or malformed extra items. | The sender emits four positions. Extra items exercise syntax only. |
 | BP5-017, BP5-018 | `handleAccepted` uses the local registration policy for an exact local service and takes the forwarding branch for a nonlocal destination. | Subsequent forwarding after a local delivery procedure, including per-subject disavowal and exclusion of self, is not represented by these branches. Their conditional behavior is not established by local delivery alone. |
 | BP5-047 | Forwarding records are created for nonlocal destinations. Local services apply their registration policy. | Final forwarding failure while still a destination member is not exercised or represented by this local/nonlocal split. Removal of Forward pending while preserving applicable local delivery state remains unproven. |
-| BP5-098 | [BundleRequest](../../../../../src/ardora/applications/dtn/BundleRequest.msg) supplies origination fields. The producer interface has no application cancellation request. | The retained-origin cancellation condition is unavailable in this profile. Deletion with reason 3 and the after-release control are not established. |
+| BP5-098 | [Producer cancellation](operating-policy.md#canceling-a-queued-transmission-bp5-098) releases a waiting outbound whole bundle with reason 3. Duplicate requests and a different producer fail. | After UDP submission the origin retains a copy but declines cancellation. Export queues preserve the unsent record. |
 
 ## Security and TCPCL acknowledgement flags
 

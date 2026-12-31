@@ -81,13 +81,13 @@ bit. M.2092-2 Tables 4 and 6 select the rate and tail patterns 2a, 2b,
 [ETSI EN 302 583 V1.2.1 §§5.3.1–5.3.2 and Table 5.3](https://www.etsi.org/deliver/etsi_en/302500_302599/302583/01.02.01_60/en_302583v010201p.pdf#page=16).
 The ETSI table lacks the 3/4 rate, so the Recommendation supplies the
 applicable pattern. The vectors include rates outside the worked cases
-(V2E-083). Pattern 2e on Link 32 checks two copies. No configured pattern
-requires three, leaving V2E-079 partial.
-
-The [constituent comparison](constituents.md) separately checks both
-encoder branches. Its polynomial reference predicts register contents
-and the three outputs per branch before puncturing. The selected rows
-cover 37,928 paired input clocks and 90 termination clocks.
+(V2E-083). Pattern 2e on Link 32 checks two copies. The
+[standalone puncturer](constituents.md#which-tail-patterns-repeat-symbols)
+also exercises three copies without assigning an unused pattern to a
+radio mode. The [constituent comparison](constituents.md) checks all
+31 Table 4 rows, including the Link 34 exception. Its polynomial
+reference covers 451,500 paired input clocks and 588 termination clocks
+across 98 blocks.
 
 ## Ideal baseband
 
@@ -128,9 +128,41 @@ A matched filter using the independent pulse checks all symbol centres
 where its full window fits, with complex distance below 0.1. This is
 smaller than the minimum half-spacing of either constellation. For
 V3L-008 the ASM waveform therefore carries the selected π/4-QPSK
-decisions. The comparisons exclude the ramps, burst-wide error vector
+decisions. The pulse comparison excludes ramps, burst-wide error vector
 magnitude, radiated spectrum and a physical receiver. They also leave
 the separate inter-burst phase recommendation open.
+
+## Ramp timing and scrambled spectrum
+
+The optional baseband model retains two separate complex ramp traces.
+Each includes both endpoints. With eight samples per symbol, the four,
+eight or 32 symbol intervals in Tables 7 and 8 give 32, 64 or 256
+sampling intervals. Each ramp lasts 1/2400 s, about 416.67 µs. The
+[baseband fixture](../../../../../tests/protocol/vdes/M20922MandatoryBaseband.test)
+converts every squared magnitude to decibels relative to full power.
+The rise runs from −50 to −1.5 dBc and the fall from full power to
+−50 dBc. The profile chooses linear interpolation in dB. The endpoint
+levels and timing come from A2-1.2.3.1 and A2-1.2.3.7 (V2E-021 and
+V2E-050).
+
+Setting `modulateRamp` adds alternating phase excursions on the rise.
+The phase reaches π/4 at the fourth sample interval. The unmodulated
+control stays at zero phase. Both produce the identical post-ramp
+sample sequence. The first 27 symbols still match the selected training
+word. This checks transmitter separation under A3-4.4.3.2 (V3L-139).
+The traces do not exercise a receiver synchronizer or predict the
+combined power amplifier response.
+
+The [spectrum fixture](../../../../../tests/protocol/vdes/M20922MandatoryScrambledSpectrum.test)
+supplies repeated hexadecimal 00, AA and B3 octets to Link 1. After
+the 72-bit Message 2 header it checks the first 128 payload symbols
+against the Figure 9 sequence using the two feedback delays. B3
+distinguishes the two bit orders within each octet. For all three
+inputs the measured power matches the independent scrambled reference
+at all 128 discrete Fourier bins and the largest bin carries less power
+than the corresponding plain sequence's peak. This checks V2E-049
+and V2E-109 at the symbol mapper, before pulse shaping. No radiated
+emissions limit is inferred.
 
 ## ASM retries and satellite transfers
 

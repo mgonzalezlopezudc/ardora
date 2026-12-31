@@ -315,7 +315,8 @@ rules still need review.
 ### Native cleartext interoperability with HDTN
 
 The [reproducible active comparison](hdtn-qualification.md)
-uses a 76-byte bundle, two segment limits and two local write policies.
+uses a 76-byte bundle, five segment limits and two local write policies
+over cleartext and server-authenticated TLS 1.3.
 An additional run checks a service mismatch after TCPCL acknowledgment.
 The earlier exchanges below used a different bundle and included the
 passive role.

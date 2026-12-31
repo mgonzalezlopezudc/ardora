@@ -5,8 +5,8 @@ import unittest
 
 from campaign import (CAMPAIGN, HERE, TLS_CASES, TLS_PAIR, TLS_PEER, check_tls_results, conditional_profiles,
                       fingerprints, records, register, replay, selected_runs, validate)
-from campaign_controls import (BASEBAND_AND_BP_CONTROLS, FORWARDING_CONTROLS, ROOT, TRANSFER_CONTROLS,
-                               WRITER_CONTROLS)
+from campaign_controls import (BASEBAND_AND_BP_CONTROLS, BURST_AND_CANCELLATION_CONTROLS, FORWARDING_CONTROLS,
+                               ROOT, TRANSFER_CONTROLS, WRITER_CONTROLS)
 from check_inventory import decision_files
 
 
@@ -20,7 +20,8 @@ class CampaignTest(unittest.TestCase):
 
     def test_transfer_control_sites(self):
         fixtures = {row['fixture'] for row in self.observations}
-        controls = TRANSFER_CONTROLS + FORWARDING_CONTROLS + WRITER_CONTROLS + BASEBAND_AND_BP_CONTROLS
+        controls = (TRANSFER_CONTROLS + FORWARDING_CONTROLS + WRITER_CONTROLS + BASEBAND_AND_BP_CONTROLS
+                    + BURST_AND_CANCELLATION_CONTROLS)
         for name, original, replacement, diagnostic in controls:
             with self.subTest(fixture=name, replacement=replacement):
                 path = f'tests/protocol/{name}.test'

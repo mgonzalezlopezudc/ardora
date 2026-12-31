@@ -19,7 +19,7 @@ The [clock and registration cases](origination.md#local-clock-accuracy) cover BP
 
 - The [endpoint review](profile-review.md#wire-format-and-endpoint-identity) identifies the registered specifications for the two supported schemes. BP4-052 covers the registry references for these two schemes. For BP4-077, three distinct configured administrative EIDs reached their intended nodes. A deployment must still ensure unique allocation.
 - The [lifecycle checks](lifecycle.md) observe Dispatch pending at creation and the transition to Forward pending (BP5-012, BP5-020 and BP5-021). They also observe pending reception before decoding (BP5-055), the byte-zero carrier (BP5-092) and release of the modeled holds (BP5-096). BP5-017 and BP5-018 need a post-local-delivery forwarding path that can detect loss of membership and exclusion of self.
-- BP5-047 needs a failure that occurs while the agent remains a member of the destination. BP5-098 needs a cancellation request and a retained originating bundle.
+- BP5-047 needs a failure that occurs while the agent remains a member of the destination. The [BP5-098 comparison](operating-policy.md#canceling-a-queued-transmission-bp5-098) covers cancellation before submission. A retained copy after commitment remains open.
 - The bounded adapter and report comparisons leave wider TCPCL interoperability and BPSec capabilities open.
 
 ## TCPCLv4
@@ -66,7 +66,7 @@ between a retained copy and a pending transfer.
 
 ## Paired TLS evidence
 
-The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 107 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
+The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 117 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
 
 | Decisions | Observed result and boundary |
 |---|---|
@@ -102,7 +102,9 @@ settings from forced TLS 1.3 suite choices. Both roles also reject a
 TLS-1.2-only peer that advertised TLS support. TC4-063 and TC4-080
 remain partial. Cases 89–106 compare directory constraints, an
 explicit issuer policy, signed offline revocation lists and RSA
-credentials in both roles.
+credentials in both roles. Cases 107–116 check expired and future
+revocation lists, a signer lacking the required key usage and repeated
+default-policy handshakes in fresh processes.
 
 The [allocation and capacity comparison](operating-policy.md) shows why
 an administrative IPN alias needs an inventory check and why submission

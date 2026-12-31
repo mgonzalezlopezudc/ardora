@@ -123,6 +123,22 @@ BASEBAND_AND_BP_CONTROLS = (
 )
 
 
+BURST_AND_CANCELLATION_CONTROLS = (
+    ('vdes/M20922MandatoryBaseband', '(-50 + 48.5 * j / steps)',
+     '(-50 + 49.5 * j / steps)', 'Ramp power mismatch on Link 1 sample 1'),
+    ('vdes/M20922MandatoryScrambledSpectrum', '2 * mask[offset] + mask[offset + 1]',
+     'mask[offset] + 2 * mask[offset + 1]', 'Scrambled ASM label mismatch'),
+    ('vdes/M20922MandatoryConstituents', '{34, 2, 16, 260,', '{34, 2, 16, 259,',
+     'Table 4 block length mismatch on Link 34'),
+    ('vdes/M20922MandatoryTurboTail', '{"0", {"xxxyz",', '{"0", {"xxyz",',
+     'Tail 0 input 0 clock 1 mismatch at bit 2'),
+    ('dtn/BundleCancellation', 'cancelAt(210, 0);\n            cancelAt(220',
+     'cancelAt(210, 0, 0, "other");\n            cancelAt(220', 'result->getCanceled() == canceled'),
+    ('dtn/BundleCancellation', 'report->getReasonCode() == 3',
+     'report->getReasonCode() == 4', 'report->getReasonCode() == 4'),
+)
+
+
 def run(directory, controls=CONTROLS):
     directory.mkdir(parents=True, exist_ok=False)
     for name, old, new, diagnostic in controls:
@@ -168,3 +184,4 @@ if __name__ == '__main__':
     run_transfer_controls(directory / 'forwarding', FORWARDING_CONTROLS)
     run_transfer_controls(directory / 'writer', WRITER_CONTROLS)
     run_transfer_controls(directory / 'baseband-and-bp', BASEBAND_AND_BP_CONTROLS)
+    run_transfer_controls(directory / 'burst-and-cancellation', BURST_AND_CANCELLATION_CONTROLS)

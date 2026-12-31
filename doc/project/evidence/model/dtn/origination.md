@@ -212,7 +212,7 @@ request volume and reverse-contact capacity.
 | Decisions | Implementation boundary |
 | --- | --- |
 | BP5-017, BP5-018, BP5-047 | An exact local endpoint match invokes the registration policy. Exercising disavowal of membership and exclusion of self during subsequent forwarding requires a model that can forward after a local delivery procedure. Final forwarding failure while still a destination member is also unevaluated. |
-| BP5-098 | The bundle producer interface has no application cancellation request for a retained bundle. The deletion procedure for reason 3 is therefore unexercised. |
+| BP5-098 | [Queue cancellation](operating-policy.md#canceling-a-queued-transmission-bp5-098) applies before transport commitment. A retained copy after submission still cannot be canceled. |
 
 ## Malformed blocks and deletion reports
 

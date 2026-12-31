@@ -215,6 +215,7 @@ bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundleReassembly.test,40–41
 bpv7,BP-C-FRAGMENTS,tests/protocol/dtn/BundlePrivateFragmentRelay.test,0–5
 bpv7,BP-C-REPORT,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleDeliveryReport.test,0–22
+bpv7,BP-C-REPORT,tests/protocol/dtn/BundleCancellation.test,0–3
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleReportDefaults.test,0–5
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleAdapterChoice.test,0–8
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleTcpReconnect.test,0–7
@@ -318,7 +319,7 @@ vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPriority.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRac.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,0–4
 bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpSession.test,0–52
-bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–106
+bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–116
 bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls.py,0–7
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–5
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–3
@@ -393,6 +394,7 @@ vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerReusePool.test,0–46
 vdes,VDES-C-LOAD,tests/protocol/vdes/M20922AsmMixedRetries.test,0–7
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922AsmMessageZeroMode.test,0
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922MandatoryConstituents.test,0
+vdes,VDES-C-FRAME,tests/protocol/vdes/M20922MandatoryScrambledSpectrum.test,0
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922MandatoryBaseband.test,0
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922MandatoryLinkIdEncoding.test,0
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922MandatoryTurboTail.test,0

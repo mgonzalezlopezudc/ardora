@@ -2,12 +2,10 @@ decision,next_check
 BP4-077,Audit the deployment inventory for administrative EIDs duplicated across BPAs after scheme-specific normalization. Equal and aliased simulation controls both consume the addressed reports.
 BP4-090,Use a fragmentable whole with a replicated primary-targeted BIB. Exercise production fragmentation and suffix-first reassembly and verify original targets before a single delivery. The current codec refuses protected fragments.
 BP5-006,"Keep production defaults disabled. For deployment, obtain an operator assessment of the enabled report mix, bursts, return capacity, overhead, loss and competing traffic."
-BP5-026,Qualify production TCPCLv4 over TCP with an independent implementation against the remaining applicable RFC 9174 wire and lifecycle requirements. Correlate a successful BP transfer and acceptance at the receiving BPA.
-BP6-048,"For a retained BIB, change a fragment payload with a new fragment CRC. After reassembly require an integrity rejection and zero deliveries. Evaluate further security contexts individually."
+BP5-026,"Extend independent peer coverage to the passive role, recovery and mutually authenticated TLS. The HDTN sink verifies receipt counts and lengths but does not request the client certificate."
+BP5-098,"Test cancellation of retained local copies after transport commitment, including in-flight state, without attempting to recall an external copy. The current producer interface covers waiting outbound whole bundles."
+BP6-048,Exercise a production acceptance path for retained BIBs. Require no delivery when the fragment CRC is correct but the reconstructed payload fails its retained integrity result. The current reconstruction is test-side only.
 I2C-073,Obtain authoritative clarification of the Table 14 minimum versus its expression for more than 100 candidates. Preserve the 4–150 candidate comparisons.
-TC4-063,"Audit issuance fields, policy mapping and inhibition, CRL signer usage and list freshness. Distinguish the offline list profile from online status handling."
-TC4-080,"Check peer-driven suite selection under defaults, signature and group combinations, fresh key shares and key use limits with pinned providers."
-V2E-065,"Cover the Table 4 rows outside the nine configured IDs in the first part, including the suggested defaults for Links 8–10. Compare prime selection and both pattern IDs."
-V2E-066,"Add the remaining continuation rows, including Link 34 with no tail. The current comparison covers Links 25, 28 and 32."
-V2E-079,Drive tail clocks whose active symbols differ and compare exact copy counts at adjacent tail entries of two and three.
+TC4-063,"Audit issuance fields, mapping and policy inhibition, revocation signers with no KeyUsage extension and online status. The offline checks cover list freshness and KeyUsage present without cRLSign."
+TC4-080,"Check key shares on repeated connections within a process, signature and group combinations and key use limits with pinned providers. The paired default checks use fresh processes."
 V5S-004,Obtain a normative distinction between required Type 29 reception status and an actionable request after N retries. The independent peer sees the final loss and its history but no separate ship request field.

@@ -46,7 +46,10 @@ TLS_CASES = {
                       for case in ('aes128', 'chacha20', 'tls12-only'))
               + tuple(f'{role}-{case}' for role in ('active', 'passive')
                       for case in ('directory-allowed', 'directory-excluded', 'policy-present', 'policy-missing',
-                                   'crl-clear', 'crl-leaf-revoked', 'crl-issuer-revoked', 'crl-missing', 'rsa-sha256')),
+                                   'crl-clear', 'crl-leaf-revoked', 'crl-issuer-revoked', 'crl-missing', 'rsa-sha256'))
+              + tuple(f'{role}-{case}' for role in ('active', 'passive')
+                      for case in ('crl-expired', 'crl-not-yet-valid', 'crl-signer-usage',
+                                   'tls-default-first', 'tls-default-second')),
 }
 TLS_INPUTS = {
     TLS_PAIR: ('tests/protocol/dtn/BundleTcpSession.test',),

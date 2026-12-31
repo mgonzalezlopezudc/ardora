@@ -2,28 +2,16 @@ decision,next_check
 BP5-017,"Activate local delivery on a node also eligible as a forwarding target, then observe disavowal for this one subject without changing the node’s membership for a second bundle."
 BP5-018,After a local delivery attempt offer both the same node and a reachable peer as forwarding targets. Require that only the peer can receive the subject.
 BP5-047,"Keep destination membership under the relevant registration condition, make forwarding finally fail, and assert removal of Forward pending without releasing still-applicable delivery state."
-BP5-098,"Cancel a retained originating bundle before its open contact, assert deletion with reason 3 and no transmission, and contrast a cancellation request after the bundle is released."
 TC4-122,"Configure acceptance of an authenticated or otherwise permitted unexpected ID, then verify recorded session identity and a subsequent route/peer lookup use the advertised ID rather than the configured expectation."
 TC4-127,"Enable a production session extension with a nonzero value length and compare emitted flags, type, length and body against a literal SESS_INIT vector."
 TC4-129,"Emit a supported production session extension with criticality active and inspect the whole flags octet, requiring only the critical bit and no reserved bits."
-V2E-021,"Capture the transmitter power envelope on a sample grid finer than the ramp, and measure the crossing interval between −50 dBc and −1.5 dBc against approximately 417 µs."
 V2E-039,Capture satellite bursts on two distinct Link IDs and decode the training-to-data boundary at symbol level to check that no Link ID field is inserted. Use a TX waveform with an expected Link ID field as a positive control.
-V2E-049,Send repeating and alternating user data and compare the transmitted bit sequence and resulting power spectrum with a separately scrambled reference and a known unscrambled control.
-V2E-050,"Capture the burst-tail envelope with enough time resolution to measure the full-power to −50 dBc transition, including 417 µs as the upper boundary."
-V2E-068,Measure coded burst length and the final symbol boundary for Link ID 34 and a comparable tail-bearing mode. Check that the independent Link ID 34 data vector ends without emitted termination bits.
-V2E-080,Exercise Tail ID 0 and compare each of the six output groups against three systematic copies and one of each parity from the active branch.
-V2E-081,"Exercise Tail ID 1 and compare separate output groups for clocks 1, 2 and 6 versus clocks 3–5, including both parity bits each clock."
-V2E-082,"Contrast plain Tail ID 2 with a lettered variant, comparing two systematic copies and each active parity on every clock only for the plain ID."
-V2E-086,"Use a multiline tail pattern and nonidentical encoder outputs to check the first-to-last entry order, including the transition between printed rows."
 V2E-092,Capture a genuinely multisegment datagram before FEC and compare all fragments against a reference CRC over the complete datagram. Check that only the final segment carries that datagram check sequence.
-V2E-109,"Use asymmetric data and a known mask, reconstruct scrambled output from symbols and distinguish MSB-first from LSB-first for multiple bytes."
 V2M-021,Measure sampled pulses on Table 9 Link IDs 20 and 21 and compare the recovered root-raised-cosine roll-off with the applicable table row.
 V2M-025,Capture Link ID 20 complex samples before filtering and correlate synchronization and payload chips independently with the referenced spreading sequence. Use a code and chip-offset mismatch as controls.
 V2M-029,"Measure the complex pulse response for a Table 10 satellite downlink at known bandwidth and symbol rate, then compare with an independent root-raised-cosine reference."
 V2M-034,Capture samples of a Table 11 waveform and compare the fitted pulse response with that table's prescribed root-raised-cosine roll-off.
 V3L-025,"Use the 25 kHz channel grid from Table 15 and the Appendix 18 channel designators as an independent setup oracle. At both parameter settings, verify attainable center frequencies and whether off-grid or invalid channel assignments are rejected. The current two assigned centers are 50 kHz apart and do not resolve grid spacing by themselves."
-V3L-066,"For each enabled coded mode, submit a fixed bit pattern and compare the emitted FEC, interleaved bits and tail against independent Annex 2 vectors, including a single-bit perturbation that produces a known difference."
-V3L-139,"Enable modulation during the transmitter ramp, capture samples and check that the synchronization correlator uses exactly the 27 post-ramp training symbols. Compare against an unmodulated-ramp control."
 V4A-183,Use different asymmetric source and destination MMSIs. Capture the segment bytes and independently verify the signature against the two prepended identities while confirming neither identity consumes bytes inside the segment.
 V4A-198,"Produce signed segments with and without Valid Until. Decode the exact 512-bit signature field, verify the specified concatenation with an independent implementation, and mutate each field covered by the signature."
 V4W-046,Model two shore stations that negotiate adjacent service boundaries. Check the transmitted geographic descriptors and verify a moving vessel receives matching exclusive service on each side. The overlap fixture starts from configured maps.

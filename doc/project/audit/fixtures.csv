@@ -274,6 +274,7 @@ tests/protocol/dtn/BundleAdapterChoice.test,0,10,exception+file+stdout
 tests/protocol/dtn/BundleAdminPolicy.test,0,5,exception+file+stdout
 tests/protocol/dtn/BundleAdministrativeRegistry.test,0,9,exception+file+stdout
 tests/protocol/dtn/BundleBlindReplication.test,0,11,exception+file+stdout
+tests/protocol/dtn/BundleCancellation.test,0,20,exception+file+postrun+stdout
 tests/protocol/dtn/BundleContacts.test,0,30,exception+file+stdout
 tests/protocol/dtn/BundleCreationLifetime.test,0,7,exception+file
 tests/protocol/dtn/BundleDeliveryReport.test,0,19,exception+file+stdout
@@ -430,12 +431,13 @@ tests/protocol/vdes/M20922AsmShoreRandomAccess.test,0,0,stdout
 tests/protocol/vdes/M20922AsmSourceIdentity.test,0,25,exception+stdout
 tests/protocol/vdes/M20922AsmSpanConflict.test,0,11,exception+stdout
 tests/protocol/vdes/M20922AsmStandaloneLimits.test,0,0,stdout
-tests/protocol/vdes/M20922MandatoryBaseband.test,0,8,exception+stdout
-tests/protocol/vdes/M20922MandatoryConstituents.test,0,8,exception+stdout
+tests/protocol/vdes/M20922MandatoryBaseband.test,0,12,exception+stdout
+tests/protocol/vdes/M20922MandatoryConstituents.test,0,14,exception+stdout
 tests/protocol/vdes/M20922MandatoryLinkIdEncoding.test,0,9,exception+stdout
 tests/protocol/vdes/M20922MandatorySatAccess.test,0,0,stdout
 tests/protocol/vdes/M20922MandatorySatPairMap.test,0,4,exception+stdout
-tests/protocol/vdes/M20922MandatoryTurboTail.test,0,2,exception+stdout
+tests/protocol/vdes/M20922MandatoryScrambledSpectrum.test,0,3,exception+stdout
+tests/protocol/vdes/M20922MandatoryTurboTail.test,0,5,exception+stdout
 tests/protocol/vdes/M20922VdeSatAccessWire.test,0,8,exception+stdout
 tests/protocol/vdes/M20922VdeSatAisConflict.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeSatAllocation.test,0,0,stdout

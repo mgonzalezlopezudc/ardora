@@ -38,7 +38,7 @@ load threshold and check the occupied-slot count, access draws and actual
 departure. Keep the fractional probability profile separate from the open
 interpretation of Table 19 (V3A-061). Annex 3 cites M.1371-5 for
 optional carrier sensing. The [source review](../model/vdes/source-review.md)
-identifies unresolved access and waveform boundaries. The [Link ID comparison](../model/vdes/qualification.md#training-and-link-identification) extends to [ideal symbols and baseband samples](../model/vdes/qualification.md#ideal-baseband) for selected modes. Ramps and radiated accuracy remain open.
+identifies unresolved access and waveform boundaries. The [Link ID comparison](../model/vdes/qualification.md#training-and-link-identification) extends to [ideal symbols and baseband samples](../model/vdes/qualification.md#ideal-baseband) for selected modes. [Separate ramp traces](../model/vdes/qualification.md#ramp-timing-and-scrambled-spectrum) check duration and power. Radiated accuracy remains open.
 
 ## VDE-TER
 
@@ -92,7 +92,8 @@ Leave a gap for one identity while completing another. Check each retention
 constraint and the delivered bytes (BP5-069, BP5-092 and BP5-093). Compare
 default suppression with [opt-in reporting](../model/dtn/origination.md#reserved-return-capacity)
 for three and four reserved opportunities and shorten each contact by one tick. BP5-006 also
-requires a deployment decision about traffic risk and return capacity. The
+requires a deployment decision about traffic risk and return capacity.
+[Producer cancellation](../model/dtn/operating-policy.md#canceling-a-queued-transmission-bp5-098) covers waiting bundles. Records retained after submission need separate checks. The
 [profile review](../model/dtn/profile-review.md) identifies missing
 origination and disposition cases. It includes preferred CBOR width
 comparisons and [one next hop](../model/dtn/profile-review.md#age-hop-count-and-forwarding)
@@ -108,7 +109,7 @@ interrupted transfers and reconnection. Repeat with mutual TLS and verify
 the peer identity on each new connection (TC4-058). The
 [qualification report](../model/dtn/tcpclv4-qualification.md) distinguishes
 independent wire observations from tests using two ARDORA endpoints.
-The restart comparison now covers a new active connection. The [path controls](../model/dtn/tcpclv4-qualification.md#certificate-path-and-subject-controls)
+The [HDTN comparison](../model/dtn/hdtn-qualification.md) checks both segment limits and server-authenticated TLS. The restart comparison covers a new active connection. The [path controls](../model/dtn/tcpclv4-qualification.md#certificate-path-and-subject-controls)
 check selected certificate constraints. [Peer exchanges](../model/dtn/tcpclv4-qualification.md#certificate-version-and-negotiated-parameters)
 also check the leaf version, role purpose and negotiated TLS parameters.
 [Paced writes](../model/dtn/tcpclv4-qualification.md#local-write-boundaries) cover refusal and termination during submission. The [PKIX and BCP 195 reviews](../model/dtn/tls-policy-review.md) remain open. RFC 9174 governs this

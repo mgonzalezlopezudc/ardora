@@ -108,8 +108,8 @@ code 10. See [J2-123](../nato/anep-87-a-v2/requirements/janus-baseline.csv).
 
 ## What the mappings cover
 
-All 74 selected statements have draft source links. The 2,200
-[associations](catalog-links.csv) involve 2,134 distinct decisions because
+All 74 selected statements have draft source links. The 2,212
+[associations](catalog-links.csv) involve 2,146 distinct decisions because
 some decisions contribute to several statements. A link identifies a
 relevant passage. Individual fields, exceptions and model applicability
 still need review.
@@ -127,8 +127,8 @@ between a fixture and complete evidence. BP-C-REGISTRY now exercises
 administrative delivery. BP-C-BPSEC still carries an open item alongside
 the protected CRC, origination and fragment checks. The table excludes the `Open` marker from counts.
 
-The [mapping gaps](mapping-gaps.csv) group the remaining 2,529 decisions
-by source and clause. The 2,150 entries in `unmapped` have a draft scope assessment below. Another
+The [mapping gaps](mapping-gaps.csv) group the remaining 2,517 decisions
+by source and clause. The 2,138 entries in `unmapped` have a draft scope assessment below. Another
 359 entries provide background and 20 require source clarification.
 These counts cover only clauses with draft decisions. Consult
 [sections.csv](sections.csv) for pending material in supporting documents.
@@ -144,10 +144,10 @@ topic, subject to individual review. A new profile can change a judgment.
 | Protocol profile | Applicable | Conditional | Outside | Review | Total |
 |---|---:|---:|---:|---:|---:|
 | [Terrestrial AIS](../../protocol/ais/standards.md) | 0 | 541 | 509 | 1 | 1,051 |
-| [VDES](../../protocol/vdes/standards.md) | 0 | 654 | 141 | 1 | 796 |
-| [BPv7 and TCPCL](../../protocol/bpv7/features.md) | 0 | 185 | 62 | 0 | 247 |
+| [VDES](../../protocol/vdes/standards.md) | 0 | 643 | 141 | 1 | 785 |
+| [BPv7 and TCPCL](../../protocol/bpv7/features.md) | 0 | 184 | 62 | 0 | 246 |
 | [JANUS](../../protocol/janus/standards.md) | 0 | 53 | 3 | 0 | 56 |
-| **Total** | **0** | **1,433** | **715** | **2** | **2,150** |
+| **Total** | **0** | **1,421** | **715** | **2** | **2,138** |
 
 - **Applicable** identifies behavior in the selected profile. Start by
   comparing the decision with the catalog wording and a peer observation.

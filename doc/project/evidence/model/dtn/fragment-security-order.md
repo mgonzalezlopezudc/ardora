@@ -38,21 +38,25 @@ checking any BIB that also targets the payload.
 ## Native boundary
 
 The [test](../../../../../tests/protocol/dtn/BundleFragmentSecurityOrder.test)
-uses two literal fragments with ten-field primaries and byte-identical
+starts with two literal fragments with ten-field primaries and byte-identical
 copies of a BIB targeting the primary and payload. Python `hmac` generated
 the results over the original fragmentable primary and ADU `aa bb cc`
-before the payload was split into `aa` and `bb cc`. An independent
-CRC-32C calculation covers the retained BIB and each fragment payload.
-The ordinary codec classifies each fragment as unsupported and unvalidated.
-The protected decoder refuses both before invoking the test security
-adapter. The reference part uses the fixed extents to restore the
-original canonical fields and verifies both retained results with
-OpenSSL. The marked primary fails both checks even with the complete
-payload. The original primary still verifies when only the payload is
-incomplete or changed, while the payload check fails in both cases.
-The fixture passed in release and debug. In a release control that used
-the marked primary in the positive verification step, the fixture
-failed at the retained-result check.
+before the payload was split into `aa` and `bb cc`, using key bytes
+`00` through `2f`. A second serialized suffix changes `bb cc` to `bb cd`
+and replaces the payload block's independently calculated CRC-32C
+`704bfee1` with `9f7b95f8`. Its primary and complete BIB, including the BIB
+CRC, are byte-identical to those of the original suffix. The ordinary
+codec checks the block CRCs and classifies all three fragments as
+unsupported and unvalidated. The protected decoder refuses all three
+before invoking the test security adapter.
+
+The reference check uses the fixed extents to restore the original
+canonical fields. With the original suffix, OpenSSL verifies both
+retained results. With the modified suffix, the primary result still
+verifies and the reconstructed `aa bb cd` fails the payload result.
+The marked primary fails both checks even with the complete payload.
+The incomplete payload also fails its check with the original primary.
+The standalone fixture passed in release mode.
 
 The current [`BundleEncoding`](../../../../../src/ardora/applications/dtn/BundleEncoding.cc)
 requires CRC-32C on both primary and payload in plain fragments.
@@ -71,7 +75,7 @@ fragmentable whole with the replicated two-target BIB through actual
 origin, relay and destination paths. Compare the fragment wire and
 retained BIB against independent bytes, then send the suffix first and
 require exactly one application delivery after the gap closes and both
-results verify. Repeat with a changed payload and a recomputed fragment
-CRC. The transport checks should still pass while BIB verification
-prevents delivery. Apply reassembly limits before holding unverified
-material and check release on failure or expiry.
+results verify. Repeat with the modified suffix and require the CRC
+checks to pass and BIB verification to prevent delivery. Apply
+reassembly limits before holding unverified material and check release
+on failure or expiry.

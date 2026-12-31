@@ -1,4 +1,4 @@
-# Administrative endpoint allocation and report return capacity
+# BPv7 operating policy
 
 Two simulated bundle protocol agents (BPAs)
 configured with identical or equivalent administrative endpoint identifiers
@@ -132,3 +132,70 @@ The allocation and report fixtures passed four and six runs respectively
 in release and debug. The adjacent-tick comparison passed all six
 release runs. Changing the expected administrative classification of
 the distinct allocator in run 2 triggers the BPA 1 disposition check.
+
+## Canceling a queued transmission (BP5-098)
+
+An originating producer can cancel a whole outbound bundle while the
+bundle protocol agent still controls the only copy offered for transmission.
+Send a [BundleCancellation](../../../../../src/ardora/applications/dtn/BundleRequest.msg)
+on the original producer gate with its configured producer ID and the
+source, creation time and sequence from the admission result. The request
+ID correlates the reply. A successful reply carries reason 3,
+“Transmission canceled” ([RFC 9171 §5.12](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.12),
+page 32).
+
+The [agent](../../../../../src/ardora/applications/dtn/BundleProtocolAgent.cc)
+removes Forward pending, the only remaining hold in this state, and
+reclaims the stored bytes. It retains the identity for duplicate
+suppression. If deletion reporting is enabled and requested, it uses the
+released capacity to generate a report to the local report-to endpoint.
+The report still needs space for its own identity. Report defaults are
+unchanged.
+
+### Contact and ownership checks
+
+[BundleCancellation](../../../../../tests/protocol/dtn/BundleCancellation.test)
+in runs 0–2 queues four bundles at 100 ms with the same source and DTN creation time
+of 1100 ms. A contact opens at 300 ms and closes at 600 ms. The probe
+checks the records, expiry and retention constraints after each reply
+and watches UDP submissions through 700 ms.
+
+| Sequence | Request and expected disposition |
+|---|---|
+| 0 | A different producer at 150 ms and a mismatched producer ID at 160 ms leave the bundle pending. The owner cancels at 210 ms. Repeating at 220 ms fails. |
+| 1 | A 99 ms lifetime expires at 200 ms, before the simultaneous cancellation can take effect. |
+| 2 | The only UDP submission carries byte `42` (hexadecimal) at 300 ms. Cancellation at 350 ms fails even though the agent retains its copy. |
+| 3 | The 256-byte payload exceeds the path MTU once headers are included. The agent can still cancel at 450 ms after UDP declines the submission. |
+
+Run 1 requires exactly one local deletion indication for sequence 0 with
+reason 3 and DTN status time 1210 ms. Runs 0 and 2 require silence with
+reporting disabled and with reporting enabled but unrequested,
+respectively. Each of runs 0–2 records two canceled transmissions,
+one expiry and one retained bundle. The agent includes cancellations
+in its end-of-run record balance. These checks cover BP5-098 and the corresponding deletion
+and release steps BP5-095, BP5-096 and BP5-097 for this operating policy.
+
+Run 3 queues one bundle and attempts cancellation before queue export.
+The agent denies cancellation at 210 ms and exports the waiting bundle at
+250 ms. The queue format preserves unsent records only. It cannot
+transfer the duplicate history left by cancellation.
+
+The cancellation window ends on UDP submission, LTP block acquisition
+or TCPCL transfer start. This fixture exercises UDP. The interface
+excludes local delivery, fragments, imported queues, forwarded bundles
+and requests while the agent is down. It cannot recall copies held by
+a convergence layer. The broader retained-bundle condition in §5.12
+therefore remains only partially covered.
+
+## Destination membership
+
+[RFC 9171 §5.3](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.3)
+(page 26) continues forwarding after the local delivery procedure.
+In this profile `handleAccepted` puts a local service match on the
+registration's delivery queue. Only the other branch creates a forwarding
+record. A second local delivery can establish that the registration
+survives, but cannot demonstrate per-bundle disavowal or exclusion of
+self among forwarding targets (BP5-017 and BP5-018). Likewise, the agent
+cannot declare final forwarding failure while still holding a local
+delivery obligation for the same destination ([§5.4.2](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.4.2),
+page 28, BP5-047). These conditions remain unexercised.

@@ -303,3 +303,14 @@ The C1 table above describes the initial codec. Later fixtures also exercise for
 | [RFC 9174](../../standard/rfc/rfc9174/catalog.md) | TCPCLv4 session and transfer |
 | [RFC 9713](../../standard/rfc/rfc9713/catalog.md) | Update to RFC 9171 administrative record handling |
 | [RFC 9758](../../standard/rfc/rfc9758/catalog.md) | Updated IPN endpoint syntax and comparison |
+
+## Producer cancellation
+
+The [operating policy](../../model/dtn/operating-policy.md#canceling-a-queued-transmission-bp5-098)
+allows the originating producer to cancel a waiting outbound whole
+bundle before transport commitment. The whole-bundle report codec also
+accepts deletion reason 3. Fragment reports retain their existing reason
+constraints. Requests for retained copies after submission remain outside
+the implemented cancellation window, so the broader cancellation rule
+in [RFC 9171 §5.12](https://www.rfc-editor.org/rfc/rfc9171.html#section-5.12)
+is only partially covered.

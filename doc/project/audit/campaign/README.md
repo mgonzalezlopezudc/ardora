@@ -6,6 +6,12 @@ about another station class, a different access method or the performance
 of a physical radio. Start with the [observations](observations.csv) to
 find the decision, scenario and comparison behind each verdict.
 
+The [31 December profile assessment](qualification-2026-12-31.md) replayed
+the evidence for all 44 partial mandatory decisions. Each build passed
+455 native runs and 22 TLS cases. The report explains why a successful
+test can still reproduce a lost satellite transfer and which controls
+would distinguish the remaining cases.
+
 The [standards inventory](../../evidence/standard/inventory/README.md)
 contains 4,663 draft decisions. All 290 from the
 [original assessment](../direct-requirements/assessment.csv) have now
@@ -247,7 +253,7 @@ and configuration. A successful replay records fixture outcomes. Review
 the assertions and any measured losses before changing a decision.
 
 ```bash
-python3 doc/project/enforcement/campaign.py --replay /tmp/ardora-native-results --jobs 2
+python3 doc/project/enforcement/campaign.py --replay out/ardora-native-results --jobs 2
 ```
 
 When adding a result, update the source link and applicability queue

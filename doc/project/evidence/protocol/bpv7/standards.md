@@ -209,6 +209,24 @@ for flags in (4, 0x24, 0x4006):
 
 In the golden bundle the primary CRC is `c1dee542` and the payload CRC is `6c831d64`. The CRC-32C standard check value for `123456789` is `e3069283`. The native unit test includes the full byte vectors, legal inner indefinite arrays, missing BIB and Bundle Age, exact length bounds, truncation, CRC corruption and lifetime boundaries. [BundleEncoding_1.test](../../../../../tests/unit/BundleEncoding_1.test).
 
+## TCPCL sender options
+
+By default the adapter submits a complete segment to TCP. To model a
+pause during submission, set both `segmentWriteSize` (bytes) and
+`segmentWriteInterval` (time) to positive values. Both default to zero.
+[The writer checks](../../model/dtn/tcpclv4-qualification.md#local-write-boundaries)
+distinguish refusal, which drains the segment, from termination, which
+closes the unfinished stream. A pending END releases the transmission
+hold only when submission finishes or the transfer is abandoned.
+
+`minSessionKeepalive` gives the lowest acceptable negotiated interval
+in seconds. Zero accepts disabled keepalives. The floor cannot exceed
+the local offer. Cleartext sessions may set `advertiseNodeId = false`
+to omit the local ID. The expected peer remains fixed, and mutual TLS
+requires the default advertised identity. The decimal string
+`initialTransferId` defaults to `"0"`. A higher value models a consumed
+prefix of the ID space so a bounded run can exercise exhaustion.
+
 ## Final TCPCL refusal
 
 A relay can decide that one TCPCL transfer is the last opportunity to

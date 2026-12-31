@@ -3,21 +3,11 @@ BP5-017,"Activate local delivery on a node also eligible as a forwarding target,
 BP5-018,After a local delivery attempt offer both the same node and a reachable peer as forwarding targets. Require that only the peer can receive the subject.
 BP5-047,"Keep destination membership under the relevant registration condition, make forwarding finally fail, and assert removal of Forward pending without releasing still-applicable delivery state."
 BP5-098,"Cancel a retained originating bundle before its open contact, assert deletion with reason 3 and no transmission, and contrast a cancellation request after the bundle is released."
-TC4-114,"Configure a source without an advertised node ID when the profile permits it, and require SESS_INIT to encode exactly zero length with the extension length immediately afterwards."
 TC4-122,"Configure acceptance of an authenticated or otherwise permitted unexpected ID, then verify recorded session identity and a subsequent route/peer lookup use the advertised ID rather than the configured expectation."
-TC4-125,Use a configured acceptable interval policy and offer unacceptable values near its boundary. Require Contact Failure and no session traffic while keeping MRUs and identity valid.
 TC4-127,"Enable a production session extension with a nonzero value length and compare emitted flags, type, length and body against a literal SESS_INIT vector."
 TC4-129,"Emit a supported production session extension with criticality active and inspect the whole flags octet, requiring only the critical bit and no reserved bits."
-TC5-024,"Seed the transfer allocator at the final uint64 ID. Complete that transfer and offer another, then require Resource Exhaustion SESS_TERM and no reuse or wraparound."
-TC5-103,"Force transport termination while an outbound message remains partially submitted, and assert that no SESS_TERM is inserted into its unfinished byte stream."
-TC5-104,Force termination with a partially submitted message and observe independent TCP closure at the peer despite absence of a decodable SESS_TERM.
 V2E-021,"Capture the transmitter power envelope on a sample grid finer than the ramp, and measure the crossing interval between −50 dBc and −1.5 dBc against approximately 417 µs."
-V2E-030,Drive an isolated one in the known training sequence and compare the emitted π/4-QPSK symbol to an independently mapped 11 pair at the correct symbol phase.
-V2E-031,"Drive an isolated zero in the known training sequence and compare the emitted π/4-QPSK symbol to an independently mapped 00 pair, with a one-bit control."
-V2E-033,Capture the modulation symbols of bursts with and without a Link ID field. Locate the end of training from its reference sequence and check that the first Link ID symbol immediately follows it in the applicable formats.
 V2E-034,Feed an independently encoded Link ID bit sequence containing all four dibits and compare complex symbols and differential phase transitions against π/4-QPSK.
-V2E-036,"Compare the unmasked 32-bit Reed–Muller codeword for all 64 six-bit Link IDs against Table 2 multiplication, including zero and all single-bit vectors."
-V2E-037,"Use two distinct Reed–Muller codewords, including the zero word, and compare the XOR between their unmasked and emitted bit streams with the specified 32-bit mask in wire order."
 V2E-039,Capture satellite bursts on two distinct Link IDs and decode the training-to-data boundary at symbol level to check that no Link ID field is inserted. Use a TX waveform with an expected Link ID field as a positive control.
 V2E-046,"Drive all symbol labels in each supported modulation family and compare the demapped transmitted constellation sequence, including differential transitions where applicable."
 V2E-049,Send repeating and alternating user data and compare the transmitted bit sequence and resulting power spectrum with a separately scrambled reference and a known unscrambled control.
@@ -31,11 +21,9 @@ V2E-062,Capture the pre-pattern systematic and parity tail output vector for a b
 V2E-065,"For each non-continuation Table 4 row, derive k1 × k2 and compare selected q primes and data and tail pattern IDs through encoder vectors, including the qualification for Link IDs 8–10."
 V2E-066,"For every continuation row using constituent sub-blocks, compare encoder vectors that detect selection of the overall block length in place of its factorized constituent length. Include the Link ID 34 tail exception."
 V2E-068,Measure coded burst length and the final symbol boundary for Link ID 34 and a comparable tail-bearing mode. Check that the independent Link ID 34 data vector ends without emitted termination bits.
-V2E-079,Drive tail clocks whose active symbols differ and compare exact copy counts at adjacent tail entries of two and three.
 V2E-080,Exercise Tail ID 0 and compare each of the six output groups against three systematic copies and one of each parity from the active branch.
 V2E-081,"Exercise Tail ID 1 and compare separate output groups for clocks 1, 2 and 6 versus clocks 3–5, including both parity bits each clock."
 V2E-082,"Contrast plain Tail ID 2 with a lettered variant, comparing two systematic copies and each active parity on every clock only for the plain ID."
-V2E-083,"For a code rate outside the three worked cases, build an independent expected tail vector from Table 6 and the referenced ETSI rules. Compare pattern index, ordering, omission and repeat counts."
 V2E-086,"Use a multiline tail pattern and nonidentical encoder outputs to check the first-to-last entry order, including the transition between printed rows."
 V2E-092,Capture a genuinely multisegment datagram before FEC and compare all fragments against a reference CRC over the complete datagram. Check that only the final segment carries that datagram check sequence.
 V2E-109,"Use asymmetric data and a known mask, reconstruct scrambled output from symbols and distinguish MSB-first from LSB-first for multiple bytes."

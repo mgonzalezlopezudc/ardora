@@ -28,13 +28,19 @@ The active endpoint sends its contact header at TCP establishment. The passive e
 
 [BundleTcpSession](../../../../../tests/protocol/dtn/BundleTcpSession.test) exercises 56 cases. The active role receives a lower-version contact prefix in run 50. Both builds initially reset TCP. After the closure correction, both sent FIN without SESS_INIT or SESS_TERM. Run 30 separately observes the passive role's v4 contact header and immediate SESS_TERM Version mismatch, followed by FIN after the peer reply. Runs 24 and 51 set all seven reserved contact bits with CAN_TLS clear in each receiving role.
 
-Run 51 proposes a smaller Segment MRU on an established session. Message Unexpected is followed by the remaining segment at the original negotiated limit. This exercises the live change restriction in TC4-126. The independent peer reduces the limit on a subsequent connection, as described below. TC4-114, TC4-122 and TC4-125 remain conditional. The profile always supplies a local node ID, accepts only the configured peer ID, and has no separate keepalive acceptance policy.
+Run 51 proposes a smaller Segment MRU on an established session. Message Unexpected is followed by the remaining segment at the original negotiated limit. This exercises the live change restriction in TC4-126. The independent peer reduces the limit on a subsequent connection, as described below. The [writer cases](tcpclv4-qualification.md#local-write-boundaries) separately vary the advertised node ID and the minimum acceptable keepalive.
 
 The transfer cases differentiate whole-bundle and segmented transfers, early refusal, and acceptance of a later queued transfer. Run 52 pipelines two complete transfers and requires the first transfer's ACK before refusal of the second. Run 49 queues an eligible outbound bundle after the original SESS_TERM and checks that no START appears before TCP closes. It also checks refusal of a new inbound START and its continuation during Ending.
 
 [TcpclMandatoryWireFlags](../../../../../tests/protocol/dtn/TcpclMandatoryWireFlags.test) passed all four runs in each mode. Two runs check outbound segmentation with one literal Transfer Length item and verify that reserved ACK bits leave transfer progress unchanged. Two runs send a two-segment bundle without a Transfer Length item, check exact application delivery, and compare the results with reserved session item, segment and termination flags clear or set. Reserved segment bits are copied in the ACK. Other controls distinguish matching, short, long and duplicate Transfer Length items, and optional and critical unknown items with the same reserved flags set.
 
-The CLA hands each complete message to TCP in one request. Early-refusal cases observe the segment tail after refusal while TCP is still delivering the message. Evidence for an application with partially submitted messages remains open, including termination at that boundary. Session item emission, exhaustion of 64-bit transfer IDs and the remaining certificate controls are outside the observations above.
+The default connection submits each segment in one TCP request. In
+[BundleTcpPartialWrite](../../../../../tests/protocol/dtn/BundleTcpPartialWrite.test),
+the peer refuses the transfer while the sender still holds part of the
+segment. Even with one byte left, the sender completes that segment and
+starts no further segment for the refused transfer (TC5-065 and TC5-066).
+Termination during a partial write instead closes TCP at the observed
+prefix without inserting SESS_TERM (TC5-103 and TC5-104).
 
 ### Failure during a duplex transfer
 
@@ -60,7 +66,7 @@ between a retained copy and a pending transfer.
 
 ## Paired TLS evidence
 
-The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 82 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
+The campaign replays eight controls with the [two-node driver](verify_tcpcl_tls.py) and 89 with the [independent peer driver](verify_tcpcl_tls_peer.py) in each build mode. The shared observations cover the TLS-enabled ARDORA builds. The peer driver compiles a relay and uses Python `cryptography` and runtime test credentials.
 
 | Decisions | Observed result and boundary |
 |---|---|
@@ -91,11 +97,13 @@ and the peer checks the negotiated version, suite and group. Compare the
 remaining enabled combinations with the effective library policy before
 closing TC4-080.
 
-TC4-114, TC4-122 and TC4-125 depend on optional negotiation policies.
-The fixed-peer configuration requires the expected node and accepts a
-negotiated keepalive of zero. TC4-127 and TC4-129 require transmission of
-session extensions, while TC5-024 requires transfer ID exhaustion. The
-bounded fixture cannot reach that counter value. TC5-065, TC5-103 and
-TC5-104 require control of a partially submitted message. Here one TCP
-request submits the entire segment. Splitting a read at the peer gives
-no evidence of an interrupted write at the sender.
+The [TLS policy review](tls-policy-review.md) distinguishes default
+settings from forced TLS 1.3 suite choices. Both roles also reject a
+TLS-1.2-only peer that advertised TLS support. TC4-063 and TC4-080
+remain partial.
+
+An omitted local ID has length zero (TC4-114). A negotiated keepalive
+below the configured floor produces Contact Failure (TC4-125). A sender
+that uses the last available ID terminates for Resource Exhaustion
+(TC5-024). Accepting an unexpected peer ID (TC4-122) and originating
+session extensions (TC4-127 and TC4-129) remain conditional.

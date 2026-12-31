@@ -53,6 +53,38 @@ oracle and retain the general statement as an edition discrepancy
 (V2E-040 and V2M-018). The mode lookup checks the format index, which is also
 needed when the burst omits the field. [Annex 2 Link ID discussion](campaign.md#reading-a-link-id-in-the-packet-model)
 
+## Training and Link identification
+
+With `encodeBits` enabled, ASM Link 4 now carries the 27-bit satellite
+training sequence from M.2092-2 Table 1, p. 13. It previously used the
+terrestrial sequence. [The Link ID fixture](../../../../../tests/protocol/vdes/M20922MandatoryLinkIdEncoding.test)
+checks each training bit as a repeated pair at the mapper input. In the
+ten header modes (1–7, 11, 17 and 19), the masked Link ID begins at bit 54.
+Five satellite VDE modes carry data alone in this model. That observation
+leaves the satellite field discrepancy above open.
+
+For each of 64 six-bit inputs, the fixture multiplies the input by the
+Table 2 matrix modulo two. It compares all 32 result bits with the encoder
+before masking and checks the masked result against Table 3. At the radio
+medium it checks the actual word and recovers the mask by exclusive OR.
+A synthetic zero input isolates the mask without claiming a Link 0 radio
+mode. V2E-036 and V2E-037 cover these bit comparisons. V2E-030, V2E-031 and
+V2E-033 still require modulated symbols to establish phase and timing.
+
+### Turbo termination
+
+[The tail fixture](../../../../../tests/protocol/vdes/M20922MandatoryTurboTail.test)
+checks six literal groups of retained or repeated bits per block before
+scrambling. Twelve coded modes produce fifteen blocks because Link 28
+has four. The comparison runs twice with a change to the final input
+bit. M.2092-2 Tables 4 and 6 select the rate and tail patterns 2a, 2b,
+2e, 6a, 7a, 8, 8a and 8b. For branch ordering see
+[ETSI EN 302 583 V1.2.1 §§5.3.1–5.3.2 and Table 5.3](https://www.etsi.org/deliver/etsi_en/302500_302599/302583/01.02.01_60/en_302583v010201p.pdf#page=16).
+The ETSI table lacks the 3/4 rate, so the Recommendation supplies the
+applicable pattern. The vectors include rates outside the worked cases
+(V2E-083). Pattern 2e on Link 32 checks two copies. No configured pattern
+requires three, leaving V2E-079 partial.
+
 ## ASM retries and satellite transfers
 
 The seven fixtures in this section passed in debug and release. Some

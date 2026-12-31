@@ -195,6 +195,7 @@ bpv7,BP-C-WIRE,tests/protocol/dtn/BundleOriginOptions.test,0–4
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFlagAdmission.test,0
 bpv7,BP-C-FRAGMENTS,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleProtectedCrc.test,0–6
+bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFragmentPrimary.test,0
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleDeterministicCbor.test,0
 bpv7,BP-C-WIRE,tests/unit/BundleEncoding_1.test,0
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleFormat.test,21–51
@@ -221,10 +222,12 @@ bpv7,BP-C-REPORT,tests/protocol/dtn/BundleNoTimelyContactReport.test,0–13
 bpv7,BP-C-REPORT,tests/protocol/dtn/BundleTrafficPared.test,0–18
 bpv7,BP-C-REGISTRY,tests/protocol/dtn/BundleAdministrativeRegistry.test,0–1
 bpv7,BP-C-TCP,tests/protocol/dtn/Tcpclv4Stream.test,0–1
+bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpPartialWrite.test,0–15
 bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpSession.test,0–49
 bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpReconnect.test,0–7
 bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpKeepaliveBoundary.test,0–2
 bpv7,BP-C-BPSEC,Open,—
+bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleFragmentPrimary.test,0
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleProtectedCrc.test,0–10
 janus,J4-ANNEXD,tests/unit/JanusAnnexD_1.test,1
 janus,J4-ANNEXD,tests/protocol/janus/JanusAnnexExchange.test,13
@@ -313,7 +316,7 @@ vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatPriority.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatRac.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,0–4
 bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpSession.test,0–52
-bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–81
+bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls_peer.py,0–88
 bpv7,BP-C-TCP,doc/project/evidence/model/dtn/verify_tcpcl_tls.py,0–7
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–5
 bpv7,BP-C-BPSEC,tests/protocol/dtn/BundleSecurityOrigination.test,0–3
@@ -386,6 +389,8 @@ vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerReceiveWindows.test,0–7
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdeTerReusePool.test,0–46
 vdes,VDES-C-LOAD,tests/protocol/vdes/M20922AsmMixedRetries.test,0–7
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922AsmMessageZeroMode.test,0
+vdes,VDES-C-FRAME,tests/protocol/vdes/M20922MandatoryLinkIdEncoding.test,0
+vdes,VDES-C-FRAME,tests/protocol/vdes/M20922MandatoryTurboTail.test,0
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922VdesTransmissionBits.test,0–1
 vdes,VDES-C-FRAME,tests/protocol/vdes/M20922VdeTerLiveHandoff.test,0
 vdes,VDES-C-SAT,tests/protocol/vdes/M20922VdeSatBoardVectors.test,0

@@ -83,6 +83,30 @@ FORWARDING_CONTROLS = (
 )
 
 
+WRITER_CONTROLS = (
+    ('dtn/BundleTcpPartialWrite', '${case} == 14 ? 58B : 20B',
+     '${case} == 14 ? 59B : 20B', 'Wrong number of locally submitted segment bytes'),
+    ('dtn/BundleTcpPartialWrite', 'scenario == 3 ? 40 : 20);',
+     'scenario == 3 ? 40 : 21);', 'Unexpected TCPCL stream at exchange 3 byte 0, got 0'),
+    ('dtn/BundleTcpPartialWrite', '${case} == 3 ? 970ms : 0ms',
+     '${case} == 3 ? 971ms : 0ms', 'Partial END did not terminate at the exact residence deadline'),
+    ('dtn/BundleTcpPartialWrite', '${case} <= 8 ? 2 : 0',
+     '${case} <= 8 ? 1 : 0', 'Unexpected TCPCL stream at exchange 2 byte 0, got 1'),
+    ('dtn/BundleTcpPartialWrite', 'advertiseNodeId = ${case} != 9',
+     'advertiseNodeId = true', 'Unexpected TCPCL stream at exchange 1 byte 20, got 12'),
+    ('dtn/BundleTcpPartialWrite', '18446744073709551615',
+     '18446744073709551616', 'initialTransferId must be an unsigned 64-bit decimal integer'),
+    ('dtn/BundleTcpPartialWrite', 'add(fromHex("050005"), fromHex("050105"));',
+     'add(fromHex("050000"), fromHex("050100"));', 'Unexpected TCPCL stream at exchange 3 byte 2, got 5'),
+    ('dtn/BundleFragmentPrimary', '9f8a070100',
+     '9f89070100', 'CRC-free fragment with BIB: expected disposition 4, got 1'),
+    ('vdes/M20922MandatoryLinkIdEncoding', '"010001010010010000000110011"',
+     '"110001010010010000000110011"', 'Training label mismatch for Link ID 4 at bit 0'),
+    ('vdes/M20922MandatoryTurboTail', '{32, 0, 1248, {"0010"',
+     '{32, 0, 1248, {"0110"', 'Turbo tail mismatch on Link 32 block 1 clock 1 at coded bit 1249'),
+)
+
+
 def run(directory, controls=CONTROLS):
     directory.mkdir(parents=True, exist_ok=False)
     for name, old, new, diagnostic in controls:
@@ -126,3 +150,4 @@ if __name__ == '__main__':
     run(directory / 'profiles', PROFILE_CONTROLS)
     run_transfer_controls(directory / 'transfers')
     run_transfer_controls(directory / 'forwarding', FORWARDING_CONTROLS)
+    run_transfer_controls(directory / 'writer', WRITER_CONTROLS)

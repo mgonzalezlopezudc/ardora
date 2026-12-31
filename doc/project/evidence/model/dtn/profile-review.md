@@ -18,7 +18,7 @@ and [wire profile](../../protocol/bpv7/standards.md) define the supported subset
 | BP4-003 | [Deterministic output](../../../../../tests/protocol/dtn/BundleDeterministicCbor.test) compares literal CBOR heads and independent checksums for primary fields, fragments, canonical blocks, administrative records and protected envelopes. Widths change at 24, 256, 65,536 and 2³² where the field permits. | Security results are fixed inputs. Refragmentation preserves opaque private bytes. The receiver declines legal indefinite inner arrays and rejects indefinite block data as malformed. |
 | BP4-019, BP4-021, BP4-109, BP4-117 | [Origin and codec vectors](origination.md#whole-bundle-wire-options) verify X-25 and CRC-32C size, byte order and coverage with zeroed checksum values. | X-25 output applies to the primary and payload of plain whole data. Inner indefinite arrays remain outside the selected grammar. |
 | BP4-077 | Endpoint normalization accepts configured `dtn` and `ipn` identities. [BundleIpnEndpointMatching](../../../../../tests/protocol/dtn/BundleIpnEndpointMatching.test) tests three distinct node identifiers and equivalent wire forms. | Unique assignment across nodes is a deployment property. The test does not check two nodes configured with the same or equivalent administrative identifier. |
-| BP4-090 | `appendPrimaryBlock` selects eight base fields plus two fragment fields and a CRC field when present. [BundleSecurityOrigination](../../../../../tests/protocol/dtn/BundleSecurityOrigination.test) checks a CRC-free eight-field primary protected by a primary-targeted BIB. | That security origination profile protects whole bundles. It does not emit a primary-protected fragment with the ten-field CRC-free primary. |
+| BP4-090 | [BundleSecurityOrigination](../../../../../tests/protocol/dtn/BundleSecurityOrigination.test) checks the eight-field primary with a primary-targeted BIB. [BundleFragmentPrimary](../../../../../tests/protocol/dtn/BundleFragmentPrimary.test) checks four eleven-field outputs with CRC-32C, including offsets 23 and 24 and a fragment ending exactly at the maximum unsigned 64-bit total. | A ten-field CRC-free fragment with a retained BIB reaches the unsupported boundary. Omitting that BIB or adding a checksum item is malformed. Emission of a valid protected fragment remains open. |
 | BP4-052 | RFC 9171 §9.6 records `dtn` and `ipn`. Section 4.2.5.1.1 defines the `dtn` scheme. [RFC 9758 §§5–6](https://www.rfc-editor.org/rfc/rfc9758.html#section-5) updates `ipn` representation and interpretation. The [registry and endpoint review](origination.md#matching-endpoint-identities) links the corresponding IANA entries. | This is a specification and registry check for the two supported schemes. The implementation accepts bounded subsets of both schemes. |
 
 ## Age, hop count and forwarding
@@ -49,6 +49,16 @@ and [wire profile](../../protocol/bpv7/standards.md) define the supported subset
 | BP5-098 | [BundleRequest](../../../../../src/ardora/applications/dtn/BundleRequest.msg) supplies origination fields. The producer interface has no application cancellation request. | The retained-origin cancellation condition is unavailable in this profile. Deletion with reason 3 and the after-release control are not established. |
 
 ## Security and TCPCL acknowledgement flags
+
+**Security and fragmentation.** [RFC 9172 §5.2](https://www.rfc-editor.org/rfc/rfc9172.html#section-5.2)
+prohibits adding an integrity or confidentiality block to a bundle already
+marked as a fragment. Fragmentation also changes the primary fields that
+enter [canonicalization](https://www.rfc-editor.org/rfc/rfc9172.html#section-4).
+A retained integrity block alone therefore cannot establish a valid result.
+In the fragment fixture the whole-bundle control calls the test verifier
+twice. Marked fragments stop before signing or verification. A positive
+case requires an applicable processing role and retained security targets
+whose integrity can be established at that stage.
 
 **BP6-048.** [RFC 9171 §8](https://www.rfc-editor.org/rfc/rfc9171.html#section-8) requires BPSec support. Per-bundle use is optional. [BundleSecurityOrigination](../../../../../tests/protocol/dtn/BundleSecurityOrigination.test) and the [context qualification](../../protocol/bpv7/bpsec-context-qualification.md) cover selected whole-bundle BIB and BCB profiles with positive and wrong-key controls. The configured targets, algorithms, peer and roles are bounded. Protected fragments, arbitrary extension targets and general policy combinations are not established. Selected support does not qualify every BPSec target or policy.
 

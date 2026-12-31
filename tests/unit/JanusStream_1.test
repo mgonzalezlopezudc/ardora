@@ -43,12 +43,16 @@ auto frame = [](int i) {
         data.push_back(std::stoi(hex.substr(j, 2), nullptr, 16));
     return data;
 };
-for (int scenario : {0, 1, 2, 3, 4, 5}) {
+for (int scenario : {0, 1, 2, 3, 4, 5, 6}) {
     JanusSampleStream stream;
     stream.rate = 48000;
     stream.threshold = .12;
     stream.options.blind = true;
     stream.cancellation = scenario >= 4;
+    if (scenario == 6) {
+        stream.cancellationPasses = 2;
+        stream.cancellationDelay = 24;
+    }
     std::vector<double> samples(4800*23);
     auto render = [&](int id, int offset, double gain) {
         auto bytes = frame(id);
@@ -61,14 +65,16 @@ for (int scenario : {0, 1, 2, 3, 4, 5}) {
     if (scenario)
         render(scenario == 2 ? 2 : 0, 0, 1);
     if (scenario >= 3)
-        render(1, scenario == 5 ? 6000 : 0, .35);
+        render(1, scenario == 5 ? 6000 : scenario == 6 ? 2400 : 0, .35);
+    if (scenario == 6)
+        render(2, 5700, .13);
     int packets = 0;
     for (size_t start = 0; start < samples.size(); start += 4800) {
         std::vector<double> block(samples.begin() + start, samples.begin() + start + 4800);
         stream.append(block, std::vector<double>(4800, scenario ? 0 : .1), {}, true);
         for (auto packet : stream.detect()) {
             auto bytes = packet->peekDataAsBytes()->getBytes();
-            if (scenario == 2)
+            if (scenario == 2 || (scenario == 6 && packets == 2))
                 bytes = janus::recoverJanusFrame(bytes);
             JANUS_CHECK(bytes == frame(scenario == 2 ? 2 : packets));
             ++packets;
@@ -76,13 +82,43 @@ for (int scenario : {0, 1, 2, 3, 4, 5}) {
         }
     }
     EV << "scenario " << scenario << " triggers " << stream.triggers << " packets " << packets << "\n";
-    JANUS_CHECK(packets == (scenario < 2 ? 0 : scenario < 4 ? 1 : 2));
+    JANUS_CHECK(packets == (scenario < 2 ? 0 : scenario < 4 ? 1 : scenario == 6 ? 3 : 2));
     JANUS_CHECK(stream.decoded == packets);
+    if (scenario == 6)
+        JANUS_CHECK(stream.cancelled == 2);
     if (!scenario)
         JANUS_CHECK(stream.searches > 0 && stream.triggers == 0);
     if (scenario == 1)
         JANUS_CHECK(stream.rejected > 0);
 }
+// Separate timing and Doppler hypotheses in one 66-chip search.
+JanusSampleOptions opts;
+opts.blind = true;
+auto bins = janus::encodeJanusTones(frame(0));
+JanusSymbols pilot(bins, 160, true);
+std::vector<double> pair(66 * 300);
+addJanusSamples(pair, pilot, std::vector<double>(bins.size(), 1), 300, 1.01, 0);
+addJanusSamples(pair, pilot, std::vector<double>(bins.size(), .85), 8700, .99, 0);
+auto peaks = scanJanusPreambles(pair, opts, 3, .12, false, true);
+for (int target : {300, 8700}) {
+    JANUS_CHECK(std::any_of(peaks.locks.begin(), peaks.locks.end(), [&](const JanusSampleResult& lock) {
+        return std::abs(lock.onset - target) < 70 && std::abs(lock.scale - (target == 300 ? 1.01 : .99)) < .003;
+    }));
+}
+std::vector<double> noise(66 * 300);
+std::mt19937 rng(123);
+std::normal_distribution<double> white;
+for (auto& sample : noise)
+    sample = white(rng);
+const auto full = scanJanusPreambles(noise, opts, 3, .12, true, false);
+const auto staged = scanJanusPreambles(noise, opts, 3, .12, true, true);
+JANUS_CHECK(full.locks.empty() && staged.locks.empty());
+JANUS_CHECK(staged.projections < full.projections && staged.threshold > .015 && staged.threshold < .12);
+std::vector<double> weak = noise;
+addJanusSamples(weak, pilot, std::vector<double>(bins.size(), .355), 300, 1, 0);
+JANUS_CHECK(scanJanusPreambles(weak, opts, 1, .12, false, false).locks.empty());
+auto acquired = scanJanusPreambles(weak, opts, 3, .12, true, true);
+JANUS_CHECK(!acquired.locks.empty() && std::abs(acquired.locks[0].onset - 300) < 70);
 EV << "JANUS stream verified\n";
 
 %contains: stdout

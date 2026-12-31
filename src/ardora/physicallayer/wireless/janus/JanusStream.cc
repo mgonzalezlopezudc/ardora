@@ -58,25 +58,33 @@ std::vector<Packet *> JanusSampleStream::detect()
     auto slice = [&](int64_t first, int64_t end) {
         return std::vector<double>(residual.begin() + (first - base), residual.begin() + (end - base));
     };
-    auto scan = [&](int64_t start, const std::vector<uint8_t>& subtracted) {
-        auto lock = searchJanusPreamble(slice(start, start + 66 * chip), options);
+    auto scan = [&](int64_t start, int depth) {
+        const auto result = scanJanusPreambles(slice(start, start + 66 * chip), options,
+                maxHypotheses, threshold, adaptiveDetection, stagedSearch);
         ++searches;
-        if (lock.quality < threshold || lock.hits < 20)
-            return;
-        const int64_t onset = start + std::llround(lock.onset);
-        for (const auto& candidate : pending)
-            if (std::abs(double(candidate.first - onset) + candidate.lock.onset) < 2 * chip)
-                return;
-        ++triggers;
-        const int64_t first = std::max(base, onset - chip);
-        lock.onset += start - first;
-        const auto duration = int64_t(std::ceil(double(janus::baselineChips) * chip / lock.scale));
-        pending.push_back({first, onset + duration + chip, lock, janus::baselineChips, subtracted});
+        projections += result.projections;
+        lastThreshold = result.threshold;
+        for (auto lock : result.locks) {
+            if (lock.hits < 20)
+                continue;
+            const int64_t onset = start + std::llround(lock.onset);
+            const bool duplicate = std::any_of(pending.begin(), pending.end(), [&](const Pending& candidate) {
+                return std::abs(double(candidate.first - onset) + candidate.lock.onset) < 2 * chip &&
+                        (maxHypotheses == 1 || std::abs(candidate.lock.scale - lock.scale) < .006);
+            });
+            if (duplicate)
+                continue;
+            ++triggers;
+            const int64_t first = std::max(base, onset - chip);
+            lock.onset += start - first;
+            const auto duration = int64_t(std::ceil(double(janus::baselineChips) * chip / lock.scale));
+            pending.push_back({first, onset + duration + chip, lock, janus::baselineChips, depth});
+        }
     };
     // Each search admits 32 new candidate chip starts, plus the complete
     // preamble and two guard chips. No arrival timestamps enter this loop.
     while (search + 66 * chip <= next) {
-        scan(search, {});
+        scan(search, 0);
         search += 32 * chip;
     }
 
@@ -95,7 +103,11 @@ std::vector<Packet *> JanusSampleStream::detect()
             continue;
         }
         const bool chat = bytes[1] == 11 && (bytes[2] >> 2) == 2;
-        if (bytes == it->subtracted || (chat && janus::janusChatLength(bytes[3] & 3, bytes[4] >> 3) < 3)) {
+        const int64_t onset = it->first + std::llround(result.onset);
+        const bool duplicate = std::any_of(delivered.begin(), delivered.end(), [&](const Delivery& frame) {
+            return std::abs(frame.onset - onset) < 2 * chip && frame.bytes == bytes;
+        });
+        if (duplicate || (chat && janus::janusChatLength(bytes[3] & 3, bytes[4] >> 3) < 3)) {
             ++rejected;
             it = pending.erase(it);
             continue;
@@ -127,11 +139,14 @@ std::vector<Packet *> JanusSampleStream::detect()
         timing->setStartTime(start);
         timing->setEndTime(std::min(next / rate, start + double(it->chips) * chip / (result.scale * rate)));
         packets.push_back(packet);
-        if (valid)
+        if (valid) {
+            delivered.push_back({onset, bytes});
             ++decoded;
+        }
         else
             ++rejected;
-        if (valid && cancellation && it->subtracted.empty() && cancelJanusSamples(samples, result, options)) {
+        if (valid && cancellation && it->depth < cancellationPasses &&
+                cancelJanusSamples(samples, result, options, cancellationDelay)) {
             ++cancelled;
             const auto first = it->first;
             std::copy(samples.begin(), samples.end(), residual.begin() + (first - base));
@@ -139,8 +154,9 @@ std::vector<Packet *> JanusSampleStream::detect()
             // been masked. Reacquire on the residual and let the usual
             // scheduling logic wait for the weaker frame's own final chip.
             auto index = it - pending.begin();
+            const int depth = it->depth + 1;
             pending.erase(it);
-            scan(first, bytes);
+            scan(first, depth);
             it = pending.begin() + index;
         }
         else
@@ -149,6 +165,10 @@ std::vector<Packet *> JanusSampleStream::detect()
     int64_t retain = std::max(base, search - chip);
     for (const auto& candidate : pending)
         retain = std::min(retain, candidate.first);
+    // Retain identities only while another lock could cover that onset.
+    delivered.erase(std::remove_if(delivered.begin(), delivered.end(), [&](const Delivery& frame) {
+        return frame.onset + 2 * chip < retain;
+    }), delivered.end());
     residual.erase(residual.begin(), residual.begin() + (retain - base));
     return packets;
 }

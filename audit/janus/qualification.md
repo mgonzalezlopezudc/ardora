@@ -122,6 +122,18 @@ subtractions. The sensor started no candidates in 106 searches. The
 scanning on the same recordings. These tests describe simulation behavior.
 They do not certify a modem or demonstrate field sensitivity.
 
+## Adaptive acquisition and cancellation
+
+The [adaptive example](../../examples/janus/README.md#compare-acquisition-at-low-signal-power)
+runs a staged timing and Doppler search while acoustic paths evolve.
+The buoy delivered six baselines from 41 candidates and rejected 35.
+The [five-band comparison](matrix.md#adaptive-acquisition) recovered
+161 of 200 frames, including 20 of 20 at −12 dB. The [paired statistical
+comparison](stats.md) reports acquisition, packet errors, conditional
+bit errors and false alarms with synthetic and measured channel inputs.
+The [cancellation fixture](cancellation.md#carrier-alignment-for-the-channel-fit)
+checks three overlapping signals independently of the noise study.
+
 ## Measured channels and standards evidence
 
 The [measured replay](measured-results.md) uses 210 fitting and 210 held-out transmissions on separate records from one deployment. Each record supplies six channel windows reused across noise levels and draws. Synthetic noise and frequency translation limit the inference. The discrepancy at −6 dB warrants validation on independent deployments with recorded JANUS outcomes before adopting any fitted curve.

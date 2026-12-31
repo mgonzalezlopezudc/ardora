@@ -11,6 +11,11 @@ module JanusReceiver extends SnirReceiverBase like IReceiver
     parameters:
         bool sampleAutonomous = default(false); // Run a continuous detector clock independent of packet reception events.
         bool sampleCancellation = default(false); // Subtract a validated decoded waveform and retry on the residual.
+        bool sampleAdaptiveDetection = default(false); // Estimate a local pilot threshold below the configured ceiling.
+        bool sampleStagedSearch = default(false); // Screen a sparse time and Doppler grid before refinement.
+        int sampleMaxHypotheses = default(1); // Distinct peaks per search, 1 to 8.
+        int sampleCancellationPasses = default(1); // Maximum subtraction depth per candidate, 1 to 8.
+        int sampleCancellationDelay = default(0); // Last fitted delay in samples, 1 to 128. Zero uses chip fits.
         double sampleDetectionThreshold = default(0.12); // Mean normalized pilot energy, 0.015 to 1.
         bool sampleDecoding = default(sampleAutonomous); // Native passband receiver for A-E and dyadic chip durations.
         bool sampleContinuous = default(sampleAutonomous); // Buffer arriving waveforms on a common receiver clock and acquire blindly.

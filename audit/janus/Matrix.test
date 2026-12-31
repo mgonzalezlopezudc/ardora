@@ -30,6 +30,11 @@ while (input.read(reinterpret_cast<char *>(&count), sizeof(count))) {
     receiver.options.blind = true;
     receiver.rate = options.grid.rate();
     receiver.threshold = 0.12;
+    if (getenv("JANUS_MATRIX_ADAPTIVE")) {
+        receiver.adaptiveDetection = true;
+        receiver.stagedSearch = true;
+        receiver.maxHypotheses = 3;
+    }
     int matches = 0, wrong = 0;
     // Allow a full scan before the signal, then observe through chip 320.
     samples.insert(samples.begin(), 80 * 300, 0);

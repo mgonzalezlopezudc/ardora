@@ -25,6 +25,7 @@ what the sender hears or announces.
 | `SampleReceiver` | The buoy demodulates 48 kHz samples with a varying chip clock and two echoes. Compare delivery times with `PointToPoint`. |
 | `ContinuousSamples` | Buffer arriving waveforms on a common clock, vary the channel, track the sampling rate and schedule a 5 ms tail. First delivery occurs at 3.405 s. |
 | `AutonomousReceiver` | Scan during idle noise, sense power before gain and attempt cancellation after decoding. |
+| `AdaptiveReceiver` | Compare staged acquisition, multiple candidates, channel fitting and motion within each frame. |
 | `Contention` | Two sensors start 0.5 s apart and share a listener. The second sensor's last initial observation overlaps the first sensor's transmission. Compare its energy-busy windows with the later departures. |
 | `AdaptiveBackground` | The point-to-point sender estimates the background from the first 22 windows. Inspect the `backgroundEstimate` vector. |
 | `SingleRepeat` | The sensor queues a pair at 0 s. Its announcement departs at 2.2 s, and its follow-up departs at 11.2 s. The buoy delivers them at 3.4 s and 12.4 s. |
@@ -319,3 +320,33 @@ at the end of a run. A cancellation counts a subtraction, even if the
 retry finds no other frame. Compare delivered bytes against known inputs
 to measure misses and false deliveries. The [qualification matrix](../../audit/janus/matrix.md)
 does this for synthetic recordings across Bands A–E.
+
+## Compare acquisition at low signal power
+
+Run `ardora --release -u Cmdenv -c AdaptiveReceiver -r 0` for the
+combined example. For a controlled comparison change only the receiver
+options on the same recordings with the [paired runner](../../audit/janus/stats.md).
+The example also changes propagation and cancellation.
+
+| Receiver parameter | Default | Effect when enabled |
+| --- | ---: | --- |
+| `sampleAdaptiveDetection` | false | Set the threshold to 3.5 times the median candidate score, bounded by 0.015 and `sampleDetectionThreshold`. |
+| `sampleMaxHypotheses` | 1 | Retain up to eight distinct timing and Doppler peaks per scan. |
+| `sampleStagedSearch` | false | Screen at half-chip intervals and 0.5% frequency steps before searching nearby cells at full resolution. |
+| `sampleCancellationPasses` | 1 | Limit each candidate to one through eight successive subtractions with `sampleCancellation` enabled. |
+| `sampleCancellationDelay` | 0 | Fit one stationary channel from delay zero through this many samples (1–128). Zero retains the per-chip fit. |
+
+The pilot score averages normalized tone energy over 32 chips. Most
+time and frequency offsets miss the pilot, so their median estimates
+the local background score. The factor 3.5 is a simulation choice. A
+persistent structured interferer can raise that estimate. Staged search
+refines cells reaching 70% of the threshold to allow for mismatch on
+the coarse grid. It can miss a peak between cells. Inspect
+`sample spectral projections` for the number of uncached 300-sample
+tone projections. This count excludes refinement and decoding costs.
+
+With `continuousMotion` enabled on `JanusSamplePropagation`, the
+receiver interpolates each ray's arrival time and gain across the frame.
+For example, `sourceAccelerationZ = -0.2` applies a downward acceleration
+of 0.2 m/s² during each transmission. This local extrapolation leaves
+the mobility module's trajectory between transmissions unchanged.

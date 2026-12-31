@@ -233,6 +233,7 @@ class JanusReceiver : public GenericReceiver, public cListener, public JanusSamp
         GenericReceiver::finish();
         if (freeRunning) {
             recordScalar("sample searches", sampler.searches);
+            recordScalar("sample spectral projections", sampler.projections);
             recordScalar("sample triggers", sampler.triggers);
             recordScalar("sample rejected", sampler.rejected);
             recordScalar("sample decoded", sampler.decoded);
@@ -262,6 +263,39 @@ class JanusReceiver : public GenericReceiver, public cListener, public JanusSamp
         }
         if (burst.timing) {
             for (const auto& ray : burst.timing->rays) {
+                if (!ray.points.empty()) {
+                    const auto grid = sampleOptions.grid;
+                    grid.validate();
+                    const double rate = grid.rate();
+                    const double length = double(grid.chipSize()) * amplitudes.size();
+                    if (!std::isfinite(onset) || !std::isfinite(clockRate) || !(clockRate > 0) ||
+                            !std::isfinite(variation) || !(std::abs(variation) < 1) || samples.size() > INT_MAX)
+                        throw cRuntimeError("Invalid JANUS moving ray sample timing");
+                    size_t segment = 0;
+                    const int first = int(std::max(0.0, std::min(double(samples.size()),
+                            std::ceil(onset + ray.points.front().arrival * rate * clockRate))));
+                    for (int i = first; i < int(samples.size()); ++i) {
+                        const double arrival = (i - onset) / (rate * clockRate);
+                        while (segment + 1 < ray.points.size() && ray.points[segment + 1].arrival < arrival)
+                            ++segment;
+                        if (segment + 1 == ray.points.size())
+                            break;
+                        const auto& a = ray.points[segment];
+                        const auto& b = ray.points[segment + 1];
+                        const double f = (arrival - a.arrival) / (b.arrival - a.arrival);
+                        const double time = (a.emission + f * (b.emission - a.emission)) * rate;
+                        const double t = time + variation * length / (2 * M_PI) * (1 - std::cos(2 * M_PI * time / length));
+                        if (t < 0 || t >= length)
+                            continue;
+                        const int k = int(t / grid.chipSize());
+                        const double j = t - k * grid.chipSize();
+                        const double envelope = burst.symbols->amplitude(std::min(1.0, j / (grid.chipSize() - 1)));
+                        const double gain = a.amplitude + f * (b.amplitude - a.amplitude);
+                        samples[i] += amplitudes[k] * gain * envelope * std::cos(2 * M_PI *
+                                (grid.firstBin + burst.symbols->getBin(k)) * (j + 1) / janusSamplesPerChip);
+                    }
+                    continue;
+                }
                 auto path = amplitudes;
                 for (auto& amplitude : path)
                     amplitude *= ray.amplitude;
@@ -564,6 +598,17 @@ class JanusReceiver : public GenericReceiver, public cListener, public JanusSamp
                     sampler.options = sampleOptions;
                     sampler.rate = sampleOptions.grid.rate() * clockRate;
                     sampler.cancellation = par("sampleCancellation");
+                    sampler.adaptiveDetection = par("sampleAdaptiveDetection");
+                    sampler.stagedSearch = par("sampleStagedSearch");
+                    auto bounded = [&](const char *name, int min, int max) {
+                        auto value = par(name).intValue();
+                        if (value < min || value > max)
+                            throw cRuntimeError("JANUS %s must be between %d and %d", name, min, max);
+                        return int(value);
+                    };
+                    sampler.maxHypotheses = bounded("sampleMaxHypotheses", 1, 8);
+                    sampler.cancellationPasses = bounded("sampleCancellationPasses", 1, 8);
+                    sampler.cancellationDelay = bounded("sampleCancellationDelay", 0, 128);
                     sampler.threshold = par("sampleDetectionThreshold");
                     if (!(sampler.threshold >= 0.015 && sampler.threshold <= 1))
                         throw cRuntimeError("JANUS sample detection threshold must be in [0.015, 1]");

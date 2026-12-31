@@ -41,6 +41,41 @@ for (int offset : {0, 6000}) {
     JANUS_CHECK(second.bytes == weak);
     JANUS_CHECK(std::abs(second.onset - (600 + offset)) < 10);
 }
+// A stationary two-path channel is applied to the known strong waveform.
+// Compare the residual with the independently generated weaker waveform,
+// including both coincident and shifted overlaps.
+for (int offset : {0, 6000}) {
+    std::vector<double> direct(80000), weakOnly(80000);
+    addJanusSamples(direct, strongSymbols, std::vector<double>(strongBins.size(), 1), 600, 1, 0);
+    addJanusSamples(weakOnly, weakSymbols, std::vector<double>(weakBins.size(), 0.35), 600 + offset, 1, 0);
+    std::vector<double> mixture = weakOnly;
+    for (size_t i = 0; i < direct.size(); ++i) {
+        mixture[i] += direct[i];
+        if (i >= 17)
+            mixture[i] += 0.55 * direct[i - 17];
+    }
+    JanusSampleResult known;
+    known.bytes = strong;
+    known.onset = 600;
+    known.scale = 1;
+    auto untouched = mixture;
+    JANUS_CHECK(!cancelJanusSamples(mixture, known, options, -1) && mixture == untouched);
+    JANUS_CHECK(!cancelJanusSamples(mixture, known, options, 129) && mixture == untouched);
+    JANUS_CHECK(cancelJanusSamples(mixture, known, options, 24));
+    double error = 0, weakEnergy = 0;
+    for (size_t i = 0; i < mixture.size(); ++i) {
+        error += (mixture[i] - weakOnly[i]) * (mixture[i] - weakOnly[i]);
+        weakEnergy += weakOnly[i] * weakOnly[i];
+    }
+    EV << "channel offset " << offset << " relative residual error " << error / weakEnergy << "\n";
+    JANUS_CHECK(error < 0.65 * weakEnergy);
+}
+// Do not modify a recording that omits the requested delayed tail.
+std::vector<double> truncated(600 + strongBins.size() * 300);
+JanusSampleResult exact;
+exact.bytes = strong; exact.onset = 600; exact.scale = 1;
+auto truncatedBefore = truncated;
+JANUS_CHECK(!cancelJanusSamples(truncated, exact, options, 24) && truncated == truncatedBefore);
 EV << "JANUS cancellation verified\n";
 
 %contains: stdout

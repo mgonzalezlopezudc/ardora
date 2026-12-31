@@ -27,6 +27,25 @@ JANUS_CHECK(threw);
 threw = false;
 try { janusRayTiming(source, receiver, Coord(10, 0, 0), zero, 10); } catch (const std::exception&) { threw = true; }
 JANUS_CHECK(threw);
+// The continuous solver agrees with static geometry, then resolves the
+// receiver position at arrival under constant acceleration.
+const auto still = janusMovingRay(source, receiver, zero, zero, zero, zero, 10, 0, 0, 1, 0, 0, 1);
+JANUS_CHECK(std::abs(still.arrival - std::sqrt(52.) / 10) < 1e-10);
+const auto accelerated = janusMovingRay(source, receiver, zero, zero, zero, Coord(1, 0, 0), 10, 0, 0, 0, 0, 0, 1);
+const double expectedArrival = 10 - std::sqrt(92.);
+JANUS_CHECK(std::abs(accelerated.arrival - expectedArrival) < 1e-10);
+const auto later = janusMovingRay(source, receiver, zero, zero, zero, Coord(1, 0, 0), 10, 1, 0, 0, 0, 0, 1);
+JANUS_CHECK(std::abs((later.arrival - 1) - accelerated.arrival) > 0.01);
+// Equal endpoint depths put the bounce halfway along the image ray.
+const double omega = 2 * M_PI / 4;
+const auto wave = janusMovingRay(source, receiver, zero, zero, zero, zero, 10, 0, 0, 1, 0, 0.4, omega);
+const double bounceHeight = 0.4 * std::sin(omega * wave.arrival / 2);
+JANUS_CHECK(std::abs(wave.arrival * 10 - std::hypot(4., 2 * (3 + bounceHeight))) < 1e-9);
+const auto nextWave = janusMovingRay(source, receiver, zero, zero, zero, zero, 10, 1, 0, 1, 0, 0.4, omega);
+JANUS_CHECK(std::abs((nextWave.arrival - 1) - wave.arrival) > 0.001);
+threw = false;
+try { janusMovingRay(source, receiver, zero, Coord(11, 0, 0), zero, zero, 10, 0, 0, 0, 0, 0, 1); } catch (const std::exception&) { threw = true; }
+JANUS_CHECK(threw);
 EV << "JANUS sample rays verified\n";
 
 %contains: stdout

@@ -1,4 +1,5 @@
 """Run deterministic synthetic recordings through the installed native receiver."""
+import argparse
 import csv
 import os
 from pathlib import Path
@@ -50,8 +51,12 @@ def recording(first, spacing, name, snr, variation, echo, interference, seed):
 
 
 def main():
-    WORK.mkdir(parents=True, exist_ok=True)
-    source, output = WORK / 'samples.bin', WORK / 'decisions.txt'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--adaptive', action='store_true', help='use adaptive three-peak staged acquisition')
+    args = parser.parse_args()
+    work = WORK / 'adaptive' if args.adaptive else WORK
+    work.mkdir(parents=True, exist_ok=True)
+    source, output = work / 'samples.bin', work / 'decisions.txt'
     cases = []
     with source.open('wb') as stream:
         for band, first, spacing in BANDS:
@@ -61,13 +66,22 @@ def main():
                     stream.write(struct.pack('=III', len(samples), first, spacing))
                     samples.astype('=f8').tofile(stream)
                     cases.append((band, first, spacing, name, seed, onset))
-    subprocess.run([ROOT / 'tests/run-test', ROOT / 'audit/janus/Matrix.test'], check=True,
-                   env=dict(os.environ, MODE='release', JANUS_MATRIX_INPUT=str(source), JANUS_MATRIX_OUTPUT=str(output)))
-    lines = output.read_text().splitlines()
+    env = dict(os.environ, MODE='release', JANUS_MATRIX_INPUT=str(source), JANUS_MATRIX_OUTPUT=str(output))
+    env.pop('JANUS_MATRIX_ADAPTIVE', None)
+    if args.adaptive:
+        env['JANUS_MATRIX_ADAPTIVE'] = '1'
+    subprocess.run([ROOT / 'tests/run-test', ROOT / 'audit/janus/Matrix.test'], check=True, env=env)
+    write_decisions(cases, output.read_text().splitlines(), args.adaptive)
+
+
+def write_decisions(cases, lines, adaptive):
+    """Validate all decisions before publishing the comparison."""
+
     if len(lines) != len(cases):
         raise RuntimeError(f'Expected {len(cases)} decisions, received {len(lines)}')
-    path = Path(__file__).with_name('matrix-results.csv')
-    with path.open('w', newline='') as stream:
+    path = Path(__file__).with_name('matrix-adaptive.csv' if adaptive else 'matrix-results.csv')
+    temporary = path.with_suffix('.csv.tmp')
+    with temporary.open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(['band', 'first_bin', 'spacing_hz', 'condition', 'seed', 'onset_samples',
                          'outcome', 'estimated_onset_samples', 'estimated_scale', 'preamble_hits',
@@ -84,6 +98,7 @@ def main():
             writer.writerow([*case, *fields])
             if case[3] == 'clean' and (fields[0] != 'match' or fields[4] != 'match'):
                 raise RuntimeError(f'Clean control failed: {case}, {line}')
+    temporary.replace(path)
     print(f'{len(cases)} native decisions written to {path}')
 
 

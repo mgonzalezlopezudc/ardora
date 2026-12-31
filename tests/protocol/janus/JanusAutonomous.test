@@ -1,7 +1,7 @@
 %description:
 Detect a frame despite high packet sensitivity, then exercise zero gain and idle noise.
 
-%extraargs: -r 0..2 --check-signals=true
+%extraargs: -r 0..3 --check-signals=true
 
 %file: observer.cc
 #include "JanusCheck.h"
@@ -34,13 +34,22 @@ class AutonomousProbe : public cSimpleModule, public cListener
             auto sink = check_and_cast<IRadio *>(getParentModule()->getSubmodule("sink")->getSubmodule("radio"));
             auto arrival = check_and_cast<const JanusSampleArrival *>(sink->getMedium()->getArrival(sink, tx));
             JANUS_CHECK(arrival->rays.size() == 3);
+            ++sent;
+            if (scenario == 3) {
+                const auto& direct = arrival->rays.front().points;
+                JANUS_CHECK(direct.size() >= 3);
+                // The source accelerates away at 0.4 m/s² for 1.1 s.
+                JANUS_CHECK(std::abs(direct.back().arrival - 1.1 - .2 * 1.1 * 1.1 / 1500) < 1e-9);
+                JANUS_CHECK(arrival->rays[1].points.front().amplitude < 0);
+                JANUS_CHECK(arrival->rays[2].points.back().arrival > direct.back().arrival);
+                return;
+            }
             const double height = 2 + .1 * std::sin(tx->getStartTime().dbl() * M_PI / 4);
             const double surfaceRange = std::hypot(150., 2 * height);
             JANUS_CHECK(std::abs(arrival->rays[1].delay.dbl() - (surfaceRange - 150) / 1500) < 1e-9);
             JANUS_CHECK(arrival->rays[1].scale > 1 && arrival->rays[1].amplitude < 0);
             JANUS_CHECK(arrival->rays[2].scale == 1 && arrival->rays[2].amplitude > 0);
             JANUS_CHECK(std::abs((arrival->getEndTime() - expected).dbl() - (std::hypot(150., 100.) - 150) / 1500) < 1e-9);
-            ++sent;
         }
         else {
             auto packet = check_and_cast<const Packet *>(value);
@@ -55,7 +64,7 @@ class AutonomousProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        JANUS_CHECK(sent == (scenario != 2) && frames == (scenario == 0));
+        JANUS_CHECK(sent == (scenario != 2) && frames == (scenario == 0 || scenario == 3));
     }
 };
 Define_Module(AutonomousProbe);
@@ -85,8 +94,13 @@ network AutonomousFixture
 network = AutonomousFixture
 simtime-resolution = ns
 sim-time-limit = 4s
-*.probe.scenario = ${s=0..2}
+*.probe.scenario = ${s=0..3}
 *.radioMedium.propagation.typename = "JanusSamplePropagation"
+*.radioMedium.propagation.continuousMotion = ${s} == 3
+*.radioMedium.propagation.sourceAccelerationX = 0.4
+*.sink.radio.receiver.sampleAdaptiveDetection = ${s} == 3
+*.sink.radio.receiver.sampleMaxHypotheses = ${s} == 3 ? 3 : 1
+*.sink.radio.receiver.sampleStagedSearch = ${s} == 3
 *.radioMedium.propagation.surfaceReflection = true
 *.radioMedium.propagation.surfaceHeight = 2m
 *.radioMedium.propagation.surfaceAmplitude = 0.1m
@@ -117,6 +131,6 @@ sim-time-limit = 4s
 **.subjectModule = ""
 
 %contains: stdout
-Run statistics: total 3, successful 3
+Run statistics: total 4, successful 4
 %not-contains: stderr
 undisposed object:

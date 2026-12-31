@@ -6,7 +6,14 @@ about another station class, a different access method or the performance
 of a physical radio. Start with the [observations](observations.csv) to
 find the decision, scenario and comparison behind each verdict.
 
-The [31 December profile assessment](qualification-2026-12-31.md) replayed
+The [full paired assessment](qualification-3dd5a24c.md) covers 221 native
+fixtures and two TLS drivers. Each build passed 3,850 native runs and
+52 TLS cases. The [selection](qualification-3dd5a24c.csv) identifies the
+fixtures, decisions and build hashes. The results include an unresolved
+satellite grant ambiguity and a status-report burst that exceeds the
+shorter return contact.
+
+The earlier [31 December profile assessment](qualification-2026-12-31.md) replayed
 the evidence for all 44 partial mandatory decisions. Each build passed
 455 native runs and 22 TLS cases. The report explains why a successful
 test can still reproduce a lost satellite transfer and which controls

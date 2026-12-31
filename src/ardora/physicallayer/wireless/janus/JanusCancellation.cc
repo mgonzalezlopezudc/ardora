@@ -139,7 +139,9 @@ bool cancelJanusSamples(std::vector<double>& samples, const JanusSampleResult& d
             !std::isfinite(decoded.onset) || !std::isfinite(decoded.scale) || decoded.scale <= 0 ||
             samples.size() > INT_MAX)
         return false;
-    const auto bins = janus::encodeJanusTones(decoded.bytes);
+    const auto bins = options.referenceV3 ? (decoded.bytes.size() == 8 ? janus::encodeJanusV3BaselineTones(decoded.bytes) :
+            janus::encodeJanusV3Tones(decoded.bytes)) :
+            janus::encodeJanusTones(decoded.bytes);
     const int chip = options.grid.chipSize();
     const double end = decoded.onset + double(chip) * bins.size() / decoded.scale;
     if (decoded.onset < 0 || !std::isfinite(end) || end > samples.size())

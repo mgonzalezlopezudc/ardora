@@ -113,3 +113,39 @@ the 20 preamble-only inputs. On clean frames its trigger count increased
 from 47 to 73. Of those 73 candidates, 20 delivered, 19 were rejected
 and 34 remained pending at the cutoff. The expanded search trades more
 candidate processing for better weak-signal recovery in this sample.
+
+## Coherent acquisition and pilot validation
+
+The [coherent stream](matrix-coherent.csv) recovered 183 of 200 frames,
+including all 20 at −18 dB. It missed 17 of 20 at −21 dB. These are
+development recordings with four seeds per band. The [larger campaign](campaign.md)
+uses independently seeded, bounded recordings and includes chat cargo.
+
+| Per-sample SNR | Adaptive stream | Coherent stream |
+| --- | ---: | ---: |
+| −21 dB | 0/20 | 3/20 |
+| −18 dB | 1/20 | 20/20 |
+| −12 dB | 20/20 | 20/20 |
+| Other seven positive conditions | 140/140 | 140/140 |
+| All positive recordings | 161/200 | 183/200 |
+
+The coherent configuration keeps the three-peak staged search and adds
+[phase processing and pilot validation](../../examples/janus/README.md#coherent-reception).
+Across all 240 inputs it started 214 candidates, rejected 30 and left one
+pending at the cutoff. The adaptive configuration started 533. Neither
+receiver delivered a wrong or duplicate frame or delivered on the 40
+negative controls. Idle noise triggered neither receiver. Preamble-only
+recordings triggered 20 candidates with coherent processing and 50 with
+adaptive acquisition. These counts measure work entering the decoder.
+They cannot establish a lower false-delivery rate or shorter runtime.
+
+To repeat the comparison, use the release build and run the following command.
+
+```bash
+.agents/skills/ardora-simulation/scripts/with-ardora python3 -B audit/janus/matrix.py --coherent
+```
+
+The recorded run split the binary input into ten ordered batches of 24
+using the same compiled fixture. All ten bounded-receiver columns matched
+the adaptive file on every row. The subsequent change to the inverse-filter
+retry only applies with channel tracking, which this matrix leaves disabled.

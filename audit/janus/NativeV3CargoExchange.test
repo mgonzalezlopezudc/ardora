@@ -1,0 +1,55 @@
+%description:
+Render or receive a version 3 cargo frame using the native JANUS sample path.
+
+%includes:
+#include <fstream>
+#include <iomanip>
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+#include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+
+%activity:
+using namespace inet;
+using namespace inet::physicallayer;
+if (!getenv("JANUS_V3_CARGO_INPUT") || !getenv("JANUS_V3_CARGO_OUTPUT") || !getenv("JANUS_V3_CARGO_ACTION"))
+    throw cRuntimeError("Run through native_v3_cargo_exchange.py");
+std::string action = getenv("JANUS_V3_CARGO_ACTION");
+if (action == "transmit") {
+    std::string hex = getenv("JANUS_V3_CARGO_INPUT");
+    if (hex.size() < 18 || hex.size() % 2)
+        throw cRuntimeError("Expected baseline and cargo hex");
+    std::vector<uint8_t> bytes;
+    for (size_t i = 0; i < hex.size(); i += 2)
+        bytes.push_back(std::stoi(hex.substr(i, 2), nullptr, 16));
+    auto bins = janus::encodeJanusV3Tones(bytes);
+    std::vector<double> samples(300 * bins.size() + 3000);
+    addJanusSamples(samples, JanusSymbols(bins, 160, true), std::vector<double>(bins.size(), 1), 1500, 1, 0);
+    std::ofstream output(getenv("JANUS_V3_CARGO_OUTPUT"), std::ios::binary);
+    if (!output.write(reinterpret_cast<const char *>(samples.data()), samples.size() * sizeof(double)).flush())
+        throw cRuntimeError("Cannot write native samples");
+}
+else if (action == "receive") {
+    std::ifstream input(getenv("JANUS_V3_CARGO_INPUT"), std::ios::binary);
+    uint32_t count = 0;
+    if (!input.read(reinterpret_cast<char *>(&count), sizeof(count)) || count < 52800 || count > 2880000)
+        throw cRuntimeError("Invalid sample count");
+    std::vector<double> samples(count);
+    if (!input.read(reinterpret_cast<char *>(samples.data()), count * sizeof(double)) || input.peek() != EOF)
+        throw cRuntimeError("Invalid sample payload");
+    JanusSampleOptions options;
+    options.blind = true;
+    options.referenceV3 = true;
+    auto result = receiveJanusSamples(samples, 0, options);
+    std::ofstream output(getenv("JANUS_V3_CARGO_OUTPUT"));
+    output << std::setprecision(17) << result.onset << " " << result.scale << " " << result.hits << "\n";
+    for (auto byte : result.bytes)
+        output << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(byte);
+    output << "\n";
+    if (!output)
+        throw cRuntimeError("Cannot write native receive result");
+}
+else
+    throw cRuntimeError("Unknown exchange action");
+EV << "Native v3 cargo exchange completed\n";
+
+%contains: stdout
+Native v3 cargo exchange completed

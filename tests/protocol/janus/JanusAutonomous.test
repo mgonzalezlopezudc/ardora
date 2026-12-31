@@ -1,7 +1,7 @@
 %description:
 Detect a frame despite high packet sensitivity, then exercise zero gain and idle noise.
 
-%extraargs: -r 0..3 --check-signals=true
+%extraargs: -r 0..5 --check-signals=true
 
 %file: observer.cc
 #include "JanusCheck.h"
@@ -33,8 +33,24 @@ class AutonomousProbe : public cSimpleModule, public cListener
             expected = tx->getEndTime() + SimTime(100, SIMTIME_MS);
             auto sink = check_and_cast<IRadio *>(getParentModule()->getSubmodule("sink")->getSubmodule("radio"));
             auto arrival = check_and_cast<const JanusSampleArrival *>(sink->getMedium()->getArrival(sink, tx));
-            JANUS_CHECK(arrival->rays.size() == 3);
             ++sent;
+            if (scenario == 4) {
+                JANUS_CHECK(arrival->rays.size() == 1);
+                JANUS_CHECK(std::abs(arrival->getStartTime().dbl() - tx->getStartTime().dbl() - .1) < 1e-9);
+                JANUS_CHECK(arrival->rays[0].attenuation.size() == 2);
+                JANUS_CHECK(std::abs(janusInterpolate(arrival->rays[0].attenuation, 12000) - 2) < 1e-12);
+                JANUS_CHECK(arrival->rays[0].pathLength == 150);
+                return;
+            }
+            if (scenario == 5) {
+                JANUS_CHECK(arrival->rays.size() == 2);
+                JANUS_CHECK(std::abs(arrival->getStartTime().dbl() - tx->getStartTime().dbl() - .1) < 1e-9);
+                JANUS_CHECK(std::abs(arrival->rays[1].delay.dbl() - .02) < 1e-9);
+                JANUS_CHECK(std::abs((arrival->getEndTime() - expected).dbl() - .02) < 1e-9);
+                JANUS_CHECK(std::abs(janusInterpolate(arrival->rays[1].frequencyGain, 12000) - .01) < 1e-12);
+                return;
+            }
+            JANUS_CHECK(arrival->rays.size() == 3);
             if (scenario == 3) {
                 const auto& direct = arrival->rays.front().points;
                 JANUS_CHECK(direct.size() >= 3);
@@ -64,7 +80,7 @@ class AutonomousProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
-        JANUS_CHECK(sent == (scenario != 2) && frames == (scenario == 0 || scenario == 3));
+        JANUS_CHECK(sent == (scenario != 2) && frames == (scenario == 0 || scenario == 3 || scenario == 4 || scenario == 5));
     }
 };
 Define_Module(AutonomousProbe);
@@ -89,29 +105,48 @@ network AutonomousFixture
         probe: AutonomousProbe;
 }
 
+%file: profile.csv
+depth_m,speed_m_s
+0,1500
+100,1500
+%file: attenuation.csv
+frequency_hz,attenuation_db_per_km
+9000,2
+14000,2
+%file: rays.csv
+delay_s,frequency_hz,gain
+0.1,9000,1
+0.1,14000,1
+0.12,9000,0.01
+0.12,14000,0.01
 %inifile: omnetpp.ini
 [General]
 network = AutonomousFixture
 simtime-resolution = ns
 sim-time-limit = 4s
-*.probe.scenario = ${s=0..3}
+*.probe.scenario = ${s=0..5}
 *.radioMedium.propagation.typename = "JanusSamplePropagation"
 *.radioMedium.propagation.continuousMotion = ${s} == 3
 *.radioMedium.propagation.sourceAccelerationX = 0.4
 *.sink.radio.receiver.sampleAdaptiveDetection = ${s} == 3
 *.sink.radio.receiver.sampleMaxHypotheses = ${s} == 3 ? 3 : 1
 *.sink.radio.receiver.sampleStagedSearch = ${s} == 3
-*.radioMedium.propagation.surfaceReflection = true
+*.radioMedium.propagation.soundSpeedProfile = ${s} == 4 ? "profile.csv" : ""
+*.radioMedium.propagation.frequencyAttenuation = ${s} == 4 ? "attenuation.csv" : ""
+*.radioMedium.propagation.importedRays = ${s} == 5 ? "rays.csv" : ""
+*.radioMedium.propagation.surfaceReflection = ${s} < 4
 *.radioMedium.propagation.surfaceHeight = 2m
 *.radioMedium.propagation.surfaceAmplitude = 0.1m
 *.radioMedium.propagation.surfaceReflectionCoefficient = -0.15
 *.radioMedium.propagation.bottomHeight = -50m
-*.radioMedium.propagation.bottomReflectionCoefficient = 0.1
+*.radioMedium.propagation.bottomReflectionCoefficient = ${s} < 4 ? 0.1 : 0
 *.radioMedium.analogModel.typename = "JanusSampleMediumAnalogModel"
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 5s
 *.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
 *.sink.radio.receiver.analogModel.defaultSensitivity = 30dBm
 *.sink.radio.receiver.sampleAutonomous = true
+*.sink.radio.receiver.sampleCoherent = ${s} == 4
+*.sink.radio.receiver.samplePilotValidation = ${s} == 4
 *.sink.radio.receiver.sampleGain = ${s} == 1 ? 0 : 1
 *.source.app.startTime = ${s} == 2 ? 100s : 0s
 **.radio.transmitter.analogModel.power = 1uW
@@ -131,6 +166,6 @@ sim-time-limit = 4s
 **.subjectModule = ""
 
 %contains: stdout
-Run statistics: total 4, successful 4
+Run statistics: total 6, successful 6
 %not-contains: stderr
 undisposed object:

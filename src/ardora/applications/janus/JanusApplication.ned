@@ -68,6 +68,9 @@ simple JanusApplication extends SimpleModule
         @signal[reliableResult](type=long); // 1 acknowledged, 0 exhausted.
         @statistic[reliableAttempt](record=count,vector);
         @statistic[reliableResult](record=vector);
+        string v3RawCargoHex = default(""); // Nonempty hexadecimal class 016-00 raw cargo, sent at each interval; requires v3 and MAC enableV3RawCargo and transmitLegacy.
+        @signal[v3RawCargoReceived](type=inet::Packet); // Validated full v3 class 016-00 packet, including its baseline.
+        @statistic[v3RawCargoReceived](record=count);
         bool sendChat = default(false); // Send 011-02 unencrypted 8-bit ASCII text at each send interval.
         string chatText = default("");
         int chatStationId = default(0); // Sender identifier, 0..254.

@@ -1,0 +1,46 @@
+%description:
+Replay a bounded WAV segment through the native blind JANUS receiver.
+
+%includes:
+#include <fstream>
+#include <iomanip>
+#include "ardora/physicallayer/wireless/janus/JanusSamples.h"
+
+%activity:
+using namespace inet::physicallayer;
+if (!getenv("JANUS_FIELD_INPUT") || !getenv("JANUS_FIELD_OUTPUT"))
+    throw cRuntimeError("Run through field_native.py");
+std::ifstream input(getenv("JANUS_FIELD_INPUT"), std::ios::binary);
+std::ofstream output(getenv("JANUS_FIELD_OUTPUT"));
+uint32_t count, first, spacing, v3;
+if (!input.read(reinterpret_cast<char *>(&count), 4) ||
+    !input.read(reinterpret_cast<char *>(&first), 4) ||
+    !input.read(reinterpret_cast<char *>(&spacing), 4) ||
+    !input.read(reinterpret_cast<char *>(&v3), 4) ||
+    count < 19200 || count > 1000000 || v3 > 1)
+    throw cRuntimeError("Invalid replay header");
+std::vector<double> samples(count);
+if (!input.read(reinterpret_cast<char *>(samples.data()), count * sizeof(double)) || input.peek() != EOF)
+    throw cRuntimeError("Invalid replay samples");
+JanusSampleOptions options;
+options.grid = {static_cast<int>(first), static_cast<int>(spacing), 1};
+options.blind = true;
+options.referenceV3 = v3;
+options.coherent = true;
+options.motionSearch = true;
+options.sparseChannel = true;
+options.dynamicTracking = true;
+options.weakIntegration = true;
+options.weakPilot = true;
+options.maxEchoes = 3;
+auto result = receiveJanusSamples(samples, 0, options);
+output << std::setprecision(17) << result.onset << " " << result.scale << " " << result.hits << "\n";
+for (auto byte : result.bytes)
+    output << std::hex << std::setfill('0') << std::setw(2) << static_cast<int>(byte);
+output << "\n";
+if (!output)
+    throw cRuntimeError("Cannot write replay result");
+EV << "JANUS field replay completed\n";
+
+%contains: stdout
+JANUS field replay completed

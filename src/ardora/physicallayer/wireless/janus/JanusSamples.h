@@ -27,6 +27,17 @@ struct JanusSampleOptions {
     bool blind = false;
     bool adaptive = false;
     JanusSampleGrid grid{};
+    bool coherent = false;
+    bool pilotValidation = false;
+    bool channelTracking = false;
+    bool referenceV3 = false;
+    bool motionSearch = false;
+    bool sparseChannel = false;
+    bool dynamicTracking = false;
+    bool weakIntegration = false;
+    bool weakPilot = false;
+    bool chatRecovery = false;
+    int maxEchoes = 1;
 };
 
 struct JanusSampleResult {
@@ -36,6 +47,8 @@ struct JanusSampleResult {
     double finalScale = 1;
     int hits = 0;
     double quality = 0;
+    double coherence = 0;
+    int channelUpdates = 0;
 };
 
 // Real passband. Amplitudes are peak values per emitted chip. Rate variation
@@ -58,7 +71,7 @@ INET_API JanusSampleResult searchJanusPreamble(const std::vector<double>& sample
 INET_API JanusSampleResult demodulateJanusSamples(const std::vector<double>& samples,
         int chips, const JanusSampleOptions& options, JanusSampleResult lock);
 
-// Blind mode scans the recording. With chips=0, infer generic chat length
+// Blind mode scans the recording. With chips=0, infer generic chat or reference v3 class 016-00 cargo length
 // from the baseline and return only the baseline for other applications.
 INET_API JanusSampleResult receiveJanusSamples(const std::vector<double>& samples,
         int chips, const JanusSampleOptions& options);

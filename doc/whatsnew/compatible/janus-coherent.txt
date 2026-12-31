@@ -1,0 +1,11 @@
+JANUS coherent reception and static broadband propagation
+
+The CoherentReceiver example enables phase-based acquisition, pilot validation and confidence-weighted equalization. JanusSamplePropagation accepts sound speed profiles, per-frequency attenuation or imported static ray responses. All new options are off by default.
+
+RecoveryReceiver can retry a failed decode with an estimated echo or a sinusoidal chip rate. The referenceV3 transmitter and sampleReferenceV3 receiver support the reference modem's trailing-zero baseline framing when legacy transmission and reception are enabled.
+
+DynamicReceiver enables whole-block integration for weak signals and tracks changing chip rates with an optional echo. MultiEchoReceiver adds joint estimation of signed reflections and a coherent preamble search for bounded recordings.
+
+The v3 waveform codec and sample radios can exchange class 016-00 raw cargo directly, including autonomous reception and cancellation. This format has no cargo CRC.
+
+ReferenceV3Cargo sends binary class 016-00 payloads through the application and MAC with explicit legacy and raw cargo settings. The receiver emits v3RawCargoReceived for complete packets. The separate sampleChatRecovery option checks nearby Viterbi end states for weak v4 plaintext chat.

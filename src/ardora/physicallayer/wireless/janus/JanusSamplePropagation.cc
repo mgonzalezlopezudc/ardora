@@ -55,6 +55,57 @@ class JanusSamplePropagation : public ConstantSpeedPropagation
         const auto sourcePosition = tx->getStartPosition();
         const auto sourceVelocity = symbols->getSourceVelocity();
         const auto receiverVelocity = mobility->getCurrentVelocity();
+        const std::string profileFile = par("soundSpeedProfile").stringValue();
+        const std::string attenuationFile = par("frequencyAttenuation").stringValue();
+        const std::string raysFile = par("importedRays").stringValue();
+        const bool broadband = !profileFile.empty() || !attenuationFile.empty() || !raysFile.empty();
+        if (broadband) {
+            // These inputs describe a static channel; combining them with the
+            // moving/image solver would imply geometry that was never traced.
+            if (par("continuousMotion").boolValue() || par("surfaceReflection").boolValue() ||
+                    par("bottomReflectionCoefficient").doubleValue() != 0 ||
+                    sourceVelocity.length() != 0 || receiverVelocity.length() != 0)
+                throw cRuntimeError("JANUS broadband tables require stationary endpoints and no image rays");
+            if (!raysFile.empty() && (!profileFile.empty() || !attenuationFile.empty()))
+                throw cRuntimeError("JANUS imported rays already include their travel times and attenuation");
+            const double length = tx->getDuration().dbl();
+            const double range = (position - sourcePosition).length();
+            const double tail = par("tailDuration").doubleValue();
+            if (!(length > 0) || !std::isfinite(length) || !std::isfinite(range) ||
+                    !std::isfinite(tail) || tail < 0 || !(c > 0) || !std::isfinite(c))
+                throw cRuntimeError("Invalid JANUS broadband geometry or tail");
+            std::vector<JanusSampleRay> rays;
+            double first, last;
+            if (!raysFile.empty()) {
+                auto imported = janusReadRays(raysFile.c_str());
+                first = imported.front().delay;
+                last = imported.back().delay;
+                if (last > 1000000)
+                    throw cRuntimeError("JANUS imported ray delay exceeds the supported bound");
+                for (auto& path : imported) {
+                    JanusSampleRay ray{simtime_t(path.delay) - simtime_t(first), 1, 1, {}};
+                    ray.frequencyGain = std::move(path.gain);
+                    rays.push_back(std::move(ray));
+                }
+            }
+            else {
+                first = profileFile.empty() ? range / c : janusProfileDelay(sourcePosition, position,
+                        janusReadCurve(profileFile.c_str(), "depth_m,speed_m_s", true));
+                last = first;
+                JanusSampleRay ray{SIMTIME_ZERO, 1, 1, {}};
+                if (!attenuationFile.empty())
+                    ray.attenuation = janusReadCurve(attenuationFile.c_str(), "frequency_hz,attenuation_db_per_km", false);
+                ray.pathLength = range;
+                rays.push_back(std::move(ray));
+            }
+            if (!std::isfinite(first) || !std::isfinite(last) || first < 0 || last < first || last > 1000000 || tail > 1000000)
+                throw cRuntimeError("Invalid JANUS broadband path delays");
+            const simtime_t delay = first;
+            const simtime_t rayTail = simtime_t(last) - delay;
+            const simtime_t channelTail = tail;
+            return new JanusSampleArrival(tx, delay, tx->getDuration(), 1, rayTail + channelTail,
+                    channelTail, std::move(rays), position, mobility->getCurrentAngularPosition());
+        }
         if (par("continuousMotion").boolValue()) {
             const Coord sourceAcceleration(par("sourceAccelerationX").doubleValue(), par("sourceAccelerationY").doubleValue(), par("sourceAccelerationZ").doubleValue());
             const Coord receiverAcceleration(par("receiverAccelerationX").doubleValue(), par("receiverAccelerationY").doubleValue(), par("receiverAccelerationZ").doubleValue());

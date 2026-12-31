@@ -1,8 +1,14 @@
 # JANUS sample receiver and channel qualification
 
-**Use the offline receiver to study acquisition, Doppler and echoes in Band A. Keep the fitted error curve out of operational predictions.** On the held-out channel record the curve predicted 47.5% packet errors at −6 dB, while the receiver lost 3 of 30 frames. The version 3 reference exchange succeeded with an adapter. Independent version 4 modem interoperability remains open.
+**Use the offline receiver to study acquisition, Doppler and echoes in Band A. Keep the fitted error curve out of operational predictions.** On the held-out channel record the curve predicted 47.5% packet errors at −6 dB, while the receiver lost 3 of 30 frames. The [direct v3 exchange](native-v3-reference-results.md) succeeded on two clean baselines using the reference framing. The [v3 cargo exchange](native-v3-cargo-reference-results.md) also passed for four and eight raw bytes in both directions. The [five-band dynamic trials](dynamic.md) recovered 457 of 640 signal frames with the new options, including only 22 of 160 at −21 dB. Independent version 4 modem interoperability remains open.
+
+The [v4 chat recovery comparison](chat-recovery.md) increased exact outputs from 270 to 282 of 360 synthetic chat frames and reduced wrong outputs from seven to three.
+
+The [multiple-echo and pilot search comparison](enhanced.md) added two exact recoveries in 360 synthetic signal recordings. On two measured channel records, both native configurations recovered the same 45 of 72 baseline replays.
 
 This report covers the ARDORA working tree based on `cfd9c627` for the continuous receiver and `befe545b` for the earlier experiments and the installed debug and release libraries. The [monitor](tracking.py) processes one dominant frame per 48 kHz mono recording. It is an offline Python instrument. The optional native receiver now performs the same processing within an OMNeT++ reception decision. None of the following measurements qualifies hardware or changes the default simulated receiver.
+
+The [recovery trials](recovery.md) compare motion and echo retries against the earlier coherent receiver. The [paired native campaign](campaign.md) extends the comparison to coherent reception and channel tracking across five bands. The [static channel model](rays.md#static-broadband-paths) also accepts imported paths and frequency-dependent losses. See the [direct waveform tests](native-reference-results.md) for the distinction between native decoding and transcoded exchange.
 
 ## What crossed the modem boundary
 
@@ -133,6 +139,12 @@ comparison](stats.md) reports acquisition, packet errors, conditional
 bit errors and false alarms with synthetic and measured channel inputs.
 The [cancellation fixture](cancellation.md#carrier-alignment-for-the-channel-fit)
 checks three overlapping signals independently of the noise study.
+
+The [coherent stream](matrix.md#coherent-acquisition-and-pilot-validation)
+recovered 183 of the same 200 frames. The [fresh-seed campaign](campaign.md#fresh-seed-comparison)
+found improved recovery at −18 dB on stationary links alongside more
+incorrect low-level decoder outputs. Verify baseline and cargo integrity
+before counting an application delivery.
 
 ## Measured channels and standards evidence
 

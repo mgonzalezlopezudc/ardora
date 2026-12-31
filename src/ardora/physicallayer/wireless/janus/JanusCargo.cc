@@ -9,6 +9,7 @@
 #include "ardora/linklayer/janus/JanusAnnexD.h"
 #include "ardora/linklayer/janus/JanusIntervals.h"
 #include "ardora/physicallayer/wireless/janus/JanusPhyProfile.h"
+#include "inet/common/checksum/Checksum.h"
 
 namespace inet::janus {
 
@@ -155,11 +156,12 @@ std::optional<std::vector<uint8_t>> decodeErasures(const std::vector<uint8_t>& c
 
 // Signed reliability after deinterleaving. Positive values favor one.
 // Hard decisions have unit weight and erasures cost neither branch.
-std::vector<uint8_t> viterbi(const std::vector<double>& coded)
+std::vector<uint8_t> viterbi(const std::vector<double>& coded, bool trailingZero = false, bool chat = false)
 {
-    // The first eight input bits are fixed to zero, hence their sixteen
-    // encoded bits contribute the same metric to every possible path.
-    const int steps = (coded.size() - 16) / 2;
+    // In the leading-zero convention the first sixteen coded bits contribute
+    // the same metric to every path. The v3 convention instead ends at zero.
+    const int offset = trailingZero ? 0 : 16;
+    const int steps = (coded.size() - offset) / 2;
     constexpr int states = 256;
     constexpr double infinity = INFINITY;
     std::vector<double> metric(states, infinity), nextMetric(states);
@@ -178,7 +180,7 @@ std::vector<uint8_t> viterbi(const std::vector<double>& coded)
                 const int target = full & 255;
                 double distance = metric[state];
                 for (int j = 0; j < 2; ++j) {
-                    const auto observed = coded[16 + 2 * step + j];
+                    const auto observed = coded[offset + 2 * step + j];
                     distance += parity(full & generators[j]) ? std::max(0.0, -observed) : std::max(0.0, observed);
                 }
                 if (distance < nextMetric[target]) {
@@ -195,7 +197,7 @@ std::vector<uint8_t> viterbi(const std::vector<double>& coded)
     }
     double best = infinity;
     int state = 0, paths = 0;
-    for (int candidate = 0; candidate < states; ++candidate) {
+    for (int candidate = 0; candidate < (trailingZero ? 1 : states); ++candidate) {
         if (metric[candidate] < best) {
             best = metric[candidate];
             state = candidate;
@@ -206,25 +208,111 @@ std::vector<uint8_t> viterbi(const std::vector<double>& coded)
     }
     if (paths != 1)
         return {};
-    std::vector<uint8_t> decoded(steps / 8, 0);
-    for (int step = steps - 1; step >= 0; --step) {
-        decoded[step / 8] |= (state & 1) << (7 - step % 8);
-        state = predecessor[size_t(step) * states + state];
+    auto traceback = [&](int end) {
+        std::vector<uint8_t> bytes(steps / 8, 0);
+        for (int step = steps - 1; step >= 0; --step) {
+            bytes[step / 8] |= (end & 1) << (7 - step % 8);
+            end = predecessor[size_t(step) * states + end];
+        }
+        return bytes;
+    };
+    auto decoded = traceback(state);
+    if (trailingZero)
+        decoded.pop_back();
+    if (!chat || best == 0)
+        return decoded; // Never reinterpret a perfectly received invalid codeword.
+
+    // In v4 the final CRC byte is also the unterminated encoder state.
+    // Keep one survivor per state and consider only nearby alternatives.
+    const size_t textSize = decoded.size() - 2;
+    auto validCrc = [textSize](const std::vector<uint8_t>& bytes) {
+        return janusCargoCrc(bytes.data(), textSize) == (bytes[textSize] << 8 | bytes[textSize + 1]);
+    };
+    if (validCrc(decoded))
+        return decoded;
+    double mean = 0;
+    for (size_t i = offset; i < coded.size(); ++i)
+        mean += std::abs(coded[i]);
+    mean /= coded.size() - offset;
+    std::array<int, states> order;
+    for (int i = 0; i < states; ++i)
+        order[i] = i;
+    constexpr int limit = 8;
+    std::partial_sort(order.begin(), order.begin() + limit + 1, order.end(),
+            [&](int a, int b) { return metric[a] < metric[b]; });
+    std::vector<uint8_t> alternative;
+    for (int i = 1; i < limit; ++i) {
+        const int end = order[i];
+        if (metric[end] - best > mean || metric[end] == metric[order[limit]])
+            break;
+        if (count[end] != 1)
+            continue;
+        auto candidate = traceback(end);
+        if (!candidate.front() || !validCrc(candidate))
+            continue;
+        bool padding = false, ascii = true;
+        for (size_t j = 0; j < textSize; ++j) {
+            if (candidate[j] > 127 || (padding && candidate[j]))
+                ascii = false;
+            padding |= candidate[j] == 0;
+        }
+        if (!ascii)
+            continue;
+        if (!alternative.empty())
+            return decoded; // Ambiguous evidence.
+        alternative = std::move(candidate);
     }
+    if (!alternative.empty())
+        return alternative;
     return decoded;
 }
 
 } // namespace
 
-std::vector<uint8_t> decodeJanusSoftBlock(const std::vector<double>& metrics)
+static std::vector<uint8_t> decodeSoftBlock(const std::vector<double>& metrics, bool trailingZero, bool chat = false)
 {
-    if (metrics.size() < 32 || metrics.size() > 481 * 16 || metrics.size() % 16)
-        return {};
     std::vector<double> coded(metrics.size());
     const int stride = depth(metrics.size());
     for (size_t i = 0; i < metrics.size(); ++i)
         coded[(i * stride) % metrics.size()] = metrics[i];
-    return viterbi(coded);
+    return viterbi(coded, trailingZero, chat);
+}
+
+std::vector<uint8_t> decodeJanusSoftBlock(const std::vector<double>& metrics)
+{
+    if (metrics.size() < 32 || metrics.size() > 481 * 16 || metrics.size() % 16)
+        return {};
+    return decodeSoftBlock(metrics, false);
+}
+
+std::vector<uint8_t> decodeJanusSoftChat(const std::vector<double>& metrics)
+{
+    if (metrics.size() < 4 * 16 || metrics.size() > 481 * 16 || metrics.size() % 16)
+        return {};
+    return decodeSoftBlock(metrics, false, true);
+}
+
+std::vector<uint8_t> decodeJanusV3SoftBaseline(const std::vector<double>& metrics)
+{
+    if (metrics.size() != encodedDataChips)
+        return {};
+    return decodeSoftBlock(metrics, true);
+}
+
+std::vector<uint8_t> decodeJanusV3SoftCargo(const std::vector<double>& metrics)
+{
+    if (metrics.size() < 32 || metrics.size() > 481 * 16 || metrics.size() % 16)
+        return {};
+    return decodeSoftBlock(metrics, true);
+}
+
+int janusV3CargoSize(const std::vector<uint8_t>& header)
+{
+    if (header.size() < 8 || header[0] >> 4 != 3 || header[1] != 16 ||
+        header[2] >> 2 != 0 || generic_crc8(header.data(), 7, 0x07, 0, false, false, 0) != header[7])
+        return -1;
+    const unsigned index = header[6] & 63;
+    return index == 0 ? 0 : index < 4 ? 1 << (index - 1) : 8 * (index - 3);
 }
 
 int janusTonePair(int chip)
@@ -237,7 +325,7 @@ int janusPreambleBin(int chip)
     return 2 * tonePair(chip) + ((preamble >> (31 - chip)) & 1);
 }
 
-std::vector<uint8_t> encodeJanusTones(const std::vector<uint8_t>& frame)
+static std::vector<uint8_t> encodeTones(const std::vector<uint8_t>& frame, bool trailingZero)
 {
     if (frame.size() < 8 || frame.size() > 488)
         throw cRuntimeError("Invalid JANUS cargo frame length");
@@ -247,13 +335,17 @@ std::vector<uint8_t> encodeJanusTones(const std::vector<uint8_t>& frame)
         append((preamble >> bit) & 1);
     auto encodeBlock = [&](size_t begin, size_t end) {
         int state = 0;
-        std::vector<uint8_t> coded(16, 0); // Eight leading zero bits, rate 1/2.
-        for (size_t i = begin; i < end; ++i)
+        // The reference v3 modem flushes the trellis with eight zeros.
+        // The default framing prefixes eight zeros at rate 1/2.
+        std::vector<uint8_t> coded(trailingZero ? 0 : 16, 0);
+        for (size_t i = begin; i < end + trailingZero; ++i) {
+            const int byte = i == end ? 0 : frame[i];
             for (int bit = 7; bit >= 0; --bit) {
-                state = ((state << 1) | ((frame[i] >> bit) & 1)) & 511;
+                state = ((state << 1) | ((byte >> bit) & 1)) & 511;
                 for (int generator : generators)
                     coded.push_back(parity(state & generator));
             }
+        }
         const int stride = depth(coded.size());
         for (size_t i = 0; i < coded.size(); ++i)
             append(coded[(i * stride) % coded.size()]);
@@ -262,6 +354,26 @@ std::vector<uint8_t> encodeJanusTones(const std::vector<uint8_t>& frame)
     if (frame.size() > 8)
         encodeBlock(8, frame.size());
     return tones;
+}
+
+std::vector<uint8_t> encodeJanusTones(const std::vector<uint8_t>& frame)
+{
+    return encodeTones(frame, false);
+}
+
+std::vector<uint8_t> encodeJanusV3BaselineTones(const std::vector<uint8_t>& frame)
+{
+    if (frame.size() != 8 || (frame[0] >> 4) != 3)
+        throw cRuntimeError("Expected a JANUS version 3 baseline");
+    return encodeTones(frame, true);
+}
+
+std::vector<uint8_t> encodeJanusV3Tones(const std::vector<uint8_t>& frame)
+{
+    const int cargoSize = janusV3CargoSize(frame);
+    if (cargoSize < 0 || frame.size() != size_t(8 + cargoSize))
+        throw cRuntimeError("Invalid JANUS v3 class 016-00 frame or cargo length");
+    return encodeTones(frame, true);
 }
 
 std::vector<uint8_t> recoverJanusFrame(const std::vector<uint8_t>& tones)

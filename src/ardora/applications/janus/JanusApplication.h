@@ -53,6 +53,8 @@ class INET_API JanusApplication : public SimpleModule, public queueing::IActiveP
     bool environmentalRequester = false;
     physicallayer::IRadio *environmentalBandC = nullptr;
     physicallayer::IRadio *environmentalBandE = nullptr;
+    std::vector<uint8_t> v3RawCargo;
+    bool v3RawCargoEnabled = false;
     bool chatSender = false;
     bool reliableChat = false;
     bool reliableDelivered = false;
@@ -64,6 +66,7 @@ class INET_API JanusApplication : public SimpleModule, public queueing::IActiveP
     bool experimentSender = false;
     bool experimentSink = false;
     std::map<uint16_t, simtime_t> reservations; // Exclusive receiver deadlines by experiment transaction ID.
+    static simsignal_t v3RawCargoReceivedSignal;
     static simsignal_t baselineReceivedSignal;
     static simsignal_t experimentAnnouncementSignal;
     static simsignal_t experimentDeliverySignal;
@@ -80,6 +83,7 @@ class INET_API JanusApplication : public SimpleModule, public queueing::IActiveP
     void receiveAnnex(const Packet& packet);
     void submitSalsaResponse();
     void enqueueBaseline(const Ptr<const JanusHeader>& header, bool followUp = false);
+    void enqueueV3RawCargo();
     void enqueueChat(const std::string& text);
     void submitReliableChat();
     void receiveReliableChat(int sender, const std::string& text);

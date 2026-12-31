@@ -1,0 +1,59 @@
+%description:
+Compare autonomous legacy and advanced JANUS sample streams on paired recordings.
+
+%includes:
+#include <fstream>
+#include "ardora/physicallayer/wireless/janus/JanusStream.h"
+
+%activity:
+using namespace inet::physicallayer;
+if (!getenv("JANUS_STATS_INPUT") || !getenv("JANUS_STATS_OUTPUT"))
+    throw cRuntimeError("Run through stats.py");
+std::ifstream input(getenv("JANUS_STATS_INPUT"), std::ios::binary);
+std::ofstream output(getenv("JANUS_STATS_OUTPUT"));
+if (!input || !output)
+    throw cRuntimeError("Cannot open stats exchange files");
+uint32_t count;
+while (input.read(reinterpret_cast<char *>(&count), sizeof(count))) {
+    if (count != 96000)
+        throw cRuntimeError("Invalid recording length");
+    std::vector<double> samples(count);
+    if (!input.read(reinterpret_cast<char *>(samples.data()), count * sizeof(double)))
+        throw cRuntimeError("Incomplete recording");
+    for (int mode = 0; mode < 2; ++mode) {
+        JanusSampleStream receiver;
+        receiver.options.blind = true;
+        receiver.rate = receiver.options.grid.rate();
+        receiver.threshold = 0.12;
+        if (mode) {
+            receiver.adaptiveDetection = true;
+            receiver.maxHypotheses = 3;
+            receiver.stagedSearch = true;
+        }
+        std::vector<std::vector<uint8_t>> packets;
+        for (size_t i = 0; i < samples.size(); i += 4800) {
+            std::vector<double> block(samples.begin() + i, samples.begin() + i + 4800);
+            receiver.append(block, {}, {}, true);
+            for (auto packet : receiver.detect()) {
+                packets.push_back(packet->peekDataAsBytes()->getBytes());
+                delete packet;
+            }
+        }
+        output << receiver.triggers << " " << receiver.projections << " " << packets.size();
+        for (const auto& bytes : packets) {
+            output << " ";
+            if (bytes.empty()) output << "-";
+            for (auto byte : bytes) {
+                static const char hex[] = "0123456789abcdef";
+                output << hex[byte >> 4] << hex[byte & 15];
+            }
+        }
+        output << "\n";
+    }
+}
+if (!input.eof() || !output)
+    throw cRuntimeError("Stats exchange failed");
+EV << "JANUS stats completed\n";
+
+%contains: stdout
+JANUS stats completed

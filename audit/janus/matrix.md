@@ -77,3 +77,39 @@ triggers, locating the loss at acquisition. Even clean data occasionally
 resembled a preamble. The 20 clean inputs generated 47 triggers, 20
 deliveries and one rejection by the cutoff, leaving 26 candidates pending.
 These short controls cannot estimate a false-alarm rate for continuous use.
+
+## Adaptive acquisition
+
+Use the same inputs and bounded decoder with an adaptive ceiling of
+0.12, three acquisition hypotheses and staged search.
+
+```bash
+.agents/skills/ardora-simulation/scripts/with-ardora python3 -B audit/janus/matrix.py --adaptive
+```
+
+The runner writes `matrix-adaptive.csv` separately to preserve the
+reference results. Compare the first ten columns to verify that both
+runs used the same conditions and produced the same bounded decisions.
+The [paired channel study](stats.md) additionally measures false
+deliveries in continuous noise and uses two measured channel estimates.
+
+The [adaptive results](matrix-adaptive.csv) match the reference's first
+ten columns on every row. The same 240 recordings were evaluated in ten
+batches of 24 with the release adapter. The SHA-256 of `src/libARDORA.so`
+was `d0582487835e62be483a934fbfb7ec04751f177ee1ed7bb9f174a37ec29ca1e7`.
+
+| Per-sample SNR | Reference autonomous | Adaptive autonomous |
+| --- | ---: | ---: |
+| −21 dB | 0/20 | 0/20 |
+| −18 dB | 0/20 | 1/20 |
+| −12 dB | 0/20 | 20/20 |
+| Other seven positive conditions | 140/140 | 140/140 |
+| All positive recordings | 140/200 | 161/200 |
+
+The one additional −18 dB recovery was Band B, seed 103. The adaptive
+receiver produced no wrong or duplicate deliveries and rejected all 40
+negative controls. It started zero candidates on idle noise and 50 on
+the 20 preamble-only inputs. On clean frames its trigger count increased
+from 47 to 73. Of those 73 candidates, 20 delivered, 19 were rejected
+and 34 remained pending at the cutoff. The expanded search trades more
+candidate processing for better weak-signal recovery in this sample.

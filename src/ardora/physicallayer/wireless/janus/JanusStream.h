@@ -26,7 +26,7 @@ struct INET_API JanusSampleStream {
         int64_t due;
         JanusSampleResult lock;
         int chips;
-        std::vector<uint8_t> subtracted; // At most one residual retry per lock.
+        int depth;
     };
     JanusSampleOptions options;
     JanusFrontEndState state;
@@ -34,6 +34,15 @@ struct INET_API JanusSampleStream {
     double rate = 0;
     double threshold = 0;
     bool cancellation = false;
+    bool adaptiveDetection = false, stagedSearch = false;
+    int maxHypotheses = 1, cancellationPasses = 1, cancellationDelay = 0;
+    int64_t projections = 0;
+    double lastThreshold = 0;
+    struct Delivery {
+        int64_t onset;
+        std::vector<uint8_t> bytes;
+    };
+    std::vector<Delivery> delivered;
     int64_t next = 0, search = 0;
     int64_t searches = 0, triggers = 0, rejected = 0, decoded = 0, cancelled = 0;
     std::deque<double> raw, residual;

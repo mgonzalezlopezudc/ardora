@@ -7,10 +7,17 @@
 
 namespace inet::physicallayer {
 
+struct JanusRayPoint {
+    double emission; // Seconds after transmission start.
+    double arrival; // Seconds after direct-path arrival start.
+    double amplitude;
+};
+
 struct JanusSampleRay {
     simtime_t delay; // Relative to the direct-path arrival start.
     double scale;
     double amplitude; // Signed pressure relative to the direct path.
+    std::vector<JanusRayPoint> points; // Empty selects the legacy affine path.
 };
 
 struct JanusSampleArrival : Arrival {

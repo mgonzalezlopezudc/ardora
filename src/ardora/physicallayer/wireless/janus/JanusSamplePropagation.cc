@@ -55,6 +55,69 @@ class JanusSamplePropagation : public ConstantSpeedPropagation
         const auto sourcePosition = tx->getStartPosition();
         const auto sourceVelocity = symbols->getSourceVelocity();
         const auto receiverVelocity = mobility->getCurrentVelocity();
+        if (par("continuousMotion").boolValue()) {
+            const Coord sourceAcceleration(par("sourceAccelerationX").doubleValue(), par("sourceAccelerationY").doubleValue(), par("sourceAccelerationZ").doubleValue());
+            const Coord receiverAcceleration(par("receiverAccelerationX").doubleValue(), par("receiverAccelerationY").doubleValue(), par("receiverAccelerationZ").doubleValue());
+            const double amplitude = par("surfaceAmplitude");
+            const double period = par("surfacePeriod");
+            const double channelSeconds = par("tailDuration").doubleValue();
+            if (!(amplitude >= 0 && period > 0 && channelSeconds >= 0) ||
+                    !std::isfinite(amplitude) || !std::isfinite(period) || !std::isfinite(channelSeconds))
+                throw cRuntimeError("Invalid JANUS moving surface or tail");
+            const double omega = 2 * M_PI / period;
+            const double length = tx->getDuration().dbl();
+            if (!(length > 0))
+                throw cRuntimeError("Invalid JANUS frame duration");
+            const double requested = par("surfaceReflection").boolValue() ? std::max(1024.0, std::ceil(length / period * 64)) : 1024.0;
+            if (requested > 20000)
+                throw cRuntimeError("JANUS moving surface varies too rapidly for the ray table");
+            const int steps = int(requested);
+            auto solve = [&](double emission, int boundary) {
+                return janusMovingRay(sourcePosition, position, sourceVelocity, receiverVelocity,
+                        sourceAcceleration, receiverAcceleration, c, emission, tx->getStartTime().dbl(), boundary,
+                        boundary == 1 ? par("surfaceHeight").doubleValue() : par("bottomHeight").doubleValue(), amplitude, omega);
+            };
+            const auto first = solve(0, 0);
+            if (!(first.range > 0))
+                throw cRuntimeError("JANUS moving ray requires nonzero direct range");
+            std::vector<JanusSampleRay> rays;
+            double latest = 0;
+            auto add = [&](int boundary, double coefficient) {
+                if (!std::isfinite(coefficient) || std::abs(coefficient) > 1)
+                    throw cRuntimeError("Invalid JANUS reflection coefficient");
+                if (coefficient == 0)
+                    return;
+                JanusSampleRay ray{SIMTIME_ZERO, 1, coefficient, {}};
+                for (int i = 0; i <= steps; ++i) {
+                    const double emission = length * i / steps;
+                    const auto point = solve(emission, boundary);
+                    const double arrival = point.arrival - first.arrival;
+                    if (!(point.range > 0) || arrival < -1e-10 ||
+                            (!ray.points.empty() && arrival <= ray.points.back().arrival))
+                        throw cRuntimeError("Invalid or nonmonotonic JANUS moving ray");
+                    ray.points.push_back({emission, std::max(0.0, arrival), coefficient * first.range / point.range});
+                }
+                ray.delay = ray.points.front().arrival;
+                ray.amplitude = ray.points.front().amplitude;
+                ray.scale = length / (ray.points.back().arrival - ray.points.front().arrival);
+                latest = std::max(latest, ray.points.back().arrival);
+                rays.push_back(std::move(ray));
+            };
+            add(0, 1);
+            if (par("surfaceReflection").boolValue())
+                add(1, par("surfaceReflectionCoefficient").doubleValue());
+            add(-1, par("bottomReflectionCoefficient").doubleValue());
+            const double directDuration = rays.front().points.back().arrival;
+            const double scale = length / directDuration;
+            const simtime_t delay = first.arrival;
+            const simtime_t duration = directDuration;
+            const simtime_t channelTail = channelSeconds;
+            const simtime_t rayTail = std::max(0.0, latest - directDuration);
+            if (delay + duration < tx->getDuration())
+                throw cRuntimeError("JANUS moving model cannot cross endpoints during a frame");
+            return new JanusSampleArrival(tx, delay, duration, scale, rayTail + channelTail,
+                    channelTail, std::move(rays), position, mobility->getCurrentAngularPosition());
+        }
         const auto direct = janusRayTiming(sourcePosition, position, sourceVelocity, receiverVelocity, c);
         const simtime_t channelTail = par("tailDuration");
         if (channelTail < SIMTIME_ZERO)

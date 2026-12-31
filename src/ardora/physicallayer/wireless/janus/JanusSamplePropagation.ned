@@ -9,6 +9,13 @@ module JanusSamplePropagation extends ConstantSpeedPropagation
 {
     parameters:
         double tailDuration @unit(s) = default(0s); // Additional receiver echo/FIR headroom.
+        bool continuousMotion = default(false); // Evaluate evolving ray geometry throughout the frame.
+        double sourceAccelerationX = default(0); // m/s^2; OMNeT++ has no built-in acceleration unit.
+        double sourceAccelerationY = default(0); // m/s^2; OMNeT++ has no built-in acceleration unit.
+        double sourceAccelerationZ = default(0); // m/s^2; OMNeT++ has no built-in acceleration unit.
+        double receiverAccelerationX = default(0); // m/s^2; OMNeT++ has no built-in acceleration unit.
+        double receiverAccelerationY = default(0); // m/s^2; OMNeT++ has no built-in acceleration unit.
+        double receiverAccelerationZ = default(0); // m/s^2; OMNeT++ has no built-in acceleration unit.
         bool surfaceReflection = default(false); // Flat pressure-release surface image ray.
         double surfaceHeight @unit(m) = default(0m); // z coordinate; endpoints must lie below it.
         double surfaceReflectionCoefficient = default(-1); // Signed pressure coefficient, [-1, 1].

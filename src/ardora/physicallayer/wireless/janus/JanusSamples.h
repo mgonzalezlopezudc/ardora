@@ -43,6 +43,17 @@ struct JanusSampleResult {
 INET_API void addJanusSamples(std::vector<double>& samples, const JanusSymbols& symbols,
         const std::vector<double>& amplitudes, double onset, double scale, double variation, JanusSampleGrid grid = {});
 
+struct JanusSearchResult {
+    std::vector<JanusSampleResult> locks;
+    double threshold = 0;
+    int projections = 0;
+};
+
+// One autonomous scan spans 66 chips. The original recording search remains
+// available for unbounded offline input.
+INET_API JanusSearchResult scanJanusPreambles(const std::vector<double>& samples,
+        const JanusSampleOptions& options, int maxHypotheses, double threshold, bool adaptive, bool staged);
+
 INET_API JanusSampleResult searchJanusPreamble(const std::vector<double>& samples, const JanusSampleOptions& options);
 INET_API JanusSampleResult demodulateJanusSamples(const std::vector<double>& samples,
         int chips, const JanusSampleOptions& options, JanusSampleResult lock);

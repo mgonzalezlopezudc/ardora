@@ -1,0 +1,91 @@
+%description:
+Exercise the exact information and net data-symbol boundaries for satellite
+Links 33 and 34, including input changes at constituent block boundaries.
+Compare the full interleaved and coded sequences with an independent oracle.
+
+%postrun-command: python3 ../../vdes_bits.py --boundaries boundaries.txt
+
+%includes:
+#include <fstream>
+#include <string>
+#include "ardora/physicallayer/wireless/vdes/VdesTransmissionBits.h"
+
+%global:
+using namespace inet;
+using namespace inet::physicallayer;
+
+static void check(const char *text, bool condition)
+{
+    if (!condition)
+        throw cRuntimeError("%s", text);
+}
+
+static std::string sequence(const BitVector& bits)
+{
+    std::string result;
+    for (unsigned i = 0; i < bits.getSize(); ++i)
+        result += bits.getBit(i) ? '1' : '0';
+    return result;
+}
+
+%activity:
+std::ofstream capture("boundaries.txt");
+check("Could not open boundary capture", capture.is_open());
+for (int link : {33, 34}) {
+    const int blockBits = link == 33 ? 4280 : 4160;
+    const int blocks = link == 33 ? 1 : 2;
+    const int informationBits = blockBits * blocks;
+    const int codedBits = link == 33 ? 12855 : 24960;
+    const int bitsPerSymbol = link == 33 ? 1 : 2;
+    const int netSymbols = link == 33 ? 12855 : 12480;
+    for (int variant = 0; variant < 3; ++variant) {
+        BitVector input;
+        for (int i = 0; i < informationBits; ++i) {
+            const int byte = i / 8;
+            const int value = (0x35 + 73 * byte + byte / 7) % 256;
+            bool bit = (value >> (7 - i % 8)) & 1;
+            if ((variant == 1 && i == blockBits - 1) ||
+                (variant == 2 && i == blockBits * (blocks - 1)))
+                bit = !bit;
+            input.appendBit(bit);
+        }
+        VdesTransmissionBits::EncoderTrace trace(1);
+        const auto result = VdesTransmissionBits::encodeData(link, input, &trace);
+        check("Wrong interleaved length", result.interleaved.getSize() == informationBits);
+        check("Wrong coded length", result.coded.getSize() == codedBits);
+        check("Wrong net data-symbol boundary", result.coded.getSize() % bitsPerSymbol == 0 &&
+            result.coded.getSize() / bitsPerSymbol == netSymbols);
+        check("Wrong number of encoder clocks", trace.size() == size_t(blocks * (2 * blockBits + 6)));
+        for (int block = 0; block < blocks; ++block) {
+            const size_t start = size_t(block) * (2 * blockBits + 6);
+            for (int i = 0; i < 2 * blockBits; ++i)
+                check("Unexpected feedback in data clocks", !trace[start + i].feedback);
+            for (int i = 0; i < 6; ++i) {
+                const auto& step = trace[start + 2 * blockBits + i];
+                check("Missing or misplaced termination clock", step.feedback && step.second == (i >= 3));
+                if (i == 2 || i == 5)
+                    check("Constituent encoder did not terminate", !step.state[0] && !step.state[1] && !step.state[2]);
+            }
+        }
+        capture << "boundary " << link << ' ' << variant << ' ' << sequence(input) << ' '
+                << sequence(result.interleaved) << ' ' << sequence(result.coded) << '\n';
+    }
+    for (int delta : {-1, 1}) {
+        BitVector malformed;
+        malformed.appendBit(false, informationBits + delta);
+        bool rejected = false;
+        try {
+            VdesTransmissionBits::encodeData(link, malformed);
+        }
+        catch (const cRuntimeError&) {
+            rejected = true;
+        }
+        check("Accepted malformed information length", rejected);
+    }
+}
+capture.close();
+check("Could not write boundary capture", bool(capture));
+EV << "Boundary vectors captured\n";
+
+%contains: stdout
+Boundary vectors captured

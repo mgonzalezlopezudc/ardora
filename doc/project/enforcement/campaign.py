@@ -42,7 +42,19 @@ TLS_CASES = {
                       for case in ('cert-v3', 'cert-v1', 'cert-v2', 'role-purpose', 'opposite-purpose',
                                    'group-p256', 'group-x25519')),
 }
-TLS_INPUTS = {
+ACOUSTIC = 'doc/project/evidence/model/acoustic/'
+AODV = ACOUSTIC + 'verify_aodv_timers.py'
+OLSR = ACOUSTIC + 'verify_olsr_comparison.sh'
+DRIVER_CASES = {
+    **TLS_CASES,
+    AODV: ('AodvAcoustic', 'AodvDefaultTimers', 'AodvVoid'),
+    OLSR: ('OlsrAcoustic', 'OlsrVoid', 'AodvMatched', 'AodvMatchedVoid', 'OlsrLoss'),
+}
+ROUTING_INPUTS = tuple('showcases/underwaterrouting/' + name for name in
+                       ('omnetpp.ini', 'aodv.ini', 'UnderwaterRoutingComparison.ned'))
+DRIVER_INPUTS = {
+    AODV: ROUTING_INPUTS,
+    OLSR: (*ROUTING_INPUTS, ACOUSTIC + 'OlsrIpv4WireProbe.cc', 'tests/ardora_jobs.py'),
     TLS_PAIR: ('tests/protocol/dtn/BundleTcpSession.test',),
     TLS_PEER: (TLS_PAIR, DTN + 'verify_tcpcl_framing.py', DTN + 'tcpcl-tls-relay.test'),
 }
@@ -78,17 +90,19 @@ def validate(observations):
         for check, features, *_ in table(PROJECT / 'evidence/protocol' / protocol / 'checks.md', 'Check'):
             procedures[protocol, check] = {f.strip() for f in features.split(',')}
     ledger = {(r['protocol'], r['check'], r['fixture'], r['runs']) for r in records(AUDIT / 'check-fixtures.csv')}
-    known = {r['fixture'] for r in records(AUDIT / 'fixtures.csv')} | set(TLS_CASES)
+    known = {r['fixture'] for r in records(AUDIT / 'fixtures.csv')} | set(DRIVER_CASES)
     seen = set()
     for r in observations:
         fixture, check, statement = r['fixture'], r['check'], r['statement']
         protocol = coverage.get(statement)
         if fixture not in known or not assignments[statement].intersection(procedures.get((protocol, check), set())):
             raise ValueError(f'No statement/feature/check/fixture path for {statement} {check} {fixture}')
-        if fixture in TLS_CASES:
-            selected = f'0–{len(TLS_CASES[fixture]) - 1}'
-            if check != 'BP-C-TCP' or r['selection'] != selected:
-                raise ValueError(f'Expected the complete TCPCL driver suite for {fixture}')
+        if fixture in DRIVER_CASES:
+            selected = f'0–{len(DRIVER_CASES[fixture]) - 1}'
+            expected = {AODV: 'AC-C-AODV', OLSR: 'AC-C-OLSR'}.get(fixture, 'BP-C-TCP')
+            if check != expected or r['selection'] != selected:
+                family = 'TCPCL' if fixture in TLS_CASES else 'routing'
+                raise ValueError(f'Expected the complete {family} driver suite for {fixture}')
         else:
             selected = selected_runs((ROOT / fixture).read_text())
         # The JANUS ledger historically gives the number of cases. Other profiles list run indices.
@@ -120,7 +134,7 @@ def fingerprints(observations):
         if path in files:
             continue
         files.add(path)
-        pending.extend(ROOT / dep for dep in TLS_INPUTS.get(path.relative_to(ROOT).as_posix(), ()))
+        pending.extend(ROOT / dep for dep in DRIVER_INPUTS.get(path.relative_to(ROOT).as_posix(), ()))
         text = path.read_text()
         if path.suffix == '.test':
             # opp_test runs each case two directories below its suite.
@@ -130,7 +144,7 @@ def fingerprints(observations):
                 if not validator.is_relative_to(ROOT / 'tests'):
                     raise ValueError(f'External validation script: {script}')
                 pending.append(validator)
-            if re.search(r'^ned-path\s*=\s*\.\./\.\./fixture\s*$', text, re.M):
+            if re.search(r'^ned-path\s*=\s*(?:\.;)?\.\./\.\./fixture\s*$', text, re.M):
                 pending.extend((path.parent / 'fixture').rglob('*.ned'))
         for header in re.findall(r'^\s*#include "([^"]+)"', text, re.M):
             candidate = (path.parent / header).resolve()
@@ -220,8 +234,8 @@ def replay(paths, directory, jobs):
     directory.mkdir(parents=True, exist_ok=False)
     modes = ('release', 'debug')
     inputs = {path: sha256((ROOT / path).read_bytes()).hexdigest() for path in paths}
-    native = [p for p in paths if p not in TLS_CASES]
-    drivers = [p for p in paths if p in TLS_CASES]
+    native = [p for p in paths if p not in DRIVER_CASES]
+    drivers = [p for p in paths if p in DRIVER_CASES]
     pinned = fingerprints([{'fixture': p} for p in paths])
     for mode in modes:
         output = directory / (mode + '.log')
@@ -241,10 +255,17 @@ def replay(paths, directory, jobs):
             # A loaded debug build can spend more than eight seconds loading NED
             # files. Allow that startup cost without relaxing any exchange timeout.
             startup = ['--startup-timeout', '60'] if path == TLS_PEER else []
+            command = ['bash', path, 'raw'] if path == OLSR else [*python, '-B', path, '--mode', mode, *startup]
             with log.open('w') as stream:
-                subprocess.run([*python, '-B', path, '--mode', mode, *startup], cwd=ROOT, check=True,
+                subprocess.run(command, cwd=ROOT, check=True,
                                env=dict(os.environ, MODE=mode), stdout=stream, stderr=subprocess.STDOUT)
-            check_tls_results(path, mode, log.read_text())
+            text = log.read_text()
+            if path in TLS_CASES:
+                check_tls_results(path, mode, text)
+            else:
+                pattern = r'^(\w+): offered=9, delivered=\d+$' if path == OLSR else r'^(\w+): passed$'
+                if tuple(re.findall(pattern, text, re.M)) != DRIVER_CASES[path]:
+                    raise ValueError(f'{mode}: unexpected routing case sequence for {path}')
         if sha256(library.read_bytes()).hexdigest() != digest or fingerprints([{'fixture': p} for p in paths]) != pinned:
             raise ValueError(f'{mode}: library or campaign inputs changed during replay')
         rows = []

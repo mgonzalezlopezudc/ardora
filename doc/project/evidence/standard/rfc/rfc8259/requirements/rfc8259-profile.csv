@@ -1,0 +1,3 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+JSON-001,4,6,Object member names,recommended,Manifest producer,Writing an object,Use unique member names in each object.,The dataset profile requires readers to reject duplicates even when names differ only by escaping.,,context
+JSON-002,6,7,Number grammar,definition,Manifest reader,Reading an unquoted number,Exclude NaN and positive or negative Infinity from JSON numbers.,Check the syntax diagnostic before schema validation.,,context

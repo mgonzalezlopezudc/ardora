@@ -6,6 +6,7 @@
 #include <array>
 #include <deque>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <tuple>
@@ -26,6 +27,8 @@ class VdesTransmissionCoordinator;
 }
 
 namespace inet::vdes::asm_ {
+
+class AsmCarrierSense;
 
 /**
  * @ingroup maritime_vdes
@@ -161,6 +164,11 @@ class INET_API AsmMac : public OperationalBase, public cListener
 
     VdesSlotClock clock;
     cMessage *scheduler = nullptr;
+    cMessage *noiseSampler = nullptr;
+    std::unique_ptr<AsmCarrierSense> carrierSense;
+    enum class AccessPhase { SELECT, SENSE, RAMP };
+    AccessPhase accessPhase = AccessPhase::SELECT;
+    bool senseAttempt = false;
     cMessage *fixedScheduler = nullptr;
     cMessage *mitdmaScheduler = nullptr;
     cMessage *ackScheduler = nullptr;
@@ -252,9 +260,11 @@ class INET_API AsmMac : public OperationalBase, public cListener
     void handleAccessTimer();
     void startInterval(const Submission& request, int64_t first, int channel);
     void replenish(int64_t first);
-    int getCandidateTier(int channel, int64_t first, int span, bool usePeriodic = false, const Address *reply = nullptr) const;
+    int getCandidateTier(int channel, int64_t first, int span, bool usePeriodic = false, const Address *reply = nullptr,
+                         bool senseFirst = false) const;
     bool isMitdmaExcluded(int64_t slot, const Address *reply) const;
     void resetAttempt();
+    void handleCarrierSense(std::deque<Submission>::iterator request);
     bool transmit(std::deque<Submission>::iterator request, int channel, int64_t slot);
     bool startTransmission(const Ptr<const BytesChunk>& frame, int channel, int64_t slot, bool retry = false);
     bool hasAllowance(int channel, int64_t slot, int span, bool retry) const;
@@ -307,6 +317,7 @@ class INET_API AsmMac : public OperationalBase, public cListener
   public:
     enum class EquipmentSlotState { FREE, AVAILABLE, UNAVAILABLE };
 
+    AsmMac();
     virtual ~AsmMac();
     /** Percentage of detected slots in the minute ending with the current slot (ASM1 = 0, ASM2 = 1). */
     double getChannelLoadPercent(int channel) const { return channelLoadPercentAt(channel, clock.slotAt(simTime())); }

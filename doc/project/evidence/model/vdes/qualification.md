@@ -296,7 +296,7 @@ one-byte ASM or terrestrial VDE Link ID selects the mode and never enters the CR
 The receiver still makes its decision from packet-level signal quality.
 
 The [departure fixture](../../../../../tests/protocol/vdes/M20922VdesTransmissionBits.test)
-sends the same 20 bursts with this option disabled and enabled. Both
+sends the same 24 bursts with this option disabled and enabled. Both
 runs check packet bytes and airtime at a fixed test frequency. In the
 enabled run every information bit must match the [independent vectors](../../../../../tests/protocol/vdes/VdesInformationVectors.h),
 most significant bit first, including each CRC octet (V2E-041, V2E-042,
@@ -340,9 +340,26 @@ records the protected input, the interleaved input to the second turbo
 encoder, the bits entering the scrambler and the final output. The
 [Python reference](../../../../../tests/protocol/vdes/vdes_bits.py)
 reconstructs the stages from the protected bits and the Link ID.
-It compares 120,459 output bits across 20 transmissions, including
+It compares 124,801 output bits across 24 transmissions, including
 the Table 3 codewords for ASM and terrestrial VDE. The published Link 5
 fingerprint remains an independent check on the reference calculation.
+
+**Reed–Muller Link ID.** The fixture passes IDs 0–63 to the
+[transmitter’s Link ID writer](../../../../../src/ardora/physicallayer/wireless/vdes/VdesTransmissionBits.cc)
+and checks that it rejects 64. For each valid input, the reference
+computes the parity of each Table 2 column selected by the six ID bits,
+starting with the most significant bit D0. It compares all 32 results
+with the unmasked word (V2E-036). The exclusive OR of that word and the
+serialized output must equal `c2e28e4f` in transmission order (V2E-037).
+For ID 0 the unmasked word is zero, so the output is the mask itself.
+ID 1 selects the last row, changing `04007fff` to `c6e2f1b0`. A separate
+comparison checks each serialized result against Table 3 (V2E-038).
+
+For Links 1–7, 11, 17 and 19 the fixture also compares bits 54 through
+85 of the departure trace, counting from zero, with the serialized
+word. The other IDs exercise the writer directly. This checks bit order
+at the mapper input. Symbol placement, modulation and whether each
+satellite burst format carries a Link ID remain separate questions.
 
 **Information and check sequence.** The twelve selected turbo modes
 take their data, any padding and the checksum most significant bit
@@ -372,6 +389,55 @@ equations of §A2-1.2.4.3 to determine which input index belongs at each
 output position (V2E-043, V2E-070 and V2E-071). The synthetic blocks
 exercise the encoder directly and never enter the radio medium.
 
+**Table 4 selection.** For each position mask the reference also compares
+every bit before scrambling. These 127 inputs yield 1,605,589 bits across
+Links 4–7, 11, 17 and 19–21 (V2E-065) and Links 25, 28 and 32 (V2E-066).
+The comparison uses each row's factors, prime values and data and tail
+patterns. Only primes reached by the permutation affect the result.
+For example, Link 5 uses just the first prime, while Link 28 uses all
+eight. Values congruent modulo `k2` produce the same permutation.
+Unselected rows, including the suggested defaults for Links 8–10 and
+the no-tail exception on Link 34, remain outside this check.
+
+**Link 28 block boundaries.** The factorization 16 × 330 applies to
+each of four 5,280-bit blocks. Two additional encoder inputs place
+a single one at positions 5,279, 5,278, 5,277 and 5,276 in successive
+blocks and then reverse the block order. Each block now has a different
+predecessor. Its interleaved bits and 21,136 coded bits, including the
+16-bit tail, must move with it. Scrambling continues across the entire
+84,544-bit sequence. This detects observable carryover between blocks.
+Correct termination returns the registers to zero, so the output cannot
+show whether the implementation also resets them explicitly.
+
+**Before puncturing.** Puncturing discards some parity bits, so a
+correct transmitted sequence can hide a wrong branch output. For each
+of the 12 coded modes the fixture replays the information bytes checked
+at radio departure. The optional encoder trace records the active
+branch, switch position, systematic bit, both parity bits and three
+register bits after each clock. The replay must produce the same coded
+sequence as the departure. The trace comes from this separate encoder
+call and adds no radio transmissions.
+
+The reference evaluates the common [ETSI EN 302 583 V1.2.1 §5.3.1](https://www.etsi.org/deliver/etsi_en/302500_302599/302583/01.02.01_60/en_302583v010201p.pdf#page=15)
+transfer functions using previous inputs and parity outputs. The
+transmitter instead computes parity from the register taps. Both
+branches start at zero. One takes the original input and the other
+takes the independently permuted input. Each exercises all eight prior
+states with both input values in every selected mode (V2E-053 through
+V2E-055 and V2E-057 through V2E-059, V2E-063). The comparison covers
+the shared constituent code with VDES interleaving and rate adaptation.
+
+Across 15 blocks the trace contains 37,928 paired data clocks and
+90 single-branch termination clocks. During termination the first
+branch takes three feedback clocks, followed by three on the second.
+Link 5 enters termination in states `010` and `110`, newest delay
+first. The first branch produces `101 111 000` and the second produces
+`110 010 111`, with each triplet in systematic, parity 0, parity 1
+order. Interchanging the branches would change the observed sequence.
+Link 21 provides a satellite control with starting states `010` and
+`111`. Both branches must end every block in state `000` (V2E-060
+through V2E-062).
+
 **Coding and termination.** For each transmitted block, the reference
 clocks the two Figure 8 encoders and applies the Table 5 selection
 pattern. A zero drops an output and a one retains it. The comparison
@@ -382,6 +448,40 @@ systematic bit. Link 28 restarts the encoders for each of four 5,280-bit
 blocks. The probe checks the complete result before scrambling
 (V2E-044, V2E-072, V2E-073 and V2E-076 through V2E-078).
 
+For rates 1/2, 2/3 and 3/4 (V2E-083), the reference applies the
+six-clock procedure in [ETSI EN 302 583 V1.2.1 §5.3.2](https://www.etsi.org/deliver/etsi_en/302500_302599/302583/01.02.01_60/en_302583v010201p.pdf#page=16).
+M.2092-2 supplies the VDES
+patterns 6a, 7a, 8, 8a and 8b in Table 6. Each entry in these rows
+either omits a bit or sends it once. The original Link 6 packet yields
+identical tails for 8b and 6a. Setting each information bit to the
+value of bit 5 of its zero-based index (mask 32) gives `0100111000`
+for the required 8b and `0001111000` for 6a. The comparison can
+distinguish those choices even though both tails contain ten bits.
+
+**ASM forward error correction.** On each of Links 4–7 the fixture flips
+bit 100 of the information block, counting from zero, after the MAC
+computes the CRC. Recomputing the checksum would change additional bits.
+The altered block therefore tests the transmitter with an invalid CRC.
+The single change moves to interleaver position 793, 39, 275 or 713,
+respectively. The reference checks both departures on each link through
+interleaving, coding and scrambling (V3L-066 through V3L-068). The
+termination bits change in every pair. Pattern 8a retains 11 termination
+bits on Link 4 and pattern 8b retains ten on Links 5–7, giving coded
+lengths of 1,280, 394, 906 and 1,418 bits before the header.
+
+**Table 6 clock order.** Each selected pattern occupies one printed row.
+The six clocks retain 2, 2, 1, 2, 2 and 1 bits for 8b on Link 5 and
+4, 4, 3, 4, 4 and 2 bits for 2e on Link 32. Equal outputs can hide
+a reversal. The fixture therefore sets a single bit in each of six
+otherwise empty inputs per link, using positions 0–5 on Link 5 and
+0–4 and 10 on Link 32. After comparing the retained bits with the
+reference, the checker tries all 720 permutations of the six output
+groups. Only the printed order matches all six probes for each pattern
+(V2E-085 and V2E-086). These twelve direct encoder calls contribute
+no radio departures. The separate branch traces cover discarded bits for
+the reference inputs. Waveform behavior and receiver error correction
+remain outside these checks.
+
 **Scrambling.** A synthetic Link 28 input of all zeros yields an
 all-zero coded sequence, so the 84,544 output bits reveal the Figure 9
 sequence directly. Each actual packet must match a freshly initialized
@@ -391,6 +491,107 @@ running across its four blocks (V2E-045, V2E-107 and V2E-108).
 The comparisons stop at the input to symbol mapping. Satellite VDE
 output excludes training, Link ID fields, pilots, stuffing and spreading.
 No modulation or receiver decoding performance follows from these checks.
+
+### Which termination patterns can be tested without a radio?
+
+The [direct fixture](../../../../../tests/protocol/vdes/M20922VdesTailPatterns.test)
+checks all 22 rows of M.2092-2 Table 6 (printed p. 19, PDF p. 21).
+The 12 configured coded modes select eight of these rows. The fixture
+supplies the six triplets of systematic and parity bits directly to the
+[same function](../../../../../src/ardora/physicallayer/wireless/vdes/VdesTransmissionBits.cc)
+that writes the tail in a transmission. This isolates the copy rules
+from the choice of radio mode and the register states that generated
+the triplets.
+
+For each pattern, 18 inputs set one bit at a time. The position and
+length of the resulting run of ones identify where that bit was copied
+and how many times. An omitted bit produces all zeros. All-zero and
+all-one controls bring the total to 440 vectors and 6,520 output bits.
+The reference reads the six columns of each clock in the printed order,
+using the active branch for that clock (V2E-079, V2E-085 and V2E-086).
+The test also checks that appending a tail preserves the bits already
+written and that an unknown pattern raises an error.
+
+| Tail ID | Systematic copies at clocks 1–6 | Total bits | Decision |
+|---|---|---:|---|
+| 0 | 3, 3, 3, 3, 3, 3 | 30 | V2E-080 |
+| 1 | 3, 3, 2, 2, 2, 3 | 27 | V2E-081 |
+| 2 | 2, 2, 2, 2, 2, 2 | 24 | V2E-082 |
+
+Each of these three rows also passes both parity bits once per clock.
+The five lettered variants of ID 2 produce 18, 16, 12, 8 and 21 bits
+respectively. Some different IDs have identical rows, so agreement
+alone cannot identify which ID a transmitter selected. These inputs
+exercise the copy operation directly. They do not establish that a
+radio mode uses the pattern. The following comparison tests the choice
+to omit a tail.
+
+### Why does Link 34 end with data?
+
+Table 4 note (2) specifies that Link 34 emits no tail bits (V2E-068).
+The encoder still clocks each constituent encoder three times in feedback
+mode to return it to zero. The [boundary fixture](../../../../../tests/protocol/vdes/M20922VdesTailBoundary.test)
+checks both final states for each block and compares the entire serialized
+output with an [independent calculation](../../../../../tests/protocol/vdes/vdes_bits.py)
+that stops after the last data clock on Link 34.
+
+Links 33 and 34 use Table 5 pattern 4, which selects X, Y0 and Y′0
+from the six outputs at every information clock (V2E-075). Each clock
+completes one pattern period, so a block of K information bits produces
+3K coded data bits before termination (V2E-087). Link 33 then adds
+3, 3, 2, 3, 3 and 1 bits from the six clocks of Table 6 pattern 4a.
+
+| Link | Information bits | Coded data bits | Tail bits | Net symbols from Table 11 |
+|---|---:|---:|---:|---:|
+| 33 | 4,280 | 12,840 | 15 | 12,855 BPSK |
+| 34 | 2 × 4,160 | 2 × 12,480 | 0 | 2 × 6,240 π/4-QPSK |
+
+The reference applies each Table 4 permutation separately (V2E-066).
+Flipping input bit 4,159 or 4,160, numbered from zero, changes only the
+corresponding Link 34 block. The second block starts at coded bit
+12,480, and bit 24,959 completes the final two-bit symbol. On Link 33
+the two variants flip the last and first input bits. Both links reject
+inputs one bit short or long.
+
+Tables 4–6 and 11 appear on PDF pages 19–21 and 27–28 of M.2092-2.
+The symbol counts follow from the modulation order. Neither link is a
+configured radio mode, so this check covers no packet framing, pilot or
+synchronization placement, modulation or whole-burst timing.
+
+### Where does the CRC go when one message contains three segments?
+
+**One Link 17 packet carries one CRC after the last segment and any
+padding** (V2E-092, V4W-062 and V4W-063). The [short-message fixture](../../../../../tests/protocol/vdes/M20922VdeTerSegmentCrc.test)
+uses the lower layout of M.2092-2 Figure 43. It packs Table 54 unsigned
+segments with transaction ID `1234` (hexadecimal) into one unacknowledged
+Message 93. The source sends the payload through the terrestrial socket.
+At radio departure the fixture compares every packet byte and all 1,872
+bits presented to the encoder. The Link ID prefix is outside the check.
+
+In run 1 the 12-byte Table 41 header and three segments of 7, 11 and
+200 bytes fill all 230 bytes before the CRC. Each segment includes its
+four-byte header. Runs 2–4 invert the high bit of the first payload
+byte in just one segment. In run 5 the last segment loses one byte,
+so the message length drops to 229 and a separate Message 81 occupies
+the remaining byte.
+
+| Run | Change | CRC-32 in transmission order |
+|---|---|---|
+| 0 | One full-length segment | `2cb8470f` |
+| 1 | Three segments | `9cf494ae` |
+| 2 | Change first segment | `f379add3` |
+| 3 | Change middle segment | `d719e2c1` |
+| 4 | Change last segment | `f2dd7b48` |
+| 5 | One padding byte | `edce7a6d` |
+
+Independent polynomial division gives the listed remainders. Restarting
+at the final segment in run 1 would give `5b2b3850`. The frame decoder
+rejects that trailer and the unchanged run 1 trailer on each altered
+payload. The receiving socket delivers exactly one payload, which the
+fixture walks using the declared segment lengths. The socket itself
+does not split the segments (V4A-186). The comparison covers one
+packet. Allocated transfers that split one segment across several
+bursts exercise a different boundary.
 
 ### Which CRC-32 procedure does ARDORA verify?
 

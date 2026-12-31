@@ -3,9 +3,17 @@
 > **Kind:** reference · **Status:** current · **Seal:** none · **Owns:** — · **Stands on:** [VDES standards](../../protocol/vdes/standards.md), [Source questions](../../../audit/campaign/source-questions.csv), [Mandatory checks](../../../audit/campaign/mandatory-checks.csv)
 
 The [current encoder checks](qualification.md#how-is-each-encoder-stage-checked)
-cover V2E-056, V2E-098, V3L-069, V3L-130 and V3W-011 in the selected
-modes. This leaves 50 mandatory VDES decisions conditional. The table
-below preserves the earlier classification.
+cover V2E-036, V2E-037, V2E-053, V2E-054, V2E-056, V2E-059 through
+V2E-062, V2E-065, V2E-066, V2E-083, V2E-086, V2E-098, V3L-066,
+V3L-069, V3L-130 and V3W-011 in the selected modes. The
+[short-message comparison](qualification.md#where-does-the-crc-go-when-one-message-contains-three-segments)
+also verifies V2E-092 for segments packed in a single Link 17 packet.
+The [direct Table 6 checks](qualification.md#which-termination-patterns-can-be-tested-without-a-radio)
+verify V2E-079 through V2E-082 independently of mode selection.
+The [Link 34 comparison](qualification.md#why-does-link-34-end-with-data)
+verifies V2E-068 at the encoder output with Link 33 as a control.
+This leaves 27 mandatory VDES decisions conditional. The table below preserves the
+earlier classification.
 
 Seven of the original 55 conditional mandatory decisions have a trigger in the
 packet model. Another 23 have at least one observable step when the
@@ -59,7 +67,7 @@ identifies conditions reachable in dedicated fixtures or by changing
 workloads. The [encoder comparison](qualification.md#how-is-each-encoder-stage-checked)
 uses `encodeBits = true`, which defaults to false. The [mode list](../../../../../src/ardora/physicallayer/wireless/vdes/VdesPhyMode.cc)
 and [encoder](../../../../../src/ardora/physicallayer/wireless/vdes/VdesTransmissionBits.cc)
-determine which Table 4 rows and Table 6 termination patterns can run.
+determine which Table 4 rows and Table 6 patterns run at radio departure.
 
 | Activation | Decision IDs | Evidence boundary |
 |---|---|---|
@@ -70,7 +78,7 @@ determine which Table 4 rows and Table 6 termination patterns can run.
 | Optional training and Link ID bits | V2E-030, V2E-031, V2E-033, V2E-036, V2E-037 | ASM and terrestrial VDE include training pairs and masked codewords. Inspect pre-mask values independently. Phase and symbol placement still require modulation. |
 | Optional scrambling and ASM fields | V2E-049, V2E-109, V3L-066, V3L-069, V3L-130, V3W-011 | Compare bit order on all enabled modes. ASM Links 1–3 append ten zeros before scrambling. Links 4–7 use forward error correction. Spectral effect and over-air bit order need waveform evidence. |
 | Optional turbo encoder | V2E-053, V2E-054, V2E-056, V2E-059, V2E-060, V2E-061, V2E-062, V2E-065, V2E-066 | Table 4, pp. 18–19, applies to Links 4–7, 11, 17, 19–21, 25, 28 and 32. Inspect constituent clocks and branch outputs before puncturing. Link 28 uses four separate blocks. |
-| Optional termination patterns | V2E-079, V2E-083, V2E-086 | Link 32 tail 2e exercises two copies. No selected pattern exercises three. Check ordering and the other rates against Table 6 and the referenced ETSI rules. |
+| Optional termination patterns | V2E-079, V2E-083, V2E-086 | Link 32 tail 2e exercises two copies. The direct test exercises three copies with patterns 0 and 1. No configured radio mode selects either row. |
 | Waveform required | V2E-021, V2E-034, V2E-039, V2E-046, V2E-050, V2M-006, V2M-012, V2M-021, V2M-025, V2M-029, V2M-034, V3L-008, V3L-139 | Ramps, constellation mapping, pulse shaping and spreading need samples. Ramp modulation is absent. Satellite bit output omits the header altogether. For a symbol check use [mode-specific Link ID lengths](campaign.md) and retain the conflict with A2-1.2.3.4. |
 | Unselected encoder cases | V2E-068, V2E-080, V2E-081, V2E-082 | No Link 34 or plain tail IDs 0, 1 or 2. Links 20, 28 and 32 select variants 2a, 2b and 2e. |
 | Other terrestrial profiles | V4A-183, V4A-198, V4W-046, V4W-047, V4W-123 | Segment signing, coordination between controllers and simplified terrestrial terminals are absent. Bulletin verification is separate. [Message 90](../../../../../src/ardora/linklayer/vdes/ter/VdeTerResourceMessageSerializer.cc) writes capability value 2. The satellite simplified-terminal setting does not set terrestrial bit 4. |

@@ -127,7 +127,6 @@ PROTOCOL_CHECK(rejects([&] { data.lookup("sensor-a", "unknown", SimTime(1)); }))
 PROTOCOL_CHECK(rejects([&] { data.gainAt(first, 9439); }));
 for (auto invalid : {
     replaceOnce(manifest, "\"schemaVersion\": 1", "\"schemaVersion\": 2"),
-    replaceOnce(manifest, "\"schemaVersion\": 1", "\"schemaVersion\": 1, \"\\u0073chemaVersion\": 1"),
     replaceOnce(manifest, "\"type\": \"scene-local-m\"", "\"type\": \"scene-local-m\", \"unknown\": 1"),
     replaceOnce(manifest, "\"maxDelayS\": \"0.4\"", "\"maxDelayS\": \"0.05\""),
     replaceOnce(manifest, "\"validTimeS\": [\"0\", \"20\"]", "\"validTimeS\": [\"0\", \"0.0000000001\"]"),
@@ -156,6 +155,16 @@ auto expectFailure = [](const char *diagnostic) {
     }
     throw cRuntimeError("Accepted bad link data, expected '%s'", diagnostic);
 };
+// Distinguish JSON syntax failures from rejection by the dataset schema.
+writeText("manifest.json", replaceOnce(manifest, "\"schemaVersion\": 1", "\"schemaVersion\": 1, \"\\u0073chemaVersion\": 1"));
+expectFailure("Duplicate JSON member 'schemaVersion'");
+writeText("manifest.json", replaceOnce(manifest, R"("type": "scene-local-m")",
+                                      R"("type": "scene-local-m", "type": "scene-local-m")"));
+expectFailure("Duplicate JSON member 'type'");
+for (auto token : {"NaN", "Infinity", "-Infinity"}) {
+    writeText("manifest.json", replaceOnce(manifest, "11520", token));
+    expectFailure("parse_error");
+}
 // The v1 runtime checks syntax. The offline validator checks file identity.
 writeText("manifest.json", replaceOnce(manifest, "52aca335", "invalid"));
 expectFailure("Expected a lowercase SHA-256 digest");

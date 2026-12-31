@@ -121,3 +121,15 @@ The [scheduled observation showcase](../../../../../showcases/scheduledobservati
 uses six directed BELLHOP links, separate ranging radios and two scheduled
 UDP bundle contacts. Of four offers, two reach shore before expiry.
 Removing the relay or the position fix leaves zero deliveries.
+
+## Routing and dataset dependencies
+
+The [checks](../../protocol/acoustic/checks.md) define the observations. See the [dependency assessment](../../../audit/campaign/dependencies.md) for results and limits.
+
+| Feature | Check | Fixture | Runs | Evidence boundary |
+| --- | --- | --- | --- | --- |
+| AC-F-IP | AC-C-IP | [Flooding](../../../../../tests/protocol/underwaterrouting/Flooding.test) | 0–5 | Includes the BelowMinimum control. No second interface observes off-link leakage. |
+| AC-F-AODV | AC-C-AODV | [verify_aodv_timers](verify_aodv_timers.py) | 0–2 | Acoustic, default and void configurations, each run 0. Checks effective parameter values only. |
+| AC-F-OLSR | AC-C-OLSR | [verify_olsr_comparison](verify_olsr_comparison.sh) | 0–4 | Raw mode only. Five configurations use run 0. The independent vector runs after network setup. |
+| AC-F-JSON | AC-C-JSON | [AcousticChannelData_1](../../../../../tests/unit/AcousticChannelData_1.test) | 0 | Production version 1 importer. Duplicate rejection is a dataset policy. |
+| AC-F-IP | AC-C-IP | [Ipv4Forwarding](../../../../../tests/protocol/underwaterrouting/Ipv4Forwarding.test) | 0 | Two PPP links isolate the INET router from application relays. Observe both IPv4 inputs before reassembly. |

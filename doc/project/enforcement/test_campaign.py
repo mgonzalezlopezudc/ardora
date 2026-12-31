@@ -1,9 +1,12 @@
 """Public checks for the decision register and its evidence boundaries."""
+from collections import defaultdict
+from hashlib import sha256
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 
-from campaign import (CAMPAIGN, HERE, TLS_CASES, TLS_PAIR, TLS_PEER, check_tls_results, conditional_profiles,
+from campaign import (AODV, OLSR, CAMPAIGN, HERE, TLS_CASES, TLS_PAIR, TLS_PEER, check_tls_results, conditional_profiles,
                       fingerprints, records, register, replay, selected_runs, validate)
 from campaign_controls import FORWARDING_CONTROLS, ROOT, TRANSFER_CONTROLS
 from check_inventory import decision_files
@@ -16,6 +19,29 @@ class CampaignTest(unittest.TestCase):
 
     def test_fixture_versions(self):
         self.assertEqual(fingerprints(self.observations), (CAMPAIGN / 'inputs.sha256').read_text())
+
+    def test_dependency_manifest(self):
+        profiles = {r['id'] for path in decision_files(HERE.parent) if path.name.endswith('-profile.csv')
+                    for r in records(path)}
+        expected = defaultdict(set)
+        for row in self.observations:
+            for decision in profiles.intersection(row['decisions'].split()):
+                expected[row['fixture'], row['selection']].add(decision)
+        self.assertEqual(set().union(*expected.values()), profiles)
+
+        results = records(CAMPAIGN / 'dependencies.csv')
+        self.assertCountEqual([(r['fixture'], r['selection']) for r in results], list(expected))
+        for row in results:
+            fixture, selection = row['fixture'], row['selection']
+            with self.subTest(fixture=fixture, selection=selection):
+                self.assertCountEqual(row['decisions'].split(), expected[fixture, selection])
+                indices = selection.split('–')
+                self.assertEqual(int(row['runs']), int(indices[-1]) - int(indices[0]) + 1)
+                self.assertEqual(row['fixture_sha256'], sha256((ROOT / fixture).read_bytes()).hexdigest())
+                for mode in ('release', 'debug'):
+                    self.assertEqual(row[mode], 'pass')
+                    self.assertRegex(row[mode + '_library_sha256'], r'^[0-9a-f]{64}$')
+                self.assertNotEqual(row['release_library_sha256'], row['debug_library_sha256'])
 
     def test_transfer_control_sites(self):
         fixtures = {row['fixture'] for row in self.observations}
@@ -33,6 +59,26 @@ class CampaignTest(unittest.TestCase):
                            'tests/protocol/vdes/check-uncoordinated-sharing.py',
                            'tests/protocol/vdes/fixture/AsmDeliveryFixture.ned'):
             self.assertIn('  ' + dependency + '\n', manifest)
+
+    def test_routing_driver_selection(self):
+        for path in (AODV, OLSR):
+            row = next(r for r in self.observations if r['fixture'] == path)
+            with self.assertRaisesRegex(ValueError, 'complete routing driver suite'):
+                validate([row | {'selection': '0'}])
+            self.assertIn('showcases/underwaterrouting/aodv.ini', fingerprints([row]))
+        encoder = {'fixture': 'tests/protocol/vdes/M20922VdesTransmissionBits.test'}
+        self.assertIn('  tests/protocol/vdes/fixture/ScriptedRadios.ned\n', fingerprints([encoder]))
+        self.assertIn('OlsrIpv4WireProbe.cc', fingerprints([{'fixture': OLSR}]))
+
+    def test_route_lifetime_boundary_and_missing_router(self):
+        check = runpy.run_path(str(ROOT / AODV))['check']
+        lines = [f'par UnderwaterRoutingComparison.{node}.aodv {param}' for node in ('source', 'relayA', 'sink')
+                 for param in ('nodeTraversalTime 0.2s', 'netDiameter 35', 'netTraversalTime 14s',
+                               'pathDiscoveryTime 28s', 'myRouteTimeout 56s')]
+        check('AodvAcoustic', lines)
+        for invalid in (lines[:-5], lines + lines[:1], lines[:-1] + [lines[-1].replace('56s', '55.999s')]):
+            with self.assertRaises(ValueError):
+                check('AodvAcoustic', invalid)
 
     def test_tls_driver_inputs(self):
         manifest = fingerprints([{'fixture': TLS_PEER}])

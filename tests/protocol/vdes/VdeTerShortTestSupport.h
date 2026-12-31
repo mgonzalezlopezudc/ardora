@@ -102,6 +102,12 @@ class VdeTerSocketProbe : public ApplicationBase, public VdeSocket::Callback
             acknowledged ? VDE_SHORT_ACKNOWLEDGED : VDE_SHORT_UNACKNOWLEDGED, expiry);
     }
 
+    uint64_t submitShortPayload(uint32_t destination, const std::vector<uint8_t>& payload)
+    {
+        Enter_Method_Silent();
+        return socket.sendShortData(destination, payload, VDE_SHORT_UNACKNOWLEDGED);
+    }
+
     uint64_t requestUplink(uint32_t destination, simtime_t expiry = SIMTIME_ZERO)
     {
         Enter_Method_Silent();

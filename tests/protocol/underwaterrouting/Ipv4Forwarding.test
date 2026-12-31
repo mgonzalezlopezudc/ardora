@@ -1,0 +1,115 @@
+%description:
+Compare unicast forwarding at the IPv4 minimum MTU with limited broadcast
+over the same two PPP links. Observe ingress before any reassembly.
+
+%file: observer.cc
+#include "inet/common/Simsignals.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/networklayer/ipv4/Ipv4Header_m.h"
+
+using namespace inet;
+
+class ForwardingObserver : public cSimpleModule, public cListener
+{
+    using cListener::finish;
+    cModule *routerIp = nullptr;
+    int broadcasts = 0, incoming = 0, outgoing = 0;
+    int identification = -1;
+    Ipv4Address source, destination;
+
+    void initialize() override
+    {
+        for (auto node : {"router", "sink"}) {
+            auto host = getParentModule()->getSubmodule(node);
+            auto ip = host->getSubmodule("ipv4")->getSubmodule("ip");
+            ip->subscribe(packetReceivedFromLowerSignal, this);
+            if (host->isName("router")) {
+                routerIp = ip;
+                if (host->getSubmodule("ppp", 1)->getSubmodule("ppp")->par("mtu").intValue() != 68)
+                    throw cRuntimeError("Expected 68-byte egress MTU");
+            }
+        }
+    }
+
+    void receiveSignal(cComponent *ip, simsignal_t, cObject *object, cObject *) override
+    {
+        auto packet = check_and_cast<Packet *>(object);
+        const auto& header = packet->peekAtFront<Ipv4Header>();
+        if (header->getProtocolId() != IP_PROT_UDP)
+            return;
+        if (packet->getDataLength() != B(68) || header->getMoreFragments() || header->getFragmentOffset() != 0)
+            throw cRuntimeError("Expected intact 68-byte datagram");
+        if (header->getDestAddress().isLimitedBroadcastAddress()) {
+            if (header->getTimeToLive() != 12)
+                throw cRuntimeError("Limited broadcast must reach the router with TTL 12");
+            if (ip != routerIp)
+                throw cRuntimeError("Limited broadcast crossed the router");
+            broadcasts++;
+        }
+        else if (ip == routerIp) {
+            incoming++;
+            identification = header->getIdentification();
+            source = header->getSrcAddress();
+            destination = header->getDestAddress();
+            if (header->getTimeToLive() != 12)
+                throw cRuntimeError("Unexpected initial TTL");
+        }
+        else {
+            outgoing++;
+            if (header->getIdentification() != identification || header->getSrcAddress() != source ||
+                header->getDestAddress() != destination || header->getTimeToLive() != 11)
+                throw cRuntimeError("Forwarded identity or TTL mismatch");
+        }
+    }
+
+    void finish() override
+    {
+        if (incoming != 1 || outgoing != 1 || broadcasts != 1)
+            throw cRuntimeError("Unicast %d -> %d, limited broadcast %d", incoming, outgoing, broadcasts);
+        EV_INFO << "Intact unicast forwarded once, limited broadcast confined" << endl;
+    }
+};
+Define_Module(ForwardingObserver);
+
+%file: test.ned
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+import inet.node.inet.StandardHost;
+import inet.node.inet.Router;
+
+simple ForwardingObserver { parameters: @class(::ForwardingObserver); }
+network ForwardingBoundary
+{
+    submodules:
+        configurator: Ipv4NetworkConfigurator;
+        source: StandardHost;
+        router: Router;
+        sink: StandardHost;
+        observer: ForwardingObserver;
+    connections:
+        source.pppg++ <--> { datarate = 1Mbps; delay = 1ms; } <--> router.pppg++;
+        router.pppg++ <--> { datarate = 1Mbps; delay = 1ms; } <--> sink.pppg++;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ForwardingBoundary
+sim-time-limit = 1s
+*.router.ppp[1].ppp.mtu = 68B
+*.router.hasUdp = true
+*.source.ipv4.ip.limitedBroadcast = true
+*.source.numApps = 2
+*.source.app[*].typename = "UdpBasicApp"
+*.source.app[0].destAddresses = "sink"
+*.source.app[1].destAddresses = "255.255.255.255"
+*.source.app[*].destPort = 5000
+*.source.app[*].messageLength = 40B
+*.source.app[*].timeToLive = 12
+*.source.app[*].sendInterval = 2s
+*.source.app[0].startTime = 100ms
+*.source.app[1].startTime = 200ms
+*.sink.numApps = 1
+*.sink.app[0].typename = "UdpSink"
+*.sink.app[0].localPort = 5000
+
+%contains: stdout
+Intact unicast forwarded once, limited broadcast confined

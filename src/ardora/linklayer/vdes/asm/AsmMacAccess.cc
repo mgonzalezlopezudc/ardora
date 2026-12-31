@@ -4,6 +4,7 @@
 
 #include <algorithm>
 
+#include "ardora/linklayer/vdes/asm/AsmCarrierSense.h"
 #include "ardora/linklayer/vdes/VdesCandidateSlots.h"
 #include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
 #include "ardora/physicallayer/wireless/vdes/VdesPhyMode.h"
@@ -11,6 +12,10 @@
 namespace inet::vdes::asm_ {
 
 using namespace physicallayer;
+
+namespace {
+const simsignal_t carrierBusySignal = cComponent::registerSignal("carrierBusy");
+}
 
 void AsmMac::scheduleNext(simtime_t earliest)
 {
@@ -36,6 +41,8 @@ void AsmMac::scheduleNext(simtime_t earliest)
 
 void AsmMac::resetAttempt()
 {
+    accessPhase = AccessPhase::SELECT;
+    senseAttempt = false;
     attemptRequest.reset();
     candidates.clear();
     declined = 0;
@@ -59,7 +66,10 @@ void AsmMac::startInterval(const Submission& request, int64_t first, int channel
         attemptChannel = request.replyChannel;
     else
         attemptChannel = channelEnabled[channel] ? channel : 1 - channel;
-    attemptSpan = getVdesPhyMode(request.linkId).slots;
+    // Restrict the optional procedure to standalone terrestrial broadcasts.
+    // The full 248-symbol burst starts 2083 us late and needs the next slot too.
+    senseAttempt = carrierSense && (request.type == 0 || request.type == 2) && !request.recurring;
+    attemptSpan = senseAttempt ? 2 : getVdesPhyMode(request.linkId).slots;
     selectionEnd = first + SELECTION_SLOTS;
     replenish(first);
     if (!candidates.empty())
@@ -73,7 +83,7 @@ void AsmMac::replenish(int64_t first)
     VdesCandidateSlots tiers;
     for (auto slot = first; slot < selectionEnd; slot++)
         if (!candidates.count(slot))
-            tiers.add(getCandidateTier(attemptChannel, slot, attemptSpan), slot);
+            tiers.add(getCandidateTier(attemptChannel, slot, attemptSpan, false, nullptr, senseAttempt), slot);
     const auto additions = tiers.select(MIN_CANDIDATES - candidates.size() - declined);
     if (additions.empty())
         candidates.clear();
@@ -81,11 +91,14 @@ void AsmMac::replenish(int64_t first)
         candidates.insert(additions.begin(), additions.end());
 }
 
-int AsmMac::getCandidateTier(int channel, int64_t first, int span, bool usePeriodic, const Address *reply) const
+int AsmMac::getCandidateTier(int channel, int64_t first, int span, bool usePeriodic, const Address *reply, bool senseFirst) const
 {
     int result = 1;
     for (auto slot = first; slot < first + span; slot++) {
-        if (!isCandidateFree(channel, slot) || isFatdmaExcluded(slot) || isMitdmaExcluded(slot, reply) ||
+        // Whole-slot energy includes pulses outside the sensing window. Keep
+        // reservation exclusions and protect the following slot in full.
+        if ((!(senseFirst && slot == first) && !isCandidateFree(channel, slot)) ||
+            isFatdmaExcluded(slot) || isMitdmaExcluded(slot, reply) ||
             std::any_of(pendingAcknowledgments.begin(), pendingAcknowledgments.end(),
                 [slot](const PendingAcknowledgment& pending) { return pending.slot == slot; }) ||
             (!usePeriodic && periodicOpportunity && periodicOpportunity->slot == slot))
@@ -110,6 +123,9 @@ void AsmMac::handleAccessTimer()
     for (auto it = queue.begin(); it != queue.end();) {
         if ((it->expiry != SIMTIME_ZERO && it->expiry <= simTime()) ||
             (it->fixed && clock.slotAt(simTime()) >= fixedEnd)) {
+            // Fixed-only work can remain queued after the sensed packet expires.
+            if (accessPhase != AccessPhase::SELECT && attemptRequest == it->id)
+                resetAttempt();
             completeSubmission(*it, ASM_EXPIRED, true);
             it = queue.erase(it);
         }
@@ -139,6 +155,10 @@ void AsmMac::handleAccessTimer()
         scheduleNext(simTime());
         return;
     }
+    if (accessPhase != AccessPhase::SELECT && attemptRequest == request->id) {
+        handleCarrierSense(request);
+        return;
+    }
     auto slot = clock.slotAt(simTime());
     if (clock.atSlot(slot) < simTime())
         slot++;
@@ -161,7 +181,7 @@ void AsmMac::handleAccessTimer()
 
     if (!candidates.empty() && *candidates.begin() == slot && clock.atSlot(slot) == simTime()) {
         ageSlots(attemptChannel, slot);
-        if (getCandidateTier(attemptChannel, slot, attemptSpan) == 0) {
+        if (getCandidateTier(attemptChannel, slot, attemptSpan, false, nullptr, senseAttempt) == 0) {
             candidates.erase(slot);
             replenish(slot + 1);
         }
@@ -169,6 +189,11 @@ void AsmMac::handleAccessTimer()
                 (request->type == 3 || request->type == 4) && request->exchange && request->exchange->retries > 0))
             candidates.erase(slot);
         else if (drawAccessProbability() <= probability) {
+            if (senseAttempt) {
+                accessPhase = AccessPhase::SENSE;
+                scheduleNext(AsmCarrierSense::windowEnd(simTime()));
+                return;
+            }
             if (transmit(request, attemptChannel, slot))
                 return;
             candidates.erase(slot);
@@ -181,6 +206,44 @@ void AsmMac::handleAccessTimer()
             declined++;
         }
     }
+    scheduleNext(clock.atSlot(candidates.empty() ? selectionEnd : *candidates.begin()));
+}
+
+void AsmMac::handleCarrierSense(std::deque<Submission>::iterator request)
+{
+    const auto slot = *candidates.begin();
+    const auto start = clock.atSlot(slot);
+    const auto decision = AsmCarrierSense::windowEnd(start);
+    const auto ramp = start + SimTime(2083, SIMTIME_US);
+    // Expiry or a queue insertion can wake the scheduler between these events.
+    if (accessPhase == AccessPhase::SENSE) {
+        if (simTime() < decision) {
+            scheduleNext(decision);
+            return;
+        }
+        carrierSense->sample(receivers, simTime());
+        if (carrierSense->isBusy(attemptChannel, receivers[attemptChannel], start))
+            emit(carrierBusySignal, intval_t(attemptChannel));
+        else {
+            accessPhase = AccessPhase::RAMP;
+            scheduleNext(ramp);
+            return;
+        }
+    }
+    else if (simTime() < ramp) {
+        scheduleNext(ramp);
+        return;
+    }
+    // Release our provisional commitment before checking for competing work.
+    const bool clear = accessPhase == AccessPhase::RAMP;
+    accessPhase = AccessPhase::SELECT;
+    if (clear && simTime() == ramp && !hasEquipmentCommitment(start, clock.atSlot(slot + attemptSpan)) &&
+        getCandidateTier(attemptChannel, slot, attemptSpan, false, nullptr, true) != 0 &&
+        transmit(request, attemptChannel, slot))
+        return;
+
+    candidates.erase(slot);
+    replenish(slot + 1);
     scheduleNext(clock.atSlot(candidates.empty() ? selectionEnd : *candidates.begin()));
 }
 

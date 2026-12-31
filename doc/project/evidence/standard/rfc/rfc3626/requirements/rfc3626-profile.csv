@@ -1,0 +1,3 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+OLSR-001,3.3.1,14,Packet Length,definition,OLSR IPv4 serializer,Producing one packet,Count the complete OLSR packet in bytes excluding UDP and IP headers.,The comparison uses a separate INETMANET adapter.,,protocol
+OLSR-002,6.1,29,Link Message Size,definition,OLSR IPv4 decoder,Reading a HELLO link block,Include the block header and neighbor interface addresses in the byte count.,A two-byte block cannot contain the four-byte header.,,protocol

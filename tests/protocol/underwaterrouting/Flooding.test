@@ -74,6 +74,8 @@ class UnderwaterFloodingObserver : public cSimpleModule, public cListener
             auto addr = packet->findTag<L3AddressInd>();
             require(addr && addr->getDestAddress() == Ipv4Address::ALLONES_ADDRESS &&
                 packet->findTag<InterfaceInd>(), "Missing UDP receive tags");
+            require(!addr->getSrcAddress().isUnspecified() && addr->getSrcAddress() != Ipv4Address::ALLONES_ADDRESS,
+                "Invalid source address on limited broadcast");
             if (diamond)
                 require(index < 3 ? (bytes[3] == 1 && previousDepth == 300000) :
                     (bytes[3] == 0 && (previousDepth == 200000 || previousDepth == 100000)),
@@ -173,8 +175,13 @@ seed-1-mt = 1
 **.arp.typename = "GlobalArp"
 **.checksumMode = "computed"
 
+[Config BelowMinimum]
+*.station[*].wlan[0].mac.mtu = 67B
+
 %extraargs: -r 0..5
 %contains: stdout
 Flooding controls passed budget=1 payload=5 expired=0 diamond=1
 %contains: stdout
 Run statistics: total 6, successful 6
+
+%postrun-command: python3 ../../../../check-configurations.py --fail-case BelowMinimum "Underwater forwarding requires an IPv4 interface with at least 68 B MTU"

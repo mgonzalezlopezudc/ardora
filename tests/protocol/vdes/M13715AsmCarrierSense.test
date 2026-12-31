@@ -1,0 +1,269 @@
+%description:
+Queue one spontaneous broadcast before network entry. Place a short RF pulse
+one tick either side of each sensing boundary, or wholly inside the window.
+Verify the actual burst, socket completion and peer reception after deferral.
+Expire the request during sensing or just before ramp-up. Protect the tail
+of the delayed burst against an over-the-air reservation of the next slot.
+
+%extraargs: -r 0..13
+
+%file: test.cc
+#include "AsmAccessTestSupport.h"
+
+namespace inet::vdes::test {
+
+class CarrierProbe : public cSimpleModule, public cListener
+{
+    enum Trial { DEFAULT, CLEAR, END_BEFORE, END_INSIDE, START_INSIDE, START_AFTER,
+                 BRIEF, WEAK, OTHER_CHANNEL, EXPIRES, EXPIRES_BEFORE_RAMP, RESERVED_TAIL,
+                 LOW_NOISE, HIGH_NOISE };
+    int trial = 0;
+    int sender = 0;
+    AsmEndpoint endpoints[2];
+    AsmMac *mac = nullptr;
+    cMessage *commitment = nullptr;
+    int checks = 0;
+    cMessage *action = nullptr;
+    uint64_t request = 0;
+    int pulses = 0;
+    int busy = 0;
+    int bursts = 0;
+
+    bool expires() const { return trial == EXPIRES || trial == EXPIRES_BEFORE_RAMP; }
+    bool blocked() const { return trial == END_INSIDE || trial == START_INSIDE || trial == BRIEF || trial == LOW_NOISE; }
+    bool hasPulse() const { return (trial >= END_BEFORE && trial <= OTHER_CHANNEL) || trial == LOW_NOISE || trial == HIGH_NOISE; }
+
+    simtime_t pulseArrival() const
+    {
+        const auto tick = SimTime::fromRaw(1);
+        // A single bit at 9600 bit/s with no ramp. The opening edge tests
+        // overlap by the pulse tail, the closing edge by its leading edge.
+        if (trial == END_BEFORE || trial == END_INSIDE)
+            return SimTime(60) + SimTime(833, SIMTIME_US) - SimTime(1.0 / 9600)
+                + (trial == END_BEFORE ? -tick : tick);
+        if (trial == START_INSIDE || trial == START_AFTER)
+            return SimTime(60) + SimTime(1979, SIMTIME_US) + (trial == START_INSIDE ? -tick : tick);
+        return SimTime(60) + SimTime(1200, SIMTIME_US);
+    }
+
+    virtual void initialize() override
+    {
+        trial = par("trial").intValue();
+        sender = trial == DEFAULT ? 1 : 0;
+        mac = check_and_cast<AsmMac *>(getParentModule()->getSubmodule("station", sender)->getSubmodule("mac"));
+        ASM_CHECK(mac->par("carrierSense").boolValue() == (trial != DEFAULT));
+        mac->subscribe("carrierBusy", this);
+        getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        for (int i = 0; i < 2; ++i) {
+            endpoints[i].socket.setOutputGate(gate("appOut", i));
+            endpoints[i].socket.setCallback(&endpoints[i]);
+            endpoints[i].socket.bind();
+        }
+        action = new cMessage("submit broadcast");
+        scheduleAt(SimTime(1), action);
+        if (trial != DEFAULT && trial != RESERVED_TAIL) {
+            commitment = new cMessage("check equipment commitment");
+            scheduleAt(SimTime(60) + SimTime(1, SIMTIME_MS), commitment);
+        }
+    }
+
+    virtual void handleMessage(cMessage *message) override
+    {
+        if (message == commitment) {
+            const bool held = checks == 0 || (!expires() && !blocked());
+            for (int slot = 2250; slot <= 2252; ++slot) {
+                const auto start = SimTime(slot * 60.0 / 2250);
+                const auto end = SimTime((slot + 1) * 60.0 / 2250);
+                ASM_CHECK(mac->hasEquipmentCommitment(start, end) == (held && slot < 2252));
+            }
+            if (trial == EXPIRES_BEFORE_RAMP)
+                ASM_CHECK(mac->hasEquipmentCommitment(SimTime(120), SimTime(120.01)));
+            if (++checks == 1)
+                scheduleAt(SimTime(60) + SimTime(2080, SIMTIME_US), commitment);
+            return;
+        }
+        if (message != action) {
+            endpoints[message->getArrivalGate()->getIndex()].socket.processMessage(message);
+            return;
+        }
+        if (simTime() == SimTime(1)) {
+            const auto expiry = expires() ? SimTime(60) + SimTime(trial == EXPIRES ? 1500 : 2000, SIMTIME_US) : SIMTIME_ZERO;
+            request = endpoints[sender].socket.broadcast(0x3711, {0xaa}, 0, expiry);
+            if (trial == EXPIRES_BEFORE_RAMP)
+                endpoints[sender].socket.broadcast(0x3712, {0xbb}, 0, SIMTIME_ZERO, 2, 8, true);
+            if (trial == RESERVED_TAIL)
+                scheduleAt(SimTime(2200 * 60.0 / 2250), action);
+            else if (hasPulse())
+                scheduleAt(pulseArrival() - SimTime(1, SIMTIME_US), action);
+            return;
+        }
+        Packet *packet;
+        if (trial == RESERVED_TAIL) {
+            if (simTime() == SimTime(59)) {
+                ASM_CHECK(!mac->isMitdmaExcluded(2325) && mac->isMitdmaExcluded(2326) && !mac->isMitdmaExcluded(2327));
+                return;
+            }
+            auto frame = makeShared<AsmMitdmaMessage>();
+            frame->setSessionId(1);
+            frame->setSourceId(244002000);
+            frame->setBlockCounter(2);
+            frame->setApplicationBitsArraySize(24);
+            AsmMitdmaReservation next;
+            next.increment = 2251 - 2200;
+            next.slots = 1;
+            frame->setReservations(0, next);
+            packet = new Packet("reservation", encodeAsmMitdmaFrame(1, frame));
+            scheduleAt(SimTime(59), action);
+        }
+        else
+            packet = new Packet("pulse", makeShared<BitsChunk>(std::vector<bool>(1)));
+        packet->addTag<PacketProtocolTag>()->setProtocol(&asmProtocol);
+        auto band = packet->addTag<SignalBandReq>();
+        band->setCenterFrequency(Hz(trial == OTHER_CHANNEL ? 162000000 : 161950000));
+        band->setBandwidth(Hz(16000));
+        // At 299.792458 m, 65 nW arrives at about -108 dBm, above the
+        // receiver sensitivity but below the -107 dBm sensing floor.
+        // The matched 260 nW pulses arrive at -102 dBm. Only the -110 dBm
+        // background raises the threshold above their combined received power.
+        const bool matched = trial == LOW_NOISE || trial == HIGH_NOISE;
+        packet->addTag<SignalPowerReq>()->setPower(W(trial == WEAK ? 65e-9 : matched ? 260e-9 : 0.0001));
+        send(packet, trial == RESERVED_TAIL ? "reservationOut" : "scriptedOut");
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t, intval_t channel, cObject *) override
+    {
+        ASM_CHECK(channel == 0 && blocked());
+        ASM_CHECK(simTime() >= SimTime(60) + SimTime(1979, SIMTIME_US) &&
+            simTime() <= SimTime(60) + SimTime(2083, SIMTIME_US));
+        ++busy;
+    }
+
+    virtual void receiveSignal(cComponent *, simsignal_t, cObject *object, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(object);
+        const auto band = check_and_cast<const ScalarTransmissionAnalogModel *>(tx->getAnalogModel());
+        if (tx->getPacket()->isName("reservation")) {
+            ASM_CHECK(trial == RESERVED_TAIL && tx->getStartTime() == SimTime(2200 * 60.0 / 2250));
+            return;
+        }
+        if (tx->getPacket()->isName("pulse")) {
+            ASM_CHECK(tx->getStartTime() + SimTime(1, SIMTIME_US) == pulseArrival());
+            ASM_CHECK(tx->getEndTime() - tx->getStartTime() == SimTime(1.0 / 9600));
+            ASM_CHECK(band->getCenterFrequency() == Hz(trial == OTHER_CHANNEL ? 162000000 : 161950000));
+            ++pulses;
+            return;
+        }
+        const auto frame = decodeAsmFrame(*tx->getPacket());
+        ASM_CHECK(frame && frame->getSourceId() == 244001001u + sender && frame->getMessageId() == 2);
+        verifyPayload(*frame, 0x3711, {0xaa});
+        ASM_CHECK(band->getCenterFrequency() == Hz(161950000));
+        const int first = trial == RESERVED_TAIL ? 2252 : blocked() ? 2251 : 2250;
+        const auto slot = SimTime(first * 60.0 / 2250);
+        ASM_CHECK(tx->getStartTime() == slot + SimTime(trial == DEFAULT ? 0 : 2083, SIMTIME_US));
+        ASM_CHECK(tx->getEndTime() - tx->getStartTime() == SimTime(248) / 9600);
+        ++bursts;
+    }
+
+    using cListener::finish;
+    virtual void finish() override
+    {
+        ASM_CHECK(checks == (commitment ? 2 : 0));
+        ASM_CHECK(pulses == int(hasPulse()) && busy == int(blocked()));
+        const auto& results = endpoints[sender].outcomes;
+        ASM_CHECK(results.size() == 1 && results.front().first == request);
+        ASM_CHECK(results.front().second == (expires() ? ASM_EXPIRED : ASM_SUCCESS));
+        const auto& deliveries = endpoints[1 - sender].deliveries;
+        ASM_CHECK(bursts == (expires() ? 0 : 1) && deliveries.size() == size_t(bursts));
+        if (bursts) {
+            const auto frame = dynamicPtrCast<const AsmBroadcastMessage>(deliveries.front());
+            ASM_CHECK(frame && frame->getSourceId() == 244001001u + sender);
+            verifyPayload(*frame, 0x3711, {0xaa});
+        }
+        EV << "ASM carrier sensing verified\n";
+    }
+
+  public:
+    virtual ~CarrierProbe()
+    {
+        cancelAndDelete(action);
+        cancelAndDelete(commitment);
+    }
+};
+
+Define_Module(CarrierProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+import inet.mobility.static.StationaryMobility;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple CarrierProbe
+{
+    parameters:
+        int trial;
+        @class(::inet::vdes::test::CarrierProbe);
+    gates:
+        output appOut[2];
+        input appIn[2];
+        output scriptedOut;
+        output reservationOut;
+}
+
+network CarrierFixture
+{
+    submodules:
+        radioMedium: VdesRadioMedium;
+        station[2]: AsmAccessStation {
+            sourceId = 244001001 + index;
+        }
+        scriptedMobility: StationaryMobility {
+            subjectModule = "";
+        }
+        scripted: ScriptedAsmRadio;
+        advertiser: ScriptedAsmRadio;
+        probe: CarrierProbe;
+    connections allowunconnected:
+        for i=0..1 {
+            probe.appOut[i] --> station[i].appIn;
+            station[i].appOut --> probe.appIn[i];
+        }
+        probe.scriptedOut --> scripted.upperLayerIn;
+        probe.reservationOut --> advertiser.upperLayerIn;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = CarrierFixture
+ned-path = ../../fixture
+sim-time-limit = 61s
+seed-set = 0
+cmdenv-event-banners = false
+*.probe.trial = ${trial=0..13}
+*.station[0].mac.carrierSense = true
+# Keep a designated request pending after the spontaneous request expires.
+*.station[0].mac.fixedSchedule = ${trial} == 10 ? xml("<schedule firstFrame='2'><block channel='1' slot='0'/></schedule>") : xml("<schedule/>")
+# Offset UTC by 75 slots so the announcing block and its reservation lie in the same frame.
+*.station[*].mac.utcEpochSeconds = ${trial} == 11 ? 2 : 0
+**.mac.asm2Enabled = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.station[0].mobility.initialX = 0m
+# The pulse reaches the peer early enough to end before the clear burst arrives.
+*.station[1].mobility.initialX = 100m
+*.scriptedMobility.initFromDisplayString = false
+*.scriptedMobility.initialX = 299.792458m
+*.scriptedMobility.initialY = 0m
+*.scriptedMobility.initialZ = 0m
+*.scripted.transmitter.typename = "AisTransmitter"
+*.scripted.transmitter.rampUpBits = 0
+*.radioMedium.backgroundNoise.bandwidth = 16kHz
+*.radioMedium.backgroundNoise.power = ${trial} == 13 ? -110dBm : -118.94dBm
+
+%contains: stdout
+ASM carrier sensing verified
+
+%contains: stdout
+Run statistics: total 14, successful 14

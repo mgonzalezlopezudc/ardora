@@ -1,0 +1,3 @@
+# IEEE 754-2019 applicability
+
+**Applicable dependency.** The [numeric reading codec](../../../../../../src/ardora/applications/maritime/MarineNumericReading.h) requires an eight-byte floating-point representation and preserves binary64 bits. Use the binary64 format when checking the [10 °C payload vector](../../../../../../tests/protocol/maritime/numeric-observation.md). The application chooses network byte order. It converts negative zero to positive zero when sending and rejects negative zero on receipt. This decision covers representation only and makes no claim about arithmetic or rounding modes.

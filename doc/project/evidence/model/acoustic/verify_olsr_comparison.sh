@@ -9,7 +9,15 @@ case "$mode" in
     typed|raw) ;;
     *) echo "usage: $0 [typed|raw]" >&2; exit 2 ;;
 esac
-work=$(mktemp -d)
+build=${MODE:-debug}
+case "$build" in
+    debug) library=INET_dbg ;;
+    release) library=INET ;;
+    *) echo "Expected MODE=debug or release" >&2; exit 2 ;;
+esac
+source "$repo/setenv"
+mkdir -p "$repo/out"
+work=$(mktemp -d "$repo/out/olsr.XXXXXXXX")
 pin=86db38c5b3a47e0c484afe4c96f5d2a4c5eab507
 base=https://raw.githubusercontent.com/aarizaq/inetmanet-4.x
 echo "OLSR probe files and results are in $work"
@@ -72,8 +80,8 @@ cat >inet/routing/extras/package.ned <<'EOF'
 package inet.routing.extras;
 @namespace(inet::inetmanet);
 EOF
-opp_makemake -f --deep --make-so -o OlrsProbe -I"$work" -I"$repo/src" -L"$repo/src" -lINET_dbg >configure.log 2>&1
-python3 "$repo/tests/ardora_jobs.py" make MODE=debug >build.log 2>&1
+opp_makemake -f --deep --make-so -o OlrsProbe -I"$work" -I"$INET_ROOT/src" -L"$INET_ROOT/src" -l"$library" >configure.log 2>&1
+python3 "$repo/tests/ardora_jobs.py" make MODE="$build" >build.log 2>&1
 
 printf 'include %s/showcases/underwaterrouting/aodv.ini\n' "$repo" >olsr.ini
 cat >>olsr.ini <<'EOF'
@@ -122,8 +130,8 @@ if [[ "$mode" == raw ]]; then
 fi
 printf '%s\n' '0 -20 0 -100 24 -20 0 -100 24.1 1000 0 -100 45 1000 0 -100' >relay-loss.trace
 for config in OlsrAcoustic OlsrVoid AodvMatched AodvMatchedVoid OlsrLoss; do
-    opp_run_dbg -u Cmdenv -l "$repo/src/INET" -l "$work/OlrsProbe" \
-        -n "$repo/src:$repo/showcases/underwaterrouting:$work/inet/routing/extras" \
+    "$repo/bin/ardora" --"$build" -u Cmdenv -l "$work/OlrsProbe" \
+        -n "$work/inet/routing/extras" \
         -f olsr.ini -c "$config" -r 0 >"$config.log" 2>&1
 done
 

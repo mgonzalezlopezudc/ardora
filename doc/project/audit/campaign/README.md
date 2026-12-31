@@ -6,7 +6,54 @@ about another station class, a different access method or the performance
 of a physical radio. Start with the [observations](observations.csv) to
 find the decision, scenario and comparison behind each verdict.
 
-The [current assessment](qualification-a1d4a9a2.md) verifies five more
+The [Link 33 and 34 replay](qualification-vdes-boundary.csv) verifies
+V2E-068, V2E-075 and V2E-087 at the [encoder output](../../evidence/model/vdes/qualification.md#why-does-link-34-end-with-data).
+Release and debug produced identical results for six inputs on the
+working tree based on `b9da3c2a`. The two links share data pattern 4,
+but only Link 33 transmits a tail.
+
+The [Table 6 replay](qualification-vdes-tails.csv) verifies V2E-079
+through V2E-082 at the encoder output before scrambling. The
+[direct comparison](../../evidence/model/vdes/qualification.md#which-termination-patterns-can-be-tested-without-a-radio)
+checks 440 vectors across all 22 rows. Both fixtures passed in release
+and debug on the working tree based on `b9da3c2a`. The transmission
+fixture reproduced the previous bit traces byte for byte.
+
+The [Link 17 short-message replay](qualification-vdes-segment-crc.csv)
+verifies V2E-092, V4W-062 and V4W-063 for one packet containing one
+or three unsigned segments. The [six cases](../../evidence/model/vdes/qualification.md#where-does-the-crc-go-when-one-message-contains-three-segments)
+passed in release and debug on the working tree based on `71a67e5d`.
+
+The [turbo encoder replay](qualification-vdes-turbo.csv) verifies six
+mandatory decisions and four definitions in the 12 selected coded modes.
+The [branch comparison](../../evidence/model/vdes/qualification.md#how-is-each-encoder-stage-checked)
+checks 75,946 constituent clocks before puncturing. Both runs passed
+in release and debug on the working tree based on `71a67e5d`. The
+previous bit traces matched the Link ID replay byte for byte.
+
+The [Link ID replay](qualification-vdes-header.csv) verifies V2E-036,
+V2E-037 and V2E-038 for all 64 inputs. The [header comparison](../../evidence/model/vdes/qualification.md#how-is-each-encoder-stage-checked)
+also follows ten IDs to radio departure. Both runs passed in release
+and debug on the working tree based on `71a67e5d`. All previous
+bit traces matched the Table 4 and 6 replay byte for byte.
+
+The [Table 4 and 6 replay](qualification-vdes-selection.csv) verifies
+V2E-065, V2E-066 and V2E-083 for the 12 supported coded links. Both
+runs passed in release and debug on the working tree based on `71a67e5d`.
+The [encoder comparison](../../evidence/model/vdes/qualification.md#how-is-each-encoder-stage-checked)
+checks 127 coded position masks and reverses four unequal Link 28 blocks.
+
+The [ASM encoder replay](qualification-asm-fec.csv) verifies two mandatory
+decisions and three definitions in the [selected modes](../../evidence/model/vdes/qualification.md#how-is-each-encoder-stage-checked).
+Both runs passed in release and debug with identical bit traces. The
+manifest identifies the revised fixture and libraries used in the working
+tree based on `71a67e5d`.
+
+The [supporting standards assessment](dependencies.md) checks 16 decisions
+across eight editions. It records the distinction between an application
+relay and IP forwarding and the limits of the isolated OLSR serializer.
+
+The [previous assessment](qualification-a1d4a9a2.md) verifies five more
 mandatory decisions. A late uplink request now triggers a channel check
 before the satellite renews a grant. The BPv7 tests compare deterministic
 encoding, adapter selection and final refusal. Both TCPCL roles reject
@@ -41,7 +88,7 @@ test can still reproduce a lost satellite transfer and which controls
 would distinguish the remaining cases.
 
 The [standards inventory](../../evidence/standard/inventory/README.md)
-contains 4,663 draft decisions. All 290 from the
+contains 4,679 draft decisions. All 290 from the
 [original assessment](../direct-requirements/assessment.csv) have now
 been reconciled. The catalog links 282, including the two BPv7
 clock recommendations. The other eight cover aircraft and repeater roles, a carriage definition,
@@ -50,9 +97,9 @@ The [AIS follow-up](ais-follow-up.csv) records a scope and a proposed
 check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
-The [observation ledger](observations.csv) covers 930 decisions across
-231 native fixtures and two TLS drivers. Of these decisions, 836 have a verified observation within the stated
-scope and 94 have partial evidence. Other decisions may have evidence in
+The [observation ledger](observations.csv) covers 979 decisions across
+240 native fixtures, two routing drivers and two TLS drivers. Of these decisions, 884 have a verified observation within the stated
+scope and 95 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
@@ -112,8 +159,8 @@ The [coordinated grant tests](../../evidence/model/vdes/qualification.md#coordin
 verify V5S-036 for two distinct fixed codes. The remaining partial
 mandatory VDES decision concerns the final loss report (V5S-004).
 The [bitstream comparisons](../../evidence/model/vdes/qualification.md#how-is-each-encoder-stage-checked)
-verify twelve previously conditional decisions for the optional transmitter
-bit model.
+cover the optional transmitter bit model, including paired ASM inputs
+and the six-clock order of patterns 8b and 2e.
 The [2026-12-30 qualification report](qualification-2026-12-30.md)
 connects each protocol change to its control cases. For the next test,
 use the [partial evidence checks](partial-checks.csv) alongside the
@@ -122,9 +169,10 @@ specific next check for every mandatory decision in either group.
 The [exclusion review](exclusions.csv) records when each excluded
 decision should return to the test plan.
 
-Of the 746 mandatory decisions, **560 have verified observations** and
+Of the 749 mandatory decisions, **582 have verified observations** and
 10 have partial evidence. Another 118 fall outside the current profiles.
-The [remaining checks](mandatory-checks.csv) describe the 58 conditional
+The [feasibility review](triage.md) groups all 49 open mandatory decisions by the evidence needed.
+The [remaining checks](mandatory-checks.csv) describe the 39 conditional
 decisions. Each appears in the exported
 register under `next_check`.
 
@@ -234,7 +282,7 @@ evaluating that published version.
 | 6. BPv7 and TCPCLv4 | The [DTN report](../../evidence/model/dtn/campaign.md) covers the original 52 decisions. Later checks cover [BPSec origination](../../evidence/model/dtn/origination.md) and [mutual TLS](../../evidence/model/dtn/mandatory.md#paired-tls-evidence). | Exercise opaque record transfer across a simulated link, then qualify optional transport and security profiles individually. |
 | 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 53 conditional entries and test adaptive background estimation with changing noise. |
 | 8. VDES | [Footprint, allocation and sharing tests](../../evidence/model/vdes/campaign.md) distinguish power-mask compliance from delivery. The [paired sensitivity analysis](../../evidence/model/vdes/sharing-sensitivity.md) explains why V55 remains partial. | Repeat across traffic loads and receiver margins. At 3.125 W the two weakest links each lost 16 of 192 messages. |
-| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,460 conditional entries by configuration. |
+| 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,427 conditional entries by configuration. |
 | 10. Maintain traceability | Public checks validate each observation and CI exports a per-decision register. Private checks verify archive pins, locators and generated mappings. | Repeat native measurements after relevant changes, retain the two build records and review the scope before updating a verdict. |
 
 ## Read a decision
@@ -269,12 +317,18 @@ make check-standards
 ```
 
 Use `profiles.csv` to select the next configuration. Its 121 rows group
-the 1,460 conditional decisions by source and applicability rationale,
+the 1,427 conditional decisions by source and applicability rationale,
 starting with the groups containing the most mandatory decisions. The
-58 mandatory entries apply only when their conditions hold. For example,
-the first group contains 34 mandatory VDES decisions among 100 entries. Look up each ID in `decisions.csv` to match station role,
+39 mandatory entries apply only when their conditions hold. For example,
+the first group contains 16 mandatory VDES decisions among 74 entries. Look up each ID in `decisions.csv` to match station role,
 channel and session before selecting stimuli. A shared rationale can span
 several configurations, so a single run may cover only part of a group.
+
+The routing drivers require the INET AODV feature. The raw OLSR driver
+uses curl to fetch the pinned INETMANET sources from GitHub and builds
+them under `out/`. Driver selections count configurations in script order,
+each using run zero. The public evidence checks need no download of
+INETMANET sources.
 
 The TLS drivers use OpenSSL and `uv` with the Python `cryptography`
 package. The runner allows 60 seconds for the simulator to load and

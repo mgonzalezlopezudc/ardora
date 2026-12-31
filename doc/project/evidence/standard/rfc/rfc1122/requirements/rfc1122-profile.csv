@@ -1,0 +1,3 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+HOST-001,3.2.1.3,30,Address case (c),definition,IPv4 host,Destination is 255.255.255.255,Limit delivery to the connected network.,An application can originate another broadcast after reception.,,protocol
+HOST-002,3.2.1.3,30,Address case (c) source restriction,mandatory,IPv4 sender,Selecting a datagram source,Never use the all-ones limited broadcast as the source address.,,,protocol

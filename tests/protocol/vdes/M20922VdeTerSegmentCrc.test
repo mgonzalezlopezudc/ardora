@@ -1,0 +1,215 @@
+%description:
+M.2092-2 A2-1.2.5 and Figure 43. Pack one or three unsigned segments
+into a Link 17 short message. Check the sole CRC after the final segment
+and any padding before FEC, then check every segment delivered to the peer.
+
+%extraargs: -r 0..5
+
+%file: test.cc
+#include "VdeTerShortTestSupport.h"
+#include "VdesEncoderCheck.h"
+#include "ardora/linklayer/vdes/ter/VdeTerUnsignedSegment.h"
+
+#include <array>
+
+namespace inet::vdes::test {
+
+namespace {
+
+// Figure 43, short message. One transaction occupies either one Table 54
+// segment or three consecutive segments. Only case 5 leaves a padding byte.
+std::vector<std::vector<uint8_t>> segmentData(int variant)
+{
+    std::vector<unsigned> sizes = variant == 0 ? std::vector<unsigned>{214} :
+        std::vector<unsigned>{3, 7, variant == 5 ? 195u : 196u};
+    std::vector<std::vector<uint8_t>> data(sizes.size());
+    for (size_t i = 0; i < sizes.size(); ++i) {
+        for (unsigned j = 0; j < sizes[i]; ++j)
+            data[i].push_back(static_cast<uint8_t>(0x31 + 53 * i + 7 * j));
+        if (variant == static_cast<int>(i) + 2)
+            data[i][0] ^= 0x80;
+    }
+    return data;
+}
+
+std::vector<uint8_t> segmentPayload(int variant)
+{
+    std::vector<uint8_t> payload;
+    for (const auto& data : segmentData(variant)) {
+        auto segment = VdeTerUnsignedSegment::encode(0x1234, data);
+        payload.insert(payload.end(), segment.begin(), segment.end());
+    }
+    return payload;
+}
+
+void checkSegmentDeparture(int variant, const ITransmission *tx)
+{
+    // Table 41 header (including reserved session byte) and literal Table 54
+    // prefixes. Neither segment size nor message size includes the CRC.
+    std::vector<uint8_t> expected{93, 0, static_cast<uint8_t>(variant == 5 ? 229 : 230),
+        0x0e, 0x8b, 0x28, 0xe9, 0, 0x0e, 0x8b, 0x28, 0xea};
+    for (const auto& data : segmentData(variant)) {
+        expected.insert(expected.end(), {0x12, 0x34, 0, static_cast<uint8_t>(data.size())});
+        expected.insert(expected.end(), data.begin(), data.end());
+    }
+    if (variant == 5)
+        expected.push_back(81);
+    require(expected.size() == 230, "Incorrect Message 93 reference length");
+
+    // Polynomial long division of the 230 bytes, MSB first. XOR the first
+    // 32 bits with ffffffff, append 32 zeros and divide by 0x104c11db7.
+    constexpr std::array<uint32_t, 6> remainders{
+        0x2cb8470f, 0x9cf494ae, 0xf379add3, 0xd719e2c1, 0xf2dd7b48, 0xedce7a6d};
+    for (int shift = 24; shift >= 0; shift -= 8)
+        expected.push_back(static_cast<uint8_t>(remainders.at(variant) >> shift));
+    checkEncoderInput(tx, 17, expected);
+    expected.insert(expected.begin(), 17);
+    require(tx->getPacket()->peekDataAsBytes()->getBytes() == expected, "Wrong Link 17 segment or CRC boundary");
+
+    // Keep the correct length and change only the trailer. Cases 2–4 use
+    // the stale baseline. Other cases restart at the final segment.
+    const uint32_t wrong = variant == 0 ? 0x9d9cdcc3 : variant == 1 ? 0x5b2b3850 :
+        variant == 5 ? 0xb2fc57e3 : remainders[1];
+    for (unsigned i = 0; i < 4; ++i)
+        expected[expected.size() - 1 - i] = static_cast<uint8_t>(wrong >> (8 * i));
+    require(decodeVdeTerFrames(Packet("Wrong CRC scope", makeShared<BytesChunk>(expected))).empty(),
+        "Accepted stale or final-segment-only CRC");
+}
+
+void checkSegmentDelivery(int variant, const VdeTerShortData& message)
+{
+    size_t offset = 0;
+    for (const auto& data : segmentData(variant)) {
+        require(offset + 4 <= message.getPayloadArraySize(), "Missing Table 54 header");
+        std::vector<uint8_t> header;
+        for (int i = 0; i < 4; ++i)
+            header.push_back(message.getPayload(offset++));
+        auto segment = VdeTerUnsignedSegment::readHeader(header);
+        require(segment && segment->sequence == 0x1234 && segment->payloadBytes == data.size(),
+            "Wrong transaction or segment length");
+        require(offset + data.size() <= message.getPayloadArraySize(), "Truncated segment");
+        for (auto byte : data)
+            require(message.getPayload(offset++) == byte, "Wrong delivered segment data");
+    }
+    require(offset == message.getPayloadArraySize(), "Padding or CRC leaked into delivery");
+}
+
+} // namespace
+
+class SegmentCrcProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t sender = 244001001;
+    static constexpr uint32_t peer = 244001002;
+    static constexpr int64_t epochSlots = 946684800LL / 60 * 2250;
+    VdesSlotClock clock{946684800};
+    VdeTerSocketProbe *source = nullptr;
+    VdeTerSocketProbe *destination = nullptr;
+    uint64_t request = 0;
+    int bursts = 0;
+    simtime_t departureEnd = SIMTIME_ZERO;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    int numInitStages() const override { return NUM_INIT_STAGES; }
+
+    void initialize(int stage) override
+    {
+        if (stage != INITSTAGE_LAST)
+            return;
+        auto network = getParentModule();
+        source = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship", 0)->getSubmodule("terApp"));
+        destination = check_and_cast<VdeTerSocketProbe *>(network->getSubmodule("ship", 1)->getSubmodule("terApp"));
+        network->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
+        scheduleAt(clock.atSlot(epochSlots + 234), new cMessage("Submit short data"));
+    }
+
+    void handleMessage(cMessage *event) override
+    {
+        delete event;
+        request = source->submitShortPayload(peer, segmentPayload(par("variant").intValue()));
+    }
+
+    void receiveSignal(cComponent *, simsignal_t, cObject *value, cObject *) override
+    {
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto data = dynamicPtrCast<const VdeTerShortData>(decodeVdeTerFrame(*tx->getPacket()));
+        if (!data)
+            return;
+        require(++bursts == 1, "Unexpected additional short-data burst");
+        require(data->getMessageType() == 93 && data->getSourceId() == sender && data->getDestinationId() == peer,
+            "Unexpected short-data type or address");
+        checkSegmentDeparture(par("variant").intValue(), tx);
+        departureEnd = tx->getEndTime();
+    }
+
+    void finish() override
+    {
+        require(bursts == 1 && source->outcomes.size() == 1 && source->outcomes.count(request) &&
+            source->outcomes.at(request) == std::make_pair(VDE_SUCCESS, departureEnd),
+            "Short-data request did not complete successfully at the end of its only burst");
+        require(destination->received.size() == 1, "Expected one peer delivery");
+        const auto& data = *destination->received.front();
+        require(data.getSourceId() == sender && data.getDestinationId() == peer, "Unexpected delivery endpoints");
+        checkSegmentDelivery(par("variant").intValue(), data);
+        EV << "VDE-TER short-data CRC verified\n";
+    }
+};
+
+Define_Module(SegmentCrcProbe);
+
+} // namespace inet::vdes::test
+
+%file: SegmentCrc.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple SegmentCrcProbe
+{
+    parameters:
+        int variant;
+        @class(::inet::vdes::test::SegmentCrcProbe);
+}
+
+network SegmentCrcFixture
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        ship[2]: VdesVessel {
+            mmsi = 244001001 + index;
+            utcEpochSeconds = 946684800;
+            aisProfile = "scripted";
+            enableTer = true;
+            hasTerApp = true;
+            terApp.typename = "VdeTerSocketProbe";
+        }
+        probe: SegmentCrcProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = SegmentCrcFixture
+ned-path = .;../../fixture
+sim-time-limit = 20s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.variant = ${case=0..5}
+**.terMac.reuseFreeDataForRac = false
+*.ship[0].terRadio.transmitter.transmitter.encodeBits = true
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.ship[0].mobility.initialX = 0m
+*.ship[1].mobility.initialX = 200m
+
+%contains: stdout
+VDE-TER short-data CRC verified
+
+%contains: stdout
+Run statistics: total 6, successful 6

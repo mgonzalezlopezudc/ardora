@@ -54,9 +54,8 @@ def emit(name, columns, rows, write):
 
 
 def source_spans(archive, key, filename, digest):
-    folder = 'janus' if key == 'janus' else Path(filename).stem
     directory = check_standards.index_directory(archive, key, filename)
-    doc = 'anep-87-a-v2' if key == 'janus' else folder
+    doc = check_standards.document_id(key, filename)
     text = (directory / 'documents' / doc / 'text.txt').read_text()
     db = sqlite3.connect((directory / 'index.sqlite').as_uri() + '?mode=ro', uri=True)
     try:
@@ -186,7 +185,7 @@ def records(path):
 
 def catalog_index(rows, decisions_by_id, statements):
     prefixes = {'ais': 'M13716', 'vdes': 'M20922', 'janus': 'ANEP87',
-                'bpv7': 'RFC9171', 'tcpcl': 'RFC9174'}
+                'ais5': 'M13715', 'channels': 'M10845', 'bpv7': 'RFC9171', 'tcpcl': 'RFC9174'}
     index = defaultdict(set)
     for row in rows:
         key, statement = row['decision'], row['statement']

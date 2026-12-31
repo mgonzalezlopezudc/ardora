@@ -16,6 +16,21 @@ def records(name):
 
 
 class InventoryTest(unittest.TestCase):
+    def test_pinned_editions_without_requirements_have_scope_decisions(self):
+        root = HERE.parent
+        roles = {'Applicable dependency', 'Reference only', 'Excluded', 'Future target'}
+        with (root / 'inventory.csv').open(newline='') as stream:
+            editions = {row['path']: row for row in csv.DictReader(stream)}
+        for source in root.glob('*/*/sources.csv'):
+            path = source.parent.relative_to(root).as_posix()
+            with self.subTest(edition=path):
+                row = editions[path]
+                if int(row['rows']):
+                    continue
+                self.assertEqual(row['interpretations'], f'{path}/interpretations.md')
+                note = (root / row['interpretations']).read_text(encoding='utf-8')
+                self.assertTrue(any(f'**{role}.**' in note for role in roles))
+
     def test_decision_editions(self):
         # ARDORA identifies the source by the file prefix. The shared register
         # identifies it by the enclosing edition. A move must preserve both.

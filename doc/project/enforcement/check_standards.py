@@ -1,4 +1,5 @@
 """Offline checks for the selected standards archive and source pins."""
+import csv
 import hashlib
 import json
 import os
@@ -58,6 +59,8 @@ def lookup_clauses(archive, requests):
 
 def organization(name):
     """Return the archive organization for a pinned source filename."""
+    if name == "754-2019.pdf":
+        return "ieee"
     if name.startswith("rfc"):
         return "ietf"
     if name.startswith("itu-"):
@@ -69,14 +72,18 @@ def organization(name):
     raise ValueError(f"unknown archive source: {name}")
 
 
+def document_id(key, name):
+    return {"janus": "anep-87-a-v2", "ieee754": "ieee754-2019"}.get(key, Path(name).stem)
+
+
 def index_directory(archive, key, name):
-    folder = "janus" if key == "janus" else Path(name).stem
+    folder = "janus" if key == "janus" else document_id(key, name)
     return archive / "processed" / organization(name) / folder
 
 
 def check_index(archive, key, name, pages, clause, digest, node):
     # Check the returned edition, clause, coverage and database independently.
-    identifier = "anep-87-a-v2" if key == "janus" else Path(name).stem
+    identifier = document_id(key, name)
     if node != f"{identifier}:clause:{clause}":
         raise ValueError(f"{key}: wrong document or clause")
     index = index_directory(archive, key, name)
@@ -93,9 +100,33 @@ def check_index(archive, key, name, pages, clause, digest, node):
         db.close()
 
 
+def check_index_inventory(archive, standard):
+    """Match every canonical corpus to one edition, including contextual sources."""
+    expected = {}
+    for path in standard.glob("*/*/sources.csv"):
+        with path.open(newline="", encoding="utf-8") as stream:
+            for row in csv.DictReader(stream):
+                manifest = row["manifest"]
+                if manifest in expected:
+                    raise ValueError(f"{manifest}: duplicate edition pin")
+                expected[manifest] = row
+    # rglob does not follow the archive's legacy directory symlinks.
+    actual = {p.relative_to(archive).as_posix() for p in (archive / "processed").rglob("corpus.json")}
+    if actual != expected.keys():
+        raise ValueError(f"Unmapped indexes {sorted(actual - expected.keys())}, missing indexes {sorted(expected.keys() - actual)}")
+    for manifest, row in expected.items():
+        document, = json.loads((archive / manifest).read_text())["documents"]
+        if (document["document_id"], document["source_sha256"]) != (row["document_id"], row["source_sha256"]):
+            raise ValueError(f"{manifest}: document identity differs from edition pin")
+        with (archive / row["source"]).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != row["source_sha256"]:
+                raise ValueError(f"{manifest}: source differs from edition pin")
+
+
 def check_archive(archive):
     if not LOOKUP.is_file():
         raise ValueError(f"Install the live ardora-standards skill at {LOOKUP.parent.parent}")
+    check_index_inventory(archive, EVIDENCE / "standard")
     sources = list(pins())
     for _, name, _, _, digest in sources:
         if hashlib.sha256((archive / "source" / organization(name) / name).read_bytes()).hexdigest() != digest:

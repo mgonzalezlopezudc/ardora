@@ -378,9 +378,10 @@ tests/protocol/underwaterrouting/Dbr.test,0,1,exception+stdout
 tests/protocol/underwaterrouting/DbrAdmission.test,0,3,exception+stdout
 tests/protocol/underwaterrouting/DbrEstimateReplay.test,0,0,file+diagnostic+stdout
 tests/protocol/underwaterrouting/DbrOverReservationMac.test,0,2,exception+postrun+stdout
-tests/protocol/underwaterrouting/Flooding.test,0,1,exception+stdout
+tests/protocol/underwaterrouting/Flooding.test,0,1,exception+postrun+stdout
 tests/protocol/underwaterrouting/FloodingQueue.test,0,7,exception+stdout
 tests/protocol/underwaterrouting/HhVbf.test,0,4,exception+file+stdout
+tests/protocol/underwaterrouting/Ipv4Forwarding.test,0,7,exception+stdout
 tests/protocol/underwaterrouting/LiveDbrDepth.test,0,2,exception+file+diagnostic+stdout
 tests/protocol/underwaterrouting/MarineDbrObservationHandoff.test,0,5,exception+file+diagnostic+stdout
 tests/protocol/underwaterrouting/MarineDbrUdpHandoff.test,0,2,exception+file
@@ -388,6 +389,8 @@ tests/protocol/underwaterrouting/RuntimeDbrEstimate.test,0,8,exception+file+diag
 tests/protocol/underwaterrouting/RuntimeVbfEstimate.test,0,1,exception+stdout
 tests/protocol/underwaterrouting/Vbf.test,0,1,exception+file+diagnostic+stdout
 tests/protocol/vdes/AsmMotionProvider.test,0,0,stdout
+tests/protocol/vdes/M13715AsmCarrierSense.test,0,20,exception+stdout
+tests/protocol/vdes/M13715AsmReusePosition.test,0,2,exception+stdout
 tests/protocol/vdes/M20922AsmAccessBoundaries.test,0,28,exception+stdout
 tests/protocol/vdes/M20922AsmAccessProbability.test,0,10,exception+stdout
 tests/protocol/vdes/M20922AsmAddressedDelivery.test,0,0,stdout
@@ -533,6 +536,7 @@ tests/protocol/vdes/M20922VdeTerResourceRequest.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerRetryTimeout.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerReusePool.test,0,3,exception+stdout
 tests/protocol/vdes/M20922VdeTerSameFrameGrant.test,0,0,stdout
+tests/protocol/vdes/M20922VdeTerSegmentCrc.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerSegmentTypes.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdeTerServiceArea.test,0,0,stdout
 tests/protocol/vdes/M20922VdeTerSessionConcurrency.test,0,0,stdout
@@ -569,9 +573,11 @@ tests/protocol/vdes/M20922VdesOwnEquipmentReception.test,0,0,stdout
 tests/protocol/vdes/M20922VdesServiceBoundary.test,0,1,exception+stdout
 tests/protocol/vdes/M20922VdesSharedInterference.test,0,0,stdout
 tests/protocol/vdes/M20922VdesSharedMode28.test,0,0,stdout
+tests/protocol/vdes/M20922VdesTailBoundary.test,0,1,exception+postrun+stdout
+tests/protocol/vdes/M20922VdesTailPatterns.test,0,1,exception+postrun+stdout
 tests/protocol/vdes/M20922VdesTerSatelliteSharing.test,0,0,stdout
 tests/protocol/vdes/M20922VdesTerrestrialSharing.test,0,0,stdout
-tests/protocol/vdes/M20922VdesTransmissionBits.test,0,7,exception+postrun+stdout
+tests/protocol/vdes/M20922VdesTransmissionBits.test,0,13,exception+postrun+stdout
 tests/protocol/vdes/M20922VdesUncoordinatedSharing.test,0,0,postrun+stdout
 tests/protocol/vdes/VdeSatAdaptiveSharing.test,0,0,postrun+stdout
 tests/protocol/vdes/VdeSatConstellationHandover.test,0,6,exception+stdout

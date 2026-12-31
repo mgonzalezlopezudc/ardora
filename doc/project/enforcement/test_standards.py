@@ -1,13 +1,17 @@
 """Check the evidence chain without requiring the private archive."""
 import csv
+import hashlib
+import json
 import math
+from pathlib import Path
+import tempfile
 import re
 import subprocess
 import unittest
 from unittest.mock import patch
 
-from campaign import TLS_CASES
-from check_standards import EVIDENCE, LOOKUP, ROOT, check_index, lookup_clauses, pins, table
+from campaign import DRIVER_CASES
+from check_standards import EVIDENCE, LOOKUP, ROOT, check_index, check_index_inventory, lookup_clauses, pins, table
 
 
 class ClauseLookupTest(unittest.TestCase):
@@ -44,12 +48,49 @@ class ClauseLookupTest(unittest.TestCase):
 
 
 class StandardsTest(unittest.TestCase):
+    def test_index_inventory_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory)
+            edition = archive / "standard/family/edition"
+            edition.mkdir(parents=True)
+            index = archive / "processed/example/corpus.json"
+            index.parent.mkdir(parents=True)
+            source = archive / "example.txt"
+            source.write_bytes(b"example")
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            index.write_text(json.dumps({"documents": [{"document_id": "example", "source_sha256": digest}]}))
+            pins = edition / "sources.csv"
+            pin = f"example,example.txt,processed/example/corpus.json,{digest}\n"
+            pins.write_text("document_id,source,manifest,source_sha256\n" + pin)
+
+            def check():
+                check_index_inventory(archive, archive / "standard")
+
+            check()
+            extra = archive / "processed/corpus.json"
+            extra.write_text(index.read_text())
+            with self.assertRaisesRegex(ValueError, "Unmapped indexes.*processed/corpus.json"):
+                check()
+            extra.unlink()
+            source.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "source differs"):
+                check()
+            index.write_text(index.read_text().replace("example", "other"))
+            with self.assertRaisesRegex(ValueError, "document identity"):
+                check()
+            index.unlink()
+            with self.assertRaisesRegex(ValueError, "missing indexes.*processed/example"):
+                check()
+            pins.write_text(pins.read_text() + pin)
+            with self.assertRaisesRegex(ValueError, "duplicate edition"):
+                check()
+
     def test_inventory(self):
         sources = list(pins())
         self.assertEqual(len({name for _, name, *_ in sources}), len(sources))
         self.assertEqual(sum(key == "—" for key, *_ in sources), 2)
         keys = [key for key, *_ in sources if key != "—"]
-        self.assertCountEqual(keys, "ais ais5 channels rr18 vdes msc593 janus bpv7 tcpcl rfc791 rfc1122 rfc3561 rfc3626 rfc8259 rfc9172 rfc9173 rfc9713 rfc9758".split())
+        self.assertCountEqual(keys, "ais ais5 channels rr18 vdes msc593 ieee754 janus bpv7 tcpcl rfc791 rfc1122 rfc3561 rfc3626 rfc8259 rfc9172 rfc9173 rfc9713 rfc9758".split())
         for key, name, pages, clause, digest in sources:
             self.assertRegex(digest, r"^[0-9a-f]{64}$")
             if key != "—":
@@ -68,7 +109,9 @@ class StandardsTest(unittest.TestCase):
     def test_evidence(self):
         profiles = [
             ("ais", "ais", ["itu/r-m1371-6"]),
-            ("vdes", "vdes", ["itu/r-m2092-2", "imo/msc-593-111"]),
+            ("vdes", "vdes", ["itu/r-m2092-2", "imo/msc-593-111", "itu/r-m1371-5", "itu/r-m1084-5"]),
+            ("maritime", "maritime", ["ieee/754-2019"]),
+            ("acoustic", "acoustic", ["rfc/rfc791", "rfc/rfc1122", "rfc/rfc3561", "rfc/rfc3626", "rfc/rfc8259"]),
             ("janus", "janus", ["nato/anep-87-a-v2"]),
             ("bpv7", "dtn", ["rfc/rfc9171", "rfc/rfc9172", "rfc/rfc9173", "rfc/rfc9174", "rfc/rfc9713", "rfc/rfc9758"]),
         ]
@@ -141,15 +184,15 @@ class StandardsTest(unittest.TestCase):
         return statement_links, fixture_links
 
     def fixture_runs(self, ledger, fixture):
-        link = re.fullmatch(r"\[([^]]+)\]\(([^)]+\.(?:test|py))\)", fixture)
+        link = re.fullmatch(r"\[([^]]+)\]\(([^)]+\.(?:test|py|sh))\)", fixture)
         self.assertIsNotNone(link, fixture)
         path = (ledger.parent / link[2]).resolve()
         self.assertEqual(link[1], path.stem)
         relative = path.relative_to(ROOT).as_posix()
-        if path.suffix == ".py":
-            self.assertIn(relative, TLS_CASES)
+        if path.suffix in {".py", ".sh"}:
+            self.assertIn(relative, DRIVER_CASES)
             self.assertTrue(path.is_file())
-            return relative, range(len(TLS_CASES[relative]))
+            return relative, range(len(DRIVER_CASES[relative]))
         return relative, self.run_range(path.read_text(), path.name)
 
     def run_range(self, source, name):

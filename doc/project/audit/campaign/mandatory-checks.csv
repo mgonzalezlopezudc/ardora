@@ -16,28 +16,10 @@ V2E-030,Drive an isolated one in the known training sequence and compare the emi
 V2E-031,"Drive an isolated zero in the known training sequence and compare the emitted π/4-QPSK symbol to an independently mapped 00 pair, with a one-bit control."
 V2E-033,Capture the modulation symbols of bursts with and without a Link ID field. Locate the end of training from its reference sequence and check that the first Link ID symbol immediately follows it in the applicable formats.
 V2E-034,Feed an independently encoded Link ID bit sequence containing all four dibits and compare complex symbols and differential phase transitions against π/4-QPSK.
-V2E-036,"Compare the unmasked 32-bit Reed–Muller codeword for all 64 six-bit Link IDs against Table 2 multiplication, including zero and all single-bit vectors."
-V2E-037,"Use two distinct Reed–Muller codewords, including the zero word, and compare the XOR between their unmasked and emitted bit streams with the specified 32-bit mask in wire order."
 V2E-039,Capture satellite bursts on two distinct Link IDs and decode the training-to-data boundary at symbol level to check that no Link ID field is inserted. Use a TX waveform with an expected Link ID field as a positive control.
 V2E-046,"Drive all symbol labels in each supported modulation family and compare the demapped transmitted constellation sequence, including differential transitions where applicable."
 V2E-049,Send repeating and alternating user data and compare the transmitted bit sequence and resulting power spectrum with a separately scrambled reference and a known unscrambled control.
 V2E-050,"Capture the burst-tail envelope with enough time resolution to measure the full-power to −50 dBc transition, including 417 µs as the upper boundary."
-V2E-053,"Compare equivalent terrestrial and satellite modes against a separate DVB-SH turbo encoder, observing systematic and both parity branches before puncturing."
-V2E-054,Feed a non-palindromic information block and log both constituent encoder inputs each clock. Compare the first to u and the second to the independently permuted u′.
-V2E-059,"Trace the first k constituent encoder clocks and verify the information input bit, switch position and state transition for every clock."
-V2E-060,"After a block that leaves both constituent encoders in nonzero states, compare all six termination clocks with a reference, including feedback selection and terminal zero states."
-V2E-061,"Use a block producing unequal constituent parity symbols, then capture the branch outputs before tail puncturing. Compare active branch 1 for the first three clocks and active branch 2 for the last three."
-V2E-062,Capture the pre-pattern systematic and parity tail output vector for a block with distinguishable branch values and compare the X-first unprimed then primed ordering.
-V2E-065,"For each non-continuation Table 4 row, derive k1 × k2 and compare selected q primes and data and tail pattern IDs through encoder vectors, including the qualification for Link IDs 8–10."
-V2E-066,"For every continuation row using constituent sub-blocks, compare encoder vectors that detect selection of the overall block length in place of its factorized constituent length. Include the Link ID 34 tail exception."
-V2E-068,Measure coded burst length and the final symbol boundary for Link ID 34 and a comparable tail-bearing mode. Check that the independent Link ID 34 data vector ends without emitted termination bits.
-V2E-079,Drive tail clocks whose active symbols differ and compare exact copy counts at adjacent tail entries of two and three.
-V2E-080,Exercise Tail ID 0 and compare each of the six output groups against three systematic copies and one of each parity from the active branch.
-V2E-081,"Exercise Tail ID 1 and compare separate output groups for clocks 1, 2 and 6 versus clocks 3–5, including both parity bits each clock."
-V2E-082,"Contrast plain Tail ID 2 with a lettered variant, comparing two systematic copies and each active parity on every clock only for the plain ID."
-V2E-083,"For a code rate outside the three worked cases, build an independent expected tail vector from Table 6 and the referenced ETSI rules. Compare pattern index, ordering, omission and repeat counts."
-V2E-086,"Use a multiline tail pattern and nonidentical encoder outputs to check the first-to-last entry order, including the transition between printed rows."
-V2E-092,Capture a genuinely multisegment datagram before FEC and compare all fragments against a reference CRC over the complete datagram. Check that only the final segment carries that datagram check sequence.
 V2E-109,"Use asymmetric data and a known mask, reconstruct scrambled output from symbols and distinguish MSB-first from LSB-first for multiple bytes."
 V2M-006,"Fit the impulse response of a Table 7 supported mode against the table's root-raised-cosine roll-off using sampled symbols, with a neighboring roll-off as a rejection control."
 V2M-012,"Measure the pulse response and occupied spectrum for a Table 8 waveform at its stated symbol rate, and compare the pulse shape against the table-specific roll-off."
@@ -47,7 +29,6 @@ V2M-029,"Measure the complex pulse response for a Table 10 satellite downlink at
 V2M-034,Capture samples of a Table 11 waveform and compare the fitted pulse response with that table's prescribed root-raised-cosine roll-off.
 V3L-008,"Generate a sampled ASM burst with a fixed asymmetric bit sequence, demodulate it independently and compare successive differential π/4-QPSK phases and symbol decisions. Packet-level timing provides no sample-level oracle."
 V3L-025,"Use the 25 kHz channel grid from Table 15 and the Appendix 18 channel designators as an independent setup oracle. At both parameter settings, verify attainable center frequencies and whether off-grid or invalid channel assignments are rejected. The current two assigned centers are 50 kHz apart and do not resolve grid spacing by themselves."
-V3L-066,"For each enabled coded mode, submit a fixed bit pattern and compare the emitted FEC, interleaved bits and tail against independent Annex 2 vectors, including a single-bit perturbation that produces a known difference."
 V3L-139,"Enable modulation during the transmitter ramp, capture samples and check that the synchronization correlator uses exactly the 27 post-ramp training symbols. Compare against an unmodulated-ramp control."
 V4A-183,Use different asymmetric source and destination MMSIs. Capture the segment bytes and independently verify the signature against the two prepended identities while confirming neither identity consumes bytes inside the segment.
 V4A-198,"Produce signed segments with and without Valid Until. Decode the exact 512-bit signature field, verify the specified concatenation with an independent implementation, and mutate each field covered by the signature."

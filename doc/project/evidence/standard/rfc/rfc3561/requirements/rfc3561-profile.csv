@@ -1,0 +1,3 @@
+id,clause,page,locator,force,role,trigger,behavior,qualification,dependencies,domain
+AODV-001,10,31,Configuration parameter table,definition,AODV router,Using the profile traversal estimate,Set network traversal time to twice the node estimate times network diameter and path discovery time to twice network traversal time.,The profile compares 200 ms with the 40 ms default.,,protocol
+AODV-002,10,31,Paragraph before parameter table,mandatory,AODV router,Configuring its own route timeout,Allow at least twice the path discovery time.,Check the configured value on every participating router.,AODV-001,protocol

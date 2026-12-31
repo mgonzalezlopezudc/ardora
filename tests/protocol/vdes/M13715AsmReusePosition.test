@@ -1,0 +1,117 @@
+%description:
+Hold the physical path fixed. Independently remove the local geographic
+reference or the advertised peer position before ASM evaluates an AIS slot.
+
+%extraargs: -r 0..3
+
+%file: observer.cc
+#include "ardora/linklayer/ais/AisMac.h"
+#include "ardora/linklayer/ais/AisFrameCodec.h"
+#include "ardora/linklayer/vdes/VdesSlotClock.h"
+#include "ardora/linklayer/vdes/VdesTransmissionCoordinator.h"
+
+using namespace inet;
+using namespace inet::vdes;
+
+class PositionProbe : public cSimpleModule
+{
+    cMessage *step = nullptr;
+    bool sent = false;
+    bool checked = false;
+
+    void initialize() override
+    {
+        step = new cMessage("AIS reservation");
+        scheduleAt(SimTime(1600, SIMTIME_MS), step);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        auto vessel = getParentModule()->getSubmodule("first");
+        const VdesSlotClock clock(vessel->par("utcEpochSeconds").intValue());
+        const auto first = clock.slotAt(SimTime(1600, SIMTIME_MS));
+        if (!sent) {
+            auto report = makeShared<ais::AisClassAPositionReport>();
+            report->setMessageId(3);
+            report->setMmsi(244001002);
+            if (par("remote").boolValue()) {
+                report->setLongitude(2700000);
+                report->setLatitude(31500000);
+            }
+            report->setCommunicationState(8 << 4);
+            auto mac = getParentModule()->getSubmodule("peer")->getSubmodule("aisMac");
+            sendDirect(new Packet("ITDMA reservation", report), mac->gate("scriptedIn"));
+            sent = true;
+            scheduleAt(clock.atSlot(first + 3), step);
+            return;
+        }
+
+        auto coordinator = check_and_cast<VdesTransmissionCoordinator *>(vessel->getSubmodule("coordinator"));
+        auto mac = check_and_cast<ais::AisMac *>(vessel->getSubmodule("aisMac"));
+        using State = ais::AisMac::EquipmentSlotState;
+        const bool eligible = par("local").boolValue() && par("remote").boolValue();
+        for (int offset : {-1, 0, 1}) {
+            const auto start = clock.atSlot(first + 8 + offset);
+            const auto end = clock.atSlot(first + 9 + offset);
+            const auto state = offset ? State::FREE : eligible ? State::AVAILABLE : State::UNAVAILABLE;
+            if (mac->getEquipmentSlotState(0, start, end) != state ||
+                coordinator->getAsmCandidateTier(start, end, true) != (offset ? 1 : eligible ? 4 : 0))
+                throw cRuntimeError("Wrong AIS allocation or ASM tier at offset %d", offset);
+        }
+        checked = true;
+    }
+
+    void finish() override
+    {
+        if (!checked)
+            throw cRuntimeError("Position check did not run");
+    }
+
+  public:
+    ~PositionProbe() override { cancelAndDelete(step); }
+};
+Define_Module(PositionProbe);
+
+%file: test.ned
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.vdes.VdesVessel;
+import ardora.physicallayer.wireless.vdes.VdesRadioMedium;
+
+simple PositionProbe
+{
+    parameters:
+        bool local;
+        bool remote;
+        @class(::PositionProbe);
+}
+
+network ReusePosition
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: VdesRadioMedium;
+        first: VdesVessel { mmsi = 244001001; }
+        peer: VdesVessel { mmsi = 244001002; }
+        probe: PositionProbe;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = ReusePosition
+sim-time-limit = 2s
+*.probe.local = ${own=true,false}
+*.probe.remote = ${peerPosition=true,false}
+*.first.geographicCoordinateSystemModule = ${own} ? "^.^.geographicCoordinateSystem" : ""
+*.first.utcEpochSeconds = 946684937
+*.peer.utcEpochSeconds = 946684937
+**.mobility.initFromDisplayString = false
+**.mobility.initialY = 0m
+**.mobility.initialZ = 0m
+*.first.mobility.initialX = 0m
+*.peer.mobility.initialX = 200m
+
+%contains: stdout
+Run statistics: total 4, successful 4

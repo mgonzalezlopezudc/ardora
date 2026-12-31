@@ -1,0 +1,67 @@
+%description:
+Exercise all M.2092-2 Table 6 termination patterns with each individual
+input bit, all-zero and all-one inputs. Compare the output to an independent
+Table 6 oracle and check append and unknown-pattern behavior.
+
+%postrun-command: python3 ../../vdes_bits.py --tails tails.txt
+
+%includes:
+#include <array>
+#include <fstream>
+#include <string>
+#include "ardora/physicallayer/wireless/vdes/VdesTransmissionBits.h"
+
+%global:
+using namespace inet;
+using namespace inet::physicallayer;
+
+static void check(const char *text, bool condition)
+{
+    if (!condition)
+        throw cRuntimeError("%s", text);
+}
+
+%activity:
+// Table 6 order includes variants that are not selected by current links.
+const std::array<const char *, 22> ids{{"0", "1", "2", "2a", "2b", "2c", "2d", "2e",
+    "3", "4", "4a", "5", "6", "6a", "6b", "7", "7a", "7b", "8", "8a", "8b", "9"}};
+std::ofstream capture("tails.txt");
+check("Could not open tail capture", capture.is_open());
+for (const auto *id : ids) {
+    for (int test = 0; test < 20; ++test) {
+        VdesTransmissionBits::TurboTail tail{};
+        std::string input;
+        for (int bit = 0; bit < 18; ++bit) {
+            const bool value = test == 19 || test == bit;
+            tail[bit / 3][bit % 3] = value;
+            input += value ? '1' : '0';
+        }
+        BitVector output;
+        for (bool bit : {true, false, true, true, false, true})
+            output.appendBit(bit);
+        VdesTransmissionBits::appendTurboTail(output, id, tail);
+        check("Tail append removed the prefix", output.getSize() >= 6);
+        const std::string prefix = "101101";
+        for (unsigned i = 0; i < prefix.size(); ++i)
+            check("Tail append changed the prefix", output.getBit(i) == (prefix[i] == '1'));
+        std::string result;
+        for (unsigned i = prefix.size(); i < output.getSize(); ++i)
+            result += output.getBit(i) ? '1' : '0';
+        capture << "tail " << id << ' ' << input << ' ' << result << '\n';
+    }
+}
+capture.close();
+check("Could not write tail capture", bool(capture));
+bool rejected = false;
+try {
+    BitVector output;
+    VdesTransmissionBits::appendTurboTail(output, "unknown", {});
+}
+catch (const cRuntimeError&) {
+    rejected = true;
+}
+check("Accepted unknown tail pattern", rejected);
+EV << "Tail patterns captured\n";
+
+%contains: stdout
+Tail patterns captured

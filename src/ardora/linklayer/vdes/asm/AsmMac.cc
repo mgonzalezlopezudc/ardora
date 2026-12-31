@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 
 #include "ardora/linklayer/vdes/asm/AsmMac.h"
+#include "ardora/linklayer/vdes/asm/AsmCarrierSense.h"
 
 #include <algorithm>
 
@@ -44,8 +45,11 @@ using Mitdma = AsmMitdmaMessageSerializer;
 
 } // namespace
 
+AsmMac::AsmMac() = default;
+
 AsmMac::~AsmMac()
 {
+    cancelAndDelete(noiseSampler);
     cancelAndDelete(scheduler);
     cancelAndDelete(fixedScheduler);
     cancelAndDelete(mitdmaScheduler);
@@ -94,6 +98,10 @@ void AsmMac::initialize(int stage)
         for (int channel = 0; channel < 2; channel++)
             receivers[channel] = check_and_cast<IRadio *>(gate("receiveIn", channel)->getPathStartGate()->getOwnerModule());
         detectionPower = W(std::pow(10, (port->par("sensitivity").doubleValueInUnit("dBm") - 30) / 10));
+        if (par("carrierSense").boolValue()) {
+            carrierSense = std::make_unique<AsmCarrierSense>();
+            noiseSampler = new cMessage("ASM noise sampling");
+        }
         scheduler = new cMessage("ASM access");
         scheduler->setSchedulingPriority(VdesTransmissionCoordinator::ASM_ACCESS_PRIORITY);
         fixedScheduler = new cMessage("ASM fixed access");
@@ -142,6 +150,10 @@ void AsmMac::start()
 {
     // M.2092-2 A3-4.5.7.6. Listen for a full minute before autonomous access.
     readyTime = simTime() + SimTime(60);
+    if (carrierSense) {
+        carrierSense->reset(simTime());
+        scheduleAt(clock.atSlot(clock.slotAt(simTime()) + 1), noiseSampler);
+    }
     resetAttempt();
     for (auto& slots : observedSlots)
         slots.clear();
@@ -159,6 +171,8 @@ void AsmMac::stop(bool notify)
 {
     cancelEvent(scheduler);
     cancelEvent(fixedScheduler);
+    if (noiseSampler)
+        cancelEvent(noiseSampler);
     addressedChains.clear();
     interruptSocket(notify);
     cancelEvent(ackScheduler);
@@ -178,6 +192,10 @@ void AsmMac::handleMessageWhenUp(cMessage *message)
         handleMitdmaTimer();
     else if (message == ackScheduler)
         handleAckTimer();
+    else if (message == noiseSampler) {
+        carrierSense->sample(receivers, simTime());
+        scheduleAt(clock.atSlot(clock.slotAt(simTime()) + 1), noiseSampler);
+    }
     else if (message == scheduler)
         handleAccessTimer();
     else if (message->arrivedOn("appIn"))
@@ -321,7 +339,7 @@ void AsmMac::handleRequest(AsmServiceRequest *message)
         for (size_t i = 0; i < bits.size(); i++)
             frame->setPayloadBits(i, bits[i]);
     }
-    queue.push_back({socket, requestId, message->getPriority(), expiry, encodeAsmFrame(frame), fixed, false, {}});
+    queue.push_back({socket, requestId, message->getPriority(), expiry, encodeAsmFrame(frame), fixed, false, {}, static_cast<uint8_t>(type)});
     scheduleNext(simTime());
     if (fixed)
         scheduleFixed(clock.slotAt(simTime()));
@@ -399,6 +417,10 @@ bool AsmMac::hasEquipmentCommitment(simtime_t start, simtime_t end) const
     const auto overlaps = [&](int64_t slot, int span) {
         return clock.atSlot(slot) < end && start < clock.atSlot(slot + span);
     };
+    // A selected ASM candidate retains its priority over TER and SAT until
+    // the sensing decision or RF admission. AIS can still preempt it.
+    if (accessPhase != AccessPhase::SELECT && overlaps(*candidates.begin(), attemptSpan))
+        return true;
     if (fixedScheduler->isScheduled() && overlaps(clock.slotAt(fixedScheduler->getArrivalTime()), 1))
         return true;
     if (periodicOpportunity && overlaps(periodicOpportunity->slot, 1) &&
@@ -453,9 +475,13 @@ bool AsmMac::startTransmission(const Ptr<const BytesChunk>& frame, int channel, 
 {
     const auto& mode = getVdesPhyMode(frame->getByte(0));
     ageSlots(channel, slot);
-    if (!hasAllowance(channel, slot, mode.slots, retry))
-        return false;
+    // A delayed Link 1 burst crosses the next boundary. Charge every slot
+    // touched by the RF interval, as the receiving station does on arrival.
     const auto rfEnd = simTime() + mode.getDuration();
+    const int slotsUsed = carrierSense && simTime() > clock.atSlot(slot) ?
+        clock.slotAt(rfEnd - SimTime::fromRaw(1)) - slot + 1 : mode.slots;
+    if (!hasAllowance(channel, slot, slotsUsed, retry))
+        return false;
     if (coordinator != nullptr && !coordinator->admit(VdesTransmissionCoordinator::Service::ASM, simTime(), rfEnd))
         return false;
     const auto type = frame->getByte(1) >> 4;
@@ -468,11 +494,11 @@ bool AsmMac::startTransmission(const Ptr<const BytesChunk>& frame, int channel, 
     band->setBandwidth(mode.bandwidth);
     packet->addTag<SignalPowerReq>()->setPower(W(par("transmitPower").doubleValueInUnit("W")));
     occupiedChannel = channel;
-    occupiedSlots = mode.slots;
+    occupiedSlots = slotsUsed;
     occupiedUntil = rfEnd;
     if (retry || !shore) {
         auto& history = retry ? retransmittedSlots[channel] : transmittedSlots[channel];
-        for (int i = 0; i < mode.slots; i++)
+        for (int i = 0; i < slotsUsed; i++)
             history.push_back(slot + i);
     }
     resetAttempt();
@@ -582,7 +608,7 @@ void AsmMac::relayAis(const Packet& packet)
     frame->setPayloadBitsArraySize(bits.size());
     for (size_t i = 0; i < bits.size(); ++i)
         frame->setPayloadBits(i, bits[i]);
-    queue.push_back({-1, 0, 0, SIMTIME_ZERO, encodeAsmFrame(frame), false, false, {}});
+    queue.push_back({-1, 0, 0, SIMTIME_ZERO, encodeAsmFrame(frame), false, false, {}, 0});
     scheduleNext(simTime());
 }
 

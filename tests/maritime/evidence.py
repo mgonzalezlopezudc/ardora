@@ -107,6 +107,8 @@ def validate_workload(left, right):
     def effective(meta):
         config = dict(meta["effective_config"])
         config.pop("sim-time-limit", None)  # compare the actual horizon below
+        for name in ("cmdenv-redirect-output", "cmdenv-output-file"):
+            config.pop(name, None)  # log destinations do not change the workload
         return (meta["config"], meta["run"], meta["seed"], meta["iterationvars"],
                 Decimal(meta["horizon_s"]), config)
     if effective(left) != effective(right):

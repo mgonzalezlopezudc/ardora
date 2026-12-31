@@ -33,6 +33,7 @@ inline uint64_t get(const Bytes &in, size_t offset, size_t width = 4)
 // v2 stores a raw acquisition time and identifies the immutable mapping
 // from that clock to reference time. Transaction IDs belong to the envelope.
 struct Reading {
+    static constexpr size_t wireSize = 36;
     uint32_t source, epoch, sequence;
     uint64_t stampNs;
     int32_t milliC;
@@ -40,10 +41,15 @@ struct Reading {
     bool valid = true;
     Identity key() const { return {source, epoch, sequence}; }
 
-    Bytes encode() const
+    void validate() const
     {
         if (!source || !epoch || !sequence || !domain || !mapping || milliC < -273150 || milliC > 1000000)
             throw std::invalid_argument("Invalid observation fields");
+    }
+
+    Bytes encode() const
+    {
+        validate();
         Bytes bytes{2, 1, 1, uint8_t(valid)}; // version, temperature, millidegrees Celsius, valid
         put(bytes, source);
         put(bytes, epoch);
@@ -57,14 +63,23 @@ struct Reading {
 
     static Reading decode(const Bytes &bytes)
     {
-        if (bytes.size() != 36 || bytes[0] != 2 || bytes[1] != 1 || bytes[2] != 1 || bytes[3] > 1)
+        if (bytes.size() != wireSize)
             throw std::invalid_argument("Bad temperature observation");
-        int64_t value = get(bytes, 24);
+        return decodeAt(bytes, 0);
+    }
+
+    static Reading decodeAt(const Bytes &bytes, size_t offset)
+    {
+        if (offset > bytes.size() || bytes.size() - offset < wireSize || bytes[offset] != 2 ||
+            bytes[offset + 1] != 1 || bytes[offset + 2] != 1 || bytes[offset + 3] > 1)
+            throw std::invalid_argument("Bad temperature observation");
+        int64_t value = get(bytes, offset + 24);
         if (value >= (1LL << 31))
             value -= (1LL << 32);
-        Reading r{uint32_t(get(bytes, 4)), uint32_t(get(bytes, 8)),  uint32_t(get(bytes, 12)), get(bytes, 16, 8),
-                  int32_t(value),          uint32_t(get(bytes, 28)), uint32_t(get(bytes, 32)), bool(bytes[3])};
-        r.encode();
+        Reading r{uint32_t(get(bytes, offset + 4)), uint32_t(get(bytes, offset + 8)),
+                  uint32_t(get(bytes, offset + 12)), get(bytes, offset + 16, 8), int32_t(value),
+                  uint32_t(get(bytes, offset + 28)), uint32_t(get(bytes, offset + 32)), bool(bytes[offset + 3])};
+        r.validate();
         return r;
     }
 };
@@ -132,11 +147,12 @@ inline Bytes batch(const std::vector<Reading> &records)
 
 inline std::vector<Reading> unpack(const Bytes &bytes)
 {
-    if (bytes.size() < 2 || bytes[0] != 2 || !bytes[1] || bytes.size() != 2u + 36u * bytes[1])
+    if (bytes.size() < 2 || bytes[0] != 2 || !bytes[1] || bytes.size() != 2 + Reading::wireSize * bytes[1])
         throw std::invalid_argument("Invalid observation batch");
     std::vector<Reading> result;
-    for (auto p = bytes.begin() + 2; p != bytes.end(); p += 36)
-        result.push_back(Reading::decode(Bytes(p, p + 36)));
+    result.reserve(bytes[1]);
+    for (size_t offset = 2; offset < bytes.size(); offset += Reading::wireSize)
+        result.push_back(Reading::decodeAt(bytes, offset));
     return result;
 }
 

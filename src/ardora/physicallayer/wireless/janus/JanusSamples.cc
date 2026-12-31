@@ -5,6 +5,7 @@
 #include <complex>
 
 #include "ardora/physicallayer/wireless/janus/JanusCargo.h"
+#include "ardora/physicallayer/wireless/janus/JanusRealFft.h"
 #include "ardora/physicallayer/wireless/janus/JanusSamples.h"
 #include "inet/common/checksum/Checksum.h"
 
@@ -189,37 +190,6 @@ bool acquire(const Samples& x, const JanusSampleOptions& options, JanusSampleRes
     return true;
 }
 
-// In-place radix-2 transform for the two fixed equalizer window sizes.
-void transform(Spectrum& data, bool inverse)
-{
-    const int n = data.size();
-    for (int i = 1, j = 0; i < n; ++i) {
-        int bit = n / 2;
-        while (j & bit) {
-            j ^= bit;
-            bit >>= 1;
-        }
-        j ^= bit;
-        if (i < j)
-            std::swap(data[i], data[j]);
-    }
-    for (int width = 2; width <= n; width *= 2) {
-        const Complex step = std::polar(1.0, (inverse ? 2 : -2) * M_PI / width);
-        for (int base = 0; base < n; base += width) {
-            Complex phase = 1;
-            for (int i = base; i < base + width / 2; ++i) {
-                const Complex even = data[i], odd = phase * data[i + width / 2];
-                data[i] = even + odd;
-                data[i + width / 2] = even - odd;
-                phase *= step;
-            }
-        }
-    }
-    if (inverse)
-        for (auto& value : data)
-            value /= n;
-}
-
 Samples equalize(const Samples& x, double start, double scale, JanusSampleGrid grid, bool adaptive)
 {
     const int pilotSize = grid.chipSize() * janus::preambleChips;
@@ -230,6 +200,14 @@ Samples equalize(const Samples& x, double start, double scale, JanusSampleGrid g
     if (aligned.size() < size_t(pilotSize))
         return {};
     Samples output(aligned.size());
+    static const JanusRealFft<n> training;
+    static const JanusRealFft<2*n> convolution;
+    static const auto window = [] {
+        Samples values(n);
+        for (int i = 0; i < n; ++i)
+            values[i] = 0.5 - 0.5 * std::cos(2 * M_PI * i / (n - 1));
+        return values;
+    }();
     auto estimateKernel = [&](int first) {
         std::vector<uint8_t> bins;
         for (int i = 0; i < janus::preambleChips; ++i) {
@@ -247,39 +225,39 @@ Samples equalize(const Samples& x, double start, double scale, JanusSampleGrid g
         }
         Samples pilot(pilotSize);
         addJanusSamples(pilot, JanusSymbols(bins, double(grid.spacing) / grid.multiplier, true), Samples(bins.size(), 1), 0, 1, 0, grid);
-        Samples window(n), weight(n);
-        for (int i = 0; i < n; ++i)
-            window[i] = 0.5 - 0.5 * std::cos(2 * M_PI * i / (n - 1));
-        Spectrum tx(n), rx(n), channel(n);
+        Samples txWindow(n), rxWindow(n), weight(n/2 + 1);
+        Spectrum tx, rx, channel(n/2 + 1);
         for (int base = 0; base + n <= pilotSize; base += 256) {
             for (int i = 0; i < n; ++i) {
-                tx[i] = pilot[base+i] * window[i];
-                rx[i] = aligned[first * grid.chipSize() + base+i] * window[i];
+                txWindow[i] = pilot[base+i] * window[i];
+                rxWindow[i] = aligned[first * grid.chipSize() + base+i] * window[i];
             }
-            transform(tx, false);
-            transform(rx, false);
-            for (int i = 0; i < n; ++i) {
+            training.forward(txWindow, tx);
+            training.forward(rxWindow, rx);
+            for (int i = 0; i <= n/2; ++i) {
                 weight[i] += std::norm(tx[i]);
                 channel[i] += rx[i] * std::conj(tx[i]);
             }
         }
         const double floor = 0.001 * *std::max_element(weight.begin(), weight.end());
         double peak = 0;
-        for (int i = 0; i < n; ++i) {
+        for (int i = 0; i <= n/2; ++i) {
             channel[i] /= weight[i] + floor;
             peak = std::max(peak, std::norm(channel[i]));
         }
         for (auto& h : channel)
             h = std::conj(h) / (std::norm(h) + std::max(0.04 * peak, 1e-24));
-        transform(channel, true);
+        training.inverse(channel, rxWindow);
         // Shift the two-sided inverse to the center and use linear overlap-add.
-        Spectrum kernel(2*n);
+        Samples impulse(2*n);
         for (int i = 0; i < n; ++i)
-            kernel[i] = window[i] * channel[(i + n/2) % n];
-        transform(kernel, false);
+            impulse[i] = window[i] * rxWindow[(i + n/2) % n];
+        Spectrum kernel;
+        convolution.forward(impulse, kernel);
         return kernel;
     };
-    Spectrum kernel = estimateKernel(0), block(2*n);
+    Spectrum kernel = estimateKernel(0), spectrum;
+    Samples block(2*n);
     int lastUpdate = 0;
     for (int base = 0; base < int(aligned.size()); base += n) {
         // The inverse is two-sided. The final half-window is still
@@ -287,20 +265,20 @@ Samples equalize(const Samples& x, double start, double scale, JanusSampleGrid g
         const int first = (base - n/2) / grid.chipSize() - janus::preambleChips;
         if (adaptive && first >= lastUpdate + 32) {
             const auto update = estimateKernel(first);
-            for (int i = 0; i < 2*n; ++i)
+            for (int i = 0; i <= n; ++i)
                 kernel[i] = 0.5 * (kernel[i] + update[i]);
             lastUpdate = first;
         }
         std::fill(block.begin(), block.end(), 0);
         std::copy_n(aligned.begin() + base, std::min(n, int(aligned.size()) - base), block.begin());
-        transform(block, false);
-        for (int i = 0; i < 2*n; ++i)
-            block[i] *= kernel[i];
-        transform(block, true);
+        convolution.forward(block, spectrum);
+        for (int i = 0; i <= n; ++i)
+            spectrum[i] *= kernel[i];
+        convolution.inverse(spectrum, block);
         for (int i = 0; i < 2*n; ++i) {
             const int index = base + i - n/2;
             if (index >= 0 && index < int(output.size()))
-                output[index] += block[i].real();
+                output[index] += block[i];
         }
     }
     return output;
@@ -369,7 +347,31 @@ void addJanusSamples(Samples& samples, const JanusSymbols& symbols, const Sample
     if (!(std::abs(variation) < 1) || !(scale > 0) || samples.size() > INT_MAX || !std::isfinite(variation) || !std::isfinite(scale) || !std::isfinite(onset) ||
             amplitudes.size() != size_t(symbols.getDataSymbolLength() + janus::preambleChips))
         throw cRuntimeError("Invalid JANUS sample timing or amplitude count");
-    for (int i = std::max(0.0, std::min(double(samples.size()), std::ceil(onset))); i < int(samples.size()); ++i) {
+    int i = std::clamp(std::ceil(onset), 0.0, double(samples.size()));
+    // Near an integral onset the last time can round up to the exclusive
+    // frame end. Retain the sample-by-sample boundary check in that case.
+    const double last = i + length - 1;
+    if (scale == 1 && variation == 0 && onset >= 0 && last < samples.size() && last - onset < length) {
+        // Every complete chip starts at the same fractional sample. Rotate
+        // the acquisition oscillator once per chip, including the +1 sample
+        // phase convention below. Longer chips repeat the same base period.
+        const double fraction = i - onset;
+        Samples envelope(chip);
+        for (int j = 0; j < chip; ++j)
+            envelope[j] = symbols.amplitude(std::min(1.0, (j + fraction) / (chip - 1)));
+        for (size_t k = 0; k < amplitudes.size(); ++k) {
+            const int bin = grid.firstBin + symbols.getBin(k);
+            if (2 * bin >= int(oscillators.size()))
+                break; // Nonstandard tones continue on the general path.
+            const auto& wave = oscillators[2 * bin];
+            const double phase = 2 * M_PI * bin * (1 + fraction) / janusSamplesPerChip;
+            const double c = std::cos(phase), s = std::sin(phase);
+            for (int base = 0; base < chip; base += janusSamplesPerChip, i += janusSamplesPerChip)
+                for (int j = 0; j < janusSamplesPerChip; ++j)
+                    samples[i + j] += amplitudes[k] * envelope[base + j] * (c * wave[j].real() + s * wave[j].imag());
+        }
+    }
+    for (; i < int(samples.size()); ++i) {
         const double time = (i - onset) * scale;
         if (time >= length)
             break;

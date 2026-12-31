@@ -96,6 +96,17 @@ The maritime and campaign runners record that limit as `jobs` in
 `environment.json`, and receiver validation records it in `report.json`.
 Actual concurrency depends on how many independent cases are ready.
 
+The campaign runner starts one Cmdenv process per configuration for the
+Quiet, Transition and Noisy sweeps in `showcases/acousticmodems/omnetpp.ini`.
+Each repetition has its own seed, result directory and log. The `batch` field
+in a result points to the shared process log and `execution.json`, which
+records timing once for the group. A failed process invalidates the group.
+A successful process must still produce completion evidence for each seed.
+Use `--isolate-runs` to diagnose a failure in a fresh process per seed.
+An explicit `--timeout` also isolates runs so the limit applies to each one.
+The default timeout is 300 seconds per process. Other scenarios keep their
+private working directories because they may export files with fixed names.
+
 Each invocation has its own budget. Two agents running separate commands
 can each use all available cores. On a four-core machine, give each
 `ARDORA_JOBS=2` if both will be busy. Use one worker for shared ports,

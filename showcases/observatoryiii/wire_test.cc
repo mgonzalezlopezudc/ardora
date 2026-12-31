@@ -51,6 +51,23 @@ int main()
         check(ledger.receive(record.encode()) == Receipt::Duplicate);
     bundle.pop_back();
     reject([&] { unpack(bundle); });
+    auto cold = r;
+    cold.milliC = -273150;
+    cold.valid = false;
+    auto full = batch(std::vector<Reading>(255, cold));
+    check(batch(unpack(full)) == full);
+    full.back() = 0; // zero clock mapping in the final record
+    reject([&] { unpack(full); });
+    auto extra = raw;
+    extra.push_back(0);
+    reject([&] { Reading::decode(extra); });
+    reject([&] { Reading::decodeAt(raw, SIZE_MAX); });
+    auto wrongFlag = batch({r, next});
+    wrongFlag[2 + Reading::wireSize + 3] = 2;
+    reject([&] { unpack(wrongFlag); });
+    auto frozen = raw;
+    frozen[24] = 0x80;
+    reject([&] { Reading::decode(frozen); });
     auto bad = r;
     bad.milliC++;
     check(ledger.receive(bad.encode()) == Receipt::Conflict);

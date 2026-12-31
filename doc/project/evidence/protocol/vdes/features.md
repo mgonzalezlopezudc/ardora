@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | VDES-F-PRIORITY | M20922-PRIORITY | Co-located transmitters |
 | VDES-F-SHIP | MSC593-PRIORITY | Shipborne service order |
-| VDES-F-FRAME | M20922-CRC, M20922-ASM-BROADCAST | ASM framing, source identifiers, integrity and padding |
+| VDES-F-FRAME | M20922-CRC, M20922-CODING, M20922-ASM-BROADCAST | Framing, integrity, padding, forward error correction and scrambling |
 | VDES-F-TIMING | M20922-ASM-MODES, M20922-ASM-TIME | Burst occupancy |
 | VDES-F-ACCESS | M20922-ASM-ACCESS | Random and announced access |
 | VDES-F-LOAD | M20922-ASM-LOAD | Quiet time |

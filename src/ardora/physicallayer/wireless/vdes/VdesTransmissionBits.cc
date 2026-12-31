@@ -60,7 +60,7 @@ struct Constituent
     }
 };
 
-void encodeBlock(BitVector& out, const BitVector& in, int start, int length, const TurboCode& code)
+void encodeBlock(BitVector& out, BitVector& interleaved, const BitVector& in, int start, int length, const TurboCode& code)
 {
     Constituent first, second;
     const int k2 = length / code.k1;
@@ -73,7 +73,9 @@ void encodeBlock(BitVector& out, const BitVector& in, int start, int length, con
         const int c = (code.primes[t % 8] * j + 21 * m) % k2;
         const int permuted = 2 * t + c * code.k1 + 1 - m;
         const auto upper = first.clock(in.getBit(start + s));
-        const auto lower = second.clock(in.getBit(start + permuted));
+        const bool source = in.getBit(start + permuted);
+        interleaved.appendBit(source);
+        const auto lower = second.clock(source);
         const auto mask = code.data.substr((6 * s) % code.data.size(), 6);
         for (int bit = 0; bit < 6; ++bit)
             if (mask[bit] == '1')
@@ -84,37 +86,6 @@ void encodeBlock(BitVector& out, const BitVector& in, int start, int length, con
         for (int bit = 0; bit < 3; ++bit)
             out.appendBit(tail[bit], code.tail[3 * period + bit] - '0');
     }
-}
-
-BitVector encodeData(int link, const BitVector& in)
-{
-    BitVector out;
-    if (link <= 3) {
-        out = in;
-        out.appendBit(false, 10);
-    }
-    else {
-        for (const auto& code : codes)
-            if (link == code.link) {
-                const int length = in.getSize() / code.blocks;
-                for (int block = 0; block < code.blocks; ++block)
-                    encodeBlock(out, in, block * length, length, code);
-                break;
-            }
-        if (!out.getSize())
-            throw cRuntimeError("No turbo code for VDES Link ID %d", link);
-        if (link == 19)
-            out.appendBit(false, 8); // Table 8 channel fill after termination
-    }
-    // Figure 9, stage 1 at the high end. Reset for each packet.
-    unsigned state = 0b100101010000000;
-    for (unsigned i = 0; i < out.getSize(); ++i) {
-        const unsigned feedback = (state ^ (state >> 1)) & 1;
-        if (feedback)
-            out.toggleBit(i);
-        state = (state >> 1) | (feedback << 14);
-    }
-    return out;
 }
 
 void appendHeader(BitVector& out, uint8_t link)
@@ -144,6 +115,30 @@ BitVector unpack(const VdesPhyMode& mode, const std::vector<uint8_t>& frame, boo
 
 } // namespace
 
+VdesTransmissionBits::Encoding VdesTransmissionBits::encodeData(int link, const BitVector& in)
+{
+    Encoding result;
+    auto& out = result.coded;
+    if (link <= 3) {
+        out = in;
+        out.appendBit(false, 10);
+    }
+    else {
+        for (const auto& code : codes)
+            if (link == code.link) {
+                const int length = in.getSize() / code.blocks;
+                for (int block = 0; block < code.blocks; ++block)
+                    encodeBlock(out, result.interleaved, in, block * length, length, code);
+                break;
+            }
+        if (!out.getSize())
+            throw cRuntimeError("No turbo code for VDES Link ID %d", link);
+        if (link == 19)
+            out.appendBit(false, 8); // Table 8 channel fill after termination
+    }
+    return result;
+}
+
 VdesTransmissionBits::VdesTransmissionBits(const VdesPhyMode& mode, const std::vector<uint8_t>& frame, bool hasLinkPrefix) :
     VdesTransmissionBits(mode, unpack(mode, frame, hasLinkPrefix))
 {
@@ -154,17 +149,23 @@ VdesTransmissionBits::VdesTransmissionBits(const VdesPhyMode& mode, const BitVec
 {
 }
 
-VdesTransmissionBits::VdesTransmissionBits(const VdesPhyMode& mode, const BitVector& input, const BitVector& channel) :
+VdesTransmissionBits::VdesTransmissionBits(const VdesPhyMode& mode, const BitVector& input, const Encoding& result) :
     TransmissionBitModel(b(mode.linkId < 20 ? 86 : 0), bps(mode.linkId < 20 ? 2 * mode.symbolRate : 0),
-        b(channel.getSize()), bps(mode.symbolRate * (mode.linkId == 19 ? 4 : mode.linkId >= 25 ? 1 : 2)),
+        b(result.coded.getSize()), bps(mode.symbolRate * (mode.linkId == 19 ? 4 : mode.linkId >= 25 ? 1 : 2)),
         nullptr, nullptr, nullptr, nullptr),
-    information(input)
+    information(input), encoding(result)
 {
     auto output = std::make_unique<BitVector>();
     if (mode.linkId < 20)
         appendHeader(*output, mode.linkId);
-    for (unsigned i = 0; i < channel.getSize(); ++i)
-        output->appendBit(channel.getBit(i));
+    // Figure 9, stage 1 at the high end. Reset once per packet, including
+    // packets composed of several independently terminated turbo blocks.
+    unsigned state = 0b100101010000000;
+    for (unsigned i = 0; i < encoding.coded.getSize(); ++i) {
+        const unsigned feedback = (state ^ (state >> 1)) & 1;
+        output->appendBit(encoding.coded.getBit(i) ^ feedback);
+        state = (state >> 1) | (feedback << 14);
+    }
     bits = output.release();
 }
 

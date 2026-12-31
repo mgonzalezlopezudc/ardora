@@ -4,8 +4,11 @@ lengths at actual RF departure. Repeat the same transmissions without the
 bit model. The packet and airtime must be identical in both runs.
 
 %extraargs: -r 0..1
+%postrun-command: python3 ../../vdes_bits.py --check bursts.txt
 
 %file: test.cc
+#include <fstream>
+
 #include "VdesInformationVectors.h"
 #include "../TestBytes.h"
 #include "inet/common/ProtocolTag_m.h"
@@ -47,7 +50,50 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
         {28, 100000, 86112, 36000, 84544, 0},
         {32, 50000, 1645, 4200, 1269, 0}
     }};
+    std::ofstream capture;
     size_t departures = 0;
+
+    static std::string sequence(const BitVector& bits)
+    {
+        std::string result;
+        for (unsigned i = 0; i < bits.getSize(); ++i)
+            result += bits.getBit(i) ? '1' : '0';
+        return result.empty() ? "-" : result;
+    }
+
+    void record(int id, const VdesTransmissionBits& model)
+    {
+        capture << "burst " << id << " " << sequence(model.getInformationBits()) << " "
+                << sequence(model.getInterleavedBits()) << " " << sequence(model.getScramblerInput())
+                << " " << sequence(*model.getAllBits()) << "\n";
+
+        // Synthetic inputs exercise the same encoder without sending
+        // invalid MAC frames. Each input position has a unique binary tag.
+        const auto& mode = getVdesPhyMode(id);
+        const unsigned length = mode.informationBytes * 8;
+        std::vector<uint8_t> frame(mode.informationBytes + (id < 20));
+        if (id < 20)
+            frame.front() = id;
+        if (id == 28) {
+            const VdesTransmissionBits zero(mode, frame, false);
+            capture << "zero " << id << " " << sequence(zero.getScramblerInput())
+                    << " " << sequence(*zero.getAllBits()) << "\n";
+        }
+        if (id <= 3)
+            return;
+        for (unsigned mask = 1; mask < length; mask <<= 1) {
+            for (unsigned i = 0; i < length; ++i) {
+                auto& byte = frame[(id < 20) + i / 8];
+                if (i % 8 == 0)
+                    byte = 0;
+                if (i & mask)
+                    byte |= 0x80 >> (i % 8);
+            }
+            const VdesTransmissionBits tags(mode, frame, id < 20);
+            capture << "tags " << id << " " << mask << " " << sequence(tags.getInterleavedBits()) << "\n";
+        }
+    }
+
     int satelliteBroadcasts = 0;
 
     void handleMessage(cMessage *msg) override
@@ -66,6 +112,10 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
 
     void initialize() override
     {
+        if (par("enabled").boolValue()) {
+            capture.exceptions(std::ios::failbit | std::ios::badbit);
+            capture.open("bursts.txt");
+        }
         getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
         int start = 1;
         for (const auto& burst : bursts) {
@@ -126,6 +176,7 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
         if (model->getHeaderLength() != b(header) || model->getDataLength() != b(burst.channelBits) ||
             !output || output->getSize() != header + burst.channelBits)
             throw cRuntimeError("Wrong mapped length on link %d", id);
+        record(id, *model);
         if (burst.fingerprint) {
             uint64_t hash = 14695981039346656037ULL;
             for (unsigned i = id == 5 ? header : 0; i < output->getSize(); ++i)
@@ -137,6 +188,8 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
 
     void finish() override
     {
+        if (capture.is_open())
+            capture.close();
         if (departures != bursts.size() || satelliteBroadcasts != 1)
             throw cRuntimeError("Missing VDES transmissions");
         EV_INFO << "VDES transmission bits passed" << endl;

@@ -195,11 +195,10 @@ center frequencies on ASM 1 and ASM 2. A later check covers the second
 power setting under [ASM access and timing](#asm-access-and-timing).
 The 25 kHz channel spacing remains open.
 
-The optional transmitter exposes coding and scrambling for comparison.
-Independent output vectors still cover only selected modes. Burst ramps,
+The [encoder comparison](qualification.md#how-is-each-encoder-stage-checked)
+covers coding and scrambling for all modeled Link IDs. Burst ramps,
 symbol modulation, filtering and CDMA spreading require baseband observations.
-Other open checks include unused ASM FEC termination
-bits, terrestrial service-area and bulletin coordination between control stations,
+Other open checks include terrestrial service-area and bulletin coordination between control stations,
 concurrent segment identifiers, the signed-segment input and wire fields, and
 satellite allocation replacement with a new Link ID and alternate RAC format
 selection. The antenna-footprint

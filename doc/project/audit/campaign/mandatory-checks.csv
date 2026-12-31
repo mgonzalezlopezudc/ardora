@@ -23,9 +23,6 @@ V2E-034,Feed an independently encoded Link ID bit sequence containing all four d
 V2E-036,"Compare the unmasked 32-bit Reed–Muller codeword for all 64 six-bit Link IDs against Table 2 multiplication, including zero and all single-bit vectors."
 V2E-037,"Use two distinct Reed–Muller codewords, including the zero word, and compare the XOR between their unmasked and emitted bit streams with the specified 32-bit mask in wire order."
 V2E-039,Capture satellite bursts on two distinct Link IDs and decode the training-to-data boundary at symbol level to check that no Link ID field is inserted. Use a TX waveform with an expected Link ID field as a positive control.
-V2E-043,Expose the FEC input for representative short and long blocks and compare the ordering entering the interleaved encoder with the separately computed mode-specific permutation.
-V2E-044,"Capture FEC output before mapping for known payloads on a terrestrial and a satellite mode and compare the protected information, parity and termination bits with independent encoder vectors."
-V2E-045,Capture encoded payload bits before scrambling and demap the emitted payload symbols. Compare their difference with the specified packet scrambler sequence.
 V2E-046,"Drive all symbol labels in each supported modulation family and compare the demapped transmitted constellation sequence, including differential transitions where applicable."
 V2E-049,Send repeating and alternating user data and compare the transmitted bit sequence and resulting power spectrum with a separately scrambled reference and a known unscrambled control.
 V2E-050,"Capture the burst-tail envelope with enough time resolution to measure the full-power to −50 dBc transition, including 417 µs as the upper boundary."
@@ -39,13 +36,6 @@ V2E-062,Capture the pre-pattern systematic and parity tail output vector for a b
 V2E-065,"For each non-continuation Table 4 row, derive k1 × k2 and compare selected q primes and data and tail pattern IDs through encoder vectors, including the qualification for Link IDs 8–10."
 V2E-066,"For every continuation row using constituent sub-blocks, compare encoder vectors that detect selection of the overall block length in place of its factorized constituent length. Include the Link ID 34 tail exception."
 V2E-068,Measure coded burst length and the final symbol boundary for Link ID 34 and a comparable tail-bearing mode. Check that the independent Link ID 34 data vector ends without emitted termination bits.
-V2E-070,"Compute π(s) with independent one-based arithmetic for all positions in representative factorizations. Use tagged input positions to compare the encoder's full permutation, including first and last positions."
-V2E-071,Choose a Table 4 permutation that differs from its inverse. Use a basis-vector sweep to show source π(s) appears at output s for every position.
-V2E-072,Feed identifiable systematic and parity streams spanning repeated data-pattern periods and compare every retained encoder symbol with the selected data puncturing pattern.
-V2E-073,"Compare the entire post-puncturing six-clock tail stream for representative Tail IDs, including repetition and omitted symbols at rate and ID boundaries."
-V2E-076,Select a data puncturing pattern with more than one printed row and check the emitted stream at its row boundary and period restart using unequal consecutive encoder symbols.
-V2E-077,Compare an encoder vector with distinct symbols adjacent to a zero table entry. Verify the associated encoder symbol is absent in the output.
-V2E-078,Compare an encoder vector across adjacent zero and nonzero table entries. Verify the symbol corresponding to a one occurs exactly once in its expected position.
 V2E-079,Drive tail clocks whose active symbols differ and compare exact copy counts at adjacent tail entries of two and three.
 V2E-080,Exercise Tail ID 0 and compare each of the six output groups against three systematic copies and one of each parity from the active branch.
 V2E-081,"Exercise Tail ID 1 and compare separate output groups for clocks 1, 2 and 6 versus clocks 3–5, including both parity bits each clock."
@@ -54,8 +44,6 @@ V2E-083,"For a code rate outside the three worked cases, build an independent ex
 V2E-086,"Use a multiline tail pattern and nonidentical encoder outputs to check the first-to-last entry order, including the transition between printed rows."
 V2E-092,Capture a genuinely multisegment datagram before FEC and compare all fragments against a reference CRC over the complete datagram. Check that only the final segment carries that datagram check sequence.
 V2E-098,Derive independent CRC-16 vectors from the exact ETSI EN 301 545 Part 2 procedure referenced in A2-1.2.5. Compare complete emitted Link ID 20 checksums across asymmetric payloads and validate the edition and bit-order details beyond the existing polynomial checks.
-V2E-107,Expose the scrambler input and output and recover the sequence from an all-zero payload. Compare its initial register and first full polynomial cycle with Figure 9.
-V2E-108,Send two packets back to back with different first payload lengths. Compare the second packet's initial scrambled sequence against a fresh reference state to detect carryover.
 V2E-109,"Use asymmetric data and a known mask, reconstruct scrambled output from symbols and distinguish MSB-first from LSB-first for multiple bytes."
 V2M-006,"Fit the impulse response of a Table 7 supported mode against the table's root-raised-cosine roll-off using sampled symbols, with a neighboring roll-off as a rejection control."
 V2M-012,"Measure the pulse response and occupied spectrum for a Table 8 waveform at its stated symbol rate, and compare the pulse shape against the table-specific roll-off."

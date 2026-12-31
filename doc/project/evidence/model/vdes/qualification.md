@@ -280,7 +280,7 @@ bits presented for mapping. Ramp and guard intervals carry no labels.
 | 17 | 1,872 | 3,744 | 10 | 0 | 3,840 |
 | 19 | 5,616 | 7,488 | 12 | 8 | 7,594 |
 
-The [reference calculation](../../../../../tests/protocol/vdes/terrestrial_bits.py)
+The [reference calculation](../../../../../tests/protocol/vdes/vdes_bits.py)
 takes a Link ID and a hexadecimal information block through the CRC on
 each input line. It uses the Table 3 codewords and computes a fingerprint
 over every mapped bit. Table 8 gives the Link 19 fill count. The model
@@ -289,9 +289,47 @@ scrambling, so agreement cannot establish that placement independently.
 
 For ASM Link 5, the fingerprint covers all 394 scrambled data bits in
 [M.2092-2](https://www.itu.int/rec/R-REC-M.2092-2-202602-I/en) §A3-8(e).
-For the other ASM and satellite modes the output comparison checks
-length only. Satellite VDE counts exclude training, Link ID fields, pilots,
-stuffing and spreading. These runs do not measure a modulated signal.
+
+### How is each encoder stage checked?
+
+With `encodeBits` enabled, the [radio fixture](../../../../../tests/protocol/vdes/M20922VdesTransmissionBits.test)
+records the protected input, the interleaved input to the second turbo
+encoder, the bits entering the scrambler and the final output. The
+[Python reference](../../../../../tests/protocol/vdes/vdes_bits.py)
+reconstructs the stages from the protected bits and the Link ID.
+It compares 116,601 output bits across 15 transmissions, including
+the Table 3 codewords for ASM and terrestrial VDE. The published Link 5
+fingerprint remains an independent check on the reference calculation.
+
+**Interleaving.** Equal input bits can hide a swap. For example, swapping
+two zeros in a padded message leaves the entire encoded packet unchanged.
+The fixture therefore labels each input position with its binary index.
+One synthetic block carries the low bit of each index, the next carries
+the second bit, and so on. The 127 resulting traces distinguish every
+position across all 12 coded modes. The checker uses the one-based
+equations of §A2-1.2.4.3 to determine which input index belongs at each
+output position (V2E-043, V2E-070 and V2E-071). The synthetic blocks
+exercise the encoder directly and never enter the radio medium.
+
+**Coding and termination.** For each transmitted block, the reference
+clocks the two Figure 8 encoders and applies the Table 5 selection
+pattern. A zero drops an output and a one retains it. The comparison
+includes the transition between the printed lines of pattern 8 and
+the incomplete last period on Link 4. During the six termination clocks,
+Table 6 also permits repetition. Link 32 exercises two copies of a
+systematic bit. Link 28 restarts the encoders for each of four 5,280-bit
+blocks. The probe checks the complete result before scrambling
+(V2E-044, V2E-072, V2E-073 and V2E-076 through V2E-078).
+
+**Scrambling.** A synthetic Link 28 input of all zeros yields an
+all-zero coded sequence, so the 84,544 output bits reveal the Figure 9
+sequence directly. Each actual packet must match a freshly initialized
+reference, including uncoded ASM Links 1–3. Link 28 keeps the scrambler
+running across its four blocks (V2E-045, V2E-107 and V2E-108).
+
+The comparisons stop at the input to symbol mapping. Satellite VDE
+output excludes training, Link ID fields, pilots, stuffing and spreading.
+No modulation or receiver decoding performance follows from these checks.
 
 ### Which CRC-32 procedure does ARDORA verify?
 

@@ -112,6 +112,36 @@ REQUIRE(restored->start == SimTime(0) && restored->finish == SimTime(1));
 REQUIRE(restored->arrival == SimTime(3));
 REQUIRE(restored->onwardContacts == std::vector<std::string>({"bc", "cd"}));
 
+// A search bounded by the latest deadline can serve all earlier deadlines:
+// compare the complete selected path with independent searches, including
+// equality and one simulation tick on either side of the arrival.
+const auto compareDeadlines = [&](int now, const std::set<std::string>& withdrawn,
+                                  const std::string& avoid, const std::map<std::string, simtime_t>& cursors) {
+    const auto find = [&](simtime_t expiry) {
+        return alternatives.route("dtn://a/", "dtn://d/", SimTime(now), expiry, 100,
+                                  cursors, SIMTIME_ZERO, {"ab", "ae", "ad"}, withdrawn, avoid);
+    };
+    const auto shared = find(SimTime(7));
+    REQUIRE(shared);
+    for (const auto offset : {-1, 0, 1}) {
+        const auto expiry = SimTime::fromRaw(shared->arrival.raw() + offset);
+        const auto separate = find(expiry);
+        REQUIRE(bool(separate) == (shared->arrival < expiry));
+        if (separate) {
+            REQUIRE(separate->firstContactId == shared->firstContactId);
+            REQUIRE(separate->start == shared->start && separate->finish == shared->finish);
+            REQUIRE(separate->arrival == shared->arrival && separate->onwardContacts == shared->onwardContacts);
+        }
+    }
+    REQUIRE(!find(SimTime(now)));
+};
+compareDeadlines(0, {}, "", {});
+compareDeadlines(1, {"cd"}, "", {});
+compareDeadlines(1, {"cd"}, "dtn://b/", {});
+compareDeadlines(0, {}, "", {{"ab", SimTime(1)}});
+REQUIRE(!alternatives.route("dtn://a/", "dtn://d/", SimTime(1), SimTime(7), 100,
+                            {}, SIMTIME_ZERO, {"ab", "ae", "ad"}, {"cd", "ad"}, "dtn://b/"));
+
 REQUIRE(Routing::nodeForEndpoint("ipn:23.1") == "ipn:23.0");
 REQUIRE(Routing::nodeForEndpoint("ipn:23.2") == "ipn:23.0");
 REQUIRE(Routing::nodeForEndpoint("ipn:0.23.1") == "ipn:23.0");

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
+import copy
 import json
 from pathlib import Path
 import unittest
@@ -44,6 +45,46 @@ class NetworkStudyTest(unittest.TestCase):
         result = simulate(self.config)
         self.assertEqual(result["discarded"], {"ais": "expired"})
         self.assertEqual(result["delivered"], {"asm": 2})
+
+    def test_sparse_expiry_before_arrival_and_window_opening(self):
+        self.config["duration_s"] = 100
+        for edge in self.config["links"]:
+            edge["windows"] = []
+        coast = self.config["links"][4]
+        coast["windows"] = [[60, 62]]
+        self.config["nodes"]["vessel"]["queue_packets"] = 1
+        first, second = copy.deepcopy(self.config["packets"][1:3])
+        first.update(created_s=0, deadline_s=60)
+        second.update(created_s=60, deadline_s=80)
+        self.config["packets"] = [first, second]
+        with patch("network_study.position", wraps=position) as positions:
+            result = simulate(self.config)
+        self.assertEqual(result["discarded"], {first["id"]: "expired"})
+        self.assertEqual(result["delivered"], {second["id"]: 61})
+        at_opening = [e["event"] for e in result["events"] if e["time_s"] == 60]
+        self.assertEqual(at_opening, ["route_selected", "expired", "queued", "transmitted"])
+        self.assertLess(positions.call_count, 10 * len(self.config["nodes"]))
+
+    def test_sparse_indexed_windows_and_invalid_alternative(self):
+        self.config["duration_s"] = 100
+        for edge in self.config["links"]:
+            edge["windows"] = []
+        coast = self.config["links"][4]
+        coast["windows"] = [[t, t + 1] for t in range(60, 80, 2)]
+        packet = copy.deepcopy(self.config["packets"][1])
+        packet.update(deadline_s=100, routes=[["vessel", "shore"],
+                                            ["vessel", "wifi", "shore"]])
+        self.config["packets"] = [packet]
+        edge = next(e for e in self.config["links"] if e["from"] == "vessel" and e["to"] == "wifi")
+        edge["windows"] = [[70, 71]]
+        edge["beam"] = dict(latitude_deg=0, longitude_deg=0, half_angle_deg=10,
+                            interference_radius_deg=5, channel="A")
+        with self.assertRaisesRegex(ValueError, "beam requires"):
+            simulate(self.config)
+        del edge["beam"]
+        result = simulate(self.config)
+        self.assertEqual(result["events"][0]["forecast_arrival_s"], 61)
+        self.assertEqual(result["delivered"], {packet["id"]: 61})
 
     def test_forecast_reuses_contacts_without_reserving_slots(self):
         # Both packets see the same first window. Only one can use its first slot.

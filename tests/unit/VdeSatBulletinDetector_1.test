@@ -29,6 +29,73 @@ auto add = [&](std::vector<Sample>& samples, int code, Start start, Sample ampli
         }
     }
 };
+// For an isolated word, enumerate every nonempty shifted overlap and both
+// receiver codes. This guards the detector's 0.20 fast-path threshold if
+// either training sequence changes. The fixture vectors are independent of
+// the implementation's sequence generation.
+std::array<std::vector<Sample>, 2> reference{std::vector<Sample>(384), std::vector<Sample>(384)};
+for (int code : {0, 1}) {
+    add(reference[code], code, 0, 1., 0.);
+    const auto generated = vdeSatTrainingSequence(code);
+    for (size_t i = 0; i < 384; ++i)
+        if (reference[code][i] != generated[i])
+            throw cRuntimeError("Training sequence disagrees with independent vector");
+}
+for (int source : {0, 1})
+    for (int receiver : {0, 1})
+        for (int start = 1; start < 768; ++start) {
+            if (source == receiver && start == 384)
+                continue;
+            int sum = 0, count = 0;
+            for (int i = 0; i < 384; ++i) {
+                const int sourceIndex = start + i - 384;
+                if (sourceIndex >= 0 && sourceIndex < 384) {
+                    sum += int(reference[source][sourceIndex].real() * reference[receiver][i].real());
+                    ++count;
+                }
+            }
+            if (double(sum) * sum >= 0.19 * 0.19 * 384 * count)
+                throw cRuntimeError("Competing isolated bulletin correlation exceeds bound");
+        }
+// Repeating the zero carrier forces the general search without changing its
+// result. Compare both winners and every peak, including fallback boundaries.
+for (int code : {0, 1})
+    for (double amplitude : {1e-70, 0.003, 1., 1e60}) {
+        std::vector<Sample> isolated(1152);
+        add(isolated, code, 384, amplitude, 0.);
+        for (double threshold : {0.199, 0.20, 0.45, 0.99, 1.}) {
+            std::array<std::vector<size_t>, 2> fast{{{7}, {9}}}, general = fast;
+            const auto actual = detectVdeSatBulletins(isolated, threshold, {0.}, &fast);
+            const auto expected = detectVdeSatBulletins(isolated, threshold, {0., 0.}, &general);
+            if (actual != expected || fast != general ||
+                (threshold <= 0.99 && (actual[code] != Start(384) || actual[1-code])))
+                throw cRuntimeError("Isolated capture differs from general detector");
+            if (detectVdeSatBulletins(isolated, threshold, {0.}) != expected)
+                throw cRuntimeError("Isolated capture differs without peak output");
+        }
+    }
+// Small changes to the isolated shape, or additional carrier trials, must
+// use the general search. An invalid later trial must still be rejected.
+std::vector<Sample> nearIsolated(1152);
+add(nearIsolated, 0, 384, 1., 0.);
+for (size_t position : {size_t(0), size_t(391), size_t(1151)}) {
+    auto modified = nearIsolated;
+    modified[position] += Sample(0., 0.01);
+    std::array<std::vector<size_t>, 2> actualPeaks, expectedPeaks;
+    const auto actual = detectVdeSatBulletins(modified, 0.20, {0.}, &actualPeaks);
+    const auto expected = detectVdeSatBulletins(modified, 0.20, {0., 0.}, &expectedPeaks);
+    if (actual != expected || actualPeaks != expectedPeaks)
+        throw cRuntimeError("Modified isolated capture differs from general detector");
+}
+bool invalidOffsetRejected = false;
+try {
+    detectVdeSatBulletins(nearIsolated, 0.45, {0., 0.6});
+}
+catch (const cRuntimeError&) {
+    invalidOffsetRejected = true;
+}
+if (!invalidOffsetRejected)
+    throw cRuntimeError("Invalid later carrier trial was accepted");
 auto check = [&](Start first, Start second, Sample gain, bool shifted = false) {
     std::vector<Sample> samples(384 + 67);
     add(samples, 0, first, 1., shifted ? 1./64 : 0);

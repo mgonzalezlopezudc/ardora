@@ -6,6 +6,7 @@ onsets, timing recovery, missing cargo and invalid CRC.
 #include "JanusExternalVectors.h"
 #include "ardora/linklayer/janus/JanusAnnexD.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
+#include "ardora/physicallayer/wireless/janus/JanusRealFft.h"
 #include "ardora/physicallayer/wireless/janus/JanusSamples.h"
 #include "ardora/physicallayer/wireless/janus/JanusCargo.h"
 #include "../protocol/janus/JanusCheck.h"
@@ -13,6 +14,56 @@ onsets, timing recovery, missing cargo and invalid CRC.
 %activity:
 using namespace inet;
 using namespace inet::physicallayer;
+// Check every independent bin against a direct DFT, including DC and
+// Nyquist. A round trip alone could conceal a reversed sign or permutation.
+{
+    constexpr int n = 32;
+    JanusRealFft<n> plan;
+    std::vector<double> input(n), output;
+    std::vector<std::complex<double>> bins;
+    for (int i = 0; i < n; ++i)
+        input[i] = 0.1 * i + (i % 2) - std::sin(i);
+    plan.forward(input, bins);
+    JANUS_CHECK(bins.size() == n/2 + 1);
+    for (int k = 0; k <= n/2; ++k) {
+        std::complex<double> expected = 0;
+        for (int i = 0; i < n; ++i)
+            expected += input[i] * std::polar(1.0, -2*M_PI*k*i/n);
+        JANUS_CHECK(std::abs(bins[k] - expected) < 1e-11);
+    }
+    plan.inverse(bins, output);
+    for (int i = 0; i < n; ++i)
+        JANUS_CHECK(std::abs(output.at(i) - input[i]) < 1e-12);
+}
+// Compare complete and clipped chips with the passband formula, including
+// repeated periods, both envelope shapes and accumulation onto a signal.
+for (auto grid : {JanusSampleGrid{59,160,1}, {75,160,2}, {62,80,1}, {84,100,1}, {99,250,4}}) {
+    std::vector<uint8_t> bins(34);
+    std::vector<double> gain(bins.size());
+    for (size_t i = 0; i < bins.size(); ++i) {
+        bins[i] = i % 26;
+        gain[i] = 0.125 * (i % 7);
+    }
+    const int chip = grid.chipSize();
+    for (bool tapered : {false, true}) {
+        JanusSymbols symbols(bins, double(grid.spacing) / grid.multiplier, tapered);
+        for (double onset : {-3.5, 0.0, 3.25, 16.75}) {
+            std::vector<double> samples(bins.size() * chip + 8, 0.5);
+            addJanusSamples(samples, symbols, gain, onset, 1, 0, grid);
+            for (size_t i = 0; i < samples.size(); ++i) {
+                double expected = 0.5;
+                const double t = i - onset;
+                if (t >= 0 && t < bins.size() * chip) {
+                    const int k = t / chip;
+                    const double j = t - k * chip;
+                    const double taper = symbols.amplitude(std::min(1.0, j / (chip - 1)));
+                    expected += gain[k] * taper * std::cos(2*M_PI*(grid.firstBin + bins[k])*(j+1)/300);
+                }
+                JANUS_CHECK(std::abs(samples[i] - expected) < 1e-11);
+            }
+        }
+    }
+}
 int count = 0;
 for (const auto& reference : janus_vectors::vectors) {
     std::string hex = reference.hex;

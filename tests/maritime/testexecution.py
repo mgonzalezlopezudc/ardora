@@ -75,5 +75,43 @@ class ExecutionTest(unittest.TestCase):
             self.assertFalse((scenario / "partial").exists())
 
 
+class CampaignExecutionTest(unittest.TestCase):
+    def test_batch_membership_and_failure(self):
+        import json
+        from unittest.mock import patch
+        from campaign import can_batch, simulate
+
+        entry = dict(ini="showcases/acousticmodems/omnetpp.ini", config="Transition")
+        self.assertTrue(can_batch(entry))
+        self.assertFalse(can_batch(dict(entry, config="Unknown")))
+        self.assertFalse(can_batch(dict(entry, ini="other/omnetpp.ini")))
+        with tempfile.TemporaryDirectory() as work, patch("campaign.execute_isolated") as execute, \
+                patch("campaign.result_metadata") as metadata:
+            root = Path(work)
+            group = [(dict(entry, run=i), ["ardora"], root / f"3-{i}") for i in range(3)]
+            batch = root / "batch-3"
+            batch.mkdir()
+            execute.return_value = dict(status=0, elapsed_s=1.5)
+            metadata.side_effect = [dict(config="Transition", run=0, seed=0),
+                                    dict(config="Transition", run=1, seed=0), FileNotFoundError("missing log")]
+            rows = simulate(group, 5, 300)
+            execute.assert_called_once()
+            command, _, _, directory, timeout = execute.call_args.args
+            self.assertEqual((directory, timeout), (batch, 300))
+            self.assertIn("--sim-time-limit=5s", command)
+            self.assertEqual([r["directory"] for r in rows], ["3-0", "3-1", "3-2"])
+            self.assertEqual([r["status"] for r in rows], [0, 1, 1])
+            self.assertTrue(all(r["batch"] == "batch-3" and "elapsed_s" not in r for r in rows))
+            self.assertEqual(json.loads((batch / "execution.json").read_text())["elapsed_s"], 1.5)
+
+            execute.return_value = dict(status="timeout")
+            rows = simulate(group, None, 300)
+            self.assertTrue(all(r["status"] == "timeout" for r in rows))
+            simulate(group[-1:], None, 10)
+            command, _, _, directory, timeout = execute.call_args.args
+            self.assertEqual((directory, timeout), (root / "3-2", 10))
+            self.assertEqual(command[1:3], ["-r", "2"])
+
+
 if __name__ == "__main__":
     unittest.main()

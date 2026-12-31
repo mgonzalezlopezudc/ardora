@@ -113,6 +113,15 @@ def slot_contacts(nodes, lookup, time):
     return link_available
 
 
+def _next_window(link, time, end):
+    """First configured open slot at or after time, bounded by end."""
+    if isinstance(link, _IndexedLink):
+        index = bisect_right(link.ends, time)
+        return end if index == len(link.ends) else min(end, max(time, link.starts[index]))
+    return min(end, min((max(time, start) for start, stop in link["windows"] if stop > time),
+                        default=end))
+
+
 def forecast(route, packet, lookup, nodes, duration, *, contacts=None):
     """Earliest arrival on an explicit route, ignoring contention and queueing."""
     if contacts is None:
@@ -122,7 +131,12 @@ def forecast(route, packet, lookup, nodes, duration, *, contacts=None):
         edge = lookup[source, target]
         if packet["bytes"] > edge["bytes_per_slot"]:
             return None
-        while time < min(duration, packet["deadline_s"]):
+        limit = min(duration, packet["deadline_s"])
+        while time < limit:
+            if duration >= 60:
+                time = _next_window(edge, time, limit)
+                if time >= limit:
+                    return None
             if time not in contacts:
                 contacts[time] = slot_contacts(nodes, lookup, time)
             if contacts[time](source, target):
@@ -265,10 +279,15 @@ def simulate(config):
         arrivals[packet["created_s"]].append((packet, 0))
 
     delivered, discarded = {}, {}
-    for time in range(duration):
+    # Keep the simple slot loop for short or continuously open studies.
+    sparse = duration >= 60 and any(edge["windows"] != [[0, duration]] for edge in links)
+    starts = sorted(arrivals, reverse=True) if sparse else []
+    time = 0
+    while time < duration:
         # Always evaluate the initial positions, even for an idle scenario.
         if time > 0 and time not in arrivals and not any(queues.values()):
             contacts.pop(time, None)
+            time += 1
             continue
         for node, queue in queues.items():
             alive = []
@@ -337,6 +356,18 @@ def simulate(config):
             events.append(dict(time_s=time, packet=identity, event="transmitted",
                                node=node, destination=edge["to"], technology=edge["technology"]))
             arrivals[time + 1].append((packet, hop + 1))
+        time += 1
+        if sparse:
+            while starts and starts[-1] < time:
+                starts.pop()
+            # Transfers arrive one slot later; process these before jumping.
+            if time not in arrivals:
+                wake = starts[-1] if starts else duration
+                for node, queue in queues.items():
+                    for packet, hop in queue:
+                        edge = lookup[node, packet["route"][hop + 1]]
+                        wake = min(wake, packet["deadline_s"], _next_window(edge, time, duration))
+                time = wake
     events.sort(key=lambda event: event["time_s"])
     return dict(delivered=delivered, discarded=discarded,
                 retained=sorted(p["id"] for q in queues.values() for p, _ in q),

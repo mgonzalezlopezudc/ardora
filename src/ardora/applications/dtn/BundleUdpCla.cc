@@ -459,9 +459,20 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
             scheduledCursors.erase(id);
     const auto& records = agent->getForwardingRecords();
     std::optional<ScheduledCandidate> best;
-    // These inputs and the plan state remain fixed for this decision only.
-    using RouteKey = std::tuple<std::string, size_t, simtime_t, std::string>;
-    std::map<RouteKey, std::optional<BundleContactRouting::Route>> routeCache;
+    // Collect each eligible snapshot once, and bound each search by the latest
+    // deadline in its group. Plan state is fixed only for this decision.
+    using RouteKey = std::tuple<std::string, size_t, std::string>;
+    struct Pending {
+        BundleIdentity identity;
+        simtime_t admissionTime;
+        simtime_t expiry;
+        bool recovery;
+    };
+    struct Search {
+        simtime_t expiry;
+        std::vector<Pending> pending;
+    };
+    std::map<RouteKey, Search> searches;
     for (const auto& [identity, record] : records) {
         const bool recovery = record.udpAttempted;
         if (recovery && (!recoverWithdrawnRoute ||
@@ -471,26 +482,34 @@ std::optional<BundleUdpCla::ScheduledCandidate> BundleUdpCla::findScheduledCandi
         const auto snapshot = agent->getScheduledSnapshot(identity, recovery);
         if (!snapshot || snapshot->wireBytes > maxBundleBytes)
             continue;
-        auto [cached, inserted] = routeCache.try_emplace(
-            RouteKey{snapshot->destination, snapshot->wireBytes, snapshot->expiry, record.firstRelay});
-        if (inserted) {
-            std::set<std::string> firstContacts;
-            for (const auto& [id, contact] : scheduledFirstHops)
-                if (BundleContactRouting::fitsPeer(snapshot->wireBytes, maxBundleBytes, peers[contact.peerIndex].pathMtu))
-                    firstContacts.insert(id);
-            cached->second = scheduledPlan.route(scheduledLocalNode, snapshot->destination,
-                simTime(), snapshot->expiry, snapshot->wireBytes + IPV4_UDP_HEADER_BYTES,
-                scheduledCursors, nextAllowed, firstContacts, withdrawnContacts, record.firstRelay);
-        }
-        const auto& route = cached->second;
+        RouteKey key{snapshot->destination, snapshot->wireBytes, record.firstRelay};
+        auto [search, inserted] = searches.try_emplace(key, Search{snapshot->expiry, {}});
+        if (!inserted)
+            search->second.expiry = std::max(search->second.expiry, snapshot->expiry);
+        search->second.pending.push_back({identity, record.admissionTime, snapshot->expiry, recovery});
+    }
+    for (const auto& [key, search] : searches) {
+        const auto& [destination, wireBytes, firstRelay] = key;
+        std::set<std::string> firstContacts;
+        for (const auto& [id, contact] : scheduledFirstHops)
+            if (BundleContactRouting::fitsPeer(wireBytes, maxBundleBytes, peers[contact.peerIndex].pathMtu))
+                firstContacts.insert(id);
+        const auto route = scheduledPlan.route(scheduledLocalNode, destination,
+            simTime(), search.expiry, wireBytes + IPV4_UDP_HEADER_BYTES,
+            scheduledCursors, nextAllowed, firstContacts, withdrawnContacts, firstRelay);
         if (!route)
             continue;
         const auto peerIndex = scheduledFirstHops.at(route->firstContactId).peerIndex;
-        ScheduledCandidate candidate{identity, record.admissionTime, peerIndex,
-                                     snapshot->wireBytes, *route, recovery};
-        if (!best || std::tie(candidate.route.start, candidate.admissionTime, candidate.identity) <
-                     std::tie(best->route.start, best->admissionTime, best->identity))
-            best = std::move(candidate);
+        for (const auto& item : search.pending) {
+            // The earliest arrival is usable only before this bundle's deadline.
+            if (route->arrival >= item.expiry)
+                continue;
+            ScheduledCandidate candidate{item.identity, item.admissionTime, peerIndex,
+                                         wireBytes, *route, item.recovery};
+            if (!best || std::tie(candidate.route.start, candidate.admissionTime, candidate.identity) <
+                         std::tie(best->route.start, best->admissionTime, best->identity))
+                best = std::move(candidate);
+        }
     }
     return best;
 }

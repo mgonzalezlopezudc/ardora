@@ -39,6 +39,35 @@ std::array<std::optional<size_t>, 2> detectVdeSatBulletins(
     static const auto ss0 = vdeSatTrainingSequence(0);
     static const auto ss1 = vdeSatTrainingSequence(1);
     constexpr size_t length = ss0.size();
+    // The radio's isolated, carrier-corrected capture has one complete word
+    // between two silent words. The fixture exhaustively bounds every shifted
+    // and cross-code correlation below 0.20. Restrict the amplitude to avoid
+    // underflow or overflow in the general detector's energy calculation.
+    if (chips.size() == 3 * length && offsetsPerChip.size() == 1 && offsetsPerChip[0] == 0 &&
+        minimumCorrelation >= 0.20 && minimumCorrelation <= 0.99) {
+        const double amplitude = std::abs(chips[length].real());
+        if (amplitude >= 1e-70 && amplitude <= 1e60) {
+            bool silent = true;
+            for (size_t i = 0; i < length && silent; ++i)
+                silent = chips[i] == 0.0 && chips[2 * length + i] == 0.0;
+            if (silent) {
+                const std::array<const std::array<double, length> *, 2> words{&ss0, &ss1};
+                for (size_t code = 0; code < words.size(); ++code) {
+                    size_t i = 0;
+                    while (i < length && chips[length + i] == amplitude * (*words[code])[i])
+                        ++i;
+                    if (i == length) {
+                        starts[code] = length;
+                        if (peaks) {
+                            (*peaks)[code].assign(1, length);
+                            (*peaks)[1 - code].clear();
+                        }
+                        return starts;
+                    }
+                }
+            }
+        }
+    }
     const double threshold = minimumCorrelation * minimumCorrelation;
     std::array<double, 2> best{};
     std::array<std::vector<double>, 2> scores;

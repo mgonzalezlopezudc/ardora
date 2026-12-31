@@ -13,10 +13,8 @@ def per(db, bits=136):
     return -math.expm1(bits * math.log1p(-ber))
 
 
-def trial_errors(db, trials, seed):
+def scalar_errors(sigma, trials, rng):
     # Independent Gaussian detector samples, transmitted symbol +1.
-    rng = random.Random(seed)
-    sigma = math.sqrt(1 / (2 * 10**(db/10)))
     failures = 0
     for _ in range(trials):
         error = False
@@ -24,6 +22,37 @@ def trial_errors(db, trials, seed):
             if 1 + sigma*rng.gauss(0, 1) < 0:
                 error = True
         failures += error
+    return failures
+
+
+def trial_errors(db, trials, seed):
+    rng = random.Random(seed)
+    sigma = math.sqrt(1 / (2 * 10**(db/10)))
+    try:
+        import numpy as np
+    except ImportError:
+        return scalar_errors(sigma, trials, rng)
+
+    # Preserve random.Random's seeding and gauss() draw order. Each packet
+    # consumes 68 complete Box-Muller pairs, so no spare draw crosses a batch.
+    version, state, spare = rng.getstate()
+    if version != 3 or len(state) != 625 or spare is not None:
+        return scalar_errors(sigma, trials, rng)
+    stream = np.random.RandomState(0)
+    stream.set_state(('MT19937', state[:-1], state[-1], 0, 0.0))
+    failures = 0
+    for start in range(0, trials, 512):
+        draws = stream.random_sample((min(512, trials-start), 68, 2))
+        angle = draws[:, :, 0] * math.tau
+        radius = np.sqrt(-2 * np.log(1 - draws[:, :, 1]))
+        # A single bit below zero fails the packet. Only the smaller of
+        # the two samples from each pair can determine its minimum.
+        minimum = radius * np.minimum(np.cos(angle), np.sin(angle))
+        margin = 1 + sigma * minimum.min(axis=1)
+        if np.any(np.abs(margin) < 1e-12):
+            # Resolve decisions sensitive to vector math rounding with libm.
+            return scalar_errors(sigma, trials, rng)
+        failures += int(np.count_nonzero(margin < 0))
     return failures
 
 

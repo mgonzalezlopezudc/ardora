@@ -479,7 +479,8 @@ void VdeSatMac::queueUplinkAck(VdeSatDataSession& session, int64_t subframe)
         for (int count = 0; count < 255; count++) {
             const auto frame = subframe + 1 + count;
             const auto block = dataResource(frame, row.resource.logicalChannel);
-            if (!block || !isDataChannelFree(session.ship(), *block, false))
+            // RAC requests can still reserve this block before the ACK reaches ASC.
+            if (!block)
                 break;
             ack->setRenewal(count + 1);
             const auto positions = static_cast<size_t>(block->length / physicallayer::getVdesPhyMode(row.mode).slots);
@@ -489,6 +490,56 @@ void VdeSatMac::queueUplinkAck(VdeSatDataSession& session, int64_t subframe)
         }
     }
     ascQueue.push_back({ack, subframe + 1, subframe + 1, deadline(Function::ASC, subframe + 1), 0, false});
+}
+
+bool VdeSatMac::sendUplinkReallocation(AscJob& job, int64_t subframe, bool anotherAscSlot)
+{
+    const auto ack = dynamicPtrCast<const VdeSatUplinkAck>(job.message);
+    if (!ack || ack->getRenewal() == 0)
+        return false;
+    const auto found = dataSessions.find({ack->getShipId(), ack->getSessionId(), false});
+    if (found == dataSessions.end())
+        return false;
+    auto& session = found->second;
+    const auto previous = session.rows.find(subframe - 1);
+    if (previous == session.rows.end())
+        return false;
+    const auto channel = previous->second.resource.logicalChannel;
+    int count = 0;
+    for (; count < ack->getRenewal(); ++count) {
+        const auto block = dataResource(subframe + count, channel);
+        if (!block || !isDataChannelFree(session.ship(), *block, false))
+            break;
+    }
+    if (count == ack->getRenewal())
+        return false;
+
+    auto updated = makeShared<VdeSatUplinkAck>(*ack);
+    updated->setRenewal(count);
+    job.message = updated;
+    if (count != 0 || !anotherAscSlot)
+        return false;
+
+    // Advertise the new row before sending the zero in Table 82. The
+    // old channel cannot be renewed, and the same session has data left.
+    const auto grant = prepareAllocation(session, subframe);
+    if (!grant)
+        return false;
+    if (!transmitFrame(grant->message, 32, "VDE-SAT ASC")) {
+        session.rows.erase(subframe);
+        return false;
+    }
+    dataControlSent(*grant->message, subframe);
+    return true;
+}
+
+bool VdeSatMac::releaseUplinkContinuation(VdeSatDataSession& session, int64_t subframe, int previousChannel)
+{
+    const auto current = session.rows.lower_bound(subframe);
+    const bool replaced = current != session.rows.end() && current->first == subframe &&
+        current->second.advertised && current->second.resource.logicalChannel != previousChannel;
+    session.rows.erase(replaced ? std::next(current) : current, session.rows.end());
+    return replaced;
 }
 
 void VdeSatMac::applyUplinkAck(VdeSatDataSession& session, const VdeSatUplinkAck& ack, int64_t subframe)
@@ -520,8 +571,8 @@ void VdeSatMac::applyUplinkAck(VdeSatDataSession& session, const VdeSatUplinkAck
     else if (allConfirmed(session))
         finishData(session, VDE_SUCCESS);
     else if (ack.getRenewal() == 0) {
-        session.rows.erase(session.rows.lower_bound(subframe), session.rows.end());
-        finishData(session, VDE_NO_ACK);
+        if (!releaseUplinkContinuation(session, subframe, previous->second.resource.logicalChannel))
+            finishData(session, VDE_NO_ACK);
     }
     else {
         for (int i = 0; i < ack.getRenewal(); i++) {

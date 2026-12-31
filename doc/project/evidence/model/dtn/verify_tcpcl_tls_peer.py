@@ -11,11 +11,14 @@ import subprocess
 import sys
 import tempfile
 import time
+from base64 import b64encode
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from textwrap import wrap
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 
 from verify_tcpcl_framing import append_crc32c, session_init
 from verify_tcpcl_tls import OID, ROOT, create_ca, issue, openssl, read_scalars
@@ -152,6 +155,9 @@ PATH_CASES = {
     "not-yet-valid": "certificate is not yet valid",
 }
 SUBJECT_CASES = ("empty-subject", "subject-without-cn")
+LEGACY_CERTIFICATES = {"cert-v1": 1, "cert-v2": 2}
+ROLE_PURPOSES = {"role-purpose": None, "opposite-purpose": "unsuitable certificate purpose"}
+TLS_GROUPS = {"cert-v3": None, "group-p256": ("prime256v1", 0x0017), "group-x25519": ("X25519", 0x001d)}
 
 
 def issue_intermediate(name, issuer, work):
@@ -189,7 +195,8 @@ def issue_controls(work):
         leaf.write_bytes(leaf.read_bytes() + (work / "intermediate.pem").read_bytes())
 
 
-def reissue(work, name, issuer, *, extension=None, critical=True, validity=None, subject=None):
+def reissue(work, name, issuer, *, extension=None, critical=True, validity=None, subject=None,
+            include_extensions=True):
     # Keep the same public key and unrelated certificate fields for paired controls.
     original = x509.load_pem_x509_certificate((work / f"{name}.pem").read_bytes())
     valid_from, valid_until = validity or (original.not_valid_before_utc, original.not_valid_after_utc)
@@ -197,9 +204,10 @@ def reissue(work, name, issuer, *, extension=None, critical=True, validity=None,
                .subject_name(original.subject if subject is None else subject)
                .issuer_name(original.issuer).public_key(original.public_key())
                .serial_number(x509.random_serial_number()).not_valid_before(valid_from).not_valid_after(valid_until))
-    for existing in original.extensions:
-        if extension is None or existing.oid != extension.oid:
-            builder = builder.add_extension(existing.value, critical=existing.critical)
+    if include_extensions:
+        for existing in original.extensions:
+            if extension is None or existing.oid != extension.oid:
+                builder = builder.add_extension(existing.value, critical=existing.critical)
     if extension is not None:
         builder = builder.add_extension(extension, critical=critical)
     signer = serialization.load_pem_private_key((work / f"{issuer}.key").read_bytes(), password=None)
@@ -260,11 +268,14 @@ def issue_certificate_controls(work):
 
 def verify_path_control(work, certificate, inet_active, expected_error):
     chain_path = work / f"{certificate}.pem"
-    leaf, *issuers = x509.load_pem_x509_certificates(chain_path.read_bytes())
-    leaf_path = work / f"{certificate}-leaf.pem"
-    leaf_path.write_bytes(leaf.public_bytes(serialization.Encoding.PEM))
+    # Let OpenSSL read single leaves directly. The Python X.509 parser
+    # supports v1 and v3 only, while this profile also checks v2 rejection.
+    leaf_path = chain_path
     options = []
-    if issuers:
+    if chain_path.read_bytes().count(b"-----BEGIN CERTIFICATE-----") > 1:
+        leaf, *issuers = x509.load_pem_x509_certificates(chain_path.read_bytes())
+        leaf_path = work / f"{certificate}-leaf.pem"
+        leaf_path.write_bytes(leaf.public_bytes(serialization.Encoding.PEM))
         issuers_path = work / f"{certificate}-issuers.pem"
         issuers_path.write_bytes(b"".join(issuer.public_bytes(serialization.Encoding.PEM) for issuer in issuers))
         options = ["-untrusted", str(issuers_path)]
@@ -279,7 +290,7 @@ def verify_path_control(work, certificate, inet_active, expected_error):
         print(f"{certificate} path preflight: {expected_error}", flush=True)
 
 
-def run_wire_peer(connection, context, inet_active, control):
+def run_wire_peer(connection, context, inet_active, control, server_hello=None):
     connection.settimeout(5)
     peer_contact = b"dtn!\x04\x00" if control == "no-tls" else CONTACT
     if not inet_active:
@@ -292,7 +303,8 @@ def run_wire_peer(connection, context, inet_active, control):
         assert exact(connection, 3) == b"\x05\x00\x04"
         connection.sendall(b"\x05\x01\x04")
         return
-    reject_certificate = control in REJECTED_IDENTITIES or PATH_CASES.get(control) is not None
+    reject_certificate = (control in (*REJECTED_IDENTITIES, *LEGACY_CERTIFICATES)
+                          or PATH_CASES.get(control) is not None or ROLE_PURPOSES.get(control) is not None)
     try:
         with context.wrap_socket(connection, server_side=inet_active) as secured:
             if reject_certificate:
@@ -300,11 +312,110 @@ def run_wire_peer(connection, context, inet_active, control):
                 data = secured.recv(1)
                 raise AssertionError(f"Expected certificate alert, got {data!r}")
             else:
+                if server_hello is not None:
+                    verify_tls_parameters(secured, server_hello, TLS_GROUPS[control])
                 exchange(secured, inet_active, control)
     except ssl.SSLError as error:
         if not reject_certificate or error.reason != "SSLV3_ALERT_BAD_CERTIFICATE":
             raise
         print(f"{control} alert {error.reason}", flush=True)
+
+
+def der_value(tag, payload):
+    size = len(payload)
+    if size < 128:
+        length = bytes([size])
+    else:
+        size_bytes = size.to_bytes((size.bit_length() + 7) // 8, "big")
+        length = bytes([0x80 | len(size_bytes)]) + size_bytes
+    return bytes([tag]) + length + payload
+
+
+def issue_legacy_leaf(work, base, certificate, version):
+    # The builder emits v3. Replace its version in the TBS (to-be-signed)
+    # SEQUENCE and sign the resulting leaf with the fixture CA.
+    tbs = base.tbs_certificate_bytes
+    assert tbs[0] == 0x30
+    length_octets = (tbs[1] & 0x7f) if tbs[1] & 0x80 else 0
+    fields = tbs[2 + length_octets:]
+    assert fields.startswith(b"\xa0\x03\x02\x01\x02")
+    fields = fields[5:]
+    if version == 2:
+        fields = der_value(0xa0, der_value(0x02, b"\x01")) + fields
+    tbs = der_value(0x30, fields)
+    ca = serialization.load_pem_private_key((work / "test-ca.key").read_bytes(), password=None)
+    signature = ca.sign(tbs, ec.ECDSA(hashes.SHA256()))
+    algorithm = bytes.fromhex("300a06082a8648ce3d040302")  # ecdsa-with-SHA256 AlgorithmIdentifier
+    encoded = b64encode(der_value(0x30, tbs + algorithm + der_value(0x03, b"\x00" + signature))).decode("ascii")
+    certificate.write_text("\n".join(["-----BEGIN CERTIFICATE-----", *wrap(encoded, 64),
+                                      "-----END CERTIFICATE-----", ""]), encoding="ascii")
+
+
+def issue_profile_controls(work):
+    bundle_purpose = x509.ObjectIdentifier(f"{OID}.3.35")
+    client = x509.oid.ExtendedKeyUsageOID.CLIENT_AUTH
+    server = x509.oid.ExtendedKeyUsageOID.SERVER_AUTH
+    for peer, role, opposite in (("source", client, server), ("sink", server, client)):
+        plain = x509.load_pem_x509_certificate(reissue(work, peer, "test-ca", include_extensions=False))
+        v3 = x509.load_pem_x509_certificate((work / f"{peer}.pem").read_bytes())
+        assert not plain.extensions and v3.version == x509.Version.v3
+        for control, version in LEGACY_CERTIFICATES.items():
+            path = work / f"{peer}-{control}.pem"
+            issue_legacy_leaf(work, plain, path, version)
+            path.with_suffix(".key").hardlink_to(work / f"{peer}.key")
+        for control, purpose in (("role-purpose", role), ("opposite-purpose", opposite)):
+            path = work / f"{peer}-{control}.pem"
+            path.write_bytes(reissue(work, peer, "test-ca",
+                                     extension=x509.ExtendedKeyUsage([bundle_purpose, purpose]), critical=False))
+            path.with_suffix(".key").hardlink_to(work / f"{peer}.key")
+
+
+def verify_legacy_leaf(work, certificate, version):
+    fields = subprocess.check_output(["openssl", "x509", "-in", f"{certificate}.pem", "-noout", "-text"],
+                                     cwd=work, text=True, env=dict(os.environ, LC_ALL="C"))
+    assert f"Version: {version} (0x{version - 1})" in fields, certificate
+    assert "X509v3 extensions:" not in fields, certificate
+
+
+def record_tls_parameters(context, group):
+    if group:
+        context.set_ecdh_curve(group)
+    server_hello = []
+
+    def observe(_socket, _direction, _version, content_type, message_type, data):
+        if content_type == 22 and message_type == 2:  # handshake / server_hello
+            server_hello.append(data)
+
+    # CPython exposes the handshake callback on SSLContext. The TLS 1.3
+    # ServerHello key_share extension identifies the negotiated group.
+    context._msg_callback = observe
+    return server_hello
+
+
+def verify_tls_parameters(connection, server_hello, expected_group):
+    # RFC 8446 §§4.1.3 and 4.2.8. Use the final ServerHello, after a possible
+    # HelloRetryRequest. Its session ID precedes the suite, compression and extensions.
+    hello = server_hello[-1]
+    offset = 39 + hello[38]
+    _, compression, extensions_size = struct.unpack_from("!HBH", hello, offset)
+    offset += 5
+    assert compression == 0 and offset + extensions_size == len(hello)
+    group = None
+    while offset < len(hello):
+        kind, size = struct.unpack_from("!HH", hello, offset)
+        offset += 4
+        if kind == 51:
+            group, key_size = struct.unpack_from("!HH", hello, offset)
+            assert size == 4 + key_size and key_size > 0
+        offset += size
+    assert offset == len(hello) and group is not None
+    cipher, version, _ = connection.cipher()
+    # RFC 9325 §4.3 refers to RFC 8446 §9.1 for TLS 1.3 cipher suites.
+    assert version == "TLSv1.3"
+    assert cipher in ("TLS_AES_128_GCM_SHA256", "TLS_AES_256_GCM_SHA384", "TLS_CHACHA20_POLY1305_SHA256")
+    if expected_group:
+        assert group == expected_group[1], (expected_group, group)
+    print(f"TLS {version[3:]} cipher suite {cipher}, key share group 0x{group:04x}", flush=True)
 
 
 def build_relay(work, mode):
@@ -327,28 +438,33 @@ def wait_for_port(process, path, startup_timeout):
 
 def run_case(work, binary, fixture, inet_active, control, startup_timeout):
     reconnect = control in ("smaller-mru", "changed-credential")
-    succeeded = (control in (*ACCEPTED, *SUBJECT_CASES) or control == "smaller-mru"
-                 or (control in PATH_CASES and PATH_CASES[control] is None))
+    path_checks = PATH_CASES | ROLE_PURPOSES
+    succeeded = (control in (*ACCEPTED, *SUBJECT_CASES, *TLS_GROUPS, "smaller-mru")
+                 or (control in path_checks and path_checks[control] is None))
     role = "Active" if inet_active else "Passive"
     directory = work / f"{role.lower()}-{control}"
     directory.mkdir()
     peer = "sink" if inet_active else "source"
     certificate = peer
-    if not reconnect and control not in ("matched", "no-tls", *SESSION_FAILURES):
+    if not reconnect and control not in ("matched", "no-tls", *SESSION_FAILURES, *TLS_GROUPS):
         certificate = {"wrong-certificate": "wrong", "non-node-uri": "web",
                        "normalized-ipn": peer + "-explicit"}.get(control, f"{peer}-{control}")
     key = peer + "-chain" if control == "missing-intermediate" else certificate
     local_certificate = "source" if inet_active else "sink"
     if control == "chain":
         local_certificate += "-chain"
-    if control in PATH_CASES or control in SUBJECT_CASES:
-        verify_path_control(work, certificate, inet_active, PATH_CASES.get(control))
+    if control in LEGACY_CERTIFICATES:
+        verify_legacy_leaf(work, certificate, LEGACY_CERTIFICATES[control])
+    if control in (*path_checks, *SUBJECT_CASES, *LEGACY_CERTIFICATES, "cert-v3"):
+        verify_path_control(work, certificate, inet_active, path_checks.get(control))
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if inet_active else ssl.PROTOCOL_TLS_CLIENT)
     context.minimum_version = ssl.TLSVersion.TLSv1_3
     context.check_hostname = False
     context.verify_mode = ssl.CERT_REQUIRED
     context.load_verify_locations(work / "test-ca.pem")
     context.load_cert_chain(work / f"{certificate}.pem", work / f"{key}.key")
+    group = TLS_GROUPS.get(control)
+    server_hello = record_tls_parameters(context, group[0] if group else None) if control in TLS_GROUPS else None
     with socket.socket() as listener, (directory / "simulation.log").open("w") as log:
         arguments = [*binary, "-u", "Cmdenv", "-n", str(fixture),
                      "-f", str(fixture / "omnetpp.ini"), "-c", "Reconnect" if reconnect else role, "--cmdenv-express-mode=true",
@@ -380,7 +496,7 @@ def run_case(work, binary, fixture, inet_active, control, startup_timeout):
                 # Keep the TCP endpoint open after the TLS wrapper closes.
                 # EOF alone could also come from relay destruction at shutdown.
                 with connection.dup() as transport:
-                    run_wire_peer(connection, context, inet_active, control)
+                    run_wire_peer(connection, context, inet_active, control, server_hello)
                     if not succeeded:
                         transport.settimeout(5)
                         if transport.recv(1):
@@ -441,6 +557,11 @@ def main():
                 run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
         for inet_active in (True, False):
             for control in SUBJECT_CASES:
+                run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
+
+        issue_profile_controls(work)
+        for inet_active in (True, False):
+            for control in ("cert-v3", *LEGACY_CERTIFICATES, *ROLE_PURPOSES, "group-p256", "group-x25519"):
                 run_case(work, binary, fixture, inet_active, control, args.startup_timeout)
 
     if args.work_dir:

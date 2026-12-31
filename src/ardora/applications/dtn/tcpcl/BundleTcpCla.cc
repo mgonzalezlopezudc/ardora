@@ -114,7 +114,7 @@ class BundleTcpCla : public ApplicationBase, public TcpSocket::ICallback
     void receiveMessage(const std::vector<uint8_t>& bytes);
     void startSend();
     void releaseTransfer();
-    void completeSend();
+    void completeSend(bool notAcceptable = false);
     void interruptTransfer();
     void sendSegment();
     void receiveSegment(const std::vector<uint8_t>& bytes);
@@ -458,9 +458,12 @@ void BundleTcpCla::releaseTransfer()
     lastFlags = 0;
 }
 
-void BundleTcpCla::completeSend()
+void BundleTcpCla::completeSend(bool notAcceptable)
 {
+    const auto refused = notAcceptable ? outgoingIdentity : std::nullopt;
     releaseTransfer();
+    if (refused)
+        agent->recordTcpForwarding(*refused, BundleProtocolAgent::TcpOutcome::NOT_ACCEPTABLE);
     ++outboundId;
     startSend();
 }
@@ -651,7 +654,7 @@ void BundleTcpCla::receiveMessage(const std::vector<uint8_t>& bytes)
              outgoingSession == activeSessionInstance &&
              getUnsigned(bytes, 2, 8) == outboundId) {
         ++rejected;
-        completeSend();
+        completeSend(bytes[1] == NOT_ACCEPTABLE);
     }
     else if (phase == Phase::ESTABLISHED && bytes[0] == KEEPALIVE) {
         if (negotiatedKeepalive)

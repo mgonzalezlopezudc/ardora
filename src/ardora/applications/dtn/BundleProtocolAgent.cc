@@ -91,6 +91,7 @@ void BundleProtocolAgent::initialize(int stage)
         if (*securityPath)
             security = check_and_cast<IBundleSecurity *>(getModuleByPath(securityPath));
         enableDeliveryReports = par("enableDeliveryReports");
+        retireOnTcpNotAcceptable = par("retireOnTcpNotAcceptable");
         retireDeliveredBundles = par("retireDeliveredBundles");
         if (retireDeliveredBundles && !enableDeliveryReports)
             throw cRuntimeError("Retiring delivered bundles requires delivery reports");
@@ -1042,21 +1043,36 @@ void BundleProtocolAgent::recordTcpFailure(TcpDirection direction, uint64_t tran
     emit(registerSignal(signal), static_cast<uintval_t>(transferId), adapter);
 }
 
-void BundleProtocolAgent::recordTcpForwarding(const BundleIdentity& identity)
+void BundleProtocolAgent::recordTcpForwarding(const BundleIdentity& identity, TcpOutcome outcome)
 {
     Enter_Method_Silent();
-    if (!enableForwardingReports || !isUp())
+    const bool retire = outcome == TcpOutcome::NOT_ACCEPTABLE;
+    if (!isUp() || !(retire ? retireOnTcpNotAcceptable : enableForwardingReports))
         return;
     const auto nowMs = getCurrentDtnTime();
     purgeExpired(nowMs);
     const auto record = forwardingRecords.find(identity);
-    if (record != forwardingRecords.end() && !record->second.forwardingReported) {
-        const auto wire = store->findWire(identity);
-        ASSERT(wire != nullptr);
-        const auto decoded = BundleEncoding::decode(*wire, nowMs, BundleEncoding::MAX_BUNDLE_BYTES, identity.fragmentExtent.has_value());
-        if (decoded.status == BundleDecodeStatus::ACCEPTED && decoded.primary.requestForwardingReport) {
-            record->second.forwardingReported = true;
-            generateStatusReport(decoded.primary, BundleStatusAssertion::FORWARDING, nowMs, identity.fragmentExtent);
+    if (record != forwardingRecords.end() && (!retire || !record->second.activeTcpTransfers)) {
+        const bool report = enableForwardingReports && !record->second.forwardingReported;
+        std::optional<std::vector<uint8_t>> retiredWire;
+        if (retire) {
+            // RFC 9171 §5.4 step 5. The selected path is finished. Ordinary
+            // discard frees space for the report and keeps duplicate history.
+            retiredWire = store->release(identity, nowMs);
+            if (!retiredWire)
+                throw cRuntimeError("Terminal TCPCL refusal with outstanding retention constraints");
+            forwardingRecords.erase(record);
+            ++retiredNotAcceptable;
+        }
+        if (report) {
+            const auto wire = retire ? &*retiredWire : store->findWire(identity);
+            ASSERT(wire != nullptr);
+            const auto decoded = BundleEncoding::decode(*wire, nowMs, BundleEncoding::MAX_BUNDLE_BYTES, identity.fragmentExtent.has_value());
+            if (decoded.status == BundleDecodeStatus::ACCEPTED && decoded.primary.requestForwardingReport) {
+                if (!retire)
+                    record->second.forwardingReported = true;
+                generateStatusReport(decoded.primary, BundleStatusAssertion::FORWARDING, nowMs, identity.fragmentExtent);
+            }
         }
     }
     scheduleExpiry();
@@ -1660,6 +1676,8 @@ void BundleProtocolAgent::finish()
     recordScalar("peakStoredBytes", peakStoredBytes);
     recordScalar("stoppedDiscards", stoppedDiscards);
     recordScalar("storedRecords", store->getRecordCount());
+    if (retireOnTcpNotAcceptable)
+        recordScalar("retiredNotAcceptable", retiredNotAcceptable);
     if (retireDeliveredBundles)
         recordScalar("retiredDeliveredBundles", retiredDeliveredBundles);
     recordScalar("storedBytes", store->getByteCount());
@@ -1695,7 +1713,8 @@ void BundleProtocolAgent::finish()
     }
     recordScalar("administrativeBundlesDelivered", administrativeBundlesDelivered);
     ASSERT(accepted + reassembledDelivered == delivered + abandonedStored + administrativeBundlesDelivered +
-           expired + deletedNoKnownRoute + deletedNoTimelyContact + retiredDeliveredBundles + stoppedDiscards + store->getRecordCount());
+           expired + deletedNoKnownRoute + deletedNoTimelyContact + retiredDeliveredBundles + retiredNotAcceptable +
+           stoppedDiscards + store->getRecordCount());
 }
 
 } // namespace inet::dtn

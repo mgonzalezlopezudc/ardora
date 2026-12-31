@@ -239,6 +239,8 @@ class INET_API VdeSatMac : public OperationalBase, public cListener
     void queueDataPage(VdeSatDataSession& session, int64_t first);
     void installDataRow(VdeSatDataSession& session, const VdeSatOpportunity& opportunity, uint8_t mode, bool advertised);
     void queueUplinkAck(VdeSatDataSession& session, int64_t subframe);
+    bool sendUplinkReallocation(AscJob& job, int64_t subframe, bool anotherAscSlot);
+    bool releaseUplinkContinuation(VdeSatDataSession& session, int64_t subframe, int previousChannel);
     void applyUplinkAck(VdeSatDataSession& session, const VdeSatUplinkAck& ack, int64_t subframe);
     void applyDownlinkAck(VdeSatDataSession& session, const VdeSatDownlinkAck& ack, int64_t subframe);
     void transmitDataPosition(VdeSatDataSession& session, VdeSatDataSession::Row& row, int64_t subframe);

@@ -159,6 +159,8 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     bool enableDeliveryReports = false;
     bool retireDeliveredBundles = false;
     size_t retiredDeliveredBundles = 0;
+    bool retireOnTcpNotAcceptable = false;
+    size_t retiredNotAcceptable = 0;
     bool enableReceptionReports = false;
     bool enableForwardingReports = false;
     bool enableDeletionReports = false;
@@ -300,7 +302,8 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     void recordTcpProgress(const BundleIdentity& identity, TcpProgress progress);
     enum class TcpDirection { TRANSMIT, RECEIVE };
     void recordTcpFailure(TcpDirection direction, uint64_t transferId, cModule *adapter);
-    void recordTcpForwarding(const BundleIdentity& identity);
+    enum class TcpOutcome { ACKNOWLEDGED, NOT_ACCEPTABLE };
+    void recordTcpForwarding(const BundleIdentity& identity, TcpOutcome outcome = TcpOutcome::ACKNOWLEDGED);
     void recordTcpInterrupted(const BundleIdentity& identity);
     ~BundleProtocolAgent() override;
 };

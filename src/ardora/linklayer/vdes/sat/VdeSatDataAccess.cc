@@ -333,9 +333,10 @@ void VdeSatMac::dataControlSent(const VdeSatMessage& message, int64_t subframe)
         if (previous == session.rows.end())
             return;
         if (ack->getRenewal() == 0) {
-            session.rows.erase(session.rows.lower_bound(subframe), session.rows.end());
-            session.retired = true;
-            session.retireAt = retirementDeadline(session);
+            if (!releaseUplinkContinuation(session, subframe, previous->second.resource.logicalChannel)) {
+                session.retired = true;
+                session.retireAt = retirementDeadline(session);
+            }
         }
         else {
             for (int i = 0; i < ack->getRenewal(); i++) {

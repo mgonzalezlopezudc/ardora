@@ -1,0 +1,325 @@
+%description:
+M.2092-2 (02/2026), A5-3.10.11 Table 82 field 5. All runs lose
+the second LC 7 uplink window, leaving 12 fragments awaiting acknowledgement.
+Run 0 retains LC 7. Run 1 cancels at the missed-window limit. In run 2,
+a second ship requests access in the intervening RAC and receives LC 7.
+The active session gets a new LC 6 allocation. All control packets are from production MACs.
+
+%file: test.cc
+#include "VdeSatBulletinTestSupport.h"
+
+namespace inet::vdes::test {
+
+class VdeSatReallocationFieldProbe : public cSimpleModule, public cListener
+{
+    static constexpr uint32_t shipId = 244001001;
+    static constexpr uint32_t otherId = 244001002;
+    static constexpr uint32_t destination = 244000001;
+    static constexpr int payloadBytes = 3000;
+    static constexpr std::array<int, 4> ascStarts{3060, 3780, 4590, 5310};
+
+    enum Action { SUBMIT, BLOCK_RECEPTION, RESTORE_RECEPTION, SUBMIT_OTHER };
+    enum Scenario { RETAIN, CANCEL, REPLACE };
+    int scenario = -1;
+    IRadioMedium *medium = nullptr;
+    IRadio *satelliteRx = nullptr;
+    IRadio *satelliteTx = nullptr;
+    IRadio *shipTx = nullptr;
+    IRadio *otherTx = nullptr;
+    VdeSatSocketProbe *shipApp = nullptr;
+    VdeSatSocketProbe *satelliteApp = nullptr;
+    VdeSatSocketProbe *otherApp = nullptr;
+    std::array<cMessage *, 4> timers{};
+    uint8_t session = 0;
+    uint8_t otherSession = 0;
+    int grants = 0;
+    int fragments = 0;
+    int receivedFragments = 0;
+    int otherFragments = 0;
+    int requests = 0;
+    int otherRequests = 0;
+    bool replacementReceived = false;
+    std::vector<std::vector<uint8_t>> transmittedAcks;
+    std::vector<simtime_t> receivedAcks;
+
+    using cListener::finish;
+    using cListener::receiveSignal;
+
+    // Absolute UTC slots at 2/75 seconds each.
+    static simtime_t slotStart(int64_t slot)
+    {
+        return SimTime::fromRaw((slot * 2 * SimTime::getScale() + 37) / 75);
+    }
+
+    static VdeSatSocketProbe *app(cModule *node)
+    {
+        return check_and_cast<VdeSatSocketProbe *>(node->getSubmodule("satApp"));
+    }
+
+    static IRadio *radio(cModule *node, const char *role)
+    {
+        return check_and_cast<IRadio *>(node->getSubmodule("satRadio")->getSubmodule(role));
+    }
+
+    void at(simtime_t time, Action action)
+    {
+        timers[action] = new cMessage("Uplink reallocation fixture", action);
+        scheduleAt(time, timers[action]);
+    }
+
+    void initialize() override
+    {
+        scenario = par("scenario");
+        auto network = getParentModule();
+        auto vessel = network->getSubmodule("vessel");
+        auto satellite = network->getSubmodule("satellite");
+        shipApp = app(vessel);
+        satelliteApp = app(satellite);
+        shipTx = radio(vessel, "transmitter");
+        satelliteTx = radio(satellite, "transmitter");
+        satelliteRx = radio(satellite, "receiver");
+        auto mediumModule = network->getSubmodule("radioMedium");
+        medium = check_and_cast<IRadioMedium *>(mediumModule);
+        mediumModule->subscribe(IRadioMedium::signalAddedSignal, this);
+        check_and_cast<cModule *>(radio(vessel, "receiver"))->subscribe("packetSentToUpper", this);
+        check_and_cast<cModule *>(satelliteRx)->subscribe("packetSentToUpper", this);
+        at(SimTime(64), SUBMIT);
+        // LC 7 occupies slots [4260,4290). A fixed 600 km path adds
+        // approximately 2 ms. Leave the following RAC available.
+        at(slotStart(4260), BLOCK_RECEPTION);
+        at(slotStart(4290) + SimTime(3, SIMTIME_MS), RESTORE_RECEPTION);
+        if (scenario == REPLACE) {
+            auto other = network->getSubmodule("extra", 0);
+            otherApp = app(other);
+            otherTx = radio(other, "transmitter");
+            at(SimTime(114500, SIMTIME_MS), SUBMIT_OTHER);
+        }
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        switch (message->getKind()) {
+            case SUBMIT: shipApp->submitSegment(destination, payloadBytes); break;
+            case BLOCK_RECEPTION: satelliteRx->setRadioMode(IRadio::RADIO_MODE_OFF); break;
+            case RESTORE_RECEPTION: satelliteRx->setRadioMode(IRadio::RADIO_MODE_RECEIVER); break;
+            case SUBMIT_OTHER: otherApp->submitSegment(destination, 1); break;
+        }
+    }
+
+    void observeGrant(const ITransmission& tx, const VdeSatAllocation& grant)
+    {
+        const auto id = grant.getSessions(0);
+        requireBulletin(id && grant.getLinkIds(0) == 21, "Wrong uplink allocation Link ID or session");
+        const int asc = grant.getShips(0) == otherId || grants ? ascStarts[2] : ascStarts[0];
+        requireBulletin(tx.getStartTime() >= slotStart(asc) - SimTime(2, SIMTIME_MS) &&
+            tx.getStartTime() < slotStart(asc + 90) - SimTime(2, SIMTIME_MS),
+            "Allocation escaped the expected ASC");
+        if (grant.getShips(0) == otherId) {
+            requireBulletin(scenario == REPLACE && otherRequests == 1 && !otherSession && grant.getChannels(0) == 7,
+                "Contending ship did not receive LC 7");
+            otherSession = id;
+            return;
+        }
+        requireBulletin(grant.getShips(0) == shipId && requests == 1 && grant.getChannels(0) == (grants ? 6 : 7) &&
+            (grants == 0 || (scenario == REPLACE && grants == 1 && fragments == 42 &&
+                id == session && receivedAcks.size() == 1 && shipApp->results.empty())),
+            "Wrong original or replacement allocation");
+        session = id;
+        ++grants;
+    }
+
+    void observeAck(const ITransmission& tx, const Packet& packet, const VdeSatUplinkAck& ack)
+    {
+        const auto bytes = packet.peekDataAsBytes()->getBytes();
+        requireBulletin(bytes.size() == 39 && bytes[0] == 13 && bytes[1] == 1, "Wrong Table 82 block");
+        if (ack.getShipId() != shipId) {
+            requireBulletin(scenario == REPLACE && ack.getShipId() == otherId && otherSession &&
+                bytes[6] == otherSession && bytes[7] == 0, "Unexpected Type 13 peer");
+            return;
+        }
+        const int report = transmittedAcks.size();
+        requireBulletin(bytes[6] == session && report < 3 &&
+            tx.getStartTime() >= slotStart(ascStarts[report + 1]) - SimTime(2, SIMTIME_MS) &&
+            tx.getStartTime() < slotStart(ascStarts[report + 1] + 90) - SimTime(2, SIMTIME_MS),
+            "Type 13 did not address the active session in its ASC");
+        const int expectedRenewal = report == 0 || (report == 1 && scenario == RETAIN) ? 1 : 0;
+        if (bytes[7] != expectedRenewal)
+            throw cRuntimeError("Type 13 report %d resource reallocation was %u, expected %d",
+                report + 1, unsigned(bytes[7]), expectedRenewal);
+        requireBulletin(fragments == std::array<int, 3>{30, 42, 54}.at(report) &&
+            receivedFragments == std::array<int, 3>{30, 30, 42}.at(report),
+            "Feedback did not follow the expected on-air and received fragments");
+        if (report == 1)
+            requireBulletin(shipApp->results.empty() && satelliteApp->segments.empty() &&
+                grants == (scenario == REPLACE ? 2 : 1), "Outstanding data or replacement allocation missing at Type 13");
+        // Table 82 puts the newest burst at bit 199. The third window
+        // holds 30 positions on LC 7 or 90 positions on LC 6.
+        for (int bit = 0; bit < 200; ++bit) {
+            const int thirdStart = scenario == REPLACE ? 110 : 170;
+            const int firstStart = report == 0 ? 170 : report == 1 ? 140 : thirdStart - 60;
+            const bool acknowledged = (bit >= firstStart && bit < firstStart + 30) ||
+                (report == 2 && bit >= thirdStart && bit < thirdStart + 12);
+            const bool reportedLoss = (bytes[10 + bit / 8] & (0x80 >> (bit % 8))) != 0;
+            requireBulletin(acknowledged != reportedLoss, "Type 13 mask did not distinguish lost and received burst positions");
+        }
+        transmittedAcks.push_back(bytes);
+    }
+
+    void observeFragment(const ITransmission& tx, const VdeSatFragment& fragment, bool fromOther)
+    {
+        if (fromOther) {
+            requireBulletin(otherSession && otherFragments == 0 && fragment.getSessionId() == otherSession &&
+                fragment.getSourceId() == otherId && tx.getStartTime() == slotStart(5070), "Contending ship did not use LC 7");
+            ++otherFragments;
+            return;
+        }
+        // Figure 52 pair A. LC 7 starts 480 slots after ASC and LC 6
+        // starts 390 slots after it. Link 21 uses one slot per burst.
+        const int window = fragments < 30 ? 0 : fragments < 42 ? 1 : 2;
+        const int ordinal = window == 2 ? fragments - 12 : fragments;
+        const int offset = window == 0 ? ordinal : ordinal - 30;
+        const int start = ascStarts[window] + (window == 2 && scenario == REPLACE ? 390 : 480);
+        requireBulletin(fragments < 54 && (window < 2 || (scenario != CANCEL && receivedAcks.size() == 2 &&
+            (scenario != REPLACE || replacementReceived))) && fragment.getSessionId() == session &&
+            fragment.getSourceId() == shipId && fragment.getDestinationId() == destination &&
+            fragment.getMessageType() == (ordinal == 0 ? 30 : ordinal == 41 ? 32 : 31) &&
+            fragment.getIndex() == (ordinal == 0 ? 41 : ordinal) && tx.getStartTime() == slotStart(start + offset),
+            "Original session used the wrong data window or sent after cancellation");
+        ++fragments;
+    }
+
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
+    {
+        if (signal == registerSignal("packetSentToUpper")) {
+            const auto packet = check_and_cast<const Packet *>(value);
+            if (packet->hasBitError())
+                return;
+            if (source == check_and_cast<cModule *>(satelliteRx)) {
+                if (const auto fragment = dynamicPtrCast<const VdeSatFragment>(decodeVdeSatFrame(21, *packet)))
+                    receivedFragments += fragment->getSourceId() == shipId;
+            }
+            else if (const auto decoded = decodeVdeSatFrame(32, *packet)) {
+                if (const auto ack = dynamicPtrCast<const VdeSatUplinkAck>(decoded); ack && ack->getShipId() == shipId) {
+                    const auto bytes = packet->peekDataAsBytes()->getBytes();
+                    requireBulletin(receivedAcks.size() < transmittedAcks.size() &&
+                        bytes == transmittedAcks.at(receivedAcks.size()), "Ship did not decode the production Type 13 unchanged");
+                    if (scenario == REPLACE && receivedAcks.size() == 1)
+                        requireBulletin(replacementReceived, "Zero renewal arrived before the replacement grant");
+                    receivedAcks.push_back(simTime());
+                }
+                else if (const auto grant = dynamicPtrCast<const VdeSatAllocation>(decoded))
+                    replacementReceived |= grant->getShips(0) == shipId && grant->getSessions(0) == session &&
+                        grant->getChannels(0) == 6;
+            }
+            return;
+        }
+
+        const auto tx = check_and_cast<const ITransmission *>(value);
+        const auto sender = medium->getRadio(tx->getTransmitterRadioId());
+        const auto packet = tx->getPacket();
+        if (sender == satelliteTx) {
+            const auto decoded = decodeVdeSatFrame(32, *packet);
+            if (const auto grant = dynamicPtrCast<const VdeSatAllocation>(decoded))
+                observeGrant(*tx, *grant);
+            else if (const auto ack = dynamicPtrCast<const VdeSatUplinkAck>(decoded))
+                observeAck(*tx, *packet, *ack);
+        }
+        else if (sender == shipTx || sender == otherTx) {
+            const bool fromOther = sender == otherTx;
+            if (const auto request = dynamicPtrCast<const VdeSatResourceRequest>(decodeVdeSatFrame(20, *packet))) {
+                requireBulletin(request->getSatelliteId() == 1 && request->getShipId() == (fromOther ? otherId : shipId),
+                    "Unexpected request endpoints");
+                if (fromOther)
+                    ++otherRequests;
+                else
+                    ++requests;
+            }
+            else if (const auto fragment = dynamicPtrCast<const VdeSatFragment>(decodeVdeSatFrame(21, *packet)))
+                observeFragment(*tx, *fragment, fromOther);
+        }
+    }
+
+    void finish() override
+    {
+        const bool cancelled = scenario == CANCEL;
+        const bool replaced = scenario == REPLACE;
+        requireBulletin(requests == 1 && otherRequests == int(replaced) && otherFragments == int(replaced) &&
+            grants == (replaced ? 2 : 1) && replacementReceived == replaced &&
+            transmittedAcks.size() == (cancelled ? 2 : 3) && receivedAcks.size() == transmittedAcks.size() &&
+            fragments == (cancelled ? 42 : 54) && receivedFragments == (cancelled ? 30 : 42),
+            "Incomplete reallocation observations");
+        const auto& results = shipApp->results;
+        requireBulletin(results.size() == 1 && std::get<1>(results.front()) == (cancelled ? VDE_NO_ACK : VDE_SUCCESS) &&
+            std::get<2>(results.front()) == receivedAcks.back(), "Wrong addressed uplink result or feedback arrival time");
+
+        std::vector<std::tuple<uint32_t, uint32_t, std::vector<uint8_t>>> expected;
+        if (!cancelled) {
+            std::vector<uint8_t> payload(payloadBytes);
+            for (size_t i = 0; i < payload.size(); ++i)
+                payload[i] = i % 251;
+            expected.emplace_back(shipId, destination, std::move(payload));
+        }
+        if (replaced)
+            expected.emplace_back(otherId, destination, std::vector<uint8_t>{0});
+        requireBulletin(satelliteApp->segments == expected, "Wrong application data after uplink reallocation");
+        if (replaced)
+            requireBulletin(otherApp->results.size() == 1 && std::get<1>(otherApp->results.front()) == VDE_SUCCESS,
+                "Contending ship did not complete its transfer on LC 7");
+        EV_INFO << (cancelled ? "Production cancellation sent zero" : replaced ?
+            "Production replacement sent zero" : "Production continuation retained LC 7") << "\n";
+    }
+
+  public:
+    ~VdeSatReallocationFieldProbe() override
+    {
+        for (auto timer : timers)
+            cancelAndDelete(timer);
+    }
+};
+
+Define_Module(VdeSatReallocationFieldProbe);
+
+} // namespace inet::vdes::test
+
+%file: test.ned
+simple VdeSatReallocationFieldProbe
+{
+    parameters:
+        int scenario;
+        @class(::inet::vdes::test::VdeSatReallocationFieldProbe);
+}
+
+network VdeSatReallocationFieldFixture extends VdeSatBulletinFixture
+{
+    submodules:
+        reallocation: VdeSatReallocationFieldProbe;
+}
+
+%inifile: omnetpp.ini
+
+[General]
+network = VdeSatReallocationFieldFixture
+ned-path = .;../../fixture
+sim-time-limit = 163s
+cmdenv-event-banners = false
+seed-set = 0
+*.probe.scenario = "reallocationField"
+*.reallocation.scenario = ${case=0..2}
+*.extraVessels = ${case} == 2 ? 1 : 0
+*.vessel.hasSatApp = true
+*.vessel.satApp.typename = "VdeSatSocketProbe"
+*.satellite.hasSatApp = true
+*.satellite.satApp.typename = "VdeSatSocketProbe"
+*.satellite.satMac.maximumUplinkKilobytes = 20
+*.satellite.satMac.accessControls = xml("<controls><control version='1' due='62' accessClass='0' selectionInterval='0' racLimit='3' fragmentRetries='" + string(${case} == 1 ? 1 : 2) + "'/></controls>")
+**.mobility.initFromDisplayString = false
+
+%extraargs: -r 0..2
+%contains: stdout
+Production continuation retained LC 7
+%contains: stdout
+Production cancellation sent zero
+%contains: stdout
+Production replacement sent zero
+%contains: stdout
+Run statistics: total 3, successful 3

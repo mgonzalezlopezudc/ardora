@@ -559,6 +559,13 @@ simtime_t VdeSatMac::processAsc()
             nextAscSlot = opportunity->first;
             return now;
         }
+        const auto asc = getSlotMap().inSubframe(Function::ASC, subframe);
+        const auto anotherAscSlot = asc && nextAscSlot + ascSlots <= asc->first + asc->length;
+        if (sendUplinkReallocation(*selected, subframe, anotherAscSlot)) {
+            // Send the associated ACK before other queued ASC jobs.
+            selected->priority = -1;
+            return clock.atSlot(nextAscSlot) - downlinkLead();
+        }
         const auto type = selected->message->getMessageType();
         const auto application = selected->application;
         if (type == 14 && !racAllowed(36)) {

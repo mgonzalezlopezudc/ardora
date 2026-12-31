@@ -1,0 +1,433 @@
+%description:
+Compare complete BPv7 wire output with independently assembled CBOR vectors
+at RFC 9171 §4.1 and RFC 8949 §4.2.1 preferred width boundaries. Cover
+primary fields, payload lengths, forwarded extensions, fragment extents,
+status reports and protected envelopes. Check the receive profile separately.
+
+%includes:
+#include <algorithm>
+#include <iterator>
+#include <string>
+#include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/IBundleSecurity.h"
+#include "../TestBytes.h"
+
+using namespace inet::dtn;
+
+namespace {
+
+using Bytes = std::vector<uint8_t>;
+
+Bytes join(std::initializer_list<Bytes> parts)
+{
+    Bytes result;
+    for (const auto& part : parts)
+        result.insert(result.end(), part.begin(), part.end());
+    return result;
+}
+
+// RFC 9171 §§4.2.1–4.2.2. Use a bitwise reflected reference CRC with
+// zero CRC value bytes, independent of the simulator's checksum library.
+uint32_t referenceCrc(const Bytes& bytes, bool x25)
+{
+    const uint32_t mask = x25 ? 0xffffU : 0xffffffffU;
+    const uint32_t polynomial = x25 ? 0x8408U : 0x82f63b78U;
+    uint32_t crc = mask;
+    for (auto byte : bytes) {
+        crc ^= byte;
+        for (int bit = 0; bit < 8; ++bit)
+            crc = (crc >> 1) ^ ((crc & 1) ? polynomial : 0);
+    }
+    return crc ^ mask;
+}
+
+Bytes checkedBlock(const Bytes& fields, bool x25 = false, bool indefinite = false)
+{
+    auto block = join({fields, fromHex(x25 ? "420000" : "4400000000"),
+                       indefinite ? fromHex("ff") : Bytes{}});
+    const auto crc = referenceCrc(block, x25);
+    const auto crcEnd = block.size() - (indefinite ? 1 : 0);
+    for (size_t i = 0; i < (x25 ? 2U : 4U); ++i)
+        block[crcEnd - i - 1] = static_cast<uint8_t>(crc >> (8 * i));
+    return block;
+}
+
+void expectWire(const char *label, uint64_t value, const std::optional<Bytes>& actual, const Bytes& expected)
+{
+    if (!actual)
+        throw omnetpp::cRuntimeError("%s (%llu): production encoder refused the input",
+                                    label, static_cast<unsigned long long>(value));
+    const auto mismatch = std::mismatch(expected.begin(), expected.end(), actual->begin(), actual->end());
+    if (mismatch.first != expected.end() || mismatch.second != actual->end())
+        throw omnetpp::cRuntimeError("%s (%llu): CBOR differs at byte %zu (expected %zu bytes, got %zu)",
+                                    label, static_cast<unsigned long long>(value),
+                                    static_cast<size_t>(mismatch.first - expected.begin()), expected.size(), actual->size());
+}
+
+// The security adapter supplies fixed byte strings of the profile's sizes.
+// Only the codec's output framing is under test.
+class FixedSecurityOutput : public IBundleSecurity
+{
+  public:
+    enum Mode { PAYLOAD_BIB, PRIMARY_AND_PAYLOAD_BIB, PAYLOAD_BCB };
+    const Mode mode;
+    const std::string source;
+    const std::string peer = "dtn://sink/";
+
+    FixedSecurityOutput(Mode mode, const std::string& source) : mode(mode), source(source) {}
+
+    const std::string& getLocalNode() const override { return source; }
+    const std::string& getPeerNode() const override { return peer; }
+    bool encryptsPayload() const override { return mode == PAYLOAD_BCB; }
+    bool protectsPrimary() const override { return mode == PRIMARY_AND_PAYLOAD_BIB; }
+    Bytes sign(const Bytes&) const override { return Bytes(48, 0x5a); }
+    bool verify(const Bytes&, const Bytes&) const override { throw omnetpp::cRuntimeError("Unexpected verify call"); }
+    Bytes nextIv() override { return Bytes(12, 0x19); }
+    Bytes encrypt(const Bytes& input, const Bytes&, const Bytes&, Bytes& tag) const override
+    {
+        tag.assign(16, 0x4d);
+        return Bytes(input.size(), 0x7e);
+    }
+    std::optional<Bytes> decrypt(const Bytes&, const Bytes&, const Bytes&, const Bytes&) const override
+    {
+        throw omnetpp::cRuntimeError("Unexpected decrypt call");
+    }
+};
+
+} // namespace
+
+%activity:
+const std::string crcCheck = "123456789";
+const Bytes crcInput(crcCheck.begin(), crcCheck.end());
+if (referenceCrc(crcInput, false) != 0xe3069283 || referenceCrc(crcInput, true) != 0x906e)
+    throw omnetpp::cRuntimeError("Independent CRC check value differs");
+
+const struct {
+    uint64_t value;
+    const char *integer;
+    const char *previousInteger;
+    const char *ageDataHead;
+} widths[] = {
+    {23, "17", "16", "41"}, {24, "1818", "17", "42"},
+    {255, "18ff", "18fe", "42"}, {256, "190100", "18ff", "43"},
+    {65535, "19ffff", "19fffe", "43"}, {65536, "1a00010000", "19ffff", "45"},
+    {4294967295ULL, "1affffffff", "1afffffffe", "45"},
+    {4294967296ULL, "1b0000000100000000", "1affffffff", "49"},
+};
+
+const auto outer = fromHex("9f");
+const auto end = fromHex("ff");
+const auto nullEid = fromHex("820100");
+const auto sinkApp = fromHex("82016a2f2f73696e6b2f617070");
+const auto sinkNode = fromHex("8201672f2f73696e6b2f");
+const auto source = fromHex("8201692f2f73656e736f722f");
+const auto timestampAndLifetime = fromHex("821903e8001907d0");
+const auto baseFields = join({fromHex("89070402"), sinkApp, source, nullEid, timestampAndLifetime});
+const auto basePrimary = checkedBlock(baseFields);
+const auto oneBytePayload = checkedBlock(fromHex("860101000241aa"));
+const BundlePrimaryBlock base{"dtn://sink/app", "dtn://sensor/", 1000, 0, 2000};
+
+for (size_t i = 0; i < std::size(widths); ++i) {
+    // Rotate boundary values so swapped fields change the expected bytes.
+    const auto& creation = widths[i];
+    const auto& sequence = widths[(i + 1) % std::size(widths)];
+    const auto& lifetime = widths[(i + 2) % std::size(widths)];
+    const auto& service = widths[(i + 3) % std::size(widths)];
+    const auto& allocator = widths[i % 7];
+    const auto& node = widths[(i + 1) % 7];
+    const auto ipnPrefix = "ipn:" + std::to_string(allocator.value) + "." + std::to_string(node.value) + ".";
+    const auto numericPrefix = join({fromHex("820283"), fromHex(allocator.integer), fromHex(node.integer)});
+    BundlePrimaryBlock primary{ipnPrefix + std::to_string(service.value), ipnPrefix + "0",
+                               creation.value, sequence.value, lifetime.value};
+    primary.requestReceptionReport = true;
+    primary.reportStatusTime = true;
+    primary.reportTo = primary.source;
+    const auto numericSource = join({numericPrefix, fromHex("00")});
+    const auto fields = join({fromHex("890719404402"), numericPrefix, fromHex(service.integer),
+                              numericSource, numericSource, fromHex("82"), fromHex(creation.integer),
+                              fromHex(sequence.integer), fromHex(lifetime.integer)});
+    expectWire("Primary IPN endpoints and timestamps", creation.value, BundleEncoding::encode(primary, {0xaa}),
+               join({outer, checkedBlock(fields), oneBytePayload, end}));
+
+    const auto& offset = widths[i];
+    const auto compareFragment = [&](uint64_t childOffset, const Bytes& childOffsetHead, uint64_t total,
+                                     const Bytes& totalHead, const Bytes& parentOffsetHead) {
+        const auto primaryFields = join({fromHex("8b070102"), sinkApp, source, nullEid, timestampAndLifetime});
+        const auto parentBlock = checkedBlock(join({primaryFields, parentOffsetHead, totalHead}));
+        const auto parent = join({outer, parentBlock, checkedBlock(fromHex("860101000242bbaa")), end});
+        const auto decoded = BundleEncoding::decode(parent, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+        if (decoded.status != BundleDecodeStatus::ACCEPTED)
+            throw omnetpp::cRuntimeError("Independent fragment parent refused for offset %llu, total %llu",
+                                        static_cast<unsigned long long>(childOffset), static_cast<unsigned long long>(total));
+        const auto childBlock = checkedBlock(join({primaryFields, childOffsetHead, totalHead}));
+        const auto expected = join({outer, childBlock, oneBytePayload, end});
+        expectWire("Originated fragment", offset.value,
+                   BundleEncoding::encode(base, {0xaa}, BundleDecodeResult::Fragment{childOffset, total}), expected);
+        expectWire("Forwarded fragment", offset.value, BundleEncoding::encodeFragment(parent, decoded, 1, 1), expected);
+    };
+    compareFragment(offset.value, fromHex(offset.integer), 4294967298ULL, fromHex("1b0000000100000002"),
+                    fromHex(offset.previousInteger));
+    compareFragment(1, fromHex("01"), offset.value, fromHex(offset.integer), fromHex("00"));
+
+    const auto& receivedAt = widths[i];
+    const auto& forwardedAt = widths[(i + 1) % std::size(widths)];
+    const auto& deletedAt = widths[(i + 2) % std::size(widths)];
+    const auto& subjectCreated = widths[(i + 3) % std::size(widths)];
+    const auto& subjectSequence = widths[(i + 4) % std::size(widths)];
+    const auto& reportedLength = widths[(i + 5) % std::size(widths)];
+    const BundleStatusReport report{base.source, subjectCreated.value, subjectSequence.value, deletedAt.value,
+                                    BundleStatusAssertion::DELETION, BundleFragmentExtent{offset.value, reportedLength.value},
+                                    BundleStatusReason::BLOCK_UNSUPPORTED,
+                                    {{BundleStatusAssertion::RECEPTION, receivedAt.value},
+                                     {BundleStatusAssertion::FORWARDING, forwardedAt.value}}};
+    const auto expectedRecord = join({fromHex("8201868482f5"), fromHex(receivedAt.integer), fromHex("82f5"),
+                                      fromHex(forwardedAt.integer), fromHex("81f482f5"), fromHex(deletedAt.integer),
+                                      fromHex("0b"), source, fromHex("82"), fromHex(subjectCreated.integer),
+                                      fromHex(subjectSequence.integer), fromHex(offset.integer),
+                                      fromHex(reportedLength.integer)});
+    expectWire("Timed fragment status report", receivedAt.value, BundleEncoding::encodeStatusReport(report), expectedRecord);
+
+    const BundleStatusReport delivered{base.source, subjectCreated.value, subjectSequence.value, receivedAt.value,
+                                       BundleStatusAssertion::DELIVERY, std::nullopt, std::nullopt,
+                                       {{BundleStatusAssertion::RECEPTION, forwardedAt.value},
+                                        {BundleStatusAssertion::FORWARDING, deletedAt.value}}};
+    const auto deliveredRecord = join({fromHex("8201848482f5"), fromHex(forwardedAt.integer), fromHex("82f5"),
+                                       fromHex(deletedAt.integer), fromHex("82f5"), fromHex(receivedAt.integer),
+                                       fromHex("81f400"), source, fromHex("82"),
+                                       fromHex(subjectCreated.integer), fromHex(subjectSequence.integer)});
+    expectWire("Timed delivery report", receivedAt.value, BundleEncoding::encodeStatusReport(delivered), deliveredRecord);
+}
+
+const struct {
+    size_t length;
+    const char *head;
+} payloadWidths[] = {{23, "57"}, {24, "5818"}, {255, "58ff"}, {256, "590100"}};
+for (const auto& boundary : payloadWidths) {
+    const Bytes payload(boundary.length, 0xa5);
+    for (const bool x25 : {false, true}) {
+        const auto primary = checkedBlock(join({fromHex(x25 ? "89070401" : "89070402"), sinkApp, source,
+                                                nullEid, timestampAndLifetime}), x25);
+        const auto payloadBlock = checkedBlock(join({fromHex(x25 ? "8601010001" : "8601010002"),
+                                                     fromHex(boundary.head), payload}), x25);
+        expectWire("Plain payload length", boundary.length,
+                   BundleEncoding::encode(base, payload, std::nullopt, {x25, false, -1}),
+                   join({outer, primary, payloadBlock, end}));
+    }
+}
+
+const auto defaultIpnPrimary = checkedBlock(join({fromHex("89070402820282181819010082028217"),
+                                                  fromHex("00"), nullEid, timestampAndLifetime}));
+auto defaultIpn = base;
+defaultIpn.destination = "ipn:24.256";
+defaultIpn.source = "ipn:23.0";
+expectWire("Default IPN allocator", 0, BundleEncoding::encode(defaultIpn, {0xaa}),
+           join({outer, defaultIpnPrimary, oneBytePayload, end}));
+
+const auto originAge = checkedBlock(fromHex("86070200024100"));
+const auto ageOrigin = join({outer, basePrimary, originAge, oneBytePayload, end});
+expectWire("Originated Bundle Age", 0, BundleEncoding::encode(base, {0xaa}, std::nullopt, {false, true, -1}), ageOrigin);
+auto zeroCreation = base;
+zeroCreation.creationMs = 0;
+const auto zeroTimePrimary = checkedBlock(join({fromHex("89070402"), sinkApp, source, nullEid, fromHex("8200001907d0")}));
+expectWire("Zero creation time with Bundle Age", 0,
+           BundleEncoding::encode(zeroCreation, {0xaa}, std::nullopt, {false, true, -1}),
+           join({outer, zeroTimePrimary, originAge, oneBytePayload, end}));
+
+const auto ageInput = BundleEncoding::decode(ageOrigin, 1000);
+if (ageInput.status != BundleDecodeStatus::ACCEPTED || !ageInput.ageBlock)
+    throw cRuntimeError("Independent Bundle Age input was refused");
+for (const auto& boundary : widths) {
+    const auto ageBlock = checkedBlock(join({fromHex("8607020002"), fromHex(boundary.ageDataHead), fromHex(boundary.integer)}));
+    expectWire("Forwarded Bundle Age", boundary.value, BundleEncoding::advanceAge(ageOrigin, *ageInput.ageBlock, boundary.value),
+               join({outer, basePrimary, ageBlock, oneBytePayload, end}));
+}
+
+const struct {
+    int value;
+    const char *origin;
+    const char *incoming;
+    const char *forwarded;
+} hopWidths[] = {
+    {23, "860a03000243821700", "860a03000243821716", "860a03000243821717"},
+    {24, "860a0300024482181800", "860a0300024482181817", "860a030002458218181818"},
+    {255, "860a030002448218ff00", "860a030002458218ff18fe", "860a030002458218ff18ff"},
+};
+for (const auto& boundary : hopWidths) {
+    const auto originHop = checkedBlock(fromHex(boundary.origin));
+    expectWire("Originated Hop Count", boundary.value,
+               BundleEncoding::encode(base, {0xaa}, std::nullopt, {false, true, boundary.value}),
+               join({outer, basePrimary, originAge, originHop, oneBytePayload, end}));
+    const auto ingress = join({outer, basePrimary, originAge, checkedBlock(fromHex(boundary.incoming)), oneBytePayload, end});
+    const auto decoded = BundleEncoding::decode(ingress, 1000);
+    if (decoded.status != BundleDecodeStatus::ACCEPTED || !decoded.hopCountBlock)
+        throw cRuntimeError("Independent Hop Count input was refused");
+    expectWire("Forwarded Hop Count", boundary.value,
+               BundleEncoding::advanceForwardingExtensions(ingress, std::nullopt, 0, decoded.hopCountBlock),
+               join({outer, basePrimary, originAge, checkedBlock(fromHex(boundary.forwarded)), oneBytePayload, end}));
+}
+
+const struct {
+    size_t sspLength;
+    const char *textHead;
+    const char *nodeDataHead;
+} textWidths[] = {
+    {20, "74", "57"}, {21, "75", "5818"}, {23, "77", "581a"}, {24, "7818", "581c"}
+};
+for (const auto& boundary : textWidths) {
+    const auto nodeSsp = "//" + std::string(boundary.sspLength - 3, 'r') + "/";
+    const auto nodeEid = join({fromHex("8201"), fromHex(boundary.textHead), Bytes(nodeSsp.begin(), nodeSsp.end())});
+    const auto appSsp = "//sink/" + std::string(boundary.sspLength - 7, 'a');
+    const auto appEid = join({fromHex("8201"), fromHex(boundary.textHead), Bytes(appSsp.begin(), appSsp.end())});
+    const auto length = boundary.sspLength;
+
+    BundlePrimaryBlock reportRequested{"dtn:" + appSsp, "dtn:" + nodeSsp, 1000, 0, 2000, "dtn:" + nodeSsp};
+    reportRequested.requestDeliveryReport = reportRequested.requestForwardingReport = reportRequested.requestDeletionReport = true;
+    const auto flaggedFields = join({fromHex("89071a0007000402"), appEid, nodeEid, nodeEid, timestampAndLifetime});
+    expectWire("DTN text endpoints and report flags", length, BundleEncoding::encode(reportRequested, {0xaa}),
+               join({outer, checkedBlock(flaggedFields), oneBytePayload, end}));
+
+    const auto previousInput = checkedBlock(fromHex("860618ff0002458202821700"));
+    const auto ingress = join({outer, basePrimary, previousInput, oneBytePayload, end});
+    const auto decoded = BundleEncoding::decode(ingress, 1000);
+    if (decoded.status != BundleDecodeStatus::ACCEPTED || !decoded.previousNodeBlock)
+        throw cRuntimeError("Independent Previous Node input was refused");
+    auto previous = *decoded.previousNodeBlock;
+    previous.nodeEid = "dtn:" + nodeSsp;
+    const auto expected = checkedBlock(join({fromHex("860618ff0002"), fromHex(boundary.nodeDataHead), nodeEid}));
+    expectWire("Replacement Previous Node and nested EID length", length,
+               BundleEncoding::advanceForwardingExtensions(ingress, std::nullopt, 0, std::nullopt, previous),
+               join({outer, basePrimary, expected, oneBytePayload, end}));
+}
+
+const auto plainIngress = join({outer, basePrimary, oneBytePayload, end});
+const auto plainDecoded = BundleEncoding::decode(plainIngress, 1000);
+if (plainDecoded.status != BundleDecodeStatus::ACCEPTED || plainDecoded.firstUnusedBlockNumber != 2)
+    throw cRuntimeError("Independent plain input did not leave block number two free");
+const BundleDecodeResult::PreviousNodeBlock newPrevious{"ipn:23.0", 2, plainDecoded.primaryEnd, plainDecoded.primaryEnd};
+expectWire("Inserted Previous Node", 2,
+           BundleEncoding::advanceForwardingExtensions(plainIngress, std::nullopt, 0, std::nullopt, newPrevious),
+           join({outer, basePrimary, checkedBlock(fromHex("8606020002458202821700")), oneBytePayload, end}));
+
+// Previous Node can reuse a received block number, including a wide number.
+for (const auto& boundary : widths) {
+    const auto previousPrefix = join({fromHex("8606"), fromHex(boundary.integer), fromHex("0002")});
+    const auto ingress = join({outer, basePrimary, checkedBlock(join({previousPrefix, fromHex("458202821700")})),
+                               oneBytePayload, end});
+    const auto decoded = BundleEncoding::decode(ingress, 1000);
+    if (decoded.status != BundleDecodeStatus::ACCEPTED || !decoded.previousNodeBlock)
+        throw cRuntimeError("Independent Previous Node number input was refused");
+    auto previous = *decoded.previousNodeBlock;
+    previous.nodeEid = "ipn:24.0";
+    expectWire("Replacement Previous Node block number", boundary.value,
+               BundleEncoding::advanceForwardingExtensions(ingress, std::nullopt, 0, std::nullopt, previous),
+               join({outer, basePrimary, checkedBlock(join({previousPrefix, fromHex("46820282181800")})), oneBytePayload, end}));
+}
+
+// A replicated private block is preserved verbatim. It has no local encoder.
+const auto privateBlock = checkedBlock(join({fromHex("8618ff1901000101590100"), Bytes(256, 0x31)}), true);
+const auto fragmentSource = join({outer, checkedBlock(join({fromHex("89070002"), sinkApp, source, nullEid, timestampAndLifetime})),
+                                  privateBlock, checkedBlock(fromHex("860101000242bbaa")), end});
+const auto privateParent = BundleEncoding::decode(fragmentSource, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+if (privateParent.status != BundleDecodeStatus::ACCEPTED || privateParent.opaqueBlocks.size() != 1)
+    throw cRuntimeError("Replicated private block fixture input was refused");
+expectWire("Fragment with retained private block", 256, BundleEncoding::encodeFragment(fragmentSource, privateParent, 1, 1),
+           join({outer, checkedBlock(join({fromHex("8b070102"), sinkApp, source, nullEid, timestampAndLifetime, fromHex("0102")})),
+                 privateBlock, oneBytePayload, end}));
+
+const struct {
+    BundleStatusAssertion assertion;
+    BundleStatusReason reason;
+    const char *items;
+} untimed[] = {
+    {BundleStatusAssertion::RECEPTION, BundleStatusReason::BLOCK_UNSUPPORTED, "81f581f481f481f40b"},
+    {BundleStatusAssertion::FORWARDING, BundleStatusReason::NO_ADDITIONAL_INFORMATION, "81f481f581f481f400"},
+    {BundleStatusAssertion::DELIVERY, BundleStatusReason::NO_ADDITIONAL_INFORMATION, "81f481f481f581f400"},
+    {BundleStatusAssertion::DELETION, BundleStatusReason::LIFETIME_EXPIRED, "81f481f481f481f501"},
+    {BundleStatusAssertion::DELETION, BundleStatusReason::NO_KNOWN_ROUTE, "81f481f481f481f506"},
+    {BundleStatusAssertion::DELETION, BundleStatusReason::NO_TIMELY_CONTACT, "81f481f481f481f507"},
+    {BundleStatusAssertion::DELETION, BundleStatusReason::BLOCK_UNINTELLIGIBLE, "81f481f481f481f508"},
+    {BundleStatusAssertion::DELETION, BundleStatusReason::HOP_LIMIT_EXCEEDED, "81f481f481f481f509"},
+    {BundleStatusAssertion::DELETION, BundleStatusReason::TRAFFIC_PARED, "81f481f481f481f50a"},
+};
+for (const auto& status : untimed) {
+    // These subject EIDs make the administrative ADU exactly 23 or 24 bytes.
+    for (const size_t length : {23, 24}) {
+        const auto subject = length == 23 ? "dtn://a/" : "dtn://ab/";
+        const BundleStatusReport report{subject, 23, 22, std::nullopt, status.assertion, std::nullopt, status.reason};
+        const auto expected = join({fromHex("82018484"), fromHex(status.items),
+                                    fromHex(length == 23 ? "8201642f2f612f" : "8201652f2f61622f"),
+                                    fromHex("821716")});
+        const auto record = BundleEncoding::encodeStatusReport(report);
+        expectWire("Untimed status report", static_cast<uint8_t>(status.reason), record, expected);
+        auto administrative = base;
+        administrative.administrative = true;
+        administrative.destination = "dtn://sink/";
+        const auto primary = checkedBlock(join({fromHex("89070602"), sinkNode, source, nullEid, timestampAndLifetime}));
+        const auto payload = checkedBlock(join({fromHex(length == 23 ? "860101000257" : "86010100025818"), expected}));
+        expectWire("Administrative bundle", length, BundleEncoding::encode(administrative, record),
+                   join({outer, primary, payload, end}));
+    }
+}
+
+const struct {
+    size_t length;
+    const char *textHead;
+    const char *asbBib;
+    const char *asbDoubleBib;
+    const char *asbBcb;
+} protectedWidths[] = {
+    {23, "77", "585b", "5891", "5849"}, {24, "7818", "585d", "5893", "584b"}
+};
+for (const auto& e : protectedWidths) {
+    const auto ssp = "//" + std::string(e.length - 3, 's') + "/";
+    const auto node = join({fromHex("8201"), fromHex(e.textHead), Bytes(ssp.begin(), ssp.end())});
+    auto primary = base;
+    primary.source = "dtn:" + ssp;
+    const auto primaryTail = join({sinkApp, node, nullEid, timestampAndLifetime});
+    const auto primaryWithCrc = checkedBlock(join({fromHex("89070402"), primaryTail}));
+    const auto primaryWithoutCrc = join({fromHex("88070400"), primaryTail});
+    const auto signature = join({fromHex("8182015830"), Bytes(48, 0x5a)});
+    const auto bibParameters = fromHex("82820106820307");
+    const auto bcbParameters = join({fromHex("8382014c"), Bytes(12, 0x19), fromHex("820201820407")});
+    const auto bcbResult = join({fromHex("8181820150"), Bytes(16, 0x4d)});
+    const auto bib = checkedBlock(join({fromHex("860b020002"), fromHex(e.asbBib), fromHex("81010101"),
+                                        node, bibParameters, fromHex("81"), signature}));
+    const auto twoTargetBib = checkedBlock(join({fromHex("860b020002"), fromHex(e.asbDoubleBib), fromHex("8200010101"),
+                                                 node, bibParameters, fromHex("82"), signature, signature}));
+    const auto bcb = checkedBlock(join({fromHex("860c020102"), fromHex(e.asbBcb), fromHex("81010201"),
+                                        node, bcbParameters, bcbResult}));
+    FixedSecurityOutput payloadBib(FixedSecurityOutput::PAYLOAD_BIB, primary.source);
+    FixedSecurityOutput primaryBib(FixedSecurityOutput::PRIMARY_AND_PAYLOAD_BIB, primary.source);
+    FixedSecurityOutput payloadBcb(FixedSecurityOutput::PAYLOAD_BCB, primary.source);
+    for (const auto& boundary : payloadWidths) {
+        const Bytes payload(boundary.length, 0xa5);
+        const auto plain = BundleEncoding::encode(primary, payload);
+        const auto dataField = join({fromHex(boundary.head), payload});
+        expectWire("Payload BIB envelope", boundary.length, BundleEncoding::protect(plain, 1000, payloadBib),
+                   join({outer, primaryWithCrc, bib, checkedBlock(join({fromHex("8601010002"), dataField})), end}));
+        expectWire("Primary and payload BIB envelope", boundary.length, BundleEncoding::protect(plain, 1000, primaryBib),
+                   join({outer, primaryWithoutCrc, twoTargetBib, fromHex("8501010000"), dataField, end}));
+        expectWire("Payload BCB envelope", boundary.length, BundleEncoding::protect(plain, 1000, payloadBcb),
+                   join({outer, primaryWithCrc, bcb, fromHex("8501010000"), fromHex(boundary.head), Bytes(boundary.length, 0x7e), end}));
+    }
+}
+
+// RFC 9171 §4.1 allows indefinite arrays, whereas §4.3.2 requires the
+// block data field itself to be a definite-length byte string.
+const auto checkDisposition = [&](const char *name, const Bytes& payload, BundleDecodeStatus expected) {
+    const auto actual = BundleEncoding::decode(join({outer, basePrimary, payload, end}), 1000).status;
+    if (actual != expected)
+        throw cRuntimeError("%s: expected receive disposition %d, got %d", name, int(expected), int(actual));
+};
+checkDisposition("Preferred definite payload block", oneBytePayload, BundleDecodeStatus::ACCEPTED);
+checkDisposition("Legal indefinite inner array outside receive profile",
+                 checkedBlock(fromHex("9f0101000241aa"), false, true), BundleDecodeStatus::UNSUPPORTED);
+checkDisposition("Indefinite payload data prohibited by BP",
+                 checkedBlock(fromHex("86010100025f41aaff")), BundleDecodeStatus::MALFORMED);
+checkDisposition("Nonpreferred definite byte-string length",
+                 checkedBlock(fromHex("86010100025801aa")), BundleDecodeStatus::MALFORMED);
+
+EV << "Preferred CBOR wire checks passed\n";
+
+%contains: stdout
+Preferred CBOR wire checks passed

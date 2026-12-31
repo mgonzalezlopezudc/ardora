@@ -1,0 +1,268 @@
+%description:
+RFC 9171 §5.4. The same next hop has a UDP path MTU and a TCPCL transfer MRU.
+Cases 0–2 admit the subject on UDP only, TCPCL only, then neither. Cases 3–8
+select TCPCL alone. Compare terminal refusal, default retention, reporting
+off, no request, temporary refusal and success with a reserved UDP return.
+
+%file: AdapterProbe.cc
+#include "BundleDeliveryProbe.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+#include "ardora/applications/dtn/Tcpclv4StreamFramer.h"
+#include "inet/common/Simsignals.h"
+#include "inet/common/packet/Packet.h"
+#include "inet/transportlayer/tcp_common/TcpHeader_m.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+class AdapterProbe : public cSimpleModule, public cListener
+{
+    int scenario = 0;
+    BundleProtocolAgent *agent = nullptr;
+    cMessage *timer = nullptr;
+    std::vector<uint8_t> subject, unread;
+    Tcpclv4StreamFramer framer{256, 1024};
+    bool contact = true;
+    int sessions = 0, outcomes = 0, arrivals = 0, reports = 0;
+    uint64_t outcomeTime = 0;
+
+    void initialize() override
+    {
+        scenario = par("scenario");
+        auto network = getParentModule();
+        auto relay = network->getSubmodule("relay");
+        agent = check_and_cast<BundleProtocolAgent *>(relay->getSubmodule("app", 0)->getSubmodule("agent"));
+        relay->getSubmodule("ipv4")->getSubmodule("ip")->subscribe(packetSentToUpperSignal, this);
+        for (auto name : {"sensor", "receiver"})
+            network->getSubmodule(name)->getSubmodule("app", 0)->getSubmodule("cla")->subscribe("bundleReceived", this);
+        BundlePrimaryBlock primary{"dtn://sink/app", "dtn://sensor/", 1000, 0, 5000};
+        if (scenario >= 3 && scenario != 6) {
+            primary.reportTo = "dtn://sensor/";
+            primary.requestForwardingReport = true;
+            primary.reportStatusTime = true;
+        }
+        subject = BundleEncoding::encode(primary, {0xaa});
+        timer = new cMessage("offer");
+        scheduleAt(SimTime(100, SIMTIME_MS), timer);
+    }
+
+    void handleMessage(cMessage *) override
+    {
+        const BundleIdentity id{"dtn://sensor/", 1000, 0};
+        if (simTime() < 1) {
+            if (agent->admitTcpBundle(std::vector<uint8_t>(subject)) != BundleStore::Admission::ACCEPTED ||
+                !agent->hasRetentionConstraint(id, BundleStore::Constraint::FORWARD_PENDING))
+                throw cRuntimeError("Subject did not enter forwarding");
+            scheduleAt(SimTime(3), timer);
+        }
+        else if (simTime() == 3) {
+            const bool retired = scenario == 3 || scenario == 5 || scenario == 6;
+            if (agent->getForwardingRecords().count(id) != !retired ||
+                agent->hasRetentionConstraint(id, BundleStore::Constraint::FORWARD_PENDING) != (scenario == 0 || scenario == 2) ||
+                agent->hasRetentionConstraint(id, BundleStore::Constraint::TCP_SEGMENTS_PENDING))
+                throw cRuntimeError("Unexpected post-contact forwarding state");
+            if (agent->admitTcpBundle(std::vector<uint8_t>(subject)) != BundleStore::Admission::DUPLICATE)
+                throw cRuntimeError("Lost duplicate history");
+            scheduleAt(SimTime(5001, SIMTIME_MS), timer);
+        }
+        else if (agent->getForwardingRecords().count(id))
+            throw cRuntimeError("Expired subject still available");
+    }
+
+    void observeTcp(const Packet *packet)
+    {
+        const auto header = packet->peekAtFront<tcp::TcpHeader>();
+        const auto length = packet->getDataLength() - header->getChunkLength();
+        if (header->getSrcPort() != 4556 || length == b(0))
+            return;
+        const auto payload = packet->peekDataAt<BytesChunk>(header->getChunkLength(), length);
+        const auto& bytes = payload->getBytes();
+        unread.insert(unread.end(), bytes.begin(), bytes.end());
+        while (!unread.empty()) {
+            const auto size = contact ? framer.contactLength(unread) : framer.messageLength(unread);
+            if (!size)
+                return;
+            if (!contact && unread[0] == 7) {
+                uint64_t mru = 0;
+                for (int i = 11; i < 19; ++i)
+                    mru = (mru << 8) | unread[i];
+                if (++sessions != 1 || mru != (scenario == 0 || scenario == 2 ? 32u : 256u))
+                    throw cRuntimeError("Wrong remote transfer MRU");
+            }
+            if (!contact && (unread[0] == 2 || unread[0] == 3)) {
+                // ID zero, a single START|END segment. The full ACK adds a
+                // cumulative length. REFUSE distinguishes reasons 4 and 2.
+                std::vector<uint8_t> expected(10);
+                if (scenario == 1 || scenario == 8) {
+                    expected[0] = 2;
+                    expected[1] = 3;
+                    for (int shift = 56; shift >= 0; shift -= 8)
+                        expected.push_back(uint64_t(subject.size()) >> shift);
+                }
+                else {
+                    expected[0] = 3;
+                    expected[1] = scenario == 7 ? 2 : 4;
+                }
+                if (++outcomes != 1 || *size != expected.size() || !std::equal(expected.begin(), expected.end(), unread.begin()))
+                    throw cRuntimeError("Wrong or repeated TCPCL outcome");
+                outcomeTime = 1000 + simTime().inUnit(SIMTIME_MS);
+            }
+            contact = false;
+            unread.erase(unread.begin(), unread.begin() + *size);
+        }
+    }
+
+    using cListener::receiveSignal;
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *) override
+    {
+        const auto packet = check_and_cast<Packet *>(object);
+        if (signal == packetSentToUpperSignal)
+            return observeTcp(packet);
+        const auto data = packet->peekDataAsBytes()->getBytes();
+        if (source->getParentModule()->getParentModule() == getParentModule()->getSubmodule("receiver")) {
+            if (data != subject || ++arrivals != 1)
+                throw cRuntimeError("Wrong or repeated UDP subject");
+            return;
+        }
+        const auto decoded = BundleEncoding::decode(data, 1000 + simTime().inUnit(SIMTIME_MS));
+        if (!outcomes || decoded.status != BundleDecodeStatus::ACCEPTED || !decoded.statusReport ||
+            decoded.primary.source != "dtn://relay/" || decoded.primary.destination != "dtn://sensor/")
+            throw cRuntimeError("Unexpected return contact traffic");
+        const auto& report = *decoded.statusReport;
+        if (report.assertion != BundleStatusAssertion::FORWARDING || !report.earlierAssertions.empty() ||
+            report.reason != BundleStatusReason::NO_ADDITIONAL_INFORMATION || report.statusTimeMs != outcomeTime ||
+            report.subjectSource != "dtn://sensor/" || report.subjectCreationMs != 1000 || report.subjectSequence != 0 ||
+            report.fragmentExtent || ++reports != 1)
+            throw cRuntimeError("Wrong forwarding report on reserved contact");
+    }
+
+    using cListener::finish;
+    void finish() override
+    {
+        if (sessions != 1 || !unread.empty() || outcomes != (scenario != 0 && scenario != 2) ||
+            arrivals != (scenario == 0) || reports != (scenario == 3 || scenario == 8) || timer->isScheduled())
+            throw cRuntimeError("Unexpected adapter, outcome or forwarding report count");
+    }
+
+  public:
+    ~AdapterProbe() override { cancelAndDelete(timer); }
+};
+
+Define_Module(AdapterProbe);
+
+%file: fixture.ned
+import inet.applications.contract.IApp;
+import ardora.applications.dtn.BundleExampleEndpoint;
+import ardora.applications.dtn.BundleProtocolAgent;
+import ardora.applications.dtn.BundleUdpCla;
+import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
+import inet.node.inet.StandardHost;
+
+simple AdapterProbe
+{
+    int scenario;
+    @class(::AdapterProbe);
+}
+
+simple BundleDeliveryProbe
+{
+    int expected;
+    @class(::BundleDeliveryProbe);
+    gates:
+        input in;
+        output out;
+}
+
+module AdapterApp like IApp
+{
+    parameters:
+        bool registered = default(false);
+    gates:
+        input socketIn;
+        output socketOut;
+    submodules:
+        agent: BundleProtocolAgent {
+            epochOffsetMs = 1000;
+            localServiceEids = parent.registered ? "dtn://sink/app" : "";
+            udpClaModule = "^.cla";
+        }
+        cla: BundleUdpCla { agentModule = "^.agent"; }
+        delivery: BundleDeliveryProbe if registered;
+        endpoint: BundleExampleEndpoint if registered { role = "consume"; }
+    connections allowunconnected:
+        socketIn --> cla.socketIn;
+        cla.socketOut --> socketOut;
+        cla.bundleOut --> agent.bundleIn;
+        endpoint.registrationOut --> agent.registrationIn++ if registered;
+        agent.consumerOut++ --> delivery.in if registered;
+        delivery.out --> endpoint.consumerIn if registered;
+}
+
+network AdapterFixture
+{
+    submodules:
+        configurator: Ipv4NetworkConfigurator;
+        sensor: StandardHost;
+        relay: StandardHost;
+        receiver: StandardHost;
+        probe: AdapterProbe;
+    connections:
+        sensor.pppg++ <--> { datarate = 1Mbps; delay = 1ms; } <--> relay.pppg++;
+        relay.pppg++ <--> { datarate = 1Mbps; delay = 1ms; } <--> receiver.pppg++;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AdapterFixture
+sim-time-limit = 6s
+simtime-resolution = ns
+output-scalar-file = "case-${case}.sca"
+*.probe.scenario = ${case=0..8}
+*.sensor.numApps = 1
+**.numApps = 2
+**.app[0].typename = "AdapterApp"
+**.app[1].typename = "BundleTcpCla"
+**.app[1].agentModule = "^.app[0].agent"
+*.relay.app[1].active = true
+*.relay.app[1].peerAddress = "receiver"
+*.relay.app[1].peerNodeId = "dtn://sink/"
+*.receiver.app[1].peerNodeId = "dtn://relay/"
+*.receiver.app[1].transferMru = ${case} == 0 || ${case} == 2 ? 32B : 256B
+*.receiver.app[1].segmentMru = ${case} == 0 || ${case} == 2 ? 32B : 256B
+*.sensor.app[0].agent.sourceEid = "dtn://sensor/"
+*.relay.app[0].agent.sourceEid = "dtn://relay/"
+*.receiver.app[0].agent.sourceEid = "dtn://sink/"
+*.sensor.app[0].cla.localPort = 9010
+*.relay.app[0].cla.localPort = 9020
+*.receiver.app[0].cla.localPort = 9030
+*.sensor.app[0].cla.peers = "relay%ppp0 9020 256"
+*.receiver.app[0].cla.peers = "relay%ppp1 9020 256"
+*.relay.app[0].cla.peers = ${case} == 0 ? "receiver 9030 256 sensor 9010 256" : "receiver 9030 68 sensor 9010 256"
+*.relay.app[0].cla.routes = ${case} < 3 ? "dtn://sink/app 0 dtn://sensor/ 1" : "dtn://sensor/ 1"
+*.relay.app[0].cla.contacts = "0 2 2.2 1 2.3 2.5"
+*.receiver.app[0].registered = ${case} < 3 || ${case} >= 7
+*.receiver.app[0].delivery.expected = ${case} == 0 || ${case} == 1 || ${case} == 8 ? 1 : 0
+*.receiver.app[0].agent.maxStoredBytes = ${case} == 7 ? 1B : 1MiB
+*.sensor.app[0].agent.enableForwardingReports = true
+*.relay.app[0].agent.enableForwardingReports = ${case} >= 3 && ${case} != 5
+*.relay.app[0].agent.retireOnTcpNotAcceptable = ${case} == 3 || ${case} >= 5
+
+%extraargs: -r 0..8
+%contains: stdout
+Run statistics: total 9, successful 9
+%contains: case-1.sca
+scalar AdapterFixture.relay.app[0].cla refusedSize 1
+%contains: case-2.sca
+scalar AdapterFixture.relay.app[0].cla refusedSize 1
+%contains: case-3.sca
+scalar AdapterFixture.relay.app[0].agent retiredNotAcceptable 1
+%contains: case-0.sca
+scalar AdapterFixture.relay.app[1] sentSegments 0
+%contains: case-1.sca
+scalar AdapterFixture.relay.app[0].cla submitted 0
+%contains: case-2.sca
+scalar AdapterFixture.relay.app[0].cla submitted 0
+%contains: case-2.sca
+scalar AdapterFixture.relay.app[1] sentSegments 0
+%contains: case-3.sca
+scalar AdapterFixture.relay.app[1] sentSegments 1

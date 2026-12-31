@@ -89,7 +89,8 @@ class OpenSslBundleTcpTls : public BundleTcpTls
         auto ssl = static_cast<SSL *>(X509_STORE_CTX_get_ex_data(store, SSL_get_ex_data_X509_STORE_CTX_idx()));
         auto owner = static_cast<const OpenSslBundleTcpTls *>(SSL_get_app_data(ssl));
         const auto certificate = X509_STORE_CTX_get_current_cert(store);
-        if (permitsBundleSecurity(certificate) && matchesNode(certificate, owner->peerNode))
+        if (X509_get_version(certificate) == X509_VERSION_3 && permitsBundleSecurity(certificate) &&
+            matchesNode(certificate, owner->peerNode))
             return 1;
         X509_STORE_CTX_set_error(store, X509_V_ERR_CERT_REJECTED);
         return 0;

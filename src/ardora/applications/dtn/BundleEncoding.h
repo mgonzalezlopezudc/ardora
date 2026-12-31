@@ -17,6 +17,15 @@ namespace inet::dtn {
 
 class IBundleSecurity;
 
+/// Optional wire fields for unprotected whole data bundles. Mutable
+/// extension blocks always use CRC-32C, including after a relay rewrite.
+struct BundleOriginOptions
+{
+    bool useCrc16 = false;
+    bool includeAge = false;
+    int hopLimit = -1; // Omit Hop Count unless the producer selects a limit.
+};
+
 /**
  * @ingroup maritime_dtn
  *
@@ -211,9 +220,11 @@ class INET_API BundleEncoding
                                  bool replicatedOnly);
     static bool isSameNode(const std::string& first, const std::string& second);
     static size_t getEncodedSize(const BundlePrimaryBlock& primary, size_t payloadLength,
-                                 std::optional<BundleDecodeResult::Fragment> fragment = std::nullopt);
+                                 std::optional<BundleDecodeResult::Fragment> fragment = std::nullopt,
+                                 BundleOriginOptions options = {});
     static std::vector<uint8_t> encode(const BundlePrimaryBlock& primary, const std::vector<uint8_t>& payload,
-                                       std::optional<BundleDecodeResult::Fragment> fragment = std::nullopt);
+                                       std::optional<BundleDecodeResult::Fragment> fragment = std::nullopt,
+                                       BundleOriginOptions options = {});
     /// The block offsets come from a successful decode of the same wire.
     static std::optional<std::vector<uint8_t>> advanceAge(const std::vector<uint8_t>& wire,
                                                          const BundleDecodeResult::AgeBlock& age, uint64_t residenceMs);

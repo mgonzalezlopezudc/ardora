@@ -26,6 +26,9 @@ message BundleRequest
     bool requestForwardingReport = false;
     bool requestDeletionReport = false;
     bool reportStatusTime = false;
+    bool useCrc16 = false; // X-25 for the primary and payload.
+    bool includeBundleAge = false;
+    int hopLimit = -1; // Omit the block, or request 1 through 255 hops.
     uint8_t adu[];
 }
 

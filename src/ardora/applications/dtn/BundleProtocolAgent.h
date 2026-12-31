@@ -139,6 +139,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     size_t refragmentPayloadBytes = 0;
     bool forwardFragments = false;
     bool forwardHopCount = false;
+    bool zeroCreationTime = false;
     bool attachPreviousNode = false;
     bool bpsecWaypoint = false;
     bool acceptBpsecWaypointHopCount = false;

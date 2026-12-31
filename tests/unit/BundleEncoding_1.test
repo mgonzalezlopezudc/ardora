@@ -76,6 +76,10 @@ withPreviousNode[decodedPreviousNode.previousNodeBlock->end - 1] ^= 1;
 if (BundleEncoding::decode(withPreviousNode, 1000).status != BundleDecodeStatus::BAD_CRC)
     throw cRuntimeError("Bundle with invalid Previous Node CRC was accepted");
 const auto crc16Wire = fromHex("9f8907040182016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d042315d860101000141aa42e60eff");
+const BundleOriginOptions crc16Options{true, false, -1};
+if (BundleEncoding::encode(primary, {0xaa}, std::nullopt, crc16Options) != crc16Wire ||
+    BundleEncoding::getEncodedSize(primary, 1, std::nullopt, crc16Options) != crc16Wire.size())
+    throw cRuntimeError("X-25 primary or payload differs from the independent vector");
 const auto crc16Decoded = BundleEncoding::decode(crc16Wire, 1000);
 if (crc16Decoded.status != BundleDecodeStatus::ACCEPTED || crc16Decoded.primary.source != primary.source ||
     crc16Decoded.primary.destination != primary.destination || crc16Decoded.payloadLength != 1 ||
@@ -877,6 +881,21 @@ for (auto reason : {"08", "0b"}) {
         BundleEncoding::encodeStatusReport(*report) != fromHex("820184" + items + reason + sensorEid + "821907d007"))
         throw cRuntimeError("Wrong combined reception and deletion for reason %s", reason);
 }
+// Extension items are syntactically checked, never mapped to one of the
+// four known assertions. Distinct times expose a displaced deletion time.
+for (const auto items : {"8481f481f481f482f5190bbc", "8581f481f481f482f5190bbc81f4",
+                         "8681f481f481f482f5190bbc81f482f5190bbd"}) {
+    const auto extended = statusVector(items, true);
+    if (extended.status != BundleDecodeStatus::ACCEPTED || !extended.statusReport ||
+        extended.statusReport->assertion != BundleStatusAssertion::DELETION ||
+        extended.statusReport->statusTimeMs != 3004 || !extended.statusReport->earlierAssertions.empty() ||
+        extended.statusReport->subjectSequence != 7 || extended.statusReport->subjectSource != "dtn://sensor/")
+        throw cRuntimeError("Extra status item changed the deletion assertion");
+}
+expectStatus("Only the extra status is set", statusVector("8581f481f481f481f481f5", false).status, BundleDecodeStatus::UNSUPPORTED);
+expectStatus("Extra item has a numeric indicator", statusVector("8581f581f481f481f48101", false).status, BundleDecodeStatus::MALFORMED);
+expectStatus("Extra item has a time on false", statusVector("8581f581f481f481f482f400", false).status, BundleDecodeStatus::MALFORMED);
+expectStatus("Extra item omits the requested time", statusVector("8582f50081f481f481f481f5", false).status, BundleDecodeStatus::UNSUPPORTED);
 const auto zeroTime = statusVector("8482f50081f481f481f4", false);
 if (zeroTime.status != BundleDecodeStatus::ACCEPTED || !zeroTime.statusReport || zeroTime.statusReport->statusTimeMs != 0)
     throw cRuntimeError("Explicit DTN time zero was lost");

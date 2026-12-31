@@ -1,0 +1,182 @@
+%description:
+RFC 9171 sections 4.2.2, 4.4.2, 4.4.3 and 5.4. Originate whole data with
+CRC-16, Bundle Age and Hop Count. Compare complete bytes at each BPA
+handoff on a zero-transit-time path. Retries must not accumulate age.
+
+%file: OriginProbe.cc
+#include "../TestBytes.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
+
+using namespace inet;
+using namespace inet::dtn;
+
+class OriginProbe : public cSimpleModule
+{
+    int run = 0;
+    int responses = 0;
+    int snapshots = 0;
+
+    BundleProtocolAgent *agent(const char *name) const
+    {
+        return check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule(name));
+    }
+
+    bool zeroTime() const { return run == 2 || run == 4; }
+    bool age() const { return run == 1 || zeroTime(); }
+    int limit() const { return run == 3 ? 1 : run == 4 ? 255 : -1; }
+
+    BundleIdentity identity(bool later = false) const
+    {
+        return {"dtn://sensor/", zeroTime() ? 0u : later ? 2001u : 2000u, zeroTime() && later ? 1u : 0u};
+    }
+
+    void initialize() override
+    {
+        run = par("scenario");
+        // Neither invalid limit may reserve an identity or emit a bundle.
+        for (int i = 0; i < 4; ++i) {
+            auto request = new BundleRequest("sample");
+            request->setProducerId("probe");
+            request->setDestination("dtn://sink/app");
+            request->setLifetimeMs(256);
+            request->setRequestId(i);
+            request->setAduArraySize(1);
+            request->setAdu(0, 0xaa);
+            request->setUseCrc16(run == 0 || run == 4);
+            request->setIncludeBundleAge(run == 1 || run == 4);
+            request->setHopLimit(i == 0 ? 0 : i == 1 ? 256 : limit());
+            sendDelayed(request, SimTime(i == 3 ? 1001 : 1000, SIMTIME_MS), "requestOut");
+        }
+        for (int ms : {1000, 1023, 1024, 1256, 1257, 1258}) {
+            auto check = new cMessage("sample forwarding");
+            check->setSchedulingPriority(2);
+            scheduleAt(SimTime(ms, SIMTIME_MS), check);
+        }
+    }
+
+    std::vector<uint8_t> expected(int hop) const
+    {
+        // Independent reflected polynomial division over each complete block
+        // with zero-filled CRC value. X-25 and Castagnoli check values on
+        // "123456789" are 906e and e3069283 respectively.
+        const char *headers[] = {
+            "9f8907040182016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d000190100420d6c",
+            "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821907d00019010044e5cf703d",
+            "9f8907040282016a2f2f73696e6b2f6170708201692f2f73656e736f722f82010082000019010044259a49a3",
+            "9f8907040182016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100820000190100425a7b"
+        };
+        const char *ages[] = {"86070200024100446bf35568", "86070200024117442db699fb",
+                              "8607020002421818447bd47b96", "860702000243190100448a9da405"};
+        const char *hops[] = {"860a030002448218ff014482b1aa7f", "860a030002448218ff0244b60d61a5",
+                              "860a030002448218ff0344593d0abc"};
+        std::string hex = headers[run == 3 ? 1 : run == 4 ? 3 : run];
+        if (age())
+            hex += ages[snapshots];
+        if (run == 3)
+            hex += "860a02000243820101443c42bf57";
+        if (run == 4)
+            hex += hops[hop];
+        hex += run == 0 || run == 4 ? "860101000141aa42e60eff" : "860101000241aa446c831d64ff";
+        return fromHex(hex);
+    }
+
+    void handleMessage(cMessage *msg) override
+    {
+        std::unique_ptr<cMessage> owner(msg);
+        if (!msg->isSelfMessage()) {
+            auto result = check_and_cast<BundleRequestResult *>(msg);
+            const auto id = identity(responses == 3);
+            if (responses >= 4 || result->getRequestId() != unsigned(responses) ||
+                result->getOutcome() != (responses < 2 ? BUNDLE_INVALID : BUNDLE_ACCEPTED) ||
+                (responses >= 2 && (result->getSource() != id.source || result->getCreationMs() != id.creationMs ||
+                                    result->getSequence() != id.sequence)))
+                throw cRuntimeError("Wrong admission or sequence for request %d", responses);
+            ++responses;
+            return;
+        }
+        auto origin = agent("origin");
+        auto relay = agent("relay");
+        auto next = agent("nextHop");
+        const auto id = identity();
+        const size_t records = snapshots == 0 || snapshots == 4 ? 1 : snapshots == 5 ? 0 : 2;
+        if (responses != (snapshots == 0 ? 3 : 4) || origin->getForwardingRecords().size() != records ||
+            (snapshots > 0 && origin->getForwardingExpiry(identity(true)).has_value() != (snapshots < 5)))
+            throw cRuntimeError("Unexpected origin queue at snapshot %d", snapshots);
+        if (snapshots < 4) {
+            const auto& record = origin->getForwardingRecords().at(id);
+            if (record.ageBlock.has_value() != age() || (record.ageBlock && record.ageBlock->valueMs != 0) ||
+                record.hopCountBlock.has_value() != (limit() != -1) ||
+                (record.hopCountBlock && (record.hopCountBlock->count || record.hopCountBlock->limit != unsigned(limit()))))
+                throw cRuntimeError("Initial extension state changed");
+            int hop = 0;
+            for (auto node : {origin, relay, next}) {
+                if (snapshots < hop || (hop && run == 3))
+                    break;
+                auto bytes = node->prepareForwardingData(id)->getBytes();
+                if (bytes != expected(hop) || node->getForwardingExpiry(id) != SimTime(1257, SIMTIME_MS))
+                    throw cRuntimeError("Wrong forwarding bytes or expiry in case %d snapshot %d hop %d", run, snapshots, hop);
+                if (hop < 2 && snapshots == hop + 1) {
+                    const auto outcome = (hop ? next : relay)->admitTcpBundle(std::move(bytes));
+                    if (outcome != (run == 3 ? BundleStore::Admission::INVALID : BundleStore::Admission::ACCEPTED))
+                        throw cRuntimeError("Unexpected forwarding disposition");
+                }
+                ++hop;
+            }
+        }
+        else if (origin->getForwardingExpiry(id) || relay->getForwardingExpiry(id) || next->getForwardingExpiry(id))
+            throw cRuntimeError("Expired bundle survived");
+        ++snapshots;
+    }
+
+    void finish() override
+    {
+        if (responses != 4 || snapshots != 6)
+            throw cRuntimeError("Missing origin observations");
+    }
+};
+
+Define_Module(OriginProbe);
+
+%file: fixture.ned
+import ardora.applications.dtn.BundleProtocolAgent;
+
+simple OriginProbe
+{
+    parameters:
+        int scenario;
+        @class(::OriginProbe);
+    gates:
+        output requestOut;
+        input resultIn;
+}
+
+network BundleOriginOptionsTest
+{
+    submodules:
+        origin: BundleProtocolAgent {
+            sourceEid = "dtn://sensor/";
+            producerIds = "probe";
+        }
+        relay: BundleProtocolAgent { sourceEid = "dtn://relay/"; }
+        nextHop: BundleProtocolAgent { sourceEid = "dtn://next/"; }
+        probe: OriginProbe;
+    connections allowunconnected:
+        probe.requestOut --> origin.producerIn++;
+        origin.producerOut++ --> probe.resultIn;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = BundleOriginOptionsTest
+sim-time-limit = 1260ms
+simtime-resolution = ns
+*.probe.scenario = ${case=0..4}
+*.origin.zeroCreationTime = ${case} == 2 || ${case} == 4
+*.relay.forwardHopCount = true
+*.nextHop.forwardHopCount = true
+**.epochOffsetMs = 1000
+output-scalar-file = "case-${case}.sca"
+
+%extraargs: -r 0..4
+%contains: stdout
+Run statistics: total 5, successful 5

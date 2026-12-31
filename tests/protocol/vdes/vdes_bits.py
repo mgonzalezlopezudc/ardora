@@ -149,7 +149,53 @@ def compare(label, actual, expected):
         raise ValueError(f"{label} bit {index} is {actual[index]}, expected {reference[index]}")
 
 
+def etsi_crc16(data):
+    # ETSI EN 301 545-2 V1.4.1 (2024-01), section 7.3.4, Figure 7-10,
+    # p. 145. In position A the input passes through while feedback enters
+    # stage 1 and the taps after stages 2 and 15. Position B drains the
+    # register from its far end with feedback disabled and zero input.
+    register = [0] * 16
+    for bit in data:
+        feedback = bit ^ register[-1]
+        register = [feedback, *register[:-1]]
+        register[2] ^= feedback
+        register[15] ^= feedback
+    return reversed(register)
+
+
+def check_fields(link, information, coded):
+    if link <= 3:
+        # A3 Tables 18 and 24. End of data and CRC to end of the
+        # pre-scrambler block covers exactly five terrestrial symbols.
+        compare(f"Link {link} unused termination field",
+                coded[{1: 384, 2: 896, 3: 1408}[link]:], [0] * 10)
+    if link == 20:
+        data = map(int, information[:-16])
+        compare("Link 20 Figure 7-10 CRC-16", information[-16:], etsi_crc16(data))
+
+
+def check_burst(link, fields):
+    information, interleaved, coded, mapped = fields
+    check_fields(link, information, coded)
+    expected = stages(link, list(map(int, information)))
+    for stage, actual, vector in zip(("interleaver", "encoder", "output"),
+                                     (interleaved, coded, mapped), expected):
+        compare(f"Link {link} {stage}", actual, vector)
+
+
+def check_followups(stream, reference):
+    for line, (link, repeated) in zip(stream, ((1, False), (1, True), (2, False),
+                                             (3, False), (20, False)), strict=True):
+        kind, link_text, *fields = line.split()
+        if kind != "burst" or int(link_text) != link:
+            raise ValueError(f"Expected a follow-up burst on Link {link}")
+        if (fields[0] == reference[link]) != repeated:
+            raise ValueError(f"Unexpected follow-up information word on Link {link}")
+        check_burst(link, fields)
+
+
 def check(stream):
+    reference = {}
     pending = {("burst", link, 0) for link in UNCODED.keys() | CODES.keys()}
     pending.add(("zero", 28, 0))
     for link in CODES:
@@ -172,13 +218,11 @@ def check(stream):
             compare("Zero block before scrambling", before, [0] * 84544)
             compare("Link 28 scrambler", after, scramble([0] * 84544))
         else:
-            information, interleaved, coded, mapped = fields
-            expected = stages(link, list(map(int, information)))
-            for stage, actual, vector in zip(("interleaver", "encoder", "output"),
-                                             (interleaved, coded, mapped), expected):
-                compare(f"Link {link} {stage}", actual, vector)
+            check_burst(link, fields)
+            reference[link] = fields[0]
     if pending:
         raise ValueError(f"Missing records {sorted(pending)}")
+    return reference
 
 
 def fnv1a64(bits):
@@ -191,9 +235,14 @@ def fnv1a64(bits):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", type=argparse.FileType("r"))
+    parser.add_argument("--followups", type=argparse.FileType("r"))
     args = parser.parse_args()
+    if args.followups and not args.check:
+        parser.error("--followups requires --check")
     if args.check:
-        check(args.check)
+        reference = check(args.check)
+        if args.followups:
+            check_followups(args.followups, reference)
         return
     for line in sys.stdin:
         if not line.strip():

@@ -1,10 +1,10 @@
 %description:
-M.2092-2 A2-1.2.3.5 and A2-1.2.5. Observe information bits and mapped
-lengths at actual RF departure. Repeat the same transmissions without the
-bit model. The packet and airtime must be identical in both runs.
+Observe M.2092-2 turbo inputs, Link 20 CRC-16, and uncoded ASM data and
+termination bits at the radio departure signal. Repeat the transmissions
+without the bit model and check packet bytes and airtime in both runs.
 
 %extraargs: -r 0..1
-%postrun-command: python3 ../../vdes_bits.py --check bursts.txt
+%postrun-command: python3 ../../vdes_bits.py --check bursts.txt --followups followups.txt
 
 %file: test.cc
 #include <fstream>
@@ -24,34 +24,79 @@ using namespace units::values;
 
 class TransmissionBitsProbe : public cSimpleModule, public cListener
 {
+    enum Stimulus { REFERENCE, ALTERNATE, REPEAT };
+
     struct Burst {
         int id, bandwidth, symbols, rate, channelBits;
         uint64_t fingerprint;
+        Stimulus stimulus;
     };
 
     // Tables 7–11. The terrestrial VDE fingerprints cover all mapped
     // bits using Table 3 codewords and a separate Python implementation
     // of Tables 4–6 and Figure 9. Link 5 checks the published A3-8(e)
     // data alone. FNV-1a consumes each individual bit as a byte.
-    static constexpr std::array<Burst, 15> bursts{{
-        {1, 16000, 248, 9600, 394, 0},
-        {2, 16000, 504, 9600, 906, 0},
-        {3, 16000, 760, 9600, 1418, 0},
-        {4, 16000, 691, 9600, 1280, 0},
-        {5, 16000, 248, 9600, 394, 0x8ee8d1fca0f3d725ULL},
-        {6, 16000, 504, 9600, 906, 0},
-        {7, 16000, 760, 9600, 1418, 0},
-        {11, 25000, 496, 19200, 874, 0xe28a322ea8522d51ULL},
-        {17, 100000, 1984, 76800, 3754, 0xd4a4da90ed935bc5ULL},
-        {19, 100000, 1984, 76800, 7508, 0xed3ec4b82380c87cULL},
-        {20, 50000, 263, 2100, 402, 0},
-        {21, 50000, 627, 33600, 1112, 0},
-        {25, 50000, 10046, 4200, 9562, 0},
-        {28, 100000, 86112, 36000, 84544, 0},
-        {32, 50000, 1645, 4200, 1269, 0}
+    static constexpr std::array<Burst, 20> bursts{{
+        {1, 16000, 248, 9600, 394, 0, REFERENCE},
+        {2, 16000, 504, 9600, 906, 0, REFERENCE},
+        {3, 16000, 760, 9600, 1418, 0, REFERENCE},
+        {4, 16000, 691, 9600, 1280, 0, REFERENCE},
+        {5, 16000, 248, 9600, 394, 0x8ee8d1fca0f3d725ULL, REFERENCE},
+        {6, 16000, 504, 9600, 906, 0, REFERENCE},
+        {7, 16000, 760, 9600, 1418, 0, REFERENCE},
+        {11, 25000, 496, 19200, 874, 0xe28a322ea8522d51ULL, REFERENCE},
+        {17, 100000, 1984, 76800, 3754, 0xd4a4da90ed935bc5ULL, REFERENCE},
+        {19, 100000, 1984, 76800, 7508, 0xed3ec4b82380c87cULL, REFERENCE},
+        {20, 50000, 263, 2100, 402, 0, REFERENCE},
+        {21, 50000, 627, 33600, 1112, 0, REFERENCE},
+        {25, 50000, 10046, 4200, 9562, 0, REFERENCE},
+        {28, 100000, 86112, 36000, 84544, 0, REFERENCE},
+        {32, 50000, 1645, 4200, 1269, 0, REFERENCE},
+        {1, 16000, 248, 9600, 394, 0, ALTERNATE},
+        {1, 16000, 248, 9600, 394, 0, REPEAT},
+        {2, 16000, 504, 9600, 906, 0, ALTERNATE},
+        {3, 16000, 760, 9600, 1418, 0, ALTERNATE},
+        {20, 50000, 263, 2100, 402, 0, ALTERNATE}
     }};
-    std::ofstream capture;
+    std::ofstream capture, followups;
     size_t departures = 0;
+
+    static Ptr<BytesChunk> alternateFrame(int id)
+    {
+        if (id == 20) {
+            auto message = makeShared<sat::VdeSatShortUplink>();
+            message->setSourceId(123456789);
+            message->setDestinationId(987654321);
+            message->setData(0x96);
+            return sat::encodeVdeSatFrame(id, message);
+        }
+        auto message = makeShared<asm_::AsmIndividualMessage>();
+        message->setSessionId(56);
+        message->setSourceId(123456789);
+        message->setDestinationId(987654321);
+        message->setApplicationId(0x4ca7);
+        message->setPayloadBitsArraySize(16);
+        for (int i = 0; i < 16; ++i)
+            message->setPayloadBits(i, (0x7fa5 >> (15 - i)) & 1);
+        message->setChunkLength(b(120));
+        return asm_::encodeAsmDeliveryFrame(id, message);
+    }
+
+    static std::vector<uint8_t> expectedAlternate(int id)
+    {
+        // Table 87 occupies all ten data bytes, whereas the Table 74
+        // paging response fills its three unused bytes before the CRC.
+        if (id == 20)
+            return fromHex("17075bcd153ade68b1966bd4");
+        // Table 30 header, application identifier and two payload octets.
+        // Table 24 sets the padded data length for each slot count.
+        auto expected = fromHex("41c03ade68a9d6f34588204ca77fa5");
+        expected.resize(44 + 64 * (id - 1));
+        // A2-1.2.5 CRC-32 remainders from polynomial long division.
+        const auto crc = fromHex(std::array{"978d0de2", "2d804ca4", "9b7c8458"}.at(id - 1));
+        expected.insert(expected.end(), crc.begin(), crc.end());
+        return expected;
+    }
 
     static std::string sequence(const BitVector& bits)
     {
@@ -61,12 +106,16 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
         return result.empty() ? "-" : result;
     }
 
-    void record(int id, const VdesTransmissionBits& model)
+    static void recordBurst(std::ostream& out, int id, const VdesTransmissionBits& model)
     {
-        capture << "burst " << id << " " << sequence(model.getInformationBits()) << " "
-                << sequence(model.getInterleavedBits()) << " " << sequence(model.getScramblerInput())
-                << " " << sequence(*model.getAllBits()) << "\n";
+        out << "burst " << id << " " << sequence(model.getInformationBits()) << " "
+            << sequence(model.getInterleavedBits()) << " " << sequence(model.getScramblerInput())
+            << " " << sequence(*model.getAllBits()) << "\n";
+    }
 
+    void recordReference(int id, const VdesTransmissionBits& model)
+    {
+        recordBurst(capture, id, model);
         // Synthetic inputs exercise the same encoder without sending
         // invalid MAC frames. Each input position has a unique binary tag.
         const auto& mode = getVdesPhyMode(id);
@@ -115,6 +164,8 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
         if (par("enabled").boolValue()) {
             capture.exceptions(std::ios::failbit | std::ios::badbit);
             capture.open("bursts.txt");
+            followups.exceptions(std::ios::failbit | std::ios::badbit);
+            followups.open("followups.txt");
         }
         getParentModule()->getSubmodule("radioMedium")->subscribe(IRadioMedium::signalAddedSignal, this);
         int start = 1;
@@ -129,7 +180,7 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
                 frame = asm_::encodeAsmDeliveryFrame(5, ack);
             }
             else
-                frame = encodedFrame(burst.id);
+                frame = burst.stimulus == ALTERNATE ? alternateFrame(burst.id) : encodedFrame(burst.id);
             auto packet = new Packet(burst.id == 4 ? "Satellite ASM" : "VDES test block", frame);
             if (burst.id >= 20)
                 packet->addTag<VdesModeReq>()->setLinkId(burst.id);
@@ -152,8 +203,11 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
         const auto tx = check_and_cast<const ITransmission *>(value);
         const auto& burst = bursts.at(departures++);
         const auto id = burst.id;
-        const auto expected = id == 5 ?
-            fromHex("51c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c") : expectedInformation(id);
+        std::vector<uint8_t> expected;
+        if (id == 5)
+            expected = fromHex("51c03ade68a9d6f345880000c8000000000000000000000000000000000000005af2947c");
+        else
+            expected = burst.stimulus == ALTERNATE ? expectedAlternate(id) : expectedInformation(id);
         auto wire = expected;
         if (id < 20)
             wire.insert(wire.begin(), id);
@@ -176,7 +230,10 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
         if (model->getHeaderLength() != b(header) || model->getDataLength() != b(burst.channelBits) ||
             !output || output->getSize() != header + burst.channelBits)
             throw cRuntimeError("Wrong mapped length on link %d", id);
-        record(id, *model);
+        if (burst.stimulus == REFERENCE)
+            recordReference(id, *model);
+        else
+            recordBurst(followups, id, *model);
         if (burst.fingerprint) {
             uint64_t hash = 14695981039346656037ULL;
             for (unsigned i = id == 5 ? header : 0; i < output->getSize(); ++i)
@@ -190,6 +247,8 @@ class TransmissionBitsProbe : public cSimpleModule, public cListener
     {
         if (capture.is_open())
             capture.close();
+        if (followups.is_open())
+            followups.close();
         if (departures != bursts.size() || satelliteBroadcasts != 1)
             throw cRuntimeError("Missing VDES transmissions");
         EV_INFO << "VDES transmission bits passed" << endl;
@@ -250,7 +309,7 @@ network TransmissionBitsFixture
 [General]
 network = TransmissionBitsFixture
 ned-path = .;../../fixture
-sim-time-limit = 46s
+sim-time-limit = 61s
 cmdenv-event-banners = false
 *.probe.enabled = ${enabled=false,true}
 *.radio.transmitter.encodeBits = ${enabled}

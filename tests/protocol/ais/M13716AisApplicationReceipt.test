@@ -1,0 +1,280 @@
+%description:
+Exercise a fixture-local drill reporting service over AIS Messages 6 and 12.
+The receiving application records the drill number, then sends a separate
+processing receipt in Message 8. Compare prompt processing, delayed
+processing, no processing, a suppressed receipt, and an unrelated receipt.
+Every run retains the production Message 7 or 13 link acknowledgement.
+
+%extraargs: -r 0..9
+
+%includes:
+#include "AisCheck.h"
+#include "AisTestSupport.h"
+#include "ardora/linklayer/ais/AisSocket.h"
+
+%global:
+using namespace inet;
+using namespace inet::ais;
+
+constexpr uint32_t senderMmsi = 244001001;
+constexpr uint32_t peerMmsi = 244001002;
+constexpr uint32_t linkSequence = 2;
+constexpr uint8_t drillNumber = 42;
+// Fixture-local application format. Neither DAC/FI pair claims an allocation.
+constexpr uint32_t drillDac = 0;
+constexpr uint32_t reportFunction = 0;
+constexpr uint32_t receiptFunction = 1;
+
+enum class Scenario { PROMPT, DELAYED, UNPROCESSED, SUPPRESSED, UNRELATED };
+
+class DrillApp : public cSimpleModule, public AisSocket::Callback
+{
+  public:
+    struct Outcomes {
+        simtime_t linkCompletedAt;
+        simtime_t deliveredAt;
+        simtime_t recordedAt;
+        simtime_t receiptAcceptedAt;
+        int recordedDrill = -1;
+        int receiptIndications = 0;
+        int receiptsSent = 0;
+        bool checkpointSeen = false;
+    };
+
+  private:
+    AisSocket socket;
+    cMessage *action = nullptr;
+    bool sender = false;
+    bool binary = false;
+    Scenario scenario = Scenario::PROMPT;
+    uint64_t requestId = 0;
+    uint64_t receiptId = 0;
+    uint8_t pendingDrill = 0;
+    Outcomes outcomes;
+
+    void initialize() override
+    {
+        sender = getParentModule()->isName("ship");
+        binary = par("binary");
+        scenario = static_cast<Scenario>(par("scenario").intValue());
+        socket.setCallback(this);
+        socket.setOutputGate(gate("socketOut"));
+        action = new cMessage("drill service");
+        scheduleAt(sender ? SimTime(130) : SimTime(129), action);
+    }
+
+    void handleMessage(cMessage *message) override
+    {
+        if (message != action)
+            socket.processMessage(message);
+        else if (!socket.isOpen())
+            socket.bind();
+        else if (sender) {
+            AIS_CHECK(outcomes.linkCompletedAt > SIMTIME_ZERO);
+            AIS_CHECK((outcomes.receiptAcceptedAt > SIMTIME_ZERO) == (scenario == Scenario::PROMPT));
+            outcomes.checkpointSeen = true;
+        }
+        else {
+            AIS_CHECK(outcomes.recordedAt == SIMTIME_ZERO && outcomes.deliveredAt < simTime());
+            outcomes.recordedDrill = pendingDrill;
+            outcomes.recordedAt = simTime();
+            if (scenario != Scenario::SUPPRESSED) {
+                const auto receivedDrill = static_cast<uint8_t>(outcomes.recordedDrill);
+                const auto receiptDrill = scenario == Scenario::UNRELATED ? uint8_t(receivedDrill + 1) : receivedDrill;
+                receiptId = socket.broadcast(drillDac, receiptFunction, {receiptDrill});
+            }
+        }
+    }
+
+    void socketBound(AisServiceResult result) override
+    {
+        AIS_CHECK(result == AIS_SUCCESS);
+        if (sender) {
+            requestId = binary ?
+                socket.addressedBinary(peerMmsi, linkSequence, drillDac, reportFunction, {drillNumber}) :
+                socket.addressedSafety(peerMmsi, linkSequence, "DRILL 42");
+            scheduleAt(SimTime(155), action);
+        }
+    }
+
+    void socketClosed() override {}
+
+    void addressedCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(sender && id == requestId && result == AIS_SUCCESS && outcomes.linkCompletedAt == SIMTIME_ZERO);
+        outcomes.linkCompletedAt = simTime();
+    }
+
+    void addressedReceived(const AisAddressedMessage& message, int) override
+    {
+        AIS_CHECK(!sender && outcomes.deliveredAt == SIMTIME_ZERO);
+        AIS_CHECK(message.getMmsi() == senderMmsi && message.getDestination() == peerMmsi);
+        if (binary) {
+            const auto payload = check_and_cast<const AisBinaryAddressed *>(&message);
+            AIS_CHECK(payload->getDac() == drillDac && payload->getFi() == reportFunction);
+            AIS_CHECK(payload->getApplicationDataArraySize() == 1);
+            pendingDrill = payload->getApplicationData(0);
+        }
+        else {
+            const auto payload = check_and_cast<const AisSafetyAddressed *>(&message);
+            const std::string text = payload->getText();
+            AIS_CHECK(text.size() == 8 && text.compare(0, 6, "DRILL ") == 0);
+            AIS_CHECK(text[6] >= '0' && text[6] <= '9' && text[7] >= '0' && text[7] <= '9');
+            pendingDrill = std::stoi(text.substr(6));
+        }
+        AIS_CHECK(pendingDrill == drillNumber);
+        outcomes.deliveredAt = simTime();
+        if (scenario != Scenario::UNPROCESSED)
+            scheduleAt(simTime() + SimTime(scenario == Scenario::DELAYED ? 35 : 10), action);
+    }
+
+    void broadcastCompleted(uint64_t id, AisServiceResult result) override
+    {
+        AIS_CHECK(!sender && id == receiptId && result == AIS_SUCCESS);
+        ++outcomes.receiptsSent;
+    }
+
+    void broadcastReceived(const AisBinaryBroadcast& message, int) override
+    {
+        AIS_CHECK(sender && message.getMmsi() == peerMmsi);
+        AIS_CHECK(message.getDac() == drillDac && message.getFi() == receiptFunction);
+        AIS_CHECK(message.getApplicationDataArraySize() == 1);
+        ++outcomes.receiptIndications;
+        if (message.getApplicationData(0) == drillNumber) {
+            AIS_CHECK(outcomes.receiptAcceptedAt == SIMTIME_ZERO);
+            outcomes.receiptAcceptedAt = simTime();
+        }
+    }
+
+  public:
+    const Outcomes& getOutcomes() const { return outcomes; }
+    ~DrillApp() override { cancelAndDelete(action); }
+};
+Define_Module(DrillApp);
+
+class DrillObserver : public inet::aistest::ObservationProbe
+{
+    const DrillApp::Outcomes& outcomesAt(const char *station) const
+    {
+        return check_and_cast<DrillApp *>(getParentModule()->getSubmodule(station)->getSubmodule("app"))->getOutcomes();
+    }
+
+    void verify() const override
+    {
+        const auto scenario = static_cast<Scenario>(par("scenario").intValue());
+        const int requestType = par("binary").boolValue() ? 6 : 12;
+        const int ackType = requestType + 1;
+        const auto requests = select("ship", true, requestType, requestType);
+        const auto received = select("peer", false, requestType, requestType);
+        const auto acknowledgements = select("ship", false, ackType, ackType);
+        AIS_CHECK(requests.size() == 1 && received.size() == 1 && acknowledgements.size() == 1);
+
+        const auto& request = received.front();
+        const auto data = check_and_cast<const AisAddressedMessage *>(request.report.get());
+        AIS_CHECK(data->getMmsi() == senderMmsi && data->getDestination() == peerMmsi);
+        AIS_CHECK(data->getSequence() == linkSequence && !data->getRetransmit());
+        AIS_CHECK(request.frequency == requests.front().frequency);
+
+        const auto& acknowledgement = acknowledgements.front();
+        const auto ack = check_and_cast<const AisAcknowledgement *>(acknowledgement.report.get());
+        AIS_CHECK(ack->getMmsi() == peerMmsi && ack->getAcknowledgementsArraySize() == 1);
+        AIS_CHECK(ack->getAcknowledgements(0).destination == senderMmsi);
+        AIS_CHECK(ack->getAcknowledgements(0).sequence == linkSequence);
+        AIS_CHECK(acknowledgement.frequency == request.frequency && acknowledgement.frameStart > request.frameEnd);
+
+        const auto& sender = outcomesAt("ship");
+        const auto& peer = outcomesAt("peer");
+        AIS_CHECK(sender.checkpointSeen && sender.linkCompletedAt >= acknowledgement.frameEnd);
+        AIS_CHECK(peer.deliveredAt >= request.frameEnd && peer.deliveredAt < acknowledgement.frameStart);
+        if (scenario == Scenario::UNPROCESSED)
+            AIS_CHECK(peer.recordedAt == SIMTIME_ZERO && peer.recordedDrill == -1);
+        else {
+            AIS_CHECK(peer.recordedDrill == drillNumber && peer.recordedAt > sender.linkCompletedAt);
+            AIS_CHECK(peer.recordedAt - peer.deliveredAt == SimTime(scenario == Scenario::DELAYED ? 35 : 10));
+        }
+
+        const bool sentReceipt = scenario != Scenario::UNPROCESSED && scenario != Scenario::SUPPRESSED;
+        const bool acceptedReceipt = scenario == Scenario::PROMPT || scenario == Scenario::DELAYED;
+        const auto receiptTx = select("peer", true, 8, 8);
+        const auto receiptRx = select("ship", false, 8, 8);
+        AIS_CHECK(receiptTx.size() == size_t(sentReceipt) && receiptRx.size() == size_t(sentReceipt));
+        AIS_CHECK(peer.receiptsSent == int(sentReceipt) && sender.receiptIndications == int(sentReceipt));
+        AIS_CHECK((sender.receiptAcceptedAt > SIMTIME_ZERO) == acceptedReceipt);
+        if (sentReceipt) {
+            const auto& reception = receiptRx.front();
+            const auto receipt = check_and_cast<const AisBinaryBroadcast *>(reception.report.get());
+            AIS_CHECK(receipt->getMmsi() == peerMmsi && receipt->getDac() == drillDac && receipt->getFi() == receiptFunction);
+            AIS_CHECK(receipt->getApplicationDataArraySize() == 1);
+            AIS_CHECK(receipt->getApplicationData(0) == (scenario == Scenario::UNRELATED ? drillNumber + 1 : drillNumber));
+            AIS_CHECK(receiptTx.front().time >= peer.recordedAt && reception.frameEnd > peer.recordedAt);
+            if (acceptedReceipt)
+                AIS_CHECK(sender.receiptAcceptedAt >= reception.frameEnd);
+        }
+    }
+};
+Define_Module(DrillObserver);
+
+%activity:
+EV << "Drill receipt probes compiled\n";
+
+%file: test.ned
+import inet.applications.contract.IApp;
+import inet.common.geometry.common.Wgs84AnchoredGeographicCoordinateSystem;
+import ardora.node.ais.AisVessel;
+import ardora.physicallayer.wireless.ais.AisRadioMedium;
+
+simple DrillApp like IApp
+{
+    parameters:
+        bool binary;
+        int scenario;
+    gates:
+        input socketIn;
+        output socketOut;
+}
+
+simple DrillObserver
+{
+    parameters:
+        bool binary;
+        int scenario;
+}
+
+network AisTestNet
+{
+    submodules:
+        geographicCoordinateSystem: Wgs84AnchoredGeographicCoordinateSystem {
+            sceneLatitude = 52deg;
+            sceneLongitude = 4.5deg;
+        }
+        radioMedium: AisRadioMedium;
+        ship: AisVessel { mmsi = 244001001; hasApp = true; }
+        peer: AisVessel { mmsi = 244001002; hasApp = true; }
+        observer: DrillObserver;
+}
+
+%inifile: omnetpp.ini
+[General]
+network = AisTestNet
+sim-time-limit = 180s
+seed-set = 0
+cmdenv-event-banners = false
+**.mobility.initFromDisplayString = false
+**.mobility.initialZ = 0m
+*.ship.mobility.initialX = 0m
+*.ship.mobility.initialY = 0m
+*.peer.mobility.initialX = 0m
+*.peer.mobility.initialY = 1200m
+*.ship.reporting.navigationStatus = 0
+*.ship.profile = "classA"
+*.peer.profile = "classA"
+**.app.typename = "DrillApp"
+*.observer.binary = ${binary=true,false}
+**.app.binary = ${binary}
+*.observer.scenario = ${scenario=0..4}
+**.app.scenario = ${scenario}
+
+%contains: stdout
+AIS protocol observations passed
+%contains: stdout
+Run statistics: total 10, successful 10

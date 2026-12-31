@@ -120,6 +120,10 @@ void BundleProtocolAgent::initialize(int stage)
             if (initialCredits && (fragmentPayloadBytes || forwardFragments || statusReportsEnabled()))
                 throw cRuntimeError("Spray-and-Wait requires whole bundles without status reports");
         }
+        zeroCreationTime = par("zeroCreationTime");
+        if (zeroCreationTime && (security || fragmentPayloadBytes || statusReportsEnabled() || exporting || importing ||
+                                 initialCredits || (udpCla && (udpCla->isBlindReplicationConfigured() || udpCla->isScheduledRoutingConfigured()))))
+            throw cRuntimeError("Zero creation time requires plain whole data without reports, queue transfers or replication");
         if (persistentStore && initialCredits)
             throw cRuntimeError("Persistent bundle storage cannot restore volatile Spray-and-Wait credits");
         if (forwardHopCount && (security || initialCredits || (udpCla && udpCla->isBlindReplicationConfigured())))
@@ -595,17 +599,26 @@ void BundleProtocolAgent::handleRequest(const BundleRequest& request, uint64_t n
         sendResult(request, BUNDLE_INVALID);
         return;
     }
-    if (lastCreationMs == nowMs && lastSequence == std::numeric_limits<uint64_t>::max()) {
+    const uint64_t creation = zeroCreationTime ? 0 : nowMs;
+    const BundleOriginOptions options{request.getUseCrc16(), zeroCreationTime || request.getIncludeBundleAge(), request.getHopLimit()};
+    if ((options.hopLimit != -1 && (options.hopLimit < 1 || options.hopLimit > 255)) ||
+        (lastCreationMs == creation && lastSequence == std::numeric_limits<uint64_t>::max())) {
         sendResult(request, BUNDLE_INVALID);
         return;
     }
-    const uint64_t sequence = lastCreationMs == nowMs ? lastSequence + 1 : 0;
+    if ((options.useCrc16 || options.includeAge || options.hopLimit != -1) &&
+        (security || initialCredits || (udpCla && (udpCla->isBlindReplicationConfigured() || udpCla->isScheduledRoutingConfigured())) ||
+         *par("exportQueueFile").stringValue() || (fragmentPayloadBytes && request.getAduArraySize() > fragmentPayloadBytes))) {
+        sendResult(request, BUNDLE_UNSUPPORTED);
+        return;
+    }
+    const uint64_t sequence = lastCreationMs == creation ? lastSequence + 1 : 0;
     const auto destination = BundleEncoding::normalizeEndpoint(request.getDestination(), false);
     if (!destination || isUnknownLocalService(*destination)) {
         sendResult(request, BUNDLE_INVALID);
         return;
     }
-    BundlePrimaryBlock primary{*destination, sourceEid, nowMs, sequence, request.getLifetimeMs()};
+    BundlePrimaryBlock primary{*destination, sourceEid, creation, sequence, request.getLifetimeMs()};
     primary.requestDeliveryReport = request.getRequestDeliveryReport() || retireDeliveredBundles;
     primary.requestReceptionReport = request.getRequestReceptionReport();
     primary.requestForwardingReport = request.getRequestForwardingReport();
@@ -630,8 +643,8 @@ void BundleProtocolAgent::handleRequest(const BundleRequest& request, uint64_t n
         sendResult(request, BUNDLE_INVALID);
         return;
     }
-    if (primary.lifetimeMs >= UINT64_MAX - primary.creationMs ||
-        !isRepresentableExpiry(primary.creationMs + primary.lifetimeMs + 1)) {
+    if (primary.lifetimeMs >= UINT64_MAX - nowMs ||
+        !isRepresentableExpiry(nowMs + primary.lifetimeMs + 1)) {
         sendResult(request, BUNDLE_INVALID);
         return;
     }
@@ -645,7 +658,7 @@ void BundleProtocolAgent::handleRequest(const BundleRequest& request, uint64_t n
     }
     size_t wireBytes;
     try {
-        wireBytes = BundleEncoding::getEncodedSize(primary, length);
+        wireBytes = BundleEncoding::getEncodedSize(primary, length, std::nullopt, options);
     }
     catch (const std::length_error&) {
         sendResult(request, BUNDLE_UNSUPPORTED);
@@ -658,21 +671,22 @@ void BundleProtocolAgent::handleRequest(const BundleRequest& request, uint64_t n
     std::vector<uint8_t> adu(length);
     for (size_t i = 0; i < length; ++i)
         adu[i] = request.getAdu(i);
-    auto wire = BundleEncoding::encode(primary, adu);
+    auto wire = BundleEncoding::encode(primary, adu, std::nullopt, options);
+    const auto decoded = BundleEncoding::decode(wire, nowMs);
     const auto result = maxDataBundleResidenceMs ?
-        admitWithResidenceLimit(std::move(wire), BundleEncoding::decode(wire, nowMs), nowMs) :
-        store->admit(std::move(wire), nowMs);
+        admitWithResidenceLimit(std::move(wire), decoded, nowMs) :
+        store->admitDecoded(std::move(wire), decoded, nowMs, std::nullopt);
     if (!result.acceptedIdentity) {
         sendResult(request, result.outcome == BundleStore::Admission::FULL ? BUNDLE_FULL : BUNDLE_INVALID);
         return;
     }
-    lastCreationMs = nowMs;
+    lastCreationMs = creation;
     lastSequence = sequence;
     startStoredDispatch(*result.acceptedIdentity);
     sendResult(request, BUNDLE_ACCEPTED, &*result.acceptedIdentity);
     const auto creditExpiry = initialCredits ?
         SimTime::fromRaw((primary.creationMs + primary.lifetimeMs + 1 - epochOffsetMs) * ticksPerMs) : SIMTIME_ZERO;
-    handleAccepted(*result.acceptedIdentity, primary.destination, nowMs, std::nullopt, initialCredits, creditExpiry);
+    handleAccepted(*result.acceptedIdentity, primary.destination, nowMs, decoded.ageBlock, initialCredits, creditExpiry, decoded.hopCountBlock);
     if (auto record = forwardingRecords.find(*result.acceptedIdentity); record != forwardingRecords.end())
         record->second.originatedHere = true;
 }
@@ -822,7 +836,8 @@ BundleStore::Admission BundleProtocolAgent::admitIncomingWire(std::vector<uint8_
     pending.identify(decoded);
     const auto extent = decoded.fragment ?
         std::optional(BundleFragmentExtent{decoded.fragment->offset, decoded.payloadLength}) : std::nullopt;
-    if (decoded.status == BundleDecodeStatus::BAD_CRC && decoded.primaryEnd && enableDeletionReports &&
+    if ((decoded.status == BundleDecodeStatus::BAD_CRC || decoded.status == BundleDecodeStatus::MALFORMED) &&
+        decoded.primaryEnd && enableDeletionReports &&
         decoded.primary.requestDeletionReport)
         generateStatusReport(decoded.primary, BundleStatusAssertion::DELETION, nowMs, std::nullopt,
                              BundleStatusReason::BLOCK_UNINTELLIGIBLE);

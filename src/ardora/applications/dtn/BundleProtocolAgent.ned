@@ -15,6 +15,7 @@ simple BundleProtocolAgent extends SimpleModule
 {
     parameters:
         string sourceEid; // Local bundle source endpoint identifier.
+        bool zeroCreationTime = default(false); // Originate with creation time zero, a monotonic sequence and mandatory Bundle Age.
         int epochOffsetMs; // DTN time in milliseconds at simulation time zero.
         string producerIds = default(""); // Configures the producer ID for each producerIn gate index.
         string localServiceEids = default(""); // Configures each registrationIn gate index.

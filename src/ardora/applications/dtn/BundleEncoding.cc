@@ -182,8 +182,15 @@ void appendEid(std::vector<uint8_t>& wire, std::string_view eid)
     wire.insert(wire.end(), ssp.begin(), ssp.end());
 }
 
-void appendCrc(std::vector<uint8_t>& wire, size_t blockStart)
+void appendCrc(std::vector<uint8_t>& wire, size_t blockStart, bool useCrc16 = false)
 {
+    if (useCrc16) {
+        wire.insert(wire.end(), {0x42, 0, 0});
+        const auto crc = crc16_ccitt(wire.data() + blockStart, wire.size() - blockStart, UINT16_MAX) ^ UINT16_MAX;
+        wire[wire.size() - 2] = crc >> 8;
+        wire.back() = crc & 0xff;
+        return;
+    }
     wire.insert(wire.end(), {0x44, 0, 0, 0, 0});
     const auto crc = crc32c(wire.data() + blockStart, wire.size() - blockStart);
     for (size_t i = 0; i < 4; ++i)
@@ -197,10 +204,10 @@ void appendByteString(std::vector<uint8_t>& wire, const std::vector<uint8_t>& by
 }
 
 void appendPrimaryBlock(std::vector<uint8_t>& wire, const BundlePrimaryBlock& primary,
-                        const std::optional<BundleDecodeResult::Fragment>& fragment, bool includeCrc)
+                        const std::optional<BundleDecodeResult::Fragment>& fragment, uint8_t crcType)
 {
     const auto start = wire.size();
-    appendHead(wire, ARRAY, 8 + (fragment ? 2 : 0) + (includeCrc ? 1 : 0));
+    appendHead(wire, ARRAY, 8 + (fragment ? 2 : 0) + (crcType ? 1 : 0));
     wire.push_back(7);
     uint64_t flags = fragment ? IS_FRAGMENT : MUST_NOT_FRAGMENT;
     if (primary.administrative)
@@ -216,7 +223,7 @@ void appendPrimaryBlock(std::vector<uint8_t>& wire, const BundlePrimaryBlock& pr
     if (primary.reportStatusTime)
         flags |= REPORT_STATUS_TIME;
     appendHead(wire, 0, flags);
-    wire.push_back(includeCrc ? 2 : 0);
+    wire.push_back(crcType);
     appendEid(wire, primary.destination);
     appendEid(wire, primary.source);
     if (primary.reportTo == "dtn:none")
@@ -231,8 +238,8 @@ void appendPrimaryBlock(std::vector<uint8_t>& wire, const BundlePrimaryBlock& pr
         appendHead(wire, 0, fragment->offset);
         appendHead(wire, 0, fragment->totalAduLength);
     }
-    if (includeCrc)
-        appendCrc(wire, start);
+    if (crcType)
+        appendCrc(wire, start, crcType == 1);
 }
 
 std::vector<uint8_t> securityInput(const std::vector<uint8_t>& wire, size_t primaryEnd, bool encrypt)
@@ -414,24 +421,34 @@ class BundleReader
         std::optional<uint64_t> statusTime;
         std::optional<size_t> assertion;
         std::map<BundleStatusAssertion, std::optional<uint64_t>> earlier;
-        for (size_t i = 0; i < 4; ++i) {
+        // RFC 9171 §6.1.1 defines the first four positions. Validate
+        // subsequent items without mapping them to a known assertion.
+        const auto count = information.value_or(4);
+        if (count < 4)
+            throw BundleDecodeStatus::MALFORMED;
+        for (uint64_t i = 0; i < count; ++i) {
             const auto item = startArray();
             const auto boolean = readByte();
             if (boolean != 0xf4 && boolean != 0xf5)
                 throw BundleDecodeStatus::MALFORMED;
             const bool asserted = boolean == 0xf5;
-            if (asserted) {
+            if (asserted && i < 4) {
                 if (assertion)
                     earlier.emplace(static_cast<BundleStatusAssertion>(*assertion), statusTime);
                 statusTime.reset();
                 assertion = i;
             }
             const bool hasTime = asserted && (item ? *item == 2 : cursor < wire.size() && wire[cursor] != BREAK);
-            if (hasTime)
-                statusTime = readHead(0);
+            if (hasTime) {
+                const auto time = readHead(0);
+                if (i < 4)
+                    statusTime = time;
+            }
+            if (i >= 4 && asserted && assertion && hasTime != statusTime.has_value())
+                unsupported = true;
             finishArray(item, hasTime ? 2 : 1);
         }
-        finishArray(information, 4);
+        finishArray(information, count);
         const auto reason = readHead(0);
         const auto source = readEid();
         const auto timestamp = startArray();
@@ -542,11 +559,12 @@ class BundleReader
     explicit BundleReader(const std::vector<uint8_t>& wire, std::vector<std::pair<size_t, size_t>> *discard = nullptr) :
         wire(wire), discard(discard) {}
 
-    BundleDecodeResult decode(uint64_t nowMs, bool supportFragments, const IBundleSecurity *security = nullptr,
+    bool canReportFailure = false;
+
+    void decode(BundleDecodeResult& result, uint64_t nowMs, bool supportFragments, const IBundleSecurity *security = nullptr,
                               std::vector<uint8_t> *plaintext = nullptr, DecodeMode mode = DecodeMode::STANDARD,
                               bool allowWaypointHopCount = false)
     {
-        BundleDecodeResult result;
         if (readByte() != INDEFINITE_ARRAY)
             throw BundleDecodeStatus::MALFORMED;
         const auto primaryStart = cursor;
@@ -608,6 +626,8 @@ class BundleReader
             unsupportedFlags &= ~static_cast<uint64_t>(IS_FRAGMENT);
         if (flags & unsupportedFlags)
             unsupported = true;
+        canReportFailure = discard && plainWholeData && !unsupported && !unvalidated && primary.requestDeletionReport &&
+                           validExpiry(primary.creationMs, primary.lifetimeMs) && primary.creationMs <= nowMs;
         std::set<uint64_t> blockNumbers;
         bool deleteBundle = false;
         bool seenPayload = false;
@@ -720,21 +740,8 @@ class BundleReader
                 seenBib |= type == 11;
                 unvalidated = true;
             }
-            try {
-                const bool optionalCrc = encrypt || protectPrimary || (plainWholeData && mode == DecodeMode::OPTIONAL_PAYLOAD_CRC);
-                finishBlock(count, 5, crcType, blockStart, optionalCrc && type == 1, (type == 1 && plainWholeData) || opaque);
-            }
-            catch (BundleDecodeStatus error) {
-                // Only receive processing needs the validated subject. Never expose failed block data.
-                if (error != BundleDecodeStatus::BAD_CRC || !discard || !plainWholeData || unsupported || unvalidated ||
-                    !primary.requestDeletionReport || !validExpiry(primary.creationMs, primary.lifetimeMs) || primary.creationMs > nowMs)
-                    throw;
-                BundleDecodeResult failure;
-                failure.status = error;
-                failure.primary = primary;
-                failure.primaryEnd = result.primaryEnd;
-                return failure;
-            }
+            const bool optionalCrc = encrypt || protectPrimary || (plainWholeData && mode == DecodeMode::OPTIONAL_PAYLOAD_CRC);
+            finishBlock(count, 5, crcType, blockStart, optionalCrc && type == 1, (type == 1 && plainWholeData) || opaque);
             if (opaque) {
                 if (discard && (blockFlags & REMOVE_IF_UNPROCESSED))
                     discard->emplace_back(blockStart, cursor);
@@ -818,7 +825,6 @@ class BundleReader
             result.expiryMs = nowMs + remaining + 1;
         }
         result.status = deleteBundle ? BundleDecodeStatus::DELETE_UNSUPPORTED_BLOCK : BundleDecodeStatus::ACCEPTED;
-        return result;
     }
 };
 
@@ -942,8 +948,11 @@ bool BundleEncoding::isSameNode(const std::string& first, const std::string& sec
 }
 
 size_t BundleEncoding::getEncodedSize(const BundlePrimaryBlock& primary, size_t payloadLength,
-                                      std::optional<BundleDecodeResult::Fragment> fragment)
+                                      std::optional<BundleDecodeResult::Fragment> fragment, BundleOriginOptions options)
 {
+    if ((options.hopLimit != -1 && (options.hopLimit < 1 || options.hopLimit > 255)) ||
+        ((primary.administrative || fragment) && (options.useCrc16 || options.includeAge || options.hopLimit != -1)))
+        throw std::invalid_argument("Invalid DTN origination options");
     const bool validDestination = primary.administrative ? normalizeAdministrativeEndpoint(primary.destination).has_value() :
         isSupportedDestination(primary.destination);
     const bool reportOptionsValid = primary.requestsStatusReport() ?
@@ -952,7 +961,9 @@ size_t BundleEncoding::getEncodedSize(const BundlePrimaryBlock& primary, size_t 
             isSameNode(primary.reportTo, primary.source) :
         primary.reportTo == "dtn:none" && !primary.reportStatusTime;
     if (!validDestination || !isSupportedSource(primary.source) || !reportOptionsValid ||
-        (primary.administrative && fragment) || !validExpiry(primary.creationMs, primary.lifetimeMs))
+        (primary.administrative && fragment) ||
+        !(validExpiry(primary.creationMs, primary.lifetimeMs) ||
+          (!primary.creationMs && options.includeAge && primary.lifetimeMs < UINT64_MAX)))
         throw std::invalid_argument("Invalid DTN primary block");
     if (payloadLength > MAX_BUNDLE_BYTES)
         throw std::length_error("DTN payload exceeds UDP envelope");
@@ -979,7 +990,10 @@ size_t BundleEncoding::getEncodedSize(const BundlePrimaryBlock& primary, size_t 
                                  (primary.requestForwardingReport ? REPORT_FORWARDING : 0) |
                                  (primary.requestDeletionReport ? REPORT_DELETION : 0);
     const size_t flagsWidth = reportFlags ? argumentBytes(reportFlags) : 0;
-    const auto size = 29 + fragmentFields + reportFields + flagsWidth + eidSize(primary.destination) + eidSize(primary.source) +
+    // Six-byte canonical prefix, encoded block data, five-byte CRC item.
+    const size_t ageBytes = options.includeAge ? 12 : 0;
+    const size_t hopBytes = options.hopLimit == -1 ? 0 : 14 + argumentBytes(options.hopLimit);
+    const auto size = (options.useCrc16 ? 25 : 29) + ageBytes + hopBytes + fragmentFields + reportFields + flagsWidth + eidSize(primary.destination) + eidSize(primary.source) +
                       argumentBytes(primary.creationMs) + argumentBytes(primary.sequence) +
                       argumentBytes(primary.lifetimeMs) + argumentBytes(payloadLength) + payloadLength;
     if (size > MAX_BUNDLE_BYTES)
@@ -987,24 +1001,39 @@ size_t BundleEncoding::getEncodedSize(const BundlePrimaryBlock& primary, size_t 
     return size;
 }
 
-static void appendPayloadBlock(std::vector<uint8_t>& wire, std::vector<uint8_t>::const_iterator start, size_t length)
+static void appendPayloadBlock(std::vector<uint8_t>& wire, std::vector<uint8_t>::const_iterator start, size_t length,
+                               bool useCrc16 = false)
 {
     const auto blockStart = wire.size();
-    wire.insert(wire.end(), {0x86, 1, 1, 0, 2});
+    wire.insert(wire.end(), {0x86, 1, 1, 0, uint8_t(useCrc16 ? 1 : 2)});
     appendHead(wire, BYTES, length);
     wire.insert(wire.end(), start, start + length);
-    appendCrc(wire, blockStart);
+    appendCrc(wire, blockStart, useCrc16);
     wire.push_back(BREAK);
 }
 
 std::vector<uint8_t> BundleEncoding::encode(const BundlePrimaryBlock& primary, const std::vector<uint8_t>& payload,
-                                            std::optional<BundleDecodeResult::Fragment> fragment)
+                                            std::optional<BundleDecodeResult::Fragment> fragment, BundleOriginOptions options)
 {
     std::vector<uint8_t> wire;
-    wire.reserve(getEncodedSize(primary, payload.size(), fragment));
+    wire.reserve(getEncodedSize(primary, payload.size(), fragment, options));
     wire.push_back(INDEFINITE_ARRAY);
-    appendPrimaryBlock(wire, primary, fragment, true);
-    appendPayloadBlock(wire, payload.begin(), payload.size());
+    appendPrimaryBlock(wire, primary, fragment, options.useCrc16 ? 1 : 2);
+    if (options.includeAge) {
+        const auto start = wire.size();
+        wire.insert(wire.end(), {0x86, 7, 2, 0, 2, 0x41, 0});
+        appendCrc(wire, start);
+    }
+    if (options.hopLimit != -1) {
+        const auto start = wire.size();
+        wire.insert(wire.end(), {0x86, 10, uint8_t(options.includeAge ? 3 : 2), 0, 2});
+        std::vector<uint8_t> data{0x82};
+        appendHead(data, 0, options.hopLimit);
+        data.push_back(0);
+        appendByteString(wire, data);
+        appendCrc(wire, start);
+    }
+    appendPayloadBlock(wire, payload.begin(), payload.size(), options.useCrc16);
     return wire;
 }
 
@@ -1034,7 +1063,7 @@ std::optional<std::vector<uint8_t>> BundleEncoding::encodeFragment(const std::ve
     std::vector<uint8_t> child;
     child.reserve(size);
     child.push_back(INDEFINITE_ARRAY);
-    appendPrimaryBlock(child, decoded.primary, extent, true);
+    appendPrimaryBlock(child, decoded.primary, extent, 2);
     for (const auto& block : decoded.opaqueBlocks)
         if (selected(block))
             child.insert(child.end(), wire.begin() + block.start, wire.begin() + block.end);
@@ -1116,11 +1145,20 @@ static BundleDecodeResult decodeWire(const std::vector<uint8_t>& wire, uint64_t 
     if (wire.size() > std::min(maxBytes, BundleEncoding::MAX_BUNDLE_BYTES))
         result.status = BundleDecodeStatus::OVERSIZE;
     else {
+        BundleReader reader(wire, discard);
         try {
-            return BundleReader(wire, discard).decode(nowMs, supportFragments, nullptr, nullptr, mode);
+            reader.decode(result, nowMs, supportFragments, nullptr, nullptr, mode);
         }
         catch (BundleDecodeStatus error) {
-            result.status = error;
+            // RFC 9171 §5.6 step 3 precedes any actions on unprocessable
+            // blocks. Return only the validated subject, never partial block data.
+            BundleDecodeResult failure;
+            failure.status = error;
+            if (reader.canReportFailure && (error == BundleDecodeStatus::MALFORMED || error == BundleDecodeStatus::BAD_CRC)) {
+                failure.primary = std::move(result.primary);
+                failure.primaryEnd = result.primaryEnd;
+            }
+            return failure;
         }
     }
     return result;
@@ -1181,7 +1219,8 @@ std::optional<std::vector<uint8_t>> BundleEncoding::openProtected(const std::vec
         return std::nullopt;
     try {
         std::vector<uint8_t> payload;
-        const auto decoded = BundleReader(wire).decode(nowMs, false, &security, &payload, DecodeMode::STANDARD, allowWaypointHopCount);
+        BundleDecodeResult decoded;
+        BundleReader(wire).decode(decoded, nowMs, false, &security, &payload, DecodeMode::STANDARD, allowWaypointHopCount);
         return encode(decoded.primary, payload);
     }
     catch (BundleDecodeStatus) {
@@ -1207,7 +1246,7 @@ std::optional<std::vector<uint8_t>> BundleEncoding::protect(const std::vector<ui
     std::vector<uint8_t> output;
     if (protectPrimary) {
         output.push_back(INDEFINITE_ARRAY);
-        appendPrimaryBlock(output, record.primary, std::nullopt, false);
+        appendPrimaryBlock(output, record.primary, std::nullopt, 0);
     }
     else
         output.assign(wire.begin(), wire.begin() + record.primaryEnd);

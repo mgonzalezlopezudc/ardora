@@ -234,6 +234,12 @@ scalar BundleCancellationFixture.source.app[0].agent udpRefused 1
 scalar BundleCancellationFixture.source.app[0].agent storedRecords 1
 %contains: case-2.sca
 scalar BundleCancellationFixture.source.app[0].agent expired 1
+%contains: case-0.sca
+scalar BundleCancellationFixture.source.app[0].agent canceledTransmissions 2
+%contains: case-1.sca
+scalar BundleCancellationFixture.source.app[0].agent canceledTransmissions 2
+%contains: case-2.sca
+scalar BundleCancellationFixture.source.app[0].agent canceledTransmissions 2
 %postrun-command: python3 check-export.py
 
 %file: check-export.py

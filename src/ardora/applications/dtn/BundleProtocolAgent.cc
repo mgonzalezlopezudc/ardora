@@ -625,6 +625,7 @@ void BundleProtocolAgent::handleCancellation(const BundleCancellation& request, 
         if (!wire)
             throw cRuntimeError("Cannot discard a canceled originating bundle");
         forwardingRecords.erase(record);
+        ++canceledTransmissions;
         if (enableDeletionReports) {
             const auto subject = BundleEncoding::decode(*wire, *nowMs);
             if (subject.primary.requestDeletionReport)
@@ -1719,6 +1720,8 @@ void BundleProtocolAgent::finish()
     if (maxDataBundleResidenceMs)
         recordScalar("trafficParedReplays", trafficParedReplays);
     recordScalar("peakStoredBytes", peakStoredBytes);
+    if (canceledTransmissions)
+        recordScalar("canceledTransmissions", canceledTransmissions);
     recordScalar("stoppedDiscards", stoppedDiscards);
     recordScalar("storedRecords", store->getRecordCount());
     if (retireOnTcpNotAcceptable)
@@ -1759,7 +1762,7 @@ void BundleProtocolAgent::finish()
     recordScalar("administrativeBundlesDelivered", administrativeBundlesDelivered);
     ASSERT(accepted + reassembledDelivered == delivered + abandonedStored + administrativeBundlesDelivered +
            expired + deletedNoKnownRoute + deletedNoTimelyContact + retiredDeliveredBundles + retiredNotAcceptable +
-           stoppedDiscards + store->getRecordCount());
+           canceledTransmissions + stoppedDiscards + store->getRecordCount());
 }
 
 } // namespace inet::dtn

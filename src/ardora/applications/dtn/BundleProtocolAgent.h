@@ -201,6 +201,7 @@ class INET_API BundleProtocolAgent : public ApplicationBase
     size_t routingDeletionReplays = 0;
     size_t trafficParedReplays = 0;
     size_t peakStoredBytes = 0;
+    size_t canceledTransmissions = 0;
     size_t stoppedDiscards = 0;
     size_t udpSubmitted = 0;
     size_t udpRefused = 0;

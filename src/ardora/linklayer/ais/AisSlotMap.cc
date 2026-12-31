@@ -54,7 +54,7 @@ void AisSlotMap::addAllocation(const Key& key, const Allocation& allocation)
     auto& allocations = slots[key];
     const auto existing = std::find_if(allocations.begin(), allocations.end(), [&](const auto& entry) {
             return entry.mmsi == allocation.mmsi && entry.shore == allocation.shore &&
-                entry.recurring == allocation.recurring;
+                entry.recurring == allocation.recurring && entry.fatdma == allocation.fatdma;
         });
     if (existing == allocations.end())
         allocations.push_back(allocation);
@@ -62,10 +62,10 @@ void AisSlotMap::addAllocation(const Key& key, const Allocation& allocation)
         existing->timeoutZeroTarget = true;
 }
 
-void AisSlotMap::reserve(int frequency, int64_t first, int count, uint32_t mmsi, bool shore, bool recurring)
+void AisSlotMap::reserve(int frequency, int64_t first, int count, uint32_t mmsi, bool shore, bool recurring, bool fatdma)
 {
     for (int i = 0; i < count; ++i)
-        addAllocation({frequency, first + i}, {mmsi, shore, recurring});
+        addAllocation({frequency, first + i}, {mmsi, shore, recurring, false, fatdma});
 }
 
 void AisSlotMap::updateSotdma(int frequency, int64_t currentSlot, uint32_t mmsi, unsigned timeout, unsigned submessage)

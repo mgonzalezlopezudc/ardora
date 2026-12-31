@@ -50,6 +50,7 @@ class ReportDefaultsProbe : public cSimpleModule, public cListener
     int deliveries = 0;
     int registrations = 0;
     int forwarded = 0;
+    size_t submittedBytes = 0;
     std::set<std::pair<uint64_t, BundleStatusAssertion>> reports;
 
     void initialize() override
@@ -108,6 +109,10 @@ class ReportDefaultsProbe : public cSimpleModule, public cListener
         if (bundle.primary.source != "dtn://relay/" || report.subjectSource != "dtn://sensor/" || report.subjectCreationMs != 1000 ||
             report.fragmentExtent)
             throw cRuntimeError("Unexpected report subject");
+        // The reverse contact starts at 1 s and paces one submission per 100 ms.
+        if (simTime() != SimTime(1000 + 100 * reports.size(), SIMTIME_MS))
+            throw cRuntimeError("Unexpected report submission time");
+        submittedBytes += bytes.size();
         const auto inserted = reports.emplace(report.subjectSequence, report.assertion).second;
         if (!inserted)
             throw cRuntimeError("Duplicate status report");
@@ -121,9 +126,12 @@ class ReportDefaultsProbe : public cSimpleModule, public cListener
         using Status = BundleStatusAssertion;
         // This profile requires a confirmed TCPCL transfer for forwarding
         // reports. UDP submission alone must never produce one.
-        const std::set<std::pair<uint64_t, Status>> expected = {
+        std::set<std::pair<uint64_t, Status>> expected = {
             {0, Status::RECEPTION}, {0, Status::DELIVERY}, {2, Status::DELETION}
         };
+        if (par("shortContact").boolValue())
+            expected.erase({2, Status::DELETION});
+        recordScalar("submittedReportBytes", submittedBytes);
         if (subjects != 3 || deliveries != 1 || forwarded != 1 || (par("enabled").boolValue() ? reports != expected : !reports.empty()))
             throw cRuntimeError("Unexpected totals: %d delivered, %d forwarded, %zu reports", deliveries, forwarded, reports.size());
     }
@@ -151,6 +159,7 @@ simple ReportDefaultsProbe
 {
     parameters:
         bool enabled;
+        bool shortContact;
         @class(::ReportDefaultsProbe);
     gates:
         output registrationOut;
@@ -175,7 +184,7 @@ module ReportRelay like IApp
             localPort = 9020;
             peers = "sensor 9011 256 receiver 9030 256";
             routes = "dtn://sensor/ 0 dtn://sink/app 1";
-            contacts = "1 0.5 0.9 0 1 4";
+            contacts = default("1 0.5 0.9 0 1 4");
             pacingSeconds = "0.1";
         }
         probe: ReportDefaultsProbe;
@@ -204,33 +213,47 @@ network ReportDefaultsFixture
 network = ReportDefaultsFixture
 sim-time-limit = 5s
 simtime-resolution = ns
-output-scalar-file = "case-${case}.sca"
+output-scalar-file = "case-${case=0,1,2}.sca"
 *.sensor.numApps = 1
 *.relay.numApps = 1
 *.sensor.app[0].typename = "ReportSender"
 *.relay.app[0].typename = "ReportRelay"
-*.relay.app[0].probe.enabled = ${case=false,true}
-*.relay.app[0].agent.enableDeliveryReports = ${policy=default,true ! case}
+*.relay.app[0].probe.enabled = ${enabled=false,true,true ! case}
+*.relay.app[0].probe.shortContact = ${short=false,false,true ! case}
+*.relay.app[0].cla.contacts = ${plan=default,default,"1 0.5 0.9 0 1 1.2" ! case}
+*.relay.app[0].agent.enableDeliveryReports = ${policy=default,true,true ! case}
 *.relay.app[0].agent.enableReceptionReports = ${policy}
 *.relay.app[0].agent.enableForwardingReports = ${policy}
 *.relay.app[0].agent.enableDeletionReports = ${policy}
 
-%extraargs: -r 0..1
+%extraargs: -r 0..2
 %contains: stdout
-Run statistics: total 2, successful 2
-%contains: case-false.sca
+Run statistics: total 3, successful 3
+%contains: case-0.sca
 scalar ReportDefaultsFixture.relay.app[0].agent deletedNoKnownRoute 1
-%contains: case-true.sca
+%contains: case-1.sca
 scalar ReportDefaultsFixture.relay.app[0].agent deletedNoKnownRoute 1
-%contains-regex: case-false.sca
+%contains-regex: case-0.sca
 scalar ReportDefaultsFixture\.relay\.app\[0\]\.agent accepted 3(?=\s|$)
-%contains-regex: case-true.sca
+%contains-regex: case-1.sca
 scalar ReportDefaultsFixture\.relay\.app\[0\]\.agent accepted 6(?=\s|$)
-%contains: case-true.sca
+%contains: case-1.sca
 scalar ReportDefaultsFixture.relay.app[0].agent receptionReportsGenerated 1
-%contains: case-true.sca
+%contains: case-1.sca
 scalar ReportDefaultsFixture.relay.app[0].agent deliveryReportsGenerated 1
-%contains: case-true.sca
+%contains: case-1.sca
 scalar ReportDefaultsFixture.relay.app[0].agent deletionReportsGenerated 1
-%contains: case-true.sca
+%contains: case-1.sca
 scalar ReportDefaultsFixture.relay.app[0].agent forwardingReportsGenerated 0
+%contains: case-2.sca
+scalar ReportDefaultsFixture.relay.app[0].agent receptionReportsGenerated 1
+%contains: case-2.sca
+scalar ReportDefaultsFixture.relay.app[0].agent deliveryReportsGenerated 1
+%contains: case-2.sca
+scalar ReportDefaultsFixture.relay.app[0].agent deletionReportsGenerated 1
+%contains-regex: case-0.sca
+scalar ReportDefaultsFixture\.relay\.app\[0\]\.probe submittedReportBytes 0(?=\s|$)
+%contains-regex: case-1.sca
+scalar ReportDefaultsFixture\.relay\.app\[0\]\.probe submittedReportBytes 261(?=\s|$)
+%contains-regex: case-2.sca
+scalar ReportDefaultsFixture\.relay\.app\[0\]\.probe submittedReportBytes 174(?=\s|$)

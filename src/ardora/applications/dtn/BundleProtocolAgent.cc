@@ -956,6 +956,16 @@ bool BundleProtocolAgent::hasRetentionConstraint(const BundleIdentity& identity,
         for (auto pending = reception; pending; pending = pending->previous)
             if (pending->matches(identity))
                 return true;
+    if (constraint == BundleStore::Constraint::REASSEMBLY_PENDING && identity.fragmentExtent) {
+        auto key = identity;
+        key.fragmentExtent.reset();
+        const auto assembly = reassemblies.find(key);
+        if (assembly != reassemblies.end()) {
+            const auto& pending = assembly->second.pendingFragments;
+            if (std::find(pending.begin(), pending.end(), *identity.fragmentExtent) != pending.end())
+                return true;
+        }
+    }
     return store && store->hasConstraint(identity, constraint);
 }
 
@@ -1148,6 +1158,7 @@ BundleStore::Admission BundleProtocolAgent::mergeMaterial(const BundleIdentity& 
     const auto payload = wire.data() + decoded.payloadOffset;
     const auto length = decoded.payloadLength;
     const auto filledBefore = assembly.filled;
+    const bool ownsZero = offset == 0 && !assembly.present[0];
     for (size_t i = 0; i < length; ++i) {
         const size_t index = offset + i;
         // RFC 9171 material extents retain the first bytes received for each range.
@@ -1161,19 +1172,34 @@ BundleStore::Admission BundleProtocolAgent::mergeMaterial(const BundleIdentity& 
         ++duplicates;
         return BundleStore::Admission::DUPLICATE;
     }
+    if (ownsZero && decoded.fragment)
+        assembly.zeroFragment = BundleFragmentExtent{offset, length};
     if (assembly.filled == assembly.totalLength) {
+        // Section 5.9 releases every other fragment. The byte-zero carrier
+        // remains held until its reconstructed payload is delivered.
+        const auto carrier = assembly.zeroFragment;
+        const bool carrierPending = carrier && std::find(assembly.pendingFragments.begin(),
+            assembly.pendingFragments.end(), *carrier) != assembly.pendingFragments.end();
+        std::vector<BundleFragmentExtent> pending;
+        if (carrierPending)
+            pending.push_back(*carrier);
+        assembly.pendingFragments.swap(pending);
         reassemblyReportSubjects -= assembly.expiryReports.size();
         std::vector<BundleStore::ExpiredReportSubject>().swap(assembly.expiryReports);
         const auto& service = services.at(assembly.destination);
         if (service.active && gate("consumerOut", service.gateIndex)->isConnected())
             deliverReassembly(identity, assembly, service.gateIndex);
     }
-    else if (reportSubject) {
-        if (reassemblyReportSubjects == maxReassemblyReportSubjects)
-            ++deletionReportsRefused;
-        else {
-            assembly.expiryReports.push_back({*reportSubject, BundleFragmentExtent{offset, length}});
-            ++reassemblyReportSubjects;
+    else {
+        if (decoded.fragment)
+            assembly.pendingFragments.emplace_back(offset, length);
+        if (reportSubject) {
+            if (reassemblyReportSubjects == maxReassemblyReportSubjects)
+                ++deletionReportsRefused;
+            else {
+                assembly.expiryReports.push_back({*reportSubject, BundleFragmentExtent{offset, length}});
+                ++reassemblyReportSubjects;
+            }
         }
     }
     return BundleStore::Admission::ACCEPTED;
@@ -1185,6 +1211,8 @@ void BundleProtocolAgent::deliverReassembly(const BundleIdentity& identity, Reas
     ++reassembledDelivered;
     reassemblyBytes -= assembly.retainedBytes();
     assembly.delivered = true;
+    std::vector<BundleFragmentExtent>().swap(assembly.pendingFragments);
+    assembly.zeroFragment.reset();
     std::vector<uint8_t>().swap(assembly.adu);
     std::vector<bool>().swap(assembly.present);
     std::vector<uint8_t>().swap(assembly.opaqueBytes);

@@ -102,6 +102,10 @@ class INET_API BundleProtocolAgent : public ApplicationBase
         std::vector<uint8_t> opaqueBytes;
         std::vector<BundleDecodeResult::OpaqueBlock> opaqueBlocks;
         bool haveOffsetZero = false;
+        // Each pending fragment contributed at least one new byte, so this
+        // metadata has at most totalLength entries.
+        std::vector<BundleFragmentExtent> pendingFragments;
+        std::optional<BundleFragmentExtent> zeroFragment;
 
         size_t retainedBytes() const { return adu.size() + opaqueBytes.size(); }
     };

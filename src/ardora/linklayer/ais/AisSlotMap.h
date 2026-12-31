@@ -26,6 +26,7 @@ class AisSlotMap
         bool shore;
         bool recurring = false;
         bool timeoutZeroTarget = false;
+        bool fatdma = false;
     };
 
     enum class Reception { NONE, GARBLED, DECODED };
@@ -51,7 +52,7 @@ class AisSlotMap
     /** Check whether any slot in the requested run has a shore allocation. */
     bool hasShoreReservation(int frequency, int64_t first, int count) const;
     /** Mark count consecutive slots from first for the identified station on this frequency. */
-    void reserve(int frequency, int64_t first, int count, uint32_t mmsi, bool shore, bool recurring = false);
+    void reserve(int frequency, int64_t first, int count, uint32_t mmsi, bool shore, bool recurring = false, bool fatdma = false);
     /**
      * Refresh recurring allocations for up to three future frames. With zero timeout, a nonzero
      * submessage identifies the next slot by relative offset.

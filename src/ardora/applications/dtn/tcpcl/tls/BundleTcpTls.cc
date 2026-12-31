@@ -18,6 +18,11 @@ using AltNames = std::unique_ptr<GENERAL_NAMES, decltype(&GENERAL_NAMES_free)>;
 
 bool permitsBundleSecurity(X509 *certificate)
 {
+    // TLS 1.3 authenticates the peer by signature. Generic TLS purpose
+    // validation also permits certificates restricted to key agreement.
+    if (X509_get_ext_by_NID(certificate, NID_key_usage, -1) >= 0 &&
+        !(X509_get_key_usage(certificate) & KU_DIGITAL_SIGNATURE))
+        return false;
     int status = -1;
     const std::unique_ptr<EXTENDED_KEY_USAGE, decltype(&EXTENDED_KEY_USAGE_free)> purposes(
         static_cast<EXTENDED_KEY_USAGE *>(X509_get_ext_d2i(certificate, NID_ext_key_usage, &status, nullptr)),
@@ -73,14 +78,20 @@ class OpenSslBundleTcpTls : public BundleTcpTls
 
     static int verifyPeer(int verified, X509_STORE_CTX *store)
     {
-        if (!verified || X509_STORE_CTX_get_error_depth(store) != 0)
-            return verified;
+        // RFC 9174 §4.4.4.1 requires bad_certificate for both path and
+        // policy rejection. Preserve the failure even at non-leaf depths.
+        if (!verified) {
+            X509_STORE_CTX_set_error(store, X509_V_ERR_CERT_REJECTED);
+            return 0;
+        }
+        if (X509_STORE_CTX_get_error_depth(store) != 0)
+            return 1;
         auto ssl = static_cast<SSL *>(X509_STORE_CTX_get_ex_data(store, SSL_get_ex_data_X509_STORE_CTX_idx()));
         auto owner = static_cast<const OpenSslBundleTcpTls *>(SSL_get_app_data(ssl));
         const auto certificate = X509_STORE_CTX_get_current_cert(store);
         if (permitsBundleSecurity(certificate) && matchesNode(certificate, owner->peerNode))
             return 1;
-        X509_STORE_CTX_set_error(store, X509_V_ERR_APPLICATION_VERIFICATION);
+        X509_STORE_CTX_set_error(store, X509_V_ERR_CERT_REJECTED);
         return 0;
     }
 

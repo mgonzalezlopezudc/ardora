@@ -670,8 +670,8 @@ void AisMac::observe(const Ptr<const AisMessage>& message, int channel, simtime_
             }
         }
         const auto own = reporting->getMotion();
-        if (isMobile() && (isCarrierSense() || (peer.base &&
-                distanceNm(own.longitude, own.latitude, peer.longitude, peer.latitude) <= 120))) {
+        if ((isMobile() || profile == SHORE) && (isCarrierSense() || (peer.base &&
+                distanceNm(own.longitude, own.latitude, peer.baseLongitude, peer.baseLatitude) <= 120))) {
             for (size_t i = 0; i < report->getReservationsArraySize(); ++i) {
                 const auto& reservation = report->getReservations(i);
                 if (reservation.slotCount == 0 || reservation.slotCount > 5)
@@ -679,7 +679,7 @@ void AisMac::observe(const Ptr<const AisMessage>& message, int channel, simtime_
                 const auto step = reservation.increment == 0 ? AIS_SLOTS_PER_FRAME : reservation.increment;
                 const auto limit = slot + reservation.timeoutMinutes * AIS_SLOTS_PER_FRAME;
                 for (auto block = slot + reservation.offset; block < limit; block += step)
-                    slots.reserve(frequency, block, reservation.slotCount, message->getMmsi(), true);
+                    slots.reserve(frequency, block, reservation.slotCount, message->getMmsi(), true, false, true);
             }
         }
     }

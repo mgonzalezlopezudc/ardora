@@ -534,8 +534,12 @@ bool AisMac::isFatdmaCandidate(int channel, int64_t slot, simtime_t boundary) co
         return false;
     const auto frequency = frequencies[channel];
     const auto span = applicationRequests.front().span;
-    if (!isFree(channel, slot, span))
-        return false;
+    // A base may reuse another base's FATDMA allocation for FATDMA, but
+    // actual transmissions and other reservations remain conflicts.
+    for (int i = 0; i < span; ++i)
+        if (const auto *allocations = slots.find(frequency, slot + i))
+            if (std::any_of(allocations->begin(), allocations->end(), [](const auto& allocation) { return !allocation.fatdma; }))
+                return false;
     for (const auto& block : advertisedBlocks) {
         if (!block.eligibleForFatdma || block.frequency != frequency || block.span < span || !block.startsAt(slot))
             continue;

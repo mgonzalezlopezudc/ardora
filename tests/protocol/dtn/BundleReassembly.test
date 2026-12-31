@@ -10,12 +10,15 @@ Cases 25–29 repeat after successful delivery with one or two entries,
 8 or 10 bytes and a second ADU before or after the first expires.
 Cases 30–39 exercise private blocks with suffix-first overlap, duplicate
 suppression, conflicts in both kinds of block, opaque CRC and discard
-policy, byte accounting, expiry and delayed registration.
+policy, byte accounting, expiry and delayed registration. Cases 40–41
+check individual holds across concurrent assemblies, completion, delivery and
+expiry, with the byte-zero fragment arriving before or after other extents.
 
 %file: probe.cc
 #include "../TestBytes.h"
 #include "PrivateFragmentVectors.h"
 #include "ardora/applications/dtn/BundleEncoding.h"
+#include "ardora/applications/dtn/BundleProtocolAgent.h"
 #include "ardora/applications/dtn/BundleRequest_m.h"
 #include "inet/common/packet/Packet.h"
 #include "inet/common/packet/chunk/BytesChunk.h"
@@ -30,6 +33,7 @@ class BundleReassemblyProbe : public cSimpleModule
     int deliveries = 0;
     int registrations = 0;
     cGate *disconnectedOutput = nullptr;
+    int holdSnapshots = 0;
 
     static inline constexpr std::string_view suffix =
         "9f8b07010282016a2f2f73696e6b2f6170708201692f2f73656e736f722f820100821903e8001907d0020544355e219786010100024343444544d1439cffff";
@@ -83,6 +87,27 @@ class BundleReassemblyProbe : public cSimpleModule
     {
         const std::unique_ptr<cMessage> owner(message);
         if (message->isSelfMessage()) {
+            if (testCase >= 40 && std::string_view(message->getName()) == "check holds") {
+                auto agent = check_and_cast<BundleProtocolAgent *>(getParentModule()->getSubmodule("agent"));
+                using Constraint = BundleStore::Constraint;
+                const BundleIdentity suffixId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{2, testCase == 40 ? 1u : 3u}};
+                const BundleIdentity tailId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{3, 2}};
+                const BundleIdentity zeroId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{0, 1}};
+                const BundleIdentity gapId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{1, 1}};
+                const BundleIdentity otherId{"dtn://sensor/", 1000, 1, BundleFragmentExtent{0, 3}};
+                const BundleIdentity wrongId{"dtn://sensor/", 1000, 0, BundleFragmentExtent{0, 3}};
+                auto pending = [&](const BundleIdentity& id) {
+                    return agent->hasRetentionConstraint(id, Constraint::REASSEMBLY_PENDING);
+                };
+                const bool beforeCompletion = holdSnapshots == 0;
+                const bool beforeDelivery = holdSnapshots < 2;
+                const bool beforeExpiry = holdSnapshots < 3;
+                if (pending(suffixId) != beforeCompletion || pending(tailId) != (beforeCompletion && testCase == 40) ||
+                    pending(zeroId) != (beforeDelivery && testCase == 40) || pending(gapId) || pending(otherId) != beforeExpiry || pending(wrongId))
+                    throw cRuntimeError("Wrong identity-specific reassembly holds at snapshot %d", holdSnapshots);
+                ++holdSnapshots;
+                return;
+            }
             if (testCase == 21 && std::string_view(message->getName()) == "reactivate delivery") {
                 if (!disconnectedOutput || registrations != 1 || deliveries != 0)
                     throw cRuntimeError("Expected a previously active unavailable registration and no delivery");
@@ -100,8 +125,33 @@ class BundleReassemblyProbe : public cSimpleModule
             registration->setEndpoint("dtn://sink/app");
             registration->setActive(true);
             // Creation and epoch are both 1000 ms, so lifetime equality is at t=2 s.
-            const int delayMs = testCase == 39 ? 500 : testCase >= 21 ? 0 : testCase >= 18 ? 999 + testCase - 18 : testCase == 1 ? 500 : 0;
+            const int delayMs = testCase >= 39 ? 500 : testCase >= 21 ? 0 : testCase >= 18 ? 999 + testCase - 18 : testCase == 1 ? 500 : 0;
             sendDelayed(registration, SimTime(delayMs, SIMTIME_MS), "registrationOut");
+            if (testCase >= 40) {
+                if (testCase == 40) {
+                    const auto bytes = fromHex(suffix);
+                    const auto decoded = BundleEncoding::decode(bytes, 1000, BundleEncoding::MAX_BUNDLE_BYTES, true);
+                    for (size_t position : {size_t(0), size_t(1)}) {
+                        auto fragment = BundleEncoding::encodeFragment(bytes, decoded, position, position == 0 ? 1 : 2);
+                        if (!fragment)
+                            throw cRuntimeError("Unable to split suffix vector");
+                        sendDelayed(new Packet("split suffix", makeShared<BytesChunk>(*fragment)),
+                                    SimTime(position == 0 ? 10 : 11, SIMTIME_MS), "bundleOut");
+                    }
+                }
+                else
+                    submit(suffix, SimTime(10, SIMTIME_MS));
+                submit(competing, SimTime(15, SIMTIME_MS));
+                if (testCase == 40) {
+                    submit(firstByte, SimTime(20, SIMTIME_MS));
+                    submit(gapByte, SimTime(30, SIMTIME_MS));
+                }
+                else
+                    submit(prefix, SimTime(30, SIMTIME_MS));
+                for (int ms : {25, 40, 501, 1002})
+                    scheduleAfter(SimTime(ms, SIMTIME_MS), new cMessage("check holds"));
+                return;
+            }
             if (testCase >= 30) {
                 // Both private blocks and the reserved five-byte ADU occupy
                 // 32 bytes. A suffix establishes only the replicated block.
@@ -201,7 +251,7 @@ class BundleReassemblyProbe : public cSimpleModule
         }
         else if (auto delivery = dynamic_cast<BundleDelivery *>(message)) {
             const bool later = testCase == 38 || (testCase < 30 && (testCase >= 25 ? deliveries == 1 : testCase >= 22));
-            const auto time = testCase >= 30 ? SimTime(testCase == 38 ? 2003 : testCase == 39 ? 1500 : 1100, SIMTIME_MS) :
+            const auto time = testCase >= 30 ? SimTime(testCase == 38 ? 2003 : testCase >= 39 ? 1500 : 1100, SIMTIME_MS) :
                 testCase >= 25 ? SimTime(later ? (testCase == 29 ? 2030 : 1930) : 1030, SIMTIME_MS) :
                 testCase >= 22 ? SimTime(2004, SIMTIME_MS) : testCase == 21 ? SimTime(1200, SIMTIME_MS) : testCase == 1 ? SimTime(1500, SIMTIME_MS) :
                 SimTime(testCase == 13 ? 1020 : testCase >= 16 ? 1999 + (testCase - 16) % 2 : 1100, SIMTIME_MS);
@@ -228,7 +278,7 @@ class BundleReassemblyProbe : public cSimpleModule
 
     virtual void finish() override
     {
-        if (registrations != (testCase == 21 ? 3 : 1) || disconnectedOutput)
+        if ((testCase >= 40 && holdSnapshots != 4) || registrations != (testCase == 21 ? 3 : 1) || disconnectedOutput)
             throw cRuntimeError("Missing or repeated registration reply or incomplete recovery");
         const bool blocked = testCase == 2 || testCase == 3 || testCase == 15 || testCase == 20 || testCase == 22 || testCase == 37;
         const bool both = testCase == 26 || testCase == 28 || testCase == 29;
@@ -274,13 +324,13 @@ network = BundleReassemblyFixture
 sim-time-limit = ${case} == 30 || ${case} == 39 ? 1750ms : 3s
 simtime-resolution = ns
 output-scalar-file = "case-${case}.sca"
-*.probe.testCase = ${case=0..39}
-*.agent.maxReassemblyBytes = ${case} == 3 ? 0B : ${case} == 37 ? 31B : ${case} >= 30 ? 32B : (${case} >= 27 ? 10B : 8B)
-*.agent.maxReassemblies = ${case} == 26 || ${case} == 28 ? 2 : (${case} == 5 || ${case} >= 22 ? 1 : 32)
+*.probe.testCase = ${case=0..41}
+*.agent.maxReassemblyBytes = ${case} >= 40 ? 10B : ${case} == 3 ? 0B : ${case} == 37 ? 31B : ${case} >= 30 ? 32B : (${case} >= 27 ? 10B : 8B)
+*.agent.maxReassemblies = ${case} >= 40 ? 2 : ${case} == 26 || ${case} == 28 ? 2 : (${case} == 5 || ${case} >= 22 ? 1 : 32)
 
-%extraargs: -r 0..39
+%extraargs: -r 0..41
 %contains: stdout
-Run statistics: total 40, successful 40
+Run statistics: total 42, successful 42
 %contains: case-0.sca
 scalar BundleReassemblyFixture.agent conflicts 1
 %contains: case-0.sca

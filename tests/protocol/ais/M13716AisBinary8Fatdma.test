@@ -1,7 +1,7 @@
 %description:
-Exercise socket-originated four- and five-slot Message 8 and 14 bursts in committed shore FATDMA blocks.
+Exercise shore fixed-access bursts and foreign reservation protection, with matched, absent, mismatched and distant base reports.
 
-%extraargs: -r 0..21
+%extraargs: -r 0..27
 
 %includes:
 #include "AisCheck.h"
@@ -34,6 +34,10 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
     cMessage *timer = nullptr;
     cMessage *rebind = nullptr;
     cMessage *conflict = nullptr;
+    cMessage *foreignMessage = nullptr;
+    int foreignSent = 0;
+    int foreignReceived = 0;
+    int foreignBaseReceived = 0;
     simsignal_t transmitted;
     simsignal_t received;
     simsignal_t candidateSignal;
@@ -50,6 +54,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
     unsigned receptionWitnesses = 0;
     std::vector<Advertisement> advertisements;
 
+    int scenario() const { return par("scenario").intValue(); }
     bool crossing() const { return par("crossing").boolValue(); }
     bool safety() const { return par("safety").boolValue(); }
     int variant() const { return par("variant").intValue(); }
@@ -96,6 +101,11 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
             getParentModule()->getParentModule()->getSubmodule("vessel")->getSubmodule("reporting")->subscribe(received, this);
         }
         socket.bind();
+        if (sender() && scenario() >= 0) {
+            foreignMessage = new cMessage("Foreign base stimulus");
+            scheduleAt(aisBitTime(4878 * AIS_BITS_PER_SLOT), foreignMessage);
+            getParentModule()->getSubmodule("reporting")->subscribe(received, this);
+        }
     }
 
     void socketBound(AisServiceResult result) override
@@ -140,7 +150,38 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
 
     void handleMessage(cMessage *message) override
     {
-        if (message == timer) {
+        if (message == foreignMessage) {
+            Ptr<AisMessage> payload;
+            if (foreignSent++ == 0) {
+                if (scenario() == 1) {
+                    scheduleAt(aisBitTime(4883 * AIS_BITS_PER_SLOT), foreignMessage);
+                    return;
+                }
+                auto base = makeShared<AisBaseStationReport>();
+                base->setMmsi(250000010 + (scenario() == 2 || scenario() == 5));
+                base->setLatitude(scenario() == 3 ? 32412000 : 31200000);
+                base->setLongitude(2700000);
+                payload = base;
+                scheduleAt(aisBitTime(4883 * AIS_BITS_PER_SLOT), foreignMessage);
+            }
+            else {
+                auto management = makeShared<AisDataLinkManagement>();
+                management->setMmsi(250000010);
+                management->setChunkLength(b(72));
+                management->setReservationsArraySize(1);
+                AisReservation block;
+                block.offset = 5032 - 4883;
+                block.slotCount = 5;
+                block.timeoutMinutes = 1;
+                block.increment = 0;
+                management->setReservations(0, block);
+                payload = management;
+            }
+            auto packet = new Packet("Foreign shore stimulus", encodeAisFrame(payload));
+            aistest::setFrameTags(packet, Hz(161975000));
+            sendDirect(packet, getParentModule()->getParentModule()->getSubmodule("scriptedRadio")->gate("transmitIn"));
+        }
+        else if (message == timer) {
             submittedAt = simTime();
             if (variant() >= 18)
                 EV_INFO << "Submit expiry probe at " << simTime() << "\n";
@@ -182,9 +223,18 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
             socket.processMessage(message);
     }
 
-    void receiveSignal(cComponent *, simsignal_t signal, cObject *value, cObject *) override
+    void receiveSignal(cComponent *source, simsignal_t signal, cObject *value, cObject *) override
     {
         if (signal == candidateSignal) {
+            if (scenario() >= 0 && scenario() <= 3 && requestId && !candidateChecked) {
+                const auto observation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
+                if (observation->purpose != AisMac::SelectionPurpose::RANDOM_ACCESS || observation->frequency != 161975000 ||
+                    observation->first > 5032 || observation->last < 5036)
+                    return;
+                for (int slot = 5032; slot <= 5036; ++slot)
+                    AIS_CHECK(bool(observation->priorities.count(slot)) == (scenario() != 0));
+                candidateChecked = true;
+            }
             if (variant() >= 18 && requestId && !candidateChecked) {
                 const auto observation = check_and_cast<const AisMac::CandidateSetObservation *>(value);
                 AIS_CHECK(observation->purpose == AisMac::SelectionPurpose::RANDOM_ACCESS);
@@ -202,6 +252,10 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         const auto report = packet->peekAtFront<AisMessage>();
         const auto frequency = int(packet->getTag<SignalBandInd>()->getCenterFrequency().get());
         if (signal == received) {
+            if (source == getParentModule()->getSubmodule("reporting") && report->getMmsi() == 250000010 && report->getMessageId() == 4)
+                ++foreignBaseReceived;
+            if (source == getParentModule()->getSubmodule("reporting") && report->getMmsi() == 250000010 && report->getMessageId() == 20)
+                ++foreignReceived;
             if (report->getMessageId() == (safety() ? 14 : 8) && report->getMmsi() == 250000001) {
                 const auto timing = packet->getTag<SignalTimeInd>();
                 AIS_CHECK(timing->getEndTime() - timing->getStartTime() == duration());
@@ -297,6 +351,12 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         if (sender()) {
             burstCheck.verify();
             AIS_CHECK(completed && bursts == unsigned(expectSuccess()));
+            if (scenario() >= 0) {
+                AIS_CHECK(foreignSent == 2 && foreignReceived == 1);
+                AIS_CHECK(foreignBaseReceived == unsigned(scenario() == 0 || scenario() == 3 || scenario() == 4));
+                if (scenario() <= 3)
+                    AIS_CHECK(candidateChecked);
+            }
             AIS_CHECK(receptionWitnesses == unsigned(expectSuccess()));
             if (variant() >= 18)
                 AIS_CHECK(candidateChecked);
@@ -312,6 +372,7 @@ class FatdmaProbe : public cSimpleModule, public cListener, public AisSocket::Ca
         cancelAndDelete(timer);
         cancelAndDelete(rebind);
         cancelAndDelete(conflict);
+        cancelAndDelete(foreignMessage);
     }
 };
 
@@ -332,6 +393,7 @@ simple FatdmaProbe like IApp
 {
     parameters:
         int variant;
+        int scenario;
         bool safety;
         bool crossing;
         bool sender = default(false);
@@ -375,9 +437,10 @@ cmdenv-event-banners = false
 *.vessel.mobility.initialY = 500m
 *.vessel.reporting.navigationStatus = 5
 **.app.typename = "FatdmaProbe"
-**.app.safety = ${case=0..21} >= 20
+**.app.scenario = ${case} - 22
+**.app.safety = ${case=0..27} == 20 || ${case} == 21
 **.app.crossing = ${case} == 21
-**.app.variant = ${variant=0..19,1,1 ! case}
+**.app.variant = ${variant=0..19,1,1,12,12,12,12,0,0 ! case}
 *.shore.app.sender = true
 # Move the fixed synchronization report clear of the five-slot crossing.
 *.shore.mac.shoreSlot = ${case} == 21 ? 30 : 0

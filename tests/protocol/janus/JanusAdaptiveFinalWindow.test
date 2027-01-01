@@ -1,8 +1,10 @@
 %description:
 Compare adaptive final-window decisions for the same 21 background windows
-and two independently calculated powers across the 3 dB boundary.
+and independently calculated powers across the 3 dB boundary. Vary spectral
+overlap at both edges of Band A, then test the first tracking update after
+a busy initial decision with two pulse lengths.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..9
 
 %file: observer.cc
 #include "JanusCheck.h"
@@ -20,6 +22,10 @@ class AdaptiveWindowObserver : public cSimpleModule, public cListener
     std::vector<double> powers;
     int estimates = 0, decisions = 0, departures = 0;
     std::vector<int> order;
+    // With a uniform 40 Hz spectrum, 0, 10 and 20 Hz of overlap admit
+    // 0, 0.6 and 1.2 pW of a 2.4 pW pulse. Background is always 1 pW.
+    double finalPower() const { return par("finalPowerPw").doubleValue(); }
+    bool tracking() const { return par("trackingPowerPw").doubleValue() > 0; }
     void initialize() override {
         auto node = getParentModule()->getSubmodule("local");
         auto mac = node->getSubmodule("mac");
@@ -32,7 +38,7 @@ class AdaptiveWindowObserver : public cSimpleModule, public cListener
     }
     void handleMessage(cMessage *msg) override {
         JANUS_CHECK(msg == pulse);
-        auto packet = new Packet("interference", makeShared<BitCountChunk>(b(4)));
+        auto packet = new Packet("interference", makeShared<BitCountChunk>(b(par("payloadBits").intValue())));
         packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::unknown);
         send(packet, "interferenceOut");
     }
@@ -43,16 +49,28 @@ class AdaptiveWindowObserver : public cSimpleModule, public cListener
         }
         else {
             JANUS_CHECK(signal == registerSignal("backgroundEstimate"));
-            JANUS_CHECK(simTime() == SimTime(2.2));
-            const double last = par("busyExpected").boolValue() ? 2.2 : 2.0;
-            JANUS_CHECK(std::abs(value / 1e-12 - (21 + last) / 22) < 1e-8);
+            const double initial = (21 + finalPower()) / 22;
+            double expected = initial;
+            if (estimates == 0)
+                JANUS_CHECK(simTime() == SimTime(2.2));
+            else {
+                JANUS_CHECK(tracking() && estimates == 1 && simTime() == SimTime(2.3));
+                const double sample = par("trackingPowerPw").doubleValue();
+                expected += (sample - initial) / (par("trackingBusy").boolValue() ? 32 : 4);
+            }
+            JANUS_CHECK(std::abs(value / 1e-12 - expected) < 1e-8);
             ++estimates;
             order.push_back(1);
         }
     }
     void receiveSignal(cComponent *, simsignal_t signal, bool value, cObject *) override {
         JANUS_CHECK(signal == registerSignal("energyBusy"));
-        JANUS_CHECK(simTime() == SimTime(2.2) && value == par("busyExpected").boolValue());
+        if (decisions == 0)
+            JANUS_CHECK(simTime() == SimTime(2.2) && value == par("busyExpected").boolValue());
+        else {
+            JANUS_CHECK(tracking() && decisions == 1 && simTime() == SimTime(2.3));
+            JANUS_CHECK(value == par("trackingBusy").boolValue());
+        }
         ++decisions;
         order.push_back(2);
     }
@@ -64,12 +82,18 @@ class AdaptiveWindowObserver : public cSimpleModule, public cListener
     using cListener::finish;
     void finish() override {
         const bool busy = par("busyExpected").boolValue();
-        JANUS_CHECK(powers.size() == 22 && estimates == 1 && decisions == 1);
+        JANUS_CHECK(powers.size() == (tracking() ? 23 : 22));
+        JANUS_CHECK(estimates == (tracking() ? 2 : 1) && decisions == estimates);
         for (int i = 0; i < 21; ++i)
             JANUS_CHECK(std::abs(powers[i] / 1e-12 - 1) < 1e-8);
-        JANUS_CHECK(std::abs(powers[21] / 1e-12 - (busy ? 2.2 : 2.0)) < 1e-8);
+        JANUS_CHECK(std::abs(powers[21] / 1e-12 - finalPower()) < 1e-8);
         JANUS_CHECK(departures == (busy ? 0 : 1));
-        JANUS_CHECK(order == (std::vector<int>{1, 2}));
+        if (tracking()) {
+            JANUS_CHECK(std::abs(powers[22] / 1e-12 - par("trackingPowerPw").doubleValue()) < 1e-8);
+            JANUS_CHECK(order == (std::vector<int>{1, 2, 2, 1}));
+        }
+        else
+            JANUS_CHECK(order == (std::vector<int>{1, 2}));
         EV << "Adaptive final window verified\n";
     }
   public:
@@ -87,6 +111,10 @@ simple AdaptiveWindowObserver
 {
     parameters:
         bool busyExpected;
+        double finalPowerPw;
+        double trackingPowerPw;
+        bool trackingBusy;
+        int payloadBits;
         @class(::AdaptiveWindowObserver);
     gates:
         output interferenceOut;
@@ -111,10 +139,18 @@ network AdaptiveWindowFixture
 [General]
 network = AdaptiveWindowFixture
 simtime-resolution = ns
-sim-time-limit = 2.25s
+# Runs 0–1 reproduce the full-band control, 2–7 bracket the two
+# edges and 8–9 continue through the first tracking window.
+sim-time-limit = ${stop=2.25s,2.25s,2.25s,2.25s,2.25s,2.25s,2.25s,2.25s,2.35s,2.35s}
 seed-set = 0
-*.interferer.transmitter.analogModel.centerFrequency = 11520Hz
-*.observer.busyExpected = ${busy=false,true}
+*.interferer.transmitter.analogModel.centerFrequency = ${frequency=11520Hz,11520Hz,9415Hz,9430Hz,9440Hz,13625Hz,13610Hz,13600Hz,11520Hz,11520Hz ! stop}
+*.observer.busyExpected = ${busy=false,true,false,false,true,false,false,true,true,true ! stop}
+*.observer.finalPowerPw = ${last=2,2.2,1,1.6,2.2,1,1.6,2.2,2.2,2.2 ! stop}
+# 96 header bits plus 95 or 97 payload bits at 1000 bit/s. In the
+# next 100 ms window the pulse contributes 91% or 93% of 1.2 pW.
+*.observer.payloadBits = ${payload=4,4,4,4,4,4,4,4,95,97 ! stop}
+*.observer.trackingPowerPw = ${sample=0,0,0,0,0,0,0,0,2.092,2.116 ! stop}
+*.observer.trackingBusy = ${nextBusy=false,false,false,false,false,false,false,false,false,true ! stop}
 *.local.mac.backgroundEstimationMode = "adaptive"
 *.local.app.startTime = 0s
 *.local.app.sendInterval = 30s
@@ -133,13 +169,13 @@ seed-set = 0
 *.interferer.transmitter.bitrate = 1000bps
 *.interferer.transmitter.headerLength = 96b
 *.interferer.transmitter.preambleDuration = 0s
-*.interferer.transmitter.analogModel.bandwidth = 4160Hz
-*.interferer.transmitter.analogModel.power = ${signal=1pW,1.2pW ! busy}
+*.interferer.transmitter.analogModel.bandwidth = ${width=4160Hz,4160Hz,40Hz,40Hz,40Hz,40Hz,40Hz,40Hz,4160Hz,4160Hz ! stop}
+*.interferer.transmitter.analogModel.power = ${signal=1pW,1.2pW,2.4pW,2.4pW,2.4pW,2.4pW,2.4pW,2.4pW,1.2pW,1.2pW ! stop}
 *.interferer.receiver.analogModel.defaultCenterFrequency = 11520Hz
 *.interferer.receiver.analogModel.defaultBandwidth = 4160Hz
 *.interferer.receiver.analogModel.defaultSensitivity = -90dBm
 
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 10, successful 10
 %contains: stdout
 Adaptive final window verified

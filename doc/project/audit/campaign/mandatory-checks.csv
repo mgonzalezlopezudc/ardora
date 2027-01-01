@@ -8,7 +8,7 @@ TC4-122,"Configure acceptance of an authenticated or otherwise permitted unexpec
 TC4-125,Use a configured acceptable interval policy and offer unacceptable values near its boundary. Require Contact Failure and no session traffic while keeping MRUs and identity valid.
 TC4-127,"Enable a production session extension with a nonzero value length and compare emitted flags, type, length and body against a literal SESS_INIT vector."
 TC4-129,"Emit a supported production session extension with criticality active and inspect the whole flags octet, requiring only the critical bit and no reserved bits."
-TC5-024,"Seed the transfer allocator at the final uint64 ID. Complete that transfer and offer another, then require Resource Exhaustion SESS_TERM and no reuse or wraparound."
+TC5-024,Revisit if the zero-based allocator or 64-attempt session cap changes. Under an explicitly extended profile reach the final ID and verify Resource Exhaustion termination before reuse.
 TC5-103,"Force transport termination while an outbound message remains partially submitted, and assert that no SESS_TERM is inserted into its unfinished byte stream."
 TC5-104,Force termination with a partially submitted message and observe independent TCP closure at the peer despite absence of a decodable SESS_TERM.
 V2E-021,"Capture the transmitter power envelope on a sample grid finer than the ramp, and measure the crossing interval between −50 dBc and −1.5 dBc against approximately 417 µs."

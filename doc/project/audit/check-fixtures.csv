@@ -153,7 +153,7 @@ janus,J4-TIMING,tests/unit/JanusApplicationBits_1.test,1
 janus,J4-SCHEDULE,tests/unit/JanusIntervals_1.test,1
 janus,J4-SENSE,tests/unit/JanusBackgroundEstimation_1.test,1
 janus,J4-ACCESS,tests/unit/JanusContentionProbability_1.test,1
-janus,J4-ACCESS,tests/protocol/janus/JanusContentionScaling.test,2
+janus,J4-ACCESS,tests/protocol/janus/JanusContentionScaling.test,4
 janus,J4-SENSE,tests/module/JanusAcousticNoiseObservation_1.test,2
 janus,Lifecycle,tests/module/JanusMacDestruction_1.test,1
 janus,J4-BASELINE,tests/module/JanusNodeInvalidApplication_1.test,8
@@ -167,7 +167,7 @@ janus,J4-SCHEDULE,tests/protocol/janus/JanusIdleAccess.test,60
 janus,J4-EMERGENCY,tests/protocol/janus/JanusIdleAccess.test,60
 janus,J4-SCHEDULE,tests/protocol/janus/JanusScheduledService.test,30
 janus,J4-EMERGENCY,tests/protocol/janus/JanusScheduledService.test,30
-janus,J4-SENSE,tests/protocol/janus/JanusAdaptiveFinalWindow.test,2
+janus,J4-SENSE,tests/protocol/janus/JanusAdaptiveFinalWindow.test,10
 janus,J4-SENSE,tests/protocol/janus/JanusAdaptiveAccess.test,10
 janus,J4-SENSE,tests/protocol/janus/JanusImportedChannel.test,4
 janus,J4-TIMING,tests/protocol/janus/JanusPerReception.test,7
@@ -335,11 +335,11 @@ ais,AIS-C-AUTONOMOUS,tests/protocol/ais/M13716AisDailyManufacturerReport.test,0
 ais,AIS-C-SYNC,tests/protocol/ais/M13716AisSynchronizationHopLimit.test,0–1
 ais,AIS-C-CARRIER-SENSE,tests/protocol/ais/M13716AisClassBCsAutonomousSlot.test,0
 ais,AIS-C-CONTROL,tests/protocol/ais/M13716AisNominalAssignment.test,0–2
-bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpSession.test,0–55
+bpv7,BP-C-TCP,tests/protocol/dtn/BundleTcpSession.test,0–56
 bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleLifecycle.test,0–2
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleLifecycle.test,0–2
 bpv7,BP-C-WIRE,tests/protocol/dtn/BundleDeliveryReport.test,0–22
-bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleTcpSession.test,0–55
+bpv7,BP-C-FORWARD,tests/protocol/dtn/BundleTcpSession.test,0–56
 janus,J4-SENSE,tests/protocol/janus/JanusCarrierSenseBand.test,4
 vdes,VDES-C-TIMING,tests/protocol/vdes/M20922VdesModeDimensions.test,0
 vdes,VDES-C-TER,tests/protocol/vdes/M20922VdesModeDimensions.test,0

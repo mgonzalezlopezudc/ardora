@@ -20,6 +20,26 @@ class CampaignTest(unittest.TestCase):
     def test_fixture_versions(self):
         self.assertEqual(fingerprints(self.observations), (CAMPAIGN / 'inputs.sha256').read_text())
 
+    def test_janus_core_boundaries(self):
+        # A scheduling or contention run cannot stand in for the detector.
+        # Keep the boundary controls attached to their own observation.
+        required = {
+            'JanusIntervals_1': 'J2-026 J2-110 J2-115',
+            'JanusApplicationBits_1': 'J2-027 J2-028 J2-033 J2-037 J2-050 J2-061',
+            'JanusChipReception': 'J2-057',
+            'JanusAdaptiveFinalWindow': 'J2-086 J2-087 J2-090 J2-091 J2-092 J2-093',
+            'JanusBackgroundEstimation_1': 'J2-091',
+            'JanusContentionRetryThreshold': 'J2-096 J2-098 J2-099 J2-103',
+            'JanusContentionScaling': 'J2-094 J2-095 J2-097 J2-101 J2-102 J2-104',
+        }
+        observed = defaultdict(set)
+        for row in self.observations:
+            if row['verdict'] == 'verified':
+                observed[Path(row['fixture']).stem].update(row['decisions'].split())
+        for name, decisions in required.items():
+            with self.subTest(fixture=name):
+                self.assertFalse(set(decisions.split()) - observed[name])
+
     def test_dependency_manifest(self):
         profiles = {r['id'] for path in decision_files(HERE.parent) if path.name.endswith('-profile.csv')
                     for r in records(path)}

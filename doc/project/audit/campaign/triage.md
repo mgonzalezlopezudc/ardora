@@ -4,17 +4,17 @@ The [Link 4 comparison](../../evidence/model/vdes/qualification.md#incomplete-pu
 
 ## Decisions without a campaign observation
 
-The campaign register after the Link 4 and JANUS checks contains 4,679 decisions. Of these, 889 are verified within scope and 95 are partial. The 3,695 below have no observation in this ledger. Other audits may have evidence. The 1,171 mapped and two review entries together account for 1,173 pending reviews.
+The campaign register after the Core review contains 4,679 decisions. Of these, 908 are verified within scope and 94 are partial. The 3,677 below have no observation in this ledger. Other audits may have evidence. The 1,153 mapped and two review entries together account for 1,155 pending reviews.
 
 | Force | Mapped | Review | Conditional | Outside | Informative | Unresolved | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | mandatory | 0 | 0 | 39 | 118 | 0 | 0 | 157 |
-| recommended | 438 | 2 | 454 | 255 | 0 | 0 | 1149 |
-| permitted | 71 | 0 | 126 | 37 | 0 | 0 | 234 |
-| definition | 627 | 0 | 805 | 309 | 0 | 0 | 1741 |
+| recommended | 430 | 2 | 454 | 255 | 0 | 0 | 1141 |
+| permitted | 70 | 0 | 126 | 37 | 0 | 0 | 233 |
+| definition | 618 | 0 | 805 | 309 | 0 | 0 | 1732 |
 | informative | 35 | 0 | 0 | 0 | 359 | 0 | 394 |
 | unresolved | 0 | 0 | 0 | 0 | 0 | 20 | 20 |
-| Total | 1171 | 2 | 1424 | 719 | 359 | 20 | 3695 |
+| Total | 1153 | 2 | 1424 | 719 | 359 | 20 | 3677 |
 
 ## Next checks and dependencies
 
@@ -32,7 +32,7 @@ The 39 conditional mandatory decisions above and ten partial mandatory decisions
 | BP5-098 | Add a producer cancellation operation on retained bundles, then compare pre-contact and post-release requests. |
 | TC4-114, TC4-122, TC4-125 | The fixed-peer profile lacks the required optional negotiation policies. |
 | TC4-127, TC4-129 | Require production session-extension transmission. |
-| TC5-024 | Provide a deterministic allocator starting value near the limit. A bounded run cannot reach exhaustion from zero. |
+| TC5-024 | The [session limit](../../evidence/model/dtn/core-review.md) permits at most 64 attempts from ID zero. A near-limit seed would change the profile. |
 | TC5-065, TC5-103, TC5-104 | Provide a controllable local transport that can suspend a partial write. Splitting peer reads cannot interrupt the current whole-segment submission. |
 | BP4-077, BP5-006 | Obtain deployment evidence for endpoint allocation or operator review of traffic and return capacity. |
 | BP4-090, BP6-048 | Requires additional protected fragment or target profiles beyond the measured origination cases. |

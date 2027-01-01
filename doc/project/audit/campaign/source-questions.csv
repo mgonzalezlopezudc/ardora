@@ -2,20 +2,20 @@ decision,next_check
 I2N-052,Obtain a rule for the one-report-per-minute band and compare ITDMA and SOTDMA at 60 seconds with 30 seconds as the control.
 A6-149,Inject a Message 20 reservation from a base just inside and outside 120 nautical miles. Compare candidate exclusion and response eligibility separately.
 A6-165,Locate the three budgeted detection bits on the timing diagram relative to the longer carrier-sense observation interval.
-A6-197,Confirm which scheduled sensing steps apply after an unscheduled request and independently check the 25-second start limit.
+A6-197,Determine which scheduled sensing steps apply to an unscheduled request. Check nominal transmission time within 25 seconds separately from the actual RF departure.
 A7L-285,Obtain a consistent list of geometry types that require companion messages before testing portrayal.
 A7L-290,Identify whether the same-frame recommendation applies to polygon vertices or boundary lines.
 A8-054,Compare a restart at 54 seconds and 60 seconds against both rolling and UTC-minute burst counts.
-JD-048,Require an explicit field encoding and length before defining an interoperable application payload.
-JD-118,Resolve the neighbour and checksum fields with an independently decoded example including the exact payload length.
-J2-114,Choose a scaling factor greater than one and compare both subtraction orders against the published capacity table.
+JD-048,Obtain the application meaning of the ten-bit OID password codes and a known encoded example. Table XVIII already specifies the field width.
+JD-118,Obtain a corrected 34-bit response layout or a known application 51 vector with the referenced request and checksum to resolve CRCLink and any neighbour field.
+J2-114,Check the four-bit airtime limit for a 0.48 s reservation at 100 Hz with doubled chip duration. Seek correction of the instruction to divide the tabulated bit count.
 TC5-048,Seek clarification of the two sender obligations before treating either clearing or copying unfamiliar flags as universally conformant.
 V2E-112,Obtain an authoritative clarification of the V.42 edition and clause intended by M.2092-2 A2-1.2.5 and whether equivalence extends to bit order and finalization. Compare with the A3-8 Link 5 trailer 5af2947c before revisiting V2E-097.
 V2M-047,Use channel quality inputs around half-integer values to distinguish rounding from truncation and specify clipping separately.
 V3A-061,Reconcile the candidate minimum and the printed probability bound before choosing the initial draw threshold.
 V3L-050,Specify inclusion at each mask breakpoint and compare the two one-sided limits with the plotted boundary.
 V3W-024,Check whether a fixed grant can override message-specific random access for each affected ASM message.
-V5R-019,Use an explicit UTC transmit epoch and compare the near and far absolute arrival times with the differential delay.
-V5R-067,Resolve the one-based column calculation using an independently supplied interleaving example at the upper index.
+V5R-019,Clarify the receiver gate epoch and limits. Compare absolute arrivals at 2 and 10 ms after UTC with the 8 ms differential delay.
+V5R-067,Obtain the CPA and CPE angle files and an authoritative column mapping or a worked Link 20 example at differential index 3.
 V5R-098,Check both starting parities and compare the resulting syncword patterns at successive burst positions.
 V5W-047,Determine whether intermediate values between successive five-slot defaults are legal.

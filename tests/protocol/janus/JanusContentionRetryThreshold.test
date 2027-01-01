@@ -1,6 +1,7 @@
 %description:
 ANEP-87 A v2 §2.2.2. A busy observation forces contention. Controlled
 random draws exercise both sides of the probability threshold on real retries.
+A second packet must start fresh contention even after the first reaches C=7.
 
 %extraargs: -r 0..6
 
@@ -35,6 +36,9 @@ class RetryRng : public cMersenneTwister
         ++numDrawn;
         if (numDrawn == 1) return threshold;
         if (numDrawn == 2) return threshold - 0.001;
+        // The next packet's first eligible slot accepts 0.6 at C=1.
+        // Every higher counter would reject this draw.
+        if (numDrawn == 3) return 0.6;
         throw cRuntimeError("Unexpected retry draw");
     }
 };
@@ -49,6 +53,7 @@ class ScalingProbe : public cSimpleModule, public cListener
         node->getSubmodule("mac")->subscribe("accessBusy", this);
         node->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
         scheduleAt(SimTime(2110, SIMTIME_MS), new cMessage("pulse"));
+        scheduleAt(SimTime(16110, SIMTIME_MS), new cMessage("second packet pulse"));
         for (int i = 0; i < count - 1; ++i)
             scheduleAt(SimTime(2310 + 1100 * i, SIMTIME_MS), new cMessage("pulse"));
     }
@@ -61,6 +66,11 @@ class ScalingProbe : public cSimpleModule, public cListener
     void receiveSignal(cComponent *, simsignal_t signal, bool value, cObject *) override {
         ++decisions;
         JANUS_CHECK(signal == registerSignal("accessBusy"));
+        if (departures == 1) {
+            JANUS_CHECK(simTime() == SimTime(14000 + 100 * decisions, SIMTIME_MS));
+            JANUS_CHECK(value == (decisions == 22));
+            return;
+        }
         JANUS_CHECK(simTime() == SimTime(100 * decisions, SIMTIME_MS));
         const bool injected = decisions == 22 ||
                 (decisions >= 24 && (decisions - 24) % 11 == 0 && (decisions - 24) / 11 < count - 1);
@@ -68,13 +78,20 @@ class ScalingProbe : public cSimpleModule, public cListener
     }
     void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *) override {
         JANUS_CHECK(signal == transmissionStartedSignal);
-        JANUS_CHECK(simTime() == SimTime(4500 + 1100 * (count - 1), SIMTIME_MS));
+        if (departures == 0) {
+            JANUS_CHECK(simTime() == SimTime(4500 + 1100 * (count - 1), SIMTIME_MS));
+            JANUS_CHECK(decisions == 45 + 11 * (count - 1));
+            JANUS_CHECK(getEnvir()->getRNG(1)->getNumbersDrawn() == 2);
+            decisions = 0;
+        }
+        else
+            JANUS_CHECK(simTime() == SimTime(17400, SIMTIME_MS));
         ++departures;
     }
     using cListener::finish;
     void finish() override {
-        JANUS_CHECK(decisions == 45 + 11 * (count - 1) && departures == 1);
-        JANUS_CHECK(getEnvir()->getRNG(1)->getNumbersDrawn() == 2);
+        JANUS_CHECK(decisions == 34 && departures == 2);
+        JANUS_CHECK(getEnvir()->getRNG(1)->getNumbersDrawn() == 3);
         EV << "Contention retry threshold verified\n";
     }
 };
@@ -115,7 +132,7 @@ network ScalingNetwork
 [General]
 network = ScalingNetwork
 simtime-resolution = ns
-sim-time-limit = 13s
+sim-time-limit = 19s
 *.probe.count = ${count=1..7}
 seed-set = ${count}
 rng-class = "JanusContentionRetryThreshold::RetryRng"
@@ -126,7 +143,7 @@ num-rngs = 2
 *.local.radio.receiver.snirThreshold = -6dB
 *.local.radio.transmitter.analogModel.power = 100pW
 *.local.app.startTime = 0s
-*.local.app.sendInterval = 30s
+*.local.app.sendInterval = 14s
 *.radioMedium.mediumLimitCache.maxTransmissionDuration = 2.2s
 *.radioMedium.backgroundNoise.powerSpectralDensity = -66.19093330626742dBmWpMHz
 *.local.mac.backgroundPower = 1pW

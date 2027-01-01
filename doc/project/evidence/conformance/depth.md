@@ -1,12 +1,11 @@
 # ARDORA verification targets
 
-All seven profiles meet **survey** depth. The review identifies the
-governing editions, maps the selected claims to [source decisions](../standard/inventory/README.md)
-and separates legacy behavior below. The [campaign](../../audit/campaign/README.md)
-has stronger evidence for individual paths. None of the seven inventories
-yet establishes a complete set of mandatory normal cases and boundaries
-with a verdict on each. A count of passing scenarios alone cannot justify
-**core** depth.
+The JANUS Band A version 4 baseline coding and contention profile meets
+**Core**. The other six profiles remain at **Survey**. Their
+[source decisions](../standard/inventory/README.md) identify governing
+editions and the [campaign](../../audit/campaign/README.md) records
+individual outcomes. A higher level requires a complete review of the
+mandatory normal paths and boundaries in each named profile.
 
 For **edge**, cover the prohibitions and faults as well. **Dynamics**
 also requires timer and feedback measurements with independently derived
@@ -77,8 +76,10 @@ then vary busy windows through the contention limit. Check detection,
 backoff and the time of transmission or drop. The
 [Band B comparison](../model/janus/campaign.md) controls for chip rate.
 The [edition comparison](../model/janus/edition-comparison.md) separates
-the superseded A v1 schedule from A v2 Annex E legacy reception. The
-full access and detector boundary matrix has yet to be reconciled.
+the superseded A v1 schedule from A v2 Annex E legacy reception. The [Core assessment](../model/janus/core-review.md) covers the initial
+detector, first tracking update, retry thresholds, fresh contention and
+congestion drop. Later tracking dynamics and a full review of prohibitions
+remain open.
 Cargo and physical modem performance have separate scope.
 
 ## BPv7

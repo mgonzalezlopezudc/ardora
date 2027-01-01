@@ -6,9 +6,9 @@ The [campaign](../../audit/campaign/README.md) contains **4,679 decisions**. Eac
 | --- | --- |
 | Applicability | conditional 1,424 · informative 359 · outside 719 · selected 2,155 · undetermined 22 |
 | Sources | pinned 4,679 |
-| Evidence | none 2,524 · observation 984 · related 1,171 |
-| Execution | recorded 984 · unlinked 3,695 |
-| Verdict | partial 95 · unassessed 3,695 · verified 889 |
+| Evidence | none 2,524 · observation 1,002 · related 1,153 |
+| Execution | recorded 1,002 · unlinked 3,677 |
+| Verdict | partial 94 · unassessed 3,677 · verified 908 |
 
 A recorded execution means the campaign links the decision to an observation. A mapped decision can still await review. Related checks alone supply no verdict.
 
@@ -22,7 +22,7 @@ Selected means the register addresses that behavior within its stated scope. A p
 | [VDES ASM](depth.md#vdes-asm) | Ship broadcast access under load | dynamics | survey |
 | [VDE-TER](depth.md#vde-ter) | Ship and shore simplex access and renewal | dynamics | survey |
 | [VDE-SAT](depth.md#vde-sat) | Addressed transfers under loss and coordinated grants | edge | survey |
-| [JANUS](depth.md#janus) | Band A version 4 baseline coding and contention | dynamics | survey |
+| [JANUS](depth.md#janus) | Band A version 4 baseline coding and contention | dynamics | core |
 | [BPv7](depth.md#bpv7) | Whole bundles and fragment delivery with optional reserved report capacity | edge | survey |
 | [TCPCLv4](depth.md#tcpclv4) | Fixed peer sessions with and without mutual TLS | edge | survey |
 
@@ -42,12 +42,12 @@ The group follows the local register. Run links count rows with at least one mat
 
 | Group | Rows | Selected | Run links | Local status |
 | --- | ---: | ---: | ---: | --- |
-| ais | 2012 | 839 | 245 | conditional / conditional 541 · informative / informative 115 · mapped / partial 61 · mapped / pending review 594 · mapped / verified 184 · outside / outside profile 509 · review / pending review 1 · unresolved / source question 7 |
+| ais | 2012 | 839 | 254 | conditional / conditional 541 · informative / informative 115 · mapped / partial 61 · mapped / pending review 585 · mapped / verified 193 · outside / outside profile 509 · review / pending review 1 · unresolved / source question 7 |
 | ais5 | 4 | 4 | 4 | mapped / verified 4 |
 | bpv7 | 355 | 216 | 199 | conditional / conditional 88 · informative / informative 23 · mapped / partial 10 · mapped / pending review 17 · mapped / verified 189 · outside / outside profile 28 |
 | channels | 1 | 1 | 1 | mapped / verified 1 |
 | ieee754 | 2 | 2 | 2 | mapped / verified 2 |
-| janus | 271 | 205 | 80 | conditional / conditional 53 · informative / informative 7 · mapped / partial 5 · mapped / pending review 125 · mapped / verified 75 · outside / outside profile 3 · unresolved / source question 3 |
+| janus | 271 | 205 | 87 | conditional / conditional 53 · informative / informative 7 · mapped / partial 4 · mapped / pending review 118 · mapped / verified 83 · outside / outside profile 3 · unresolved / source question 3 |
 | msc593 | 2 | 2 | 2 | mapped / partial 2 |
 | rfc1122 | 2 | 2 | 2 | mapped / verified 2 |
 | rfc3561 | 2 | 2 | 2 | mapped / verified 2 |
@@ -60,7 +60,7 @@ The group follows the local register. Run links count rows with at least one mat
 | rfc9758 | 13 | 10 | 7 | conditional / conditional 3 · mapped / pending review 3 · mapped / verified 7 |
 | rr18 | 2 | 2 | 2 | mapped / verified 2 |
 | tcpcl | 301 | 139 | 110 | conditional / conditional 99 · informative / informative 33 · mapped / partial 3 · mapped / pending review 29 · mapped / verified 107 · outside / outside profile 29 · unresolved / source question 1 |
-| vdes | 1678 | 702 | 304 | conditional / conditional 640 · informative / informative 181 · mapped / partial 9 · mapped / pending review 398 · mapped / verified 295 · outside / outside profile 145 · review / pending review 1 · unresolved / source question 9 |
+| vdes | 1678 | 702 | 306 | conditional / conditional 640 · informative / informative 181 · mapped / partial 9 · mapped / pending review 396 · mapped / verified 297 · outside / outside profile 145 · review / pending review 1 · unresolved / source question 9 |
 
 ## Reproduce
 

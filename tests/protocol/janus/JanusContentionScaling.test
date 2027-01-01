@@ -2,8 +2,10 @@
 ANEP-87 A v2 §2.2.2. Deliver a busy final observation followed by an
 idle window, then interfere once in every contention slot. Count decisions
 and require a congestion drop in window 90 at two different chip rates.
+Move the last pulse into window 89 (still in the slot that started at 79)
+and require the attempt to survive until the additional pulse at 91.
 
-%extraargs: -r 0..1
+%extraargs: -r 0..3
 
 %includes:
 #include "JanusCheck.h"
@@ -19,6 +21,7 @@ using namespace inet;
 class ScalingProbe : public cSimpleModule, public cListener
 {
     simtime_t window;
+    bool early = false;
     int decisions = 0, drops = 0, departures = 0;
     void initialize() override
     {
@@ -28,8 +31,9 @@ class ScalingProbe : public cSimpleModule, public cListener
         mac->subscribe(packetDroppedSignal, this);
         node->getSubmodule("radio")->subscribe(transmissionStartedSignal, this);
         window = SimTime(par("slow").boolValue() ? 200 : 100, SIMTIME_MS);
+        early = par("early").boolValue();
         // Keep the 16 ms energy pulse strictly inside each chosen window.
-        for (int index : {22, 24, 35, 46, 57, 68, 79, 90})
+        for (int index : {22, 24, 35, 46, 57, 68, 79, early ? 89 : 90, 91})
             scheduleAt(window * (index - 1) + SimTime(10, SIMTIME_MS), new cMessage("pulse"));
     }
     void handleMessage(cMessage *msg) override
@@ -43,21 +47,22 @@ class ScalingProbe : public cSimpleModule, public cListener
     {
         ++decisions;
         JANUS_CHECK(signal == registerSignal("accessBusy") && simTime() == window * decisions);
-        JANUS_CHECK(value == (decisions == 22 || (decisions >= 24 && (decisions - 24) % 11 == 0)));
+        const bool regular = decisions >= 24 && decisions <= 79 && (decisions - 24) % 11 == 0;
+        JANUS_CHECK(value == (decisions == 22 || regular || decisions == (early ? 89 : 90) || decisions == 91));
     }
     void receiveSignal(cComponent *, simsignal_t signal, cObject *, cObject *details) override
     {
         if (signal == transmissionStartedSignal)
             ++departures;
         else if (signal == packetDroppedSignal && check_and_cast<PacketDropDetails *>(details)->getReason() == CONGESTION) {
-            JANUS_CHECK(simTime() == window * 90);
+            JANUS_CHECK(simTime() == window * (early ? 91 : 90));
             ++drops;
         }
     }
     using cListener::finish;
     void finish() override
     {
-        JANUS_CHECK(decisions == 90 && drops == 1 && departures == 0);
+        JANUS_CHECK(decisions == (early ? 91 : 90) && drops == 1 && departures == 0);
         EV << "Contention limit reached on schedule\n";
     }
 };
@@ -76,6 +81,7 @@ simple ScalingProbe
 {
     parameters:
         bool slow;
+        bool early;
     gates:
         output out;
 }
@@ -99,7 +105,8 @@ network ScalingNetwork
 network = ScalingNetwork
 simtime-resolution = ns
 sim-time-limit = 19s
-*.probe.slow = ${s=false,true}
+*.probe.early = ${early=false,false,true,true}
+*.probe.slow = ${s=false,true,false,true ! early}
 *.local.radio.band = ${s} ? "B" : "A"
 *.local.radio.receiver.analogModel.defaultSensitivity = -96dBm
 *.local.radio.receiver.snirThreshold = -6dB
@@ -127,4 +134,4 @@ sim-time-limit = 19s
 %contains: stdout
 Contention limit reached on schedule
 %contains: stdout
-Run statistics: total 2, successful 2
+Run statistics: total 4, successful 4

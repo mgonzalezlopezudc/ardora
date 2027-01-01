@@ -6,6 +6,17 @@ about another station class, a different access method or the performance
 of a physical radio. Start with the [observations](observations.csv) to
 find the decision, scenario and comparison behind each verdict.
 
+The [Core replay](qualification-core-37531b93.csv) covers 255 runs in each
+build across 19 fixtures on the working tree based on `37531b93`. The
+[JANUS review](../../evidence/model/janus/core-review.md) establishes Core for
+Band A version 4 baseline coding and contention. The
+[DTN review](../../evidence/model/dtn/core-review.md) distinguishes a complete
+incoming transfer ID from a truncated prefix. The
+[surface review](surface-review.md) traces the 992 previously pending AIS
+and VDES decisions. Eleven now have direct observations. The
+[source review](source-review.md) narrows the remaining interpretation and
+equipment guidance questions.
+
 The [JANUS replay](qualification-janus-window.csv) uses the working tree
 based on `025d6d89`. The [access review](../../evidence/model/janus/core-review.md)
 distinguishes the exact 3 dB estimator comparison from the two measured
@@ -108,9 +119,9 @@ The [AIS follow-up](ais-follow-up.csv) records a scope and a proposed
 check for each of the last 128 entries. Follow the statement ID into
 the catalog to distinguish proposed checks from measured behavior.
 
-The [observation ledger](observations.csv) covers 984 decisions across
-242 native fixtures, two routing drivers and two TLS drivers. Of these decisions, 889 have a verified observation within the stated
-scope and 95 have partial evidence. Other decisions may have evidence in
+The [observation ledger](observations.csv) covers 1,002 decisions across
+246 native fixtures, two routing drivers and two TLS drivers. Of these decisions, 908 have a verified observation within the stated
+scope and 94 have partial evidence. Other decisions may have evidence in
 earlier audits or model reports. The [AIS behavioral review](../../evidence/model/ais/behavior.md)
 now covers all 120 mapped follow-up entries, with 72 verified and 48 partial.
 Eight entries fall outside the station profiles.
@@ -291,7 +302,7 @@ evaluating that published version.
 | 4. Reporting and messages | The AIS report lists Messages 1–27. Speed tests cover Class A, Class B SO and Class B CS. | Separate transmission from reception for each role. Cross polling, assigned operation and silence with queued reports. |
 | 5. Packet radio | Tests cover stuffed payload limits, failed checksums, power commands, channel changes and sampled GMSK modulation. | Check the remaining packet timing and switching combinations. Keep waveform, antenna and equipment tests separate. |
 | 6. BPv7 and TCPCLv4 | The [DTN report](../../evidence/model/dtn/campaign.md) covers the original 52 decisions. Later checks cover [BPSec origination](../../evidence/model/dtn/origination.md) and [mutual TLS](../../evidence/model/dtn/mandatory.md#paired-tls-evidence). | Exercise opaque record transfer across a simulated link, then qualify optional transport and security profiles individually. |
-| 7. JANUS | [Independent coding vectors and contention tests](../../evidence/model/janus/campaign.md) cover the 18 original decisions under stated conditions. | Select the services for the 53 conditional entries and test adaptive background estimation with changing noise. |
+| 7. JANUS | [Core checks](../../evidence/model/janus/core-review.md) cover baseline coding and contention in Band A version 4. | Assess prohibitions and faults for Edge, then measure later adaptive tracking under changing noise. |
 | 8. VDES | [Footprint, allocation and sharing tests](../../evidence/model/vdes/campaign.md) distinguish power-mask compliance from delivery. The [paired sensitivity analysis](../../evidence/model/vdes/sharing-sensitivity.md) explains why V55 remains partial. | Repeat across traffic loads and receiver margins. At 3.125 W the two weakest links each lost 16 of 192 messages. |
 | 9. Reconcile inventory | All 920 primary headings have draft entries. The [mapping gaps](../../evidence/standard/inventory/mapping-gaps.csv) distinguish source questions from decisions awaiting a profile. | Resolve the 20 source questions and identify the external guidance needed for I1-005 and V1-022. Qualify 1,424 conditional entries by configuration. |
 | 10. Maintain traceability | Public checks validate each observation and CI exports a per-decision register. Private checks verify archive pins, locators and generated mappings. | Repeat native measurements after relevant changes, retain the two build records and review the scope before updating a verdict. |

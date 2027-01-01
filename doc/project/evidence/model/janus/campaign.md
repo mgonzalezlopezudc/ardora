@@ -28,7 +28,7 @@ tone numbering remains visible in J2-034 and J2-053.
 ## Access under sustained contention
 
 The [contention test](../../../../../tests/protocol/janus/JanusContentionScaling.test)
-measures J2-081 and J2-082 at two bandwidths. A 16 ms interferer pulse
+measures J2-081 and J2-082 at two bandwidths in runs 0 and 1. A 16 ms interferer pulse
 falls inside window 22. Window 23 is clear. The next seven pulses arrive
 in windows 24, 35, 46, 57, 68, 79 and 90. Because one contention slot
 contains eleven 16-chip observations, each pulse increments the count
@@ -39,10 +39,10 @@ once. The seventh brings it from one to eight.
 | A | 4,160 Hz | 100 ms | 1.1 s | 9 s |
 | B | 2,080 Hz | 200 ms | 2.2 s | 18 s |
 
-Both modes matched all 90 busy or idle decisions per band, dropped one
+In these runs both modes matched all 90 decisions per band, dropped one
 packet and emitted no local transmission. The fixed background setting
 tracks bandwidth. The trial does not establish performance of the
-adaptive estimator in a changing sea.
+adaptive estimator in a changing sea. The later [slot comparison](core-review.md#contention-boundaries) moves the last pulse into the preceding slot in runs 2 and 3.
 
 As a negative control, removing delay 7 from the first reference
 polynomial in a temporary copy caused the release test to reject the
